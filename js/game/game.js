@@ -1,0 +1,192 @@
+// Die Raumfahrtagentur: Geld, Forschung, Etappen, Orden, Zeit. Kennt keinen Bildschirm, meldet alles als Ereignis.
+import { Emitter, DAY, rng, clamp, pick } from '../core/util.js';
+import { BODIES, clearSites, addSite, biomeId } from '../data/bodies.js';
+import { TECH, TECHS, canResearch } from '../data/techs.js';
+import { STORY, STORY_BY, AWARDS } from '../data/story.js';
+import { SAMPLES, SAMPLES_OF, FINDS, sampleValue } from '../data/samples.js';
+import { MODULES } from '../data/modules.js';
+import { makePerson } from '../data/people.js';
+import * as B from './base.js';
+import * as C from './contracts.js';
+import { save } from './state.js';
+
+export class Game extends Emitter {
+  constructor(S) {
+    super(); this.S = S; this.rnd = rng((S.seed ^ S.seq * 7919) >>> 0);
+    clearSites();
+    for (const b of S.bases) addSite(b.body, b.th, 130, 120);
+    if (!S.offers.length) C.rollOffers(S);
+  }
+  save() { return save(this.S); }
+
+  // ---------- Kasse ----------
+  earn(eur, why) { if (!eur) return; this.S.money += eur; this.S.stats.verdient += eur; this.emit('geld', { eur, why }); if (this.S.money >= 1000) this.award('reich'); }
+  spend(eur, why) { if (this.S.money < eur) return false; this.S.money -= eur; this.S.stats.ausgegeben += eur; this.emit('geld', { eur: -eur, why }); return true; }
+  learn(fp, why) { if (!fp) return; this.S.fp += fp; this.S.stats.fp += fp; this.emit('fp', { fp, why }); }
+  news(text, kind = 'info') { this.S.news.unshift({ ut: this.S.ut, text, kind }); if (this.S.news.length > 60) this.S.news.pop(); this.emit('news', { text, kind }); }
+
+  // ---------- Fortschritt ----------
+  get goal() { return STORY.find((s) => !this.S.done[s.id]) ?? null; }
+  milestone(id) {
+    const S = this.S, m = STORY_BY[id]; if (!m || S.done[id]) return false;
+    S.done[id] = S.ut; this.earn(m.eur, m.name); this.learn(m.fp, m.name);
+    this.news(`Etappe geschafft: ${m.name}`, 'etappe'); this.emit('etappe', m);
+    return true;
+  }
+  award(id) { const S = this.S; if (S.awards[id]) return; S.awards[id] = S.ut; const a = AWARDS.find((x) => x.id === id); if (a) { this.news(`Orden verliehen: ${a.name}`, 'orden'); this.emit('orden', a); } }
+
+  research(id) {
+    const S = this.S, t = TECH[id];
+    if (!t || !canResearch(S, t) || S.fp < t.cost) return false;
+    S.fp -= t.cost; S.tech.push(id);
+    this.news(`Erforscht: ${t.name}`, 'forschung'); this.emit('technik', t);
+    return true;
+  }
+
+  // ---------- Aufträge ----------
+  accept(id) { const S = this.S, i = S.offers.findIndex((o) => o.id === id); if (i < 0 || S.contracts.length >= C.MAX_ACTIVE) return false; const [c] = S.offers.splice(i, 1); S.contracts.push(c); this.emit('auftrag-neu', c); return true; }
+  drop(id) { const S = this.S, i = S.contracts.findIndex((o) => o.id === id); if (i < 0) return; S.contracts.splice(i, 1); this.emit('auftrag-weg', id); }
+  check(type, d) { for (const c of C.check(this.S, type, d)) { this.earn(c.eur, c.title); this.learn(c.fp, c.title); this.news(`Auftrag erfüllt: ${c.title}`, 'auftrag'); this.emit('auftrag', c); } }
+  refreshOffers(force) { const S = this.S; if (force || S.ut - S.offerUt > 12 * DAY || !S.offers.length) { C.rollOffers(S); this.emit('angebote'); } }
+
+  // ---------- Sammlung ----------
+  /** Proben kommen auf der Erde an. Liefert die Abrechnung. */
+  deliver(ids, bonus = 0) {
+    const S = this.S, res = [];
+    for (const id of ids) {
+      if (id.startsWith('fund.')) { const f = FINDS[id.slice(5)]; if (f && !S.finds[f.body]) { S.finds[f.body] = S.ut; const fp = Math.round(12 * Math.sqrt(BODIES[f.body].mult)); this.learn(fp, f.name); res.push({ find: f, fp, eur: 0 }); this.news(`Fundstück im Museum: ${f.name}`, 'orden'); } continue; }
+      const s = SAMPLES[id]; if (!s) continue;
+      const c = (S.coll[id] ??= { n: 0, ut: S.ut }), v = sampleValue(s, c.n), first = c.n === 0;
+      c.n++; S.stats.proben++;
+      v.fp = Math.round(v.fp * (1 + bonus)); if (S.tech.includes('geologie')) v.fp = Math.ceil(v.fp * 1.1);
+      this.learn(v.fp, s.name); this.earn(v.eur, s.name);
+      res.push({ s, first, ...v });
+    }
+    if (ids.length) this.check('proben', { ids });
+    const k = Object.keys(S.coll).length; if (k >= 20) this.award('sammler');
+    if (Object.values(SAMPLES_OF).some((l) => l.every((s) => S.coll[s.id]))) this.award('vollstaendig');
+    if (Object.keys(S.finds).length) this.award('finder'); if (Object.keys(S.finds).length >= 8) this.award('fundbuero');
+    for (const [b, m] of [['mond', 'mondproben'], ['mars', 'marsproben']]) if (Object.entries(S.coll).filter(([id]) => SAMPLES[id].body === b).reduce((s, [, c]) => s + c.n, 0) >= 3) this.milestone(m);
+    return res;
+  }
+
+  // ---------- Leute ----------
+  person(id) { return this.S.crew.find((p) => p.id === id); }
+  get free() { return this.S.crew.filter((p) => p.at === 'erde'); }
+  hireCost() { return Math.round((1.2 + 0.5 * Math.max(0, this.S.crew.length - 3)) * 10) / 10; }
+  hire() { const S = this.S, c = this.hireCost(); if (!this.spend(c, 'Neue Besatzung')) return null; const p = makePerson(this.rnd, S.seq++, new Set(S.crew.map((x) => x.name))); S.crew.push(p); this.emit('leute'); return p; }
+  /** Erfahrung nach einer Mission. Liefert neue Stufen. */
+  train(p, xp, kind) {
+    p.xp += xp; const need = 10 * (p.skill.flug + p.skill.forschung + p.skill.technik - 3) ** 1.4 + 12;
+    if (p.xp < need) return null;
+    p.xp -= need; const k = kind && p.skill[kind] < 5 ? kind : pick(Object.keys(p.skill).filter((q) => p.skill[q] < 5)); if (!k) return null;
+    p.skill[k]++; return k;
+  }
+
+  // ---------- Satelliten ----------
+  addSat(body, name) {
+    const S = this.S, n = S.sats.filter((s) => s.body === body.id).length;
+    const sat = { id: 'k' + S.seq++, body: body.id, name, ut: S.ut, rate: 0.045 * Math.sqrt(Math.max(1, body.mult)) * 0.6 ** n, got: 0, ph: this.rnd() * 6.28 };
+    S.sats.push(sat); this.check('sat', { body: body.id }); this.milestone('sat'); this.emit('satellit', sat);
+    return sat;
+  }
+
+  // ---------- Zeit ----------
+  /** dt Sekunden vergehen. Verarbeitet Basen, Einnahmen, Fristen in handlichen Schritten. */
+  advance(dt) {
+    const S = this.S; S.ut += dt;
+    let left = (S.ut - S.tick) / DAY; if (left < 0.25) return;
+    const n = Math.min(80, Math.ceil(left / 1)), d = left / n;
+    for (let i = 0; i < n; i++) { S.tick += d * DAY; this.day(d); }
+    this.emit('tag');
+  }
+
+  day(d) {
+    const S = this.S, now = S.tick; let money = 0;
+    for (const s of S.sats) {
+      const age = (now - s.ut) / DAY, m = s.rate * Math.exp(-age / 420) * d; money += m; s.got += m;
+      const b = BODIES[s.body]; if (b.landable && (S.scan[s.body] ?? 0) < 1) { S.scan[s.body] = Math.min(1, (S.scan[s.body] ?? 0) + d / 12); if (S.scan[s.body] >= 1) this.news(`${b.name} ist kartiert. Die Karte zeigt eine Auffälligkeit im Gebiet „${b.biomes[biomeId(b, thDeg(FINDS[b.id].deg))].name}“.`, 'forschung'); }
+    }
+    for (const st of S.stations) if (st.crew.length) { const b = BODIES[st.body], g = 0.35 * st.lvl * Math.sqrt(b.mult) * Math.max(0.05, 1 - st.known / (60 * Math.sqrt(b.mult) * st.lvl)) * d; st.known += g; this.quietFp = (this.quietFp ?? 0) + g; if (S.tech.includes('tourismus')) money += 0.05 * st.lvl * d; }
+    for (const b of S.bases) this.baseDay(b, d, (r) => { money += r.money; this.quietFp = (this.quietFp ?? 0) + r.fp; });
+    if (money) { S.money += money; S.stats.verdient += money; this.passive = (this.passive ?? 0) + money; if (S.money >= 1000) this.award('reich'); }
+    if (this.quietFp >= 1) { const f = Math.floor(this.quietFp); this.quietFp -= f; S.fp += f; S.stats.fp += f; }
+    for (const p of S.crew) if (p.at === 'erholung' && now >= p.back) { p.at = 'erde'; delete p.back; this.emit('leute'); }
+    for (const c of [...S.contracts]) if (now > c.due) { this.drop(c.id); this.news(`Auftrag verfallen: ${c.title}`, 'warn'); }
+    if (now - S.offerUt > 25 * DAY) { S.ut = Math.max(S.ut, now); C.rollOffers(S); this.emit('angebote'); }
+  }
+
+  baseDay(b, d, pay) {
+    const S = this.S, say = (t, k) => { this.news(t, k); b.log.unshift({ ut: S.tick, text: t.replace(b.name + ': ', ''), kind: k }); if (b.log.length > 12) b.log.pop(); };
+    pay(B.step(S, b, d, say));
+    for (const o of [...b.orders]) if (S.tick >= o.eta) { b.orders.splice(b.orders.indexOf(o), 1); this.arrive(b, o, say); }
+    if (b.trip && S.tick >= b.trip.end) {
+      const t = b.trip, list = B.forage(b, t.biome, 3 + (this.rnd() * 3 | 0), this.rnd); b.trip = null; b.samples.push(...list);
+      for (const id of t.crew) { const p = this.person(id); if (p) this.train(p, 6, 'forschung'); }
+      const f = FINDS[b.body]; if ((S.scan[b.body] ?? 0) >= 1 && !S.finds[b.body] && biomeId(BODIES[b.body], thDeg(f.deg)) === t.biome && this.rnd() < 0.6) { b.samples.push(f.id); say(`${b.name}: Die Expedition hat etwas Merkwürdiges gefunden: ${f.name}.`, 'orden'); }
+      say(`${b.name}: Die Expedition ist zurück, mit ${list.length} Proben und viel Staub.`, 'info'); this.emit('expedition', { b, list });
+    }
+    if (b.body === 'mond' || b.body === 'mars') { if (!S.done.autark && b.crew.length >= 4) { const r = B.report(S, b); if (r.day.vorrat >= 0 && r.list.some((c) => c.m === 'gewaechs')) this.milestone('autark'); } }
+    if (S.tick > b.ev) { b.ev = S.tick + (28 + this.rnd() * 45) * DAY; this.baseEvent(b, say); }
+    const pop = S.bases.reduce((s, x) => s + x.crew.length, 0); if (pop >= 12) this.award('dorf'); if (pop >= 40) this.award('stadt');
+  }
+
+  baseEvent(b, say) {
+    const body = BODIES[b.body], r = this.rnd, list = B.cells(b).filter((c) => c.t <= 0), top = list.filter((c) => c.y === 0 && !c.d.fix && !c.kaputt);
+    const ev = pick([
+      body.atmo && 'sturm', !body.atmo && top.length && 'meteor', b.crew.length && 'fest', list.some((c) => c.m === 'mine') && 'wasser', b.crew.length && 'fund', list.some((c) => c.m === 'gewaechs') && 'ernte', b.crew.length > 1 && 'streit',
+    ].filter(Boolean), r);
+    if (ev === 'sturm') { b.storm = 4 + r() * 5; say(`${b.name}: ${b.body === 'titan' ? 'Methansturm' : 'Staubsturm'}. Die Solarfelder liefern vorerst kaum Strom.`, 'warn'); }
+    if (ev === 'meteor') { const c = pick(top, r); c.ref.kaputt = true; say(`${b.name}: Meteoriteneinschlag. ${c.d.name} ist beschädigt und wartet auf Reparatur.`, 'warn'); }
+    if (ev === 'fest') { this.learn(2, 'Gute Stimmung'); say(`${b.name}: Es gab eine Geburtstagsfeier. Die Torte war rechteckig, wegen der Verpackung.`, 'info'); }
+    if (ev === 'wasser') { b.res.wasser += 1.5; say(`${b.name}: Wassereinbruch in der Mine. Zur allgemeinen Freude, 1,5 t gesichert.`, 'info'); }
+    if (ev === 'fund') { const [id] = B.forage(b, biomeId(body, b.th), 1, r); b.samples.push(id); say(`${b.name}: Beim Spaziergang aufgelesen: ${SAMPLES[id].name}.`, 'info'); }
+    if (ev === 'ernte') { b.res.vorrat += 0.6; say(`${b.name}: Rekordernte. Es wird wochenlang Zucchini geben.`, 'info'); }
+    if (ev === 'streit') say(`${b.name}: Streit um das letzte Stück Käse. Der Bordrechner hat es geteilt und dabei eine Hälfte einbehalten.`, 'info');
+  }
+
+  // ---------- Linienflüge zu Basen ----------
+  orderCost(b, kind) { const k = C.distOf(b.body); return Math.round({ material: 4 + k * 2.2, vorrat: 3 + k * 1.7, crew: 4 + k * 2.6 }[kind] * 10) / 10; }
+  orderDays(b) { const x = BODIES[b.body]; return b.body === 'mond' ? 2 : Math.round({ mars: 55, phobos: 56, deimos: 56, venus: 38, merkur: 30, ceres: 110 }[b.body] ?? (x.par.id === 'jupiter' ? 210 : x.par.id === 'saturn' ? 470 : x.par.id === 'uranus' ? 900 : 1600)); }
+  order(b, kind, crew = []) {
+    const c = this.orderCost(b, kind);
+    if (kind === 'crew') { if (!crew.length || b.crew.length + crew.length + b.orders.reduce((s, o) => s + (o.crew?.length ?? 0), 0) > B.beds(b)) return 'Nicht genug Betten'; }
+    if (!this.spend(c, 'Linienflug')) return 'Das Budget reicht nicht';
+    for (const id of crew) this.person(id).at = 'unterwegs';
+    b.orders.push({ kind, crew, eta: this.S.ut + this.orderDays(b) * DAY }); this.emit('basis', b);
+    return null;
+  }
+  arrive(b, o, say) {
+    if (o.kind === 'material') { b.res.material += 6; say(`${b.name}: Linienflug gelandet, 6 t Baumaterial entladen.`, 'info'); }
+    if (o.kind === 'vorrat') { b.res.vorrat += 4; b.res.wasser += 1; say(`${b.name}: Linienflug gelandet, Vorräte und Post sind da.`, 'info'); }
+    if (o.kind === 'crew') { for (const id of o.crew) { const p = this.person(id); if (p) { p.at = b.id; b.crew.push(id); } } say(`${b.name}: ${o.crew.length === 1 ? 'Ein neuer Bewohner ist' : o.crew.length + ' neue Bewohner sind'} eingezogen.`, 'info'); }
+    // Der Rückflug nimmt gesammelte Proben mit
+    if (b.samples.length) { const s = b.samples.splice(0); this.news(`${b.name}: ${s.length} Proben gehen mit dem Rückflug zur Erde.`, 'info'); this.deliver(s); }
+    this.emit('basis', b);
+  }
+  /** Bewohner heimholen, im Linienflug enthalten. */
+  recall(b, id) { const i = b.crew.indexOf(id); if (i < 0) return; const c = this.orderCost(b, 'crew') * 0.5; if (!this.spend(c, 'Heimflug')) return; b.crew.splice(i, 1); this.person(id).at = 'erde'; this.emit('basis', b); }
+  repair(b, x, y) { const c = B.at(b, x, y); if (!c?.kaputt || b.res.material < 0.5) return false; b.res.material -= 0.5; delete c.kaputt; this.emit('basis', b); return true; }
+  expedition(b, biome) {
+    if (b.trip || b.crew.length < 2 || !B.cells(b).some((c) => c.m === 'garage' && c.t <= 0 && !c.kaputt)) return false;
+    b.trip = { biome, crew: b.crew.slice(0, 2), start: this.S.ut, end: this.S.ut + (5 + this.rnd() * 6) * DAY }; this.emit('basis', b); return true;
+  }
+
+  foundBase(body, th, name) {
+    const b = B.makeBase(this.S, body, th, name);
+    if (body.id === 'mond') this.milestone('mondbasis'); if (body.id === 'mars') this.milestone('marsbasis');
+    this.news(`Neue Basis ${C.auf(body.id)}: ${name}`, 'bau'); this.emit('basis', b);
+    return b;
+  }
+  foundStation(body, o, name) {
+    const st = { id: 's' + this.S.seq++, body: body.id, name, a: o.a, ph: this.rnd() * 6.28, ut: this.S.ut, crew: [], fuel: 6, lvl: 1, known: 0 };
+    this.S.stations.push(st); this.news(`Neue Orbitalstation ${C.um(body.id)}: ${name}`, 'bau'); this.emit('station', st); return st;
+  }
+  stationMax(st) { return 10 + 14 * st.lvl; }
+  upgradeCost(st) { return 14 * st.lvl + 4 * C.distOf(st.body); }
+
+  /** Notgroschen, damit niemand festsitzt: Reicht das Geld nicht mehr für den kleinsten Start, springt der Förderverein ein. */
+  rescueBudget() { const S = this.S; if (S.money >= 3.4 || S.ships.some((x) => x.crew.length)) return false; S.money = 6; this.news('Der Förderverein hat gesammelt: Das Konto ist wieder bei 6 Mio. €.', 'info'); return true; }
+}
+const thDeg = (deg) => { let t = deg * Math.PI / 180 - Math.PI / 2; if (t > Math.PI) t -= 2 * Math.PI; return t; };
+export { thDeg, MODULES, TECHS, clamp };

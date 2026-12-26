@@ -1,0 +1,97 @@
+// Spielstand: anlegen, laden, sichern, als Text weitergeben. Alles hier ist reines JSON.
+import { rng, DAY } from '../core/util.js';
+import { Craft } from '../sim/craft.js';
+import { coast } from '../sim/orbit.js';
+import { BODIES } from '../data/bodies.js';
+import { PARTS } from '../data/parts.js';
+import { makePerson } from '../data/people.js';
+
+export const KEY = 'space-tycoon.stand', VERSION = 1;
+
+export function newState(seed = (Math.random() * 1e9) | 0) {
+  const r = rng(seed), crew = [], names = new Set();
+  for (let i = 0; i < 3; i++) { const p = makePerson(r, i + 1, names); names.add(p.name); crew.push(p); }
+  // Damit jede Fachrichtung einmal vertreten ist
+  ['flug', 'forschung', 'technik'].forEach((k, i) => { crew[i].skill = { flug: 1, forschung: 1, technik: 1, [k]: 2 }; });
+  return {
+    v: VERSION, seed, seq: 10, ut: 0, tick: 0, money: 26, fp: 0,
+    tech: [], designs: [], draft: null, crew,
+    ships: [], bases: [], stations: [], sats: [], flags: [], rovers: [],
+    coll: {}, finds: {}, sci: {}, scan: {}, visited: {},
+    done: {}, awards: {}, contracts: [], offers: [], offerUt: 0,
+    news: [], hints: {}, dead: [],
+    stats: { starts: 0, landungen: 0, verloren: 0, verdient: 0, ausgegeben: 0, fp: 0, proben: 0, hoch: 0, schnell: 0, fern: 0 },
+    set: { ton: 0.7, musik: 0.5, hilfe: true, grafik: 'hoch' },
+  };
+}
+
+// ---------- Fahrzeuge ----------
+const r2 = (x) => Math.round(x * 100) / 100;
+
+export function packCraft(c, ut, extra = {}) {
+  return {
+    ...extra, name: c.name, body: c.body.id, ut,
+    s: [c.x, c.y, c.vx, c.vy, c.dir], landed: c.landed ? { th: c.landed.th, r: c.landed.r, tilt: c.landed.tilt } : null, legs: !!c.legsOut,
+    crew: [...c.crew], samples: [...c.samples], data: [...c.data],
+    parts: c.parts.filter((p) => !p.dead).map((p) => [p.d.id, p.x, p.y, p.flip ? 1 : 0, r2(p.fuel), p.on ? 1 : 0, p.chute, p.load ? 1 : 0, r2(p.dep)]),
+  };
+}
+
+export function unpackCraft(o, ut) {
+  const c = new Craft(o.parts.map((q) => [q[0], q[1], q[2], !!q[3]]), o.name);
+  let k = 0;
+  for (const q of o.parts) { if (!PARTS[q[0]]) continue; const p = c.parts[k++]; p.fuel = q[4]; p.on = !!q[5]; p.chute = q[6]; if (!q[7]) p.load = null; p.dep = q[8] ?? 0; }
+  c.rebuild();
+  c.ucx = c.cx; c.ucy = c.cy;
+  c.body = BODIES[o.body]; [c.x, c.y, c.vx, c.vy, c.dir] = o.s; c.legsOut = o.legs;
+  c.crew = [...o.crew]; c.samples = [...o.samples]; c.data = [...o.data];
+  if (o.landed) c.landed = { ...o.landed };
+  else if (ut > o.ut) {
+    const s = coast(c.body, { x: c.x, y: c.y, vx: c.vx, vy: c.vy }, o.ut, ut);
+    Object.assign(c, { body: s.body, x: s.x, y: s.y, vx: s.vx, vy: s.vy });
+    if (s.end === 'boden') c.fell = true;
+  }
+  return c;
+}
+
+/** Wo befindet sich ein gespeichertes Schiff jetzt? Für Listen und Karte. */
+export function shipNow(o, ut) {
+  if (o.landed) return { body: BODIES[o.body], landed: true, th: o.landed.th, x: o.s[0], y: o.s[1], vx: 0, vy: 0 };
+  return coast(BODIES[o.body], { x: o.s[0], y: o.s[1], vx: o.s[2], vy: o.s[3] }, o.ut, ut);
+}
+
+// ---------- Sichern ----------
+let memory = null; // Ersatz, falls der Browser keinen Speicher hergibt
+export function save(S) {
+  const t = JSON.stringify(S); memory = t;
+  try { localStorage.setItem(KEY, t); return true; } catch { return false; }
+}
+export function load() {
+  let t = memory;
+  try { t = localStorage.getItem(KEY) ?? memory; } catch { /* privater Modus */ }
+  if (!t) return null;
+  try { return migrate(JSON.parse(t)); } catch { return null; }
+}
+export function wipe() { memory = null; try { localStorage.removeItem(KEY); } catch { /* egal */ } }
+
+/** Ergänzt fehlende Felder älterer Spielstände. */
+export function migrate(S) {
+  if (!S || typeof S !== 'object' || !Array.isArray(S.crew)) return null;
+  const n = newState(1);
+  for (const k of Object.keys(n)) if (S[k] === undefined) S[k] = n[k];
+  for (const k of ['stats', 'set']) for (const j of Object.keys(n[k])) S[k][j] ??= n[k][j];
+  S.v = VERSION;
+  return S;
+}
+
+export function exportText(S) {
+  const b = new TextEncoder().encode(JSON.stringify(S)); let s = '';
+  for (const x of b) s += String.fromCharCode(x);
+  return 'ST1:' + btoa(s);
+}
+export function importText(t) {
+  t = t.trim();
+  if (!t.startsWith('ST1:')) return null;
+  try { const s = atob(t.slice(4)), b = Uint8Array.from(s, (c) => c.charCodeAt(0)); return migrate(JSON.parse(new TextDecoder().decode(b))); } catch { return null; }
+}
+export const days = (n) => n * DAY;

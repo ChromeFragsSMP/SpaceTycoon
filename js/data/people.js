@@ -1,0 +1,50 @@
+// Besatzung und Kundschaft, alles frei erfunden.
+export const SKILLS = {
+  flug: { name: 'Flug', desc: 'Dreht schneller und schont den Treibstoff bei Manövern.' },
+  forschung: { name: 'Forschung', desc: 'Holt mehr Forschungspunkte aus Proben und Messungen.' },
+  technik: { name: 'Technik', desc: 'Lässt Basen schneller bauen und besser arbeiten.' },
+};
+
+const FIRST = ['Mira', 'Jonte', 'Selma', 'Bela', 'Runa', 'Karl', 'Ayla', 'Henrik', 'Ida', 'Tarek', 'Lotte', 'Emil', 'Zeynep', 'Gustav', 'Nele', 'Anton', 'Femke', 'Matteo', 'Wilma', 'Oskar', 'Thea', 'Jaron', 'Frieda', 'Ilias', 'Greta', 'Piet', 'Samira', 'Hannes', 'Liv', 'Konstantin'];
+const LAST = ['Sternke', 'Vollmond', 'Kaltenbach', 'Raumer', 'Hopfensack', 'Himmelreich', 'Yıldız', 'Krater', 'Schubert-Kraft', 'Orbitz', 'Lindqvist', 'Weitblick', 'Pfeffer', 'Morgenrot', 'Zischke', 'Osterkamp', 'Nebel', 'Blumenthal', 'Feuerstein', 'Klee', 'Windisch', 'Abendroth', 'Rakete', 'Sandmann', 'Eisenhut'];
+const BIO = [
+  'Hat die Aufnahmeprüfung bestanden, obwohl der Prüfer eingeschlafen ist.',
+  'Sammelt Schneekugeln. Auf dem Mond zeigt sich, ob das eine gute Idee war.',
+  'Kann im Schlaf einparken und tut das gelegentlich auch.',
+  'War früher Schiedsrichter und lässt sich von nichts mehr beeindrucken.',
+  'Behauptet, Schwerelosigkeit sei gut gegen Rückenschmerzen.',
+  'Hat als Kind einen Staubsauger zum Fliegen gebracht. Kurz.',
+  'Trinkt Tee nur bei exakt 96 Grad. Der Bordrechner hat das notiert.',
+  'Spricht vier Sprachen und schweigt in allen.',
+  'Wird beim Autofahren schlecht, in Raketen nie.',
+  'Hat noch jede Gebrauchsanweisung gelesen. Freiwillig.',
+  'Nimmt auf jede Reise einen Gummibaum mit. Er heißt Dieter.',
+  'Hält den Kantinenrekord im Rückwärtszählen.',
+  'Findet auf jedem Himmelskörper zuerst die Steckdose.',
+  'Summt bei Gefahr Walzer. Die Kollegen sind inzwischen alarmiert, sobald es im Dreivierteltakt brummt.',
+];
+
+export const HAIR = ['#2c2320', '#5a3a22', '#8b5a2b', '#c98f3f', '#e3c27a', '#a33b20', '#3a3a42', '#cfcac2'];
+export const SKIN = ['#f3d2b3', '#e8b98f', '#c98d5f', '#a06a42', '#6e4528', '#f7dfc8'];
+
+export function makePerson(r, seq, taken = new Set()) {
+  let name;
+  for (let i = 0; i < 40; i++) { name = `${FIRST[Math.floor(r() * FIRST.length)]} ${LAST[Math.floor(r() * LAST.length)]}`; if (!taken.has(name)) break; }
+  const keys = Object.keys(SKILLS), top = keys[Math.floor(r() * 3)], sk = {};
+  for (const k of keys) sk[k] = k === top ? 2 + Math.floor(r() * 2) : 1 + Math.floor(r() * 1.6);
+  return {
+    id: 'a' + seq, name, skill: sk, xp: 0, trips: 0, days: 0, far: 0, at: 'erde', mood: 1,
+    bio: BIO[Math.floor(r() * BIO.length)],
+    face: { hair: HAIR[Math.floor(r() * HAIR.length)], skin: SKIN[Math.floor(r() * SKIN.length)], cut: Math.floor(r() * 6), brow: Math.floor(r() * 3), glasses: r() < 0.22, beard: r() < 0.2 ? 1 + Math.floor(r() * 2) : 0 },
+  };
+}
+
+export const CLIENTS = {
+  sat: ['Funkhaus Süd-Süd-West', 'Wetterdienst Kachelofen', 'Fernsehen „Kanal 7,5“', 'Navigationsdienst Linksrum', 'Verband der Taubenzüchter', 'Gesellschaft für Pünktlichkeit'],
+  probe: ['Museum für Dinge von weit weg', 'Institut für Steine und Ähnliches', 'Universität Bad Salzgraben', 'Sammlerverein Kieselfreunde e. V.', 'Ringlabor Hinterkirchen', 'Schmuckhaus Funkelstein'],
+  gast: ['Reisebüro Weitweg', 'Hochzeitsplanung Siebter Himmel', 'Gewinnspiel der Molkerei Alpenglück', 'Kegelclub „Alle Neune“', 'Philosophischer Abendkreis', 'Schlagerstar Rico Rakete'],
+  messung: ['Amt für Eichung und Ruhe', 'Klimainstitut Untertürken', 'Verein zur Förderung der Neugier', 'Kartografie Knick & Falz', 'Zeitschrift „Der Horizont“'],
+  flagge: ['Limonadenfabrik Prickel', 'Möbelhaus Schwede & Schraube', 'Gemeinde Klein Großhausen', 'Matratzen Nimmermüd', 'Weltverband der Schachspieler', 'Bäckerei Krume'],
+  fracht: ['Versorgungsamt Außenposten', 'Spedition Schwerelos', 'Großküche Eintopf & Söhne'],
+  hoehe: ['Wetterballon-Fanclub', 'Physikkurs der 10b', 'Rekordbuch-Redaktion', 'Drachenverein Aufwind'],
+};

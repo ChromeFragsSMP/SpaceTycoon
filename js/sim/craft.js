@@ -80,6 +80,13 @@ export class Craft extends Vessel {
     this.landed = { th, r, tilt: 0 };
   }
 
+  /** Neu absetzen, nachdem sich Masse oder Gelände unter dem stehenden Fahrzeug geändert haben. */
+  placeOnKeep() {
+    if (!this.landed || !this.body) return;
+    if (Math.abs(this.landed.tilt ?? 0) > 0.5) return;
+    this.placeOn(this.body, this.landed.th);
+  }
+
   feet() {
     const f = [];
     for (const p of this.legs) if (p.dep > 0.5) {
