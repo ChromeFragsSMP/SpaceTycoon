@@ -17,7 +17,8 @@ export class Game extends Emitter {
     for (const b of S.bases) addSite(b.body, b.th, 130, 120);
     if (!S.offers.length) C.rollOffers(S);
   }
-  save() { return save(this.S); }
+  /** Läuft gerade ein Flug, wird er mitgesichert und lässt sich später fortsetzen. */
+  save() { this.S.flight = this.live?.snapshot() ?? null; return save(this.S); }
 
   // ---------- Kasse ----------
   earn(eur, why) { if (!eur) return; this.S.money += eur; this.S.stats.verdient += eur; this.emit('geld', { eur, why }); if (this.S.money >= 1000) this.award('reich'); }

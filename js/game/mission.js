@@ -18,7 +18,7 @@ export const INSTRUMENTS = {
   kamera: { name: 'Kamera', fp: 6 },
   spektro: { name: 'Spektrometer', fp: 8 },
 };
-export const WHERE = { boden: 'am Boden', luft: 'in der Atmosphäre', nah: 'in Bodennähe des Weltraums', fern: 'im freien Raum' };
+export const WHERE = { boden: 'am Boden', luft: 'in der Atmosphäre', nah: 'im niedrigen Orbit', fern: 'im freien Raum' };
 
 export class Mission extends Emitter {
   constructor(game, craft, meta = {}) {
@@ -43,9 +43,8 @@ export class Mission extends Emitter {
     return m;
   }
   static resume(game, ship) {
-    const S = game.S, c = unpackCraft(ship, S.ut);
-    S.ships.splice(S.ships.indexOf(ship), 1);
-    return new Mission(game, c, ship.meta);
+    const S = game.S, c = unpackCraft(ship, S.ut), i = S.ships.indexOf(ship); if (i >= 0) S.ships.splice(i, 1);
+    const m = new Mission(game, c, { ...ship.meta, id: ship.id }); m.left = ship.left ?? (c.body.id === 'erde' && c.landed && m.meta.maxAlt < 50 ? undefined : c.body.id); if (ship.held) m.held = ship.held; return m;
   }
 
   // ---------- Verdrahtung ----------
@@ -262,8 +261,14 @@ export class Mission extends Emitter {
     if (!this.safe()) { this.f.destroy('Unbemannt in die Atmosphäre gefallen'); return; }
     S.ships.push(packCraft(c, this.f.ut, { id: this.meta.id, meta: { ...this.meta } })); this.ended = 'verlassen'; this.g.save(); this.emit('ende', null);
   }
+  /** Momentaufnahme für die Sicherung mitten im Flug. */
+  snapshot() {
+    const c = this.f.craft; if (this.ended || this.f.over || !c) return null;
+    const o = packCraft(c, this.f.ut, { id: this.meta.id, meta: { ...this.meta }, left: this.left ?? null, held: this.held ?? null }); if (this.walk) o.samples = [...o.samples, ...this.walk.pack].slice(0, c.slots); return o;
+  }
+  get onPad() { const c = this.f.craft; return !!c?.landed && !this.left && c.body.id === 'erde'; }
   /** Start abbrechen, solange die Rakete unberührt auf der Rampe steht. */
-  scrub() { const c = this.f.craft; if (!c?.landed || this.f.ut - this.meta.launch > 1 || this.left) return false; for (const id of c.crew) { const p = this.g.person(id); if (p) p.at = 'erde'; } this.g.earn(this.meta.cost, 'Start abgesagt'); this.g.S.stats.starts--; this.ended = 'abgesagt'; this.emit('ende', null); return true; }
+  scrub() { const c = this.f.craft; if (!this.onPad) return false; for (const id of c.crew) { const p = this.g.person(id); if (p) p.at = 'erde'; } this.g.earn(this.meta.cost, 'Start abgesagt'); this.g.S.stats.starts--; this.ended = 'abgesagt'; this.emit('ende', null); return true; }
 
   lost({ why, c }) {
     const g = this.g, S = g.S; if (this.ended) return; this.ended = 'verloren'; S.stats.verloren++; g.award('feuerwerk'); if (c.body.star) g.award('sonne');

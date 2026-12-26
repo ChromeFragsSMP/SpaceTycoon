@@ -81,12 +81,14 @@ export class Vessel {
       groups.push(g);
     });
     if (!groups.length) return [];
+    // Vor dem Bau der Trümmer merken, was bleibt: Die neuen Vessel nummerieren ihre Teile neu durch.
+    const stay = new Set(P.filter((p) => !p.dead && p.seg >= 0));
     const res = groups.map((g) => {
       const map = new Map(g.map((i, k) => [i, k]));
       const links = this.links.filter((l) => !l.cut && map.has(l.a) && map.has(l.b)).map((l) => ({ ...l, a: map.get(l.a), b: map.get(l.b) }));
       return new Vessel(g.map((i) => P[i]), this.name, links);
     });
-    this.compact((p) => !p.dead && p.seg >= 0);
+    this.compact((p) => stay.has(p));
     return res;
   }
 

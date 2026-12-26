@@ -35,9 +35,11 @@ class App extends Emitter {
   }
 
   // ---------- Spielstand ----------
-  get saved() { const S = load(); return S && (S.stats.starts || S.fp || S.ut) ? S : S; }
+  get saved() { return load(); }
   play(S) {
-    this.g?.map?.clear(); this.g = new Game(S); this.shownMoney = S.money; setVolume(S.set); this.listen(); this.g.save(); this.go('zentrum');
+    this.g?.map?.clear(); this.g = new Game(S); this.shownMoney = S.money; setVolume(S.set); this.listen();
+    // Lief beim Schließen des Fensters noch ein Flug, geht es genau dort weiter.
+    const ship = S.flight; S.flight = null; if (ship) { try { this.go('flug', { ship }); return; } catch (e) { console.error(e); this.g.live = null; } } this.go('zentrum');
   }
   fresh() { wipe(); this.play(newState()); }
   listen() {
@@ -79,9 +81,11 @@ class App extends Emitter {
     this.pending.push({ title, text, eur, fp, ic, ms }); if (!this.bannerEl) this.nextBanner();
   }
   nextBanner() {
-    const b = this.pending.shift(); if (!b) return; sfx('erfolg');
+    if (!this.pending.length) return; if (dialogOpen()) { clearTimeout(this.waitBanner); this.waitBanner = setTimeout(() => { if (!this.bannerEl) this.nextBanner(); }, 500); return; } // Fenster gehen vor
+    const b = this.pending.shift(); sfx('erfolg');
     const el = this.bannerEl = document.body.appendChild(h('div.banner', { role: 'status', onclick: () => bye() }, h('div.siegel', icon(b.ic, 30)), h('div', h('h2', b.title), h('p', b.text), h('div.lohn', b.eur ? h('span.marke', '+' + fmtMoney(b.eur)) : null, b.fp ? h('span.marke', `+${fmt0(b.fp)} FP`) : null))));
-    const bye = () => { if (this.bannerEl !== el) return; el.classList.add('weg'); setTimeout(() => { el.remove(); this.bannerEl = null; this.nextBanner(); }, 300); }; setTimeout(bye, b.ms);
+    const room = (n) => document.body.style.setProperty('--banner', n + 'px'); room(el.offsetHeight + 16);
+    const bye = () => { if (this.bannerEl !== el) return; room(0); el.classList.add('weg'); setTimeout(() => { el.remove(); this.bannerEl = null; this.nextBanner(); }, 300); }; setTimeout(bye, b.ms);
   }
   settings() { settings(this); }
 

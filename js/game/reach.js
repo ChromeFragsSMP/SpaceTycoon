@@ -9,6 +9,9 @@ const kick = (b, v) => sqrt(v * v + 2 * b.mu / LOW(b)) - circ(b);
 /** Restgeschwindigkeiten beim Wechsel zwischen zwei Kreisbahnen um denselben Körper. */
 function hohmann(mu, r1, r2) { const a = (r1 + r2) / 2; return [abs(sqrt(mu * (2 / r1 - 1 / a)) - sqrt(mu / r1)), abs(sqrt(mu * (2 / r2 - 1 / a)) - sqrt(mu / r2))]; }
 
+/** Bedarf vom Boden in eine niedrige Kreisbahn */
+export const climb = (b) => (b.id === 'erde' ? TO_ORBIT : circ(b) * 1.12 + 40 + (b.atmo ? 270 * sqrt(b.atmo.rho0) : 0));
+
 /** { orbit, land, back }: Bedarf ab Startrampe bis Umlaufbahn, Landung und Rückkehr zur Erde in m/s */
 export function needs(id) {
   const b = BODIES[id]; if (id === 'erde') return { orbit: TO_ORBIT, land: TO_ORBIT, back: TO_ORBIT + 80 };
@@ -20,7 +23,7 @@ export function needs(id) {
     else { const v = sqrt(v2 * v2 + 2 * p.mu / b.a), d = abs(v - sqrt(p.mu / b.a)); stop = kick(b, d); home = stop; }
   }
   if (b.gas || b.star) return { orbit: TO_ORBIT + go + stop, land: null, back: null };
-  const vc = circ(b), thick = b.atmo && b.atmo.rho0 > 0.8, land = thick ? 40 : b.atmo && b.atmo.rho0 > 0.004 ? 40 + vc * 0.3 : vc * 1.2 + 30, up = vc * 1.12 + 40 + (b.atmo ? 90 * sqrt(b.atmo.rho0) * 3 : 0);
+  const vc = circ(b), thick = b.atmo && b.atmo.rho0 > 0.8, land = thick ? 40 : b.atmo && b.atmo.rho0 > 0.004 ? 40 + vc * 0.3 : vc * 1.2 + 30, up = climb(b);
   return { orbit: TO_ORBIT + go + stop, land: TO_ORBIT + go + stop + land, back: TO_ORBIT + go + stop + land + up + home };
 }
 /** Ziele für die Auswahl, nach Aufwand geordnet */

@@ -42,7 +42,7 @@ export class Hangar {
     else if (this.S.tech.includes('stufen')) k.say('Trennringe teilen die Rakete in Stufen. Was unter dem Ring sitzt, wird abgeworfen, sobald es leer ist. Unter „Entwürfe“ steht der „Kiebitz“ mit zwei Stufen bereit.', { key: 'stufen', actions: [{ t: 'Kiebitz laden', ic: 'laden', fn: () => this.load(PRESETS[1]) }] });
   }
   destroy() { this.store(); }
-  resize() { if (!this.c) return; const d = Math.min(devicePixelRatio || 1, 2); this.w = this.cv.clientWidth || 1; this.h = this.cv.clientHeight || 1; this.d = d; this.cv.width = this.w * d; this.cv.height = this.h * d; this.dirty = true; }
+  resize() { if (!this.c) return; this.phone = matchMedia('(max-width: 900px) and (orientation: portrait)').matches; const d = Math.min(devicePixelRatio || 1, 2); this.w = this.cv.clientWidth || 1; this.h = this.cv.clientHeight || 1; this.d = d; this.cv.width = this.w * d; this.cv.height = this.h * d; this.dirty = true; }
 
   // ---------- Entwurf ----------
   store() { this.S.draft = { name: this.name, rows: this.rows.map((r) => [...r]) }; }
@@ -106,7 +106,7 @@ export class Hangar {
     t.addEventListener('pointerup', () => { p0 = null; }); t.addEventListener('pointercancel', () => { p0 = null; }); t.addEventListener('click', () => { if (this.justDragged) { this.justDragged = false; return; } this.autoPlace(d); }); t.dataset.tip = d.desc; return t;
   }
   /** Auf dem Telefon scrollt die Liste waagrecht: Nur Ziehen nach oben nimmt das Teil heraus. */
-  escapes(dx, dy) { return this.w < 640 ? dy < -10 && Math.abs(dy) > Math.abs(dx) : Math.abs(dx) > Math.abs(dy); }
+  escapes(dx, dy) { return this.phone ? dy < -10 && Math.abs(dy) > Math.abs(dx) : Math.abs(dx) > Math.abs(dy); }
 
   // ---------- Anbauen ----------
   /** Alle Stellen, an denen das Teil an ein vorhandenes andocken könnte. */

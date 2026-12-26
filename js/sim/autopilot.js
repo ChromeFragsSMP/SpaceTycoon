@@ -483,6 +483,19 @@ function* touchdown(f, thGoal) {
   if (abs(c.tilt) > 0.9) return 'Umgekippt. Technisch gesehen sind wir gelandet.';
 }
 
+/** Senkrecht hinauf, kurz staunen, am Schirm wieder herunter. Für kleine Raketen ohne Umlaufbahn-Ehrgeiz. */
+export function* hop(f) {
+  const c = f.craft, b = c.body, ctl = f.ctl, want = b.atmo ? b.atmo.h * 1.55 : 6e3;
+  if (!(yield* ready(f))) return 'Kein Triebwerk mit Treibstoff';
+  ctl.sas = 'oben'; ctl.throttle = 1; say(f, 'Senkrecht nach oben');
+  while (c.orbit(f.ut).ra - b.R < want) { shed(f); if (!thrustNow(c).F && !(yield* ready(f))) break; f.warp = c.alt > 2500 ? 2 : 1; yield; }
+  ctl.throttle = 0; say(f, 'Brennschluss, wir steigen weiter');
+  while (c.vv > 0 && !c.landed) { ctl.sas = 'oben'; if (f.phys) f.warp = 4; else { const t = c.orbit(f.ut).nextAp(f.ut); if (t > f.ut + 1) f.warpTo(t + 1); } yield; }
+  f.stopWarp(); say(f, 'Scheitelpunkt. Ab jetzt geht es abwärts');
+  if (b.atmo?.rho0 > 0.6) return yield* landChute(f);
+  return yield* land(f);
+}
+
 /** Landung in dichter Luft: Bremsschub, Ballast abwerfen, Hitzeschild voran, Schirm. */
 export function* landChute(f) {
   const c = f.craft, b = c.body, ctl = f.ctl;

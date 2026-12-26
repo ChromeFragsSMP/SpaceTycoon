@@ -7,6 +7,7 @@ import { Vessel, analyze } from '../js/sim/vessel.js';
 import { BODIES } from '../js/data/bodies.js';
 import { ascend, transfer, land, goHome } from '../js/sim/autopilot.js';
 import { onPad, fly, preset } from './hilfe.js';
+import { packCraft, unpackCraft } from '../js/game/state.js';
 
 test('Fertigraketen sind vollständig verbunden und haben Schub', () => {
   for (const p of PRESETS) {
@@ -67,4 +68,13 @@ test('Marsvogel: Marslandung und zurück', () => {
   const f = onPad(preset('marsvogel').rows);
   for (const [n, g] of [['Start', () => ascend(f)], ['Transfer', () => transfer(f, BODIES.mars)], ['Landung', () => land(f)], ['Heim', () => goHome(f)]]) assert.equal(fly(f, n, g()), null, n);
   assert.ok(f.craft.landed && f.craft.body.id === 'erde');
+});
+
+test('Abgeworfene Stufen sind wirklich weg, auch nach dem Speichern', () => {
+  const f = onPad(preset('mondfalke').rows), c = f.craft, trennungen = []; f.on('trennung', ({ out }) => trennungen.push(out.map((d) => d.live.map((p) => p.d.id).join())));
+  f.ctl.throttle = 1; f.stage(); for (let i = 0; i < 90; i++) f.update(1 / 30);
+  while (c.plan()?.type === 'trennen') { f.stage(); for (let i = 0; i < 30; i++) f.update(1 / 30); }
+  assert.ok(trennungen.length >= 2, 'mehrere Trennungen'); assert.equal(c.parts.length, c.live.length, 'keine Karteileichen');
+  const alle = trennungen.flat(); assert.equal(new Set(alle).size, alle.length, 'keine Stufe fällt zweimal ab: ' + alle.join(' | '));
+  const d = unpackCraft(packCraft(c, f.ut), f.ut); assert.deepEqual(d.live.map((p) => p.d.id), c.live.map((p) => p.d.id)); assert.ok(Math.abs(d.mass - c.mass) < 1);
 });

@@ -16,7 +16,7 @@ export function newState(seed = (Math.random() * 1e9) | 0) {
   return {
     v: VERSION, seed, seq: 10, ut: 0, tick: 0, money: 26, fp: 0,
     tech: [], designs: [], draft: null, crew,
-    ships: [], bases: [], stations: [], sats: [], flags: [], rovers: [],
+    flight: null, ships: [], bases: [], stations: [], sats: [], flags: [], rovers: [],
     coll: {}, finds: {}, sci: {}, scan: {}, visited: {},
     done: {}, awards: {}, contracts: [], offers: [], offerUt: 0,
     news: [], hints: {}, dead: [],
@@ -33,7 +33,7 @@ export function packCraft(c, ut, extra = {}) {
     ...extra, name: c.name, body: c.body.id, ut,
     s: [c.x, c.y, c.vx, c.vy, c.dir], landed: c.landed ? { th: c.landed.th, r: c.landed.r, tilt: c.landed.tilt } : null, legs: !!c.legsOut,
     crew: [...c.crew], samples: [...c.samples], data: [...c.data],
-    parts: c.parts.filter((p) => !p.dead).map((p) => [p.d.id, p.x, p.y, p.flip ? 1 : 0, r2(p.fuel), p.on ? 1 : 0, p.chute, p.load ? 1 : 0, r2(p.dep)]),
+    parts: c.live.map((p) => [p.d.id, p.x, p.y, p.flip ? 1 : 0, r2(p.fuel), p.on ? 1 : 0, p.chute, p.load ? 1 : 0, r2(p.dep)]),
   };
 }
 

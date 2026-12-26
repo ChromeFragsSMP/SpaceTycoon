@@ -145,7 +145,7 @@ export class MapView {
   }
   apsides(p, at, later, col) {
     const o = p.orb, b = p.body, t = p.t0, put = (nu, s, c) => { const when = timeAt(o, nu, t), q = o.point(nu); if (!(when >= t - 1 && when <= p.t1 + 1) || q.r < b.R * 0.98 || q.r > (b.soi ?? 1e15) || !Number.isFinite(q.r)) return; const x = this.sx(at.x + q.x), y = this.sy(at.y + q.y); if (this.z * q.r < 24) return; this.dot(x, y, 3.2, c); this.labels.push({ x, y: y - 9, s: `${s} ${fmtDist(q.r - b.R)}`, col: c, size: 11, w: later ? 3.5 : 4 }); };
-    if (o.e > 0.0015) { put(0, 'Pe', later ? col : COL.pe); if (o.a > 0) put(PI, 'Ap', later ? col : COL.ap); }
+    if (o.e > 0.0015) { put(0, 'Tiefpunkt', later ? col : COL.pe); if (o.a > 0) put(PI, 'Scheitel', later ? col : COL.ap); }
   }
   /** Zielkörper am künftigen Begegnungsort. */
   ghosts() { const list = [...(this.plan ?? this.path)]; list.forEach((p, i) => { if ((i || this.plan) && p.body !== this.craft.body && p.body.par && !this.anc(p.body)) this.bodyOf(p.body, p.t0, true); }); }
