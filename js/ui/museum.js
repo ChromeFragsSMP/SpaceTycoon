@@ -3,6 +3,7 @@ import { h, icon, fill, tabs, dialog } from './dom.js';
 import { SAMPLES_OF, SAMPLES, FINDS, RARITY } from '../data/samples.js';
 import { BODIES, BODY_LIST, biomeId, thOf } from '../data/bodies.js';
 import { AWARDS } from '../data/story.js';
+import { distOf } from '../game/contracts.js';
 import { itemCanvas } from '../render/itemart.js';
 import { vom, auf } from '../data/sprache.js';
 import { globe } from './endings.js';
@@ -14,11 +15,11 @@ export class Museum {
     this.app = app; const S = this.S = app.g.S, n = Object.keys(S.coll).filter((k) => SAMPLES[k]).length, f = Object.keys(S.finds).length, o = Object.keys(S.awards).length;
     this.body = h('div.rollraum'); this.el = h('main.raum.museum', app.bar('Museum', { ic: 'museum' }), tabs([['proben', 'Proben', 'stein', `${n}/${Object.keys(SAMPLES).length}`], ['funde', 'Fundstücke', 'lupe', `${f}/${Object.keys(FINDS).length}`], ['orden', 'Orden', 'orden', `${o}/${AWARDS.length}`], ['zahlen', 'Zahlen', 'tempo']], 'proben', (id) => this.show(id)), this.body); this.show('proben');
   }
-  shown() { const k = this.app.konrad; if (!Object.keys(this.S.coll).length) k.say('Noch sind die Vitrinen leer. Der Eintritt ist deshalb ermäßigt.', { key: 'museum-1' }); }
+  shown() { const k = this.app.konrad; if (!Object.keys(this.S.coll).length) k.say(Object.keys(this.S.finds).length ? 'Ein erstes Fundstück liegt bereits hinter Glas. Steine sind ebenfalls willkommen.' : 'Noch sind die Vitrinen leer. Der Eintritt ist deshalb ermäßigt.', { key: 'museum-1' }); }
   show(id) { this.body.scrollTop = 0; fill(this.body, this[id]()); }
   look(x, foot, kind, cls) { sfx('auf'); dialog({ title: x.name, ic: x.form && x.deg !== undefined ? 'lupe' : 'stein', body: h('div.betrachten', itemCanvas(x, 190, 2), h('div', h('small', { class: cls }, kind), h('p', x.text), h('p.matt', foot))) }); }
   proben() {
-    const S = this.S; return h('div.vitrinen', BODY_LIST.filter((b) => SAMPLES_OF[b.id]).map((b) => {
+    const S = this.S; return h('div.vitrinen', BODY_LIST.filter((b) => SAMPLES_OF[b.id]).sort((p, q) => distOf(p.id) - distOf(q.id)).map((b) => {
       const l = SAMPLES_OF[b.id], have = l.filter((s) => S.coll[s.id]).length;
       return h('section.vitrine', { class: have ? (have === l.length ? 'komplett' : '') : 'leer' }, h('header', globe(b.id, 34), h('h2', b.name), h('span.marke', have === l.length ? 'vollständig' : `${have} von ${l.length}`)), h('div.faecher', l.map((s) => { const c = S.coll[s.id]; return c ? h('button.fach', { type: 'button', onclick: () => this.look(s, `${c.n} ${c.n === 1 ? 'Stück' : 'Stücke'}, das erste kam an ${fmtDate(c.ut)}.`, RARITY[s.rar].name, 'r' + s.rar) }, itemCanvas(s, 62, 2), h('b', s.name), c.n > 1 ? h('i', '×' + c.n) : null) : h('div.fach.fehlt', { data: { tip: `Fehlt noch: eine ${['', 'gewöhnliche', 'seltene', 'einzigartige'][s.rar]} Probe ${vom(b.id)}` } }, itemCanvas(s, 62, 2), h('b', '?')); })));
     }));

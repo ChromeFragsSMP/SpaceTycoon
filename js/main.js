@@ -48,7 +48,7 @@ class App extends Emitter {
     g.on('fp', ({ fp }) => this.float('fp', fp, '+' + fmt0(fp)));
     g.on('etappe', (m) => this.banner({ title: 'Etappe geschafft: ' + m.name, text: m.done, eur: m.eur, fp: m.fp, ic: 'stern' }));
     g.on('auftrag', (c) => this.banner({ title: 'Auftrag erfüllt', text: `${c.client} bedankt sich: ${c.title}.`, eur: c.eur, fp: c.fp, ic: c.icon }));
-    g.on('orden', (a) => { sfx('orden'); toast(`Orden „${a.name}“: ${a.text}`, 'orden', null, 6000); });
+    g.on('orden', (a) => this.calm(() => { sfx('orden'); toast(`Orden „${a.name}“: ${a.text}`, 'orden', null, 6000); }));
     g.on('news', ({ text, kind }) => { if (['etappe', 'auftrag', 'orden', 'forschung'].includes(kind) && !text.includes('kartiert')) return; if (kind === 'warn') { sfx('alarm'); this.setClock(0); } if (this.name !== 'flug' || kind === 'warn') toast(text, kind, null, 6500); });
   }
 
@@ -78,10 +78,12 @@ class App extends Emitter {
   setClock(i) { this.clock = i; this.clockBtns?.forEach((b, k) => b.classList.toggle('an', k === i)); }
 
   banner({ title, text, eur, fp, ic = 'stern', ms = 7500 }) {
-    this.pending.push({ title, text, eur, fp, ic, ms }); if (!this.bannerEl) this.nextBanner();
+    this.pending.push({ title, text, eur, fp, ic, ms }); this.calm(() => { if (!this.bannerEl) this.nextBanner(); });
   }
+  /** Fenster gehen vor: Glückwünsche warten, bis keines mehr offen ist. */
+  calm(fn) { setTimeout(() => (dialogOpen() ? this.calm(fn) : fn()), dialogOpen() ? 400 : 60); }
   nextBanner() {
-    if (!this.pending.length) return; if (dialogOpen()) { clearTimeout(this.waitBanner); this.waitBanner = setTimeout(() => { if (!this.bannerEl) this.nextBanner(); }, 500); return; } // Fenster gehen vor
+    if (!this.pending.length) return; if (dialogOpen()) { this.calm(() => { if (!this.bannerEl) this.nextBanner(); }); return; }
     const b = this.pending.shift(); sfx('erfolg');
     const el = this.bannerEl = document.body.appendChild(h('div.banner', { role: 'status', onclick: () => bye() }, h('div.siegel', icon(b.ic, 30)), h('div', h('h2', b.title), h('p', b.text), h('div.lohn', b.eur ? h('span.marke', '+' + fmtMoney(b.eur)) : null, b.fp ? h('span.marke', `+${fmt0(b.fp)} FP`) : null))));
     const room = (n) => document.body.style.setProperty('--banner', n + 'px'); room(el.offsetHeight + 16);

@@ -512,7 +512,7 @@ export function* landChute(f) {
   while (!f.phys) { say(f, 'Falle Richtung Atmosphäre'); if (!c.rail) { yield; continue; } const t = c.ev?.t; if (!Number.isFinite(t)) return 'Die Bahn verfehlt die Atmosphäre'; f.warpTo(t - 6); while (f.warpEnd) yield; break; }
   // Alles abwerfen, was nicht zur Kapsel gehört, sofern die Kapsel allein zurechtkommt
   if (b.id === 'erde' && c.chutes.some((h) => h.seg === 0)) while (c.segs.length > 1) { say(f, 'Werfe das Servicemodul ab'); const pl = c.plan(); if (pl?.type !== 'trennen') { if (pl?.type === 'zuenden') { const lv = c.segs.filter((s) => s.leaf && s.depth > 0); if (!lv.length) break; const deep = max(...lv.map((s) => s.depth)); f.dropSegs(lv.filter((s) => s.depth === deep)); } else break; } else f.stage(); yield* idle(f, 0.5); }
-  ctl.sas = 'retro'; say(f, c.chutes.some((q) => q.chute === 1) ? 'Fallschirm ist scharf' : 'Wiedereintritt');
+  ctl.sas = 'retro'; ctl.throttle = 0; say(f, c.chutes.some((q) => q.chute === 1) ? 'Fallschirm ist scharf' : 'Wiedereintritt');
   while (!c.landed) {
     const h = c.alt - surface(b, c.th);
     if (h < 11e3 && c.vv < 0) for (const q of c.chutes) if (q.chute === 0) { q.chute = 1; say(f, 'Fallschirm ist scharf'); }

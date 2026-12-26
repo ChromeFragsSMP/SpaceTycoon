@@ -155,7 +155,7 @@ export class FlightRoom {
     const done = c.landed ? 0 : c.speed * 0.95 + sqrt(2 * b.g * max(0, c.alt)) * 0.35, orbitable = dv + done > climb(b) * 0.95, homeSub = c.chutes.length ? 'Kurs Erde und Landung' : 'Achtung, es ist kein Fallschirm an Bord';
     if (c.landed) {
       if (!eng) return out; if (b.id === 'erde') { if (orbitable) add('In die Umlaufbahn', 'Start, Kurve, Stufen, alles inklusive', 'umlauf', R('Umlaufbahn', ascend), { main: true }); add('Senkrecht hinauf', 'Bis in den Weltraum und am Schirm zurück', 'hoehe', R('Hüpfer', hop), { main: !orbitable }); }
-      else { add('Nach Hause', scarce(n.back - n.land, '') || (c.chutes.length ? 'Abheben, Kurs Erde, Landung' : homeSub), 'haus', R('Nach Hause', goHome), { main: true }); add('In die Umlaufbahn', scarce(climb(b), `Abheben und ${um(b.id)} kreisen`), 'umlauf', R('Umlaufbahn', ascend)); } return out;
+      else { add('Nach Hause', scarce(n.back - n.land, '') || (c.chutes.length ? 'Abheben, Kurs Erde, Landung' : homeSub), 'haus', R('Nach Hause', goHome), { main: c.crew.length > 0 || c.chutes.length > 0 }); add('In die Umlaufbahn', scarce(climb(b), `Abheben und ${um(b.id)} kreisen`), 'umlauf', R('Umlaufbahn', ascend)); } return out;
     }
     if (f.node && f.node.t > f.ut && hypot(f.node.pro, f.node.rad) > 0.05 && eng && !f.phys) add('Manöver ausführen', 'Wie auf der Karte geplant', 'knoten', R('Manöver', burnNode), { main: true });
     const o = c.orbit(f.ut), stable = m.stable();
@@ -167,11 +167,13 @@ export class FlightRoom {
     const far = eng && dv > needs('mond').orbit - climb(BODIES.erde); // reicht es wenigstens bis zum Mond?
     const carrier = m.spentCarrier(); if (carrier) add('Flug abschließen', b.id === 'erde' ? 'Der leere Träger verglüht planmäßig' : 'Der leere Träger bleibt zurück', 'haken', () => m.retire(), { main: true });
     if (b.id === 'erde' && !carrier) add(...(o.a > 0 && o.rp < b.R + b.atmo.h * 0.75 ? ['Am Schirm landen', 'Wiedereintritt, Hitzeschild voran, Schirm'] : ['Zur Erde zurück', c.chutes.length ? 'Bremsschub, Wiedereintritt, Schirm' : 'Achtung, es ist kein Fallschirm an Bord']), 'landen', R('Landung', landChute), { main: stable ? !far && c.ev?.type !== 'ein' : c.vv <= 0 || !orbitable });
+    // Empfehlung am Ziel: hinunter, solange der Rückweg danach noch im Tank steckt, sonst heim
+    const calm = !out.some((x) => x.main), down = calm && stable && n && !m.meta.landed.includes(b.id) && (c.legs.length || thick) && dv > (c.crew.length ? n.back : n.land) - n.orbit;
     if (b.landable && b.id !== 'erde' && (eng || thick)) {
-      const base = S.bases.filter((x) => x.body === b.id); for (const x of base.slice(0, 2)) add(`Bei „${x.name}“ landen`, 'Punktlandung neben der Basis', 'basis', () => { const k = S.ships.filter((s) => s.landed && s.body === b.id && abs(wrapPi(s.landed.th - x.th)) * b.R < 420).length; this.run('Landung', thick ? landChute : land, ...(thick ? [] : [wrapPi(x.th + (100 + 34 * k) / b.R)])); });
-      add(`Landen ${auf(b.id)}`, thick ? 'Dichte Luft, der Schirm genügt' : scarce(n.land - n.orbit, 'Sucht eine ebene Stelle'), 'landen', R('Landung', thick ? landChute : land)); const fd = FINDS[b.id]; if (!thick && (S.scan[b.id] ?? 0) >= 1 && !S.finds[b.id]) add('Bei der Auffälligkeit landen', 'Der Satellit hat dort etwas gesehen', 'lupe', () => this.run('Landung', land, wrapPi(thOf(fd.deg) - 60 / b.R)));
+      const base = S.bases.filter((x) => x.body === b.id); for (const [i, x] of base.slice(0, 2).entries()) add(`Bei „${x.name}“ landen`, 'Punktlandung neben der Basis', 'basis', () => { const k = S.ships.filter((s) => s.landed && s.body === b.id && abs(wrapPi(s.landed.th - x.th)) * b.R < 420).length; this.run('Landung', thick ? landChute : land, ...(thick ? [] : [wrapPi(x.th + (100 + 34 * k) / b.R)])); }, { main: down && !i });
+      add(`Landen ${auf(b.id)}`, thick ? 'Dichte Luft, der Schirm genügt' : scarce(n.land - n.orbit, 'Sucht eine ebene Stelle'), 'landen', R('Landung', thick ? landChute : land), { main: down && !base.length }); const fd = FINDS[b.id]; if (!thick && (S.scan[b.id] ?? 0) >= 1 && !S.finds[b.id]) add('Bei der Auffälligkeit landen', 'Der Satellit hat dort etwas gesehen', 'lupe', () => this.run('Landung', land, wrapPi(thOf(fd.deg) - 60 / b.R)));
     }
-    if (b.id !== 'erde' && eng) add('Nach Hause', n && scarce(n.back - n.land - climb(b), '') || homeSub, 'haus', R('Nach Hause', goHome));
+    if (b.id !== 'erde' && eng) add('Nach Hause', n && scarce(n.back - n.land - climb(b), '') || homeSub, 'haus', R('Nach Hause', goHome), { main: calm && stable && !down && c.crew.length > 0 });
     if (eng && stable) { add('Weiterreisen', 'Reiseziel wählen, KONRAD fliegt hin', 'karte', () => travelPick(this.app, this.m, (z) => { this.app.konrad.hide(); this.target = z.id; this.run(`Reise ${zum(z.id)}`, transfer, z); }), { main: b.id === 'erde' && c.ev?.type !== 'ein' && !out.some((x) => x.main) }); if (o.e > 0.03) add('Bahn runden', 'Scheitel und Tiefpunkt angleichen', 'rund', R('Kreisbahn', circularize)); }
     return out;
   }

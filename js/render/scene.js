@@ -182,7 +182,7 @@ export class FlightView {
   ground(b) {
     const c = this.c, V = this.view, want = 3.2 * this.dpr / V.z; let ds = 0.125; while (ds < want) ds *= 2;
     const key = b.id + ds + (SITES[b.id]?.length ?? 0); if (key !== this.tcKey || this.tc.size > 9000) { this.tc.clear(); this.tcKey = key; }
-    const xm = (V.w * 0.5 + 60) / V.z / b.R, dm = xm >= 0.98 ? PI : min(PI, Math.asin(xm) * 1.03 + 2 * ds / b.R), s0 = V.th * b.R, i0 = Math.floor((s0 - dm * b.R) / ds), i1 = Math.ceil((s0 + dm * b.R) / ds), pts = []; let lo = 1e9, hi = -1e9, water = false;
+    const xm = (max(V.ax, V.w - V.ax) + 60) / V.z / b.R, dm = xm >= 0.98 ? PI : min(PI, Math.asin(xm) * 1.03 + 2 * ds / b.R), s0 = V.th * b.R, i0 = Math.floor((s0 - dm * b.R) / ds), i1 = Math.ceil((s0 + dm * b.R) / ds), pts = []; let lo = 1e9, hi = -1e9, water = false;
     for (let i = i0; i <= i1; i++) { const h = this.height(i, ds), d = i * ds / b.R - V.th, r = b.R + h, x = V.ax + r * sin(d) * V.z, y = V.ay - (r * cos(d) - V.rc) * V.z; pts.push([x, y, d, h]); if (y < lo) lo = y; if (y > hi) hi = y; if (b.liquid && h < 0) water = true; }
     if (lo > V.h + 30 && !water) return; const full = dm >= PI, cyc = V.ay + V.rc * V.z, zm = zoneMix(b, V.th), col = [0, 1, 2].map((k) => mix(zm[1].col[k], zm[0].col[k], zm[2])); this.gcol = col;
     if (water) { // Meer: Fläche vom Wasserspiegel bis tief hinunter, der Meeresboden kommt davor
@@ -217,7 +217,7 @@ export class FlightView {
     const V = this.view, zz = V.z / this.dpr;
     if (b.id === 'erde') { const r = b.R + surface(b, LAUNCH_THETA); if (this.seen(LAUNCH_THETA, r, 60)) this.place(LAUNCH_THETA, r, (q) => P.pad(q, O)); }
     // Pflanzen und Brocken an festen, zufällig wirkenden Stellen
-    const cell = zz > 2.2 ? 7 : 28, half = V.w * 0.58 / V.z, s0 = V.th * b.R;
+    const cell = zz > 2.2 ? 7 : 28, half = (max(V.ax, V.w - V.ax) + V.w * 0.08) / V.z, s0 = V.th * b.R;
     if (zz > 0.8 && half / cell < 260) for (let k = Math.floor((s0 - half) / cell); k <= (s0 + half) / cell; k++) {
       const q = hash2(k, b.R | 0); if (q > 0.72) continue; const s = (k + hash2(k, 3)) * cell, th = wrapPi(s / b.R), bio = biomeAt(b, th); if (isWater(b, th)) continue; let site = false; for (const w of SITES[b.id] ?? []) if (abs(wrapPi(w.th - th)) * b.R < (b.id === 'erde' ? 290 : 75)) site = true;
       const r = b.R + surface(b, th), pl = bio.plants, big = hash2(k, 5);

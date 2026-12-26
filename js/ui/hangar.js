@@ -19,12 +19,14 @@ const kmap = (id) => PARTS[id];
 const same = (a, b) => { const k = (l) => l.map((r) => r.join()).sort().join('|'); return k(a) === k(b); };
 
 export class Hangar {
+  /** Wer auf der Erde am besten fliegt, sitzt zunächst am Steuer. */
+  pilot() { return this.app.g.S.crew.filter((p) => p.at === 'erde').sort((a, b) => b.skill.flug - a.skill.flug).slice(0, 1).map((p) => p.id); }
   constructor(app, arg = {}) {
     this.app = app; const S = app.g.S; this.S = S; this.cat = 'kapsel'; this.mirror = true; this.sel = -1; this.past = []; this.future = []; this.goal = 'erde'; this.page = 'teile';
     const pre = arg.preset && PRESETS.find((p) => p.id === arg.preset); this.name = 'Hüpfer'; this.rows = PRESETS[0].rows;
     if (pre) { this.name = pre.name; this.rows = pre.rows; } else if (S.draft?.rows?.length) { this.name = S.draft.name; this.rows = S.draft.rows; }
     this.rows = this.rows.filter((r) => PARTS[r[0]]).map((r) => [...r]); if (pre && ['mondfalke', 'packesel'].includes(pre.id)) this.goal = 'mond'; if (pre?.id === 'marsvogel') this.goal = 'mars'; if (pre?.id === 'albatros') this.goal = 'ganymed';
-    this.crew = S.crew.filter((p) => p.at === 'erde').sort((a, b) => b.skill.flug - a.skill.flug).slice(0, 1).map((p) => p.id); this.guests = [];
+    this.crew = this.pilot(); this.guests = []; this.seats = 0;
     this.bUndo = btn('', () => this.undo(), { ic: 'undo', cls: 'leise', tip: 'Rückgängig (Strg+Z)', label: 'Rückgängig' }); this.bRedo = btn('', () => this.redo(), { ic: 'redo', cls: 'leise', tip: 'Wiederholen (Strg+Y)', label: 'Wiederholen' });
     this.tiles = h('div.teile.rollt'); this.catBar = h('div.gruppen', { role: 'tablist' }); this.palette = h('aside.palette', this.catBar, this.tiles);
     this.cv = h('canvas.vollbild'); this.info = h('div.steckbrief', { hidden: true });
@@ -57,7 +59,7 @@ export class Hangar {
   changed(first) {
     if (this.rows.length) { this.v = new Vessel(this.rows, this.name); this.settle(); this.v = new Vessel(this.rows, this.name); } else this.v = null;
     this.loose = new Set(); if (this.v) this.v.parts.forEach((p, i) => { if (p.seg < 0) this.loose.add(i); }); this.an = this.v ? analyze(this.v) : { stages: [], dv: 0 };
-    const seats = this.v?.crewMax ?? 0; while (this.crew.length + this.guestSeats() > seats && this.guests.length) this.guests.pop(); this.crew = this.crew.slice(0, Math.max(0, seats - this.guestSeats()));
+    const seats = this.v?.crewMax ?? 0; while (this.crew.length + this.guestSeats() > seats && this.guests.length) this.guests.pop(); this.crew = this.crew.slice(0, Math.max(0, seats - this.guestSeats())); if (seats && !this.seats && !this.crew.length) this.crew = this.pilot(); this.seats = seats;
     if (!first) this.store(); this.dirty = true; setOff(this.bUndo, !this.past.length); setOff(this.bRedo, !this.future.length); this.drawData(); this.drawCrew(); this.showInfo();
   }
   guestSeats() { return this.guests.reduce((s, id) => s + (this.S.contracts.find((c) => c.id === id)?.goal.n ?? 0), 0); }
