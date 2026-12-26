@@ -37,8 +37,6 @@ export class Mission extends Emitter {
     c.crew = [...guests.map((g) => 'gast:' + g), ...crew];
     for (const id of crew) game.person(id).at = 'flug';
     c.placeOn(BODIES.erde, LAUNCH_THETA);
-    S.stats.starts++; game.award('erstflug'); if (S.stats.starts >= 10) game.award('zehn'); if (S.stats.starts >= 50) game.award('fuenfzig');
-    if (c.mass > 200e3) game.award('schwer');
     const m = new Mission(game, c, { cost, guests }); m.startMass = c.mass; m.pad = pad;
     return m;
   }
@@ -53,7 +51,7 @@ export class Mission extends Emitter {
     f.on('zeit', () => { if (f.ut > S.ut) g.advance(f.ut - S.ut); this.watch(); });
     f.on('auto-start', () => { this.meta.hand = false; });
     f.on('auto-ende', () => this.checkOrbit());
-    f.on('abheben', ({ body }) => { this.left = body.id; this.drills = 0; this.meta.hand = !f.auto; this.docked = null; });
+    f.on('abheben', ({ body }) => { if (this.onPad || !this.left && body.id === 'erde') this.started(); this.left = body.id; this.drills = 0; this.meta.hand = !f.auto; this.docked = null; });
     f.on('weltraum', ({ body }) => { if (body.id === 'erde') this.meta.space = true; });
     f.on('soi', ({ body }) => { if (!this.meta.bodies.includes(body.id)) this.meta.bodies.push(body.id); if (body.id === 'mond') g.milestone('mondnah'); });
     f.on('gelandet', (d) => this.touchdown(d));
@@ -61,6 +59,9 @@ export class Mission extends Emitter {
     f.on('zerstoert', (d) => this.lost(d));
     f.on('schaden', () => { if (S.stats.starts) this.damaged = true; });
   }
+
+  /** Erst das Abheben zählt als Start, nicht das Rollen zur Rampe. */
+  started() { const g = this.g, n = ++g.S.stats.starts; g.award('erstflug'); if (n >= 10) g.award('zehn'); if (n >= 50) g.award('fuenfzig'); if (this.startMass > 200e3) g.award('schwer'); }
 
   /** Laufende Prüfung von Höhen, Geschwindigkeiten und Bahnen. */
   watch() {
@@ -268,7 +269,7 @@ export class Mission extends Emitter {
   }
   get onPad() { const c = this.f.craft; return !!c?.landed && !this.left && c.body.id === 'erde'; }
   /** Start abbrechen, solange die Rakete unberührt auf der Rampe steht. */
-  scrub() { const c = this.f.craft; if (!this.onPad) return false; for (const id of c.crew) { const p = this.g.person(id); if (p) p.at = 'erde'; } this.g.earn(this.meta.cost, 'Start abgesagt'); this.g.S.stats.starts--; this.ended = 'abgesagt'; this.emit('ende', null); return true; }
+  scrub() { const c = this.f.craft; if (!this.onPad) return false; for (const id of c.crew) { const p = this.g.person(id); if (p) p.at = 'erde'; } this.g.earn(this.meta.cost, 'Start abgesagt'); this.ended = 'abgesagt'; this.emit('ende', null); return true; }
 
   lost({ why, c }) {
     const g = this.g, S = g.S; if (this.ended) return; this.ended = 'verloren'; S.stats.verloren++; g.award('feuerwerk'); if (c.body.star) g.award('sonne');

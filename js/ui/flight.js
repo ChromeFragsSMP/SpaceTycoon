@@ -57,6 +57,7 @@ export class FlightRoom {
     this.comp = h('aside.bordrechner', { 'aria-label': 'Bordrechner KONRAD' }, this.kHead, this.kBody); this.card = h('div.probenkarte', { hidden: true }); this.big = h('div.zaehler', { hidden: true, 'aria-live': 'assertive' }); this.lamps = h('div.lampen'); this.chartCard = h('div.kartenblatt', { hidden: true });
     this.chartNav = h('div.kartennavi', { hidden: true }, [['schiff', 'Schiff', 'rakete'], ['hier', 'Bahn', 'umlauf'], ['sonne', 'Sonnensystem', 'karte']].map(([id, t, ic]) => btn(t, () => { if (!this.map) return; if (id === 'hier') this.map.frameAll(); else if (id === 'schiff') { this.map.setFocus('schiff'); this.map.zt = 0.004; } else this.map.setFocus('sonne'); }, { ic, cls: 'glas klein' })));
     this.el = h('main.raum.flug', this.scene, this.chart, this.top, this.lamps, this.chartNav, this.chartCard, this.card, this.big, h('div.funten', h('div.links', this.acts, this.desk, this.feet), this.comp));
+    this.el.addEventListener('click', (e) => { if (e.detail) document.activeElement?.blur?.(); }); // sonst drückt die Leertaste den zuletzt geklickten Knopf noch einmal
     if (matchMedia('(max-width: 900px) and (orientation: portrait)').matches) this.fold(true);
   }
   fold(on) { const v = this.comp.classList.toggle('zu', on); this.kHead.setAttribute('aria-expanded', String(!v)); if (on === undefined) sfx('klick'); }
@@ -105,7 +106,7 @@ export class FlightRoom {
   guide(step) {
     const k = this.app.konrad, S = this.g.S, f = this.f, small = this.phone; if (!S.set.hilfe) return;
     if (step === 'rampe' && this.m.onPad) {
-      if (S.stats.starts <= 1) k.say([`Wir stehen auf der Rampe, der Schub steht auf 100 Prozent. ${small ? 'Der rote Knopf unten rechts' : 'Der rote Knopf oder die Leertaste'} zündet.`, 'Die Nase halte ich gerade. Wer lieber zusieht, überlässt mir den ganzen Flug.'], { key: 'g-rampe', actions: [{ t: 'Zünden', ic: 'flamme', fn: () => this.stage() }, { t: 'KONRAD fliegt', ic: 'karte', cls: '', fn: () => this.run('Hüpfer', hop) }] });
+      if (!S.stats.starts) k.say([`Wir stehen auf der Rampe, der Schub steht auf 100 Prozent. ${small ? 'Der rote Knopf unten rechts' : 'Der rote Knopf oder die Leertaste'} zündet.`, 'Die Nase halte ich gerade. Wer lieber zusieht, überlässt mir den ganzen Flug.'], { key: 'g-rampe', actions: [{ t: 'Zünden', ic: 'flamme', fn: () => this.stage() }, { t: 'KONRAD fliegt', ic: 'karte', cls: '', fn: () => this.run('Hüpfer', hop) }] });
       else if (S.done.space && !S.done.orbit && f.craft.segs.length > 1) k.say(['Für eine Umlaufbahn muss man vor allem seitwärts schnell werden. In rund 40 km Höhe sind 1.700 m/s gefragt.', 'Das Programm „In die Umlaufbahn“ kippt die Rakete im richtigen Moment und trennt leere Stufen ab.'], { key: 'g-orbit', actions: [{ t: 'Umlaufbahn, bitte', ic: 'umlauf', fn: () => this.run('Umlaufbahn', ascend) }] });
     }
     if (step === 'flug') { S.hints.schub = 1; k.say('Sobald der Tank leer ist, steigen wir noch eine Weile weiter. Danach macht die Leertaste den Fallschirm scharf. Er öffnet sich von selbst, wenn es Zeit ist.', { key: 'g-flug', ms: 11000 }); }
@@ -151,7 +152,8 @@ export class FlightRoom {
       if (thick) add('Am Schirm landen', 'Bremsen, Hitzeschild voran, Schirm', 'schirm', R('Landung', landChute), { main: !up || c.vv <= 0 }); else if (b.landable) add('Landen', 'Sucht eine ebene Stelle', 'landen', R('Landung', land), { main: !up || c.vv <= 0 }); return out;
     }
     if (!stable && eng) { if (o.a < 0 || o.ra > (b.soi || 1e18)) { if (!b.star) add('Hier einbremsen', `In eine Umlaufbahn ${um(b.id)}`, 'umlauf', R('Einbremsen', capture), { main: true }); } else if (orbitable) add('In die Umlaufbahn', 'Bahn anheben und runden', 'umlauf', R('Umlaufbahn', ascend), { main: c.vv > 0 }); }
-    if (b.id === 'erde') add('Zur Erde zurück', 'Bremsschub, Wiedereintritt, Schirm', 'landen', R('Landung', landChute), { main: !stable && (c.vv <= 0 || !orbitable) });
+    const far = eng && dv > needs('mond').orbit - climb(BODIES.erde); // reicht es wenigstens bis zum Mond?
+    if (b.id === 'erde') add(...(o.a > 0 && o.rp < b.R + b.atmo.h * 0.75 ? ['Am Schirm landen', 'Wiedereintritt, Hitzeschild voran, Schirm'] : ['Zur Erde zurück', 'Bremsschub, Wiedereintritt, Schirm']), 'landen', R('Landung', landChute), { main: stable ? !far : c.vv <= 0 || !orbitable });
     if (b.landable && b.id !== 'erde' && (eng || thick)) {
       const base = S.bases.filter((x) => x.body === b.id); for (const x of base.slice(0, 2)) add(`Bei „${x.name}“ landen`, 'Punktlandung neben der Basis', 'basis', () => { const k = S.ships.filter((s) => s.landed && s.body === b.id && abs(wrapPi(s.landed.th - x.th)) * b.R < 420).length; this.run('Landung', thick ? landChute : land, ...(thick ? [] : [wrapPi(x.th + (100 + 34 * k) / b.R)])); });
       add(`Landen ${auf(b.id)}`, thick ? 'Dichte Luft, der Schirm genügt' : scarce(n.land - n.orbit, 'Sucht eine ebene Stelle'), 'landen', R('Landung', thick ? landChute : land)); const fd = FINDS[b.id]; if (!thick && (S.scan[b.id] ?? 0) >= 1 && !S.finds[b.id]) add('Bei der Auffälligkeit landen', 'Der Satellit hat dort etwas gesehen', 'lupe', () => this.run('Landung', land, wrapPi(thOf(fd.deg) - 60 / b.R)));
@@ -222,9 +224,10 @@ export class FlightRoom {
 
   // ---------- Tasten ----------
   key(e, down) {
-    const k = e.key.toLowerCase(), code = e.code; if (['arrowleft', 'arrowright', 'arrowup', 'arrowdown', ' '].includes(k)) e.preventDefault(); if (down) this.held.add(code); else this.held.delete(code); if (!down || e.repeat) return; const f = this.f;
+    const k = e.key.toLowerCase(), code = e.code; if ((k === ' ' || k === 'enter') && e.target.closest?.('button')) return; // per Tabulator angewählter Knopf
+    if (['arrowleft', 'arrowright', 'arrowup', 'arrowdown', ' '].includes(k)) e.preventDefault(); if (down) this.held.add(code); else this.held.delete(code); if (!down || e.repeat) return; const f = this.f;
     if (k === 'escape') { this.menu(); return; } if (k === 'm') { this.toggleMap(); return; } if (k === 'k') { this.fold(); return; } if (this.done) return; if (k === ',' || k === '-') { this.warpStep(-1); return; } if (k === '.' || k === '+') { this.warpStep(1); return; }
-    if (this.keys?.[k]) { this.keys[k](); this.sig.a = null; return; } if (this.m.walk) { if (code === 'Space' || k === 'w' || k === 'arrowup') this.jump = true; return; }
+    if (this.keys?.[k]) { e.preventDefault(); this.keys[k](); this.sig.a = null; return; } if (this.m.walk) { if (code === 'Space' || k === 'w' || k === 'arrowup') this.jump = true; return; }
     if (code === 'Space') { this.stage(); return; } if (k === 'e') this.throttle(1); if (k === 'q') this.throttle(0); if ('1234'.includes(k)) this.sas(['pro', 'retro', 'halten', 'oben'][+k - 1]); if (k === '0') f.stopWarp();
   }
   blur() { this.held.clear(); this.touch.turn = 0; this.touch.x = 0; this.touch.jet = false; }

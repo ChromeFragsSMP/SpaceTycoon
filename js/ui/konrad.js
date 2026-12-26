@@ -21,8 +21,9 @@ export class Konrad {
     if (this.el || !this.queue.length) return; const q = this.queue.shift(), f = face(74, q.mood, true); sfx('konrad'); setTimeout(() => f.classList.remove('redet'), 1500);
     const go = (fn) => () => { this.hide(); fn?.(); }, more = this.queue.length > 0;
     this.el = document.body.appendChild(h('div.konrad', { class: this.place, role: 'status' }, f, h('div.blase', [].concat(q.text).map((t) => h('p', t)), h('div.zeile', q.actions.map((a) => btn(a.t, go(a.fn), { cls: 'klein ' + (a.cls ?? 'haupt'), ic: a.ic })), btn(more ? 'Weiter' : q.actions.length ? 'Später' : 'Verstanden', go(), { cls: 'klein ' + (q.actions.length ? 'leise dunkel' : '') })))));
+    if (this.place === 'imflug') document.body.style.setProperty('--blase', this.el.offsetHeight + 8 + 'px'); // Meldungen rücken darunter
     if (q.ms) { const el = this.el; setTimeout(() => { if (this.el === el) this.hide(); }, q.ms); }
   }
-  hide() { const e = this.el; if (!e) return; this.el = null; e.classList.add('weg'); setTimeout(() => e.remove(), 200); setTimeout(() => this.next(), 260); }
-  clear() { this.queue = []; if (this.el) { this.el.remove(); this.el = null; } }
+  hide() { const e = this.el; if (!e) return; this.el = null; document.body.style.setProperty('--blase', '0px'); e.classList.add('weg'); setTimeout(() => e.remove(), 200); setTimeout(() => this.next(), 260); }
+  clear() { this.queue = []; document.body.style.setProperty('--blase', '0px'); if (this.el) { this.el.remove(); this.el = null; } }
 }

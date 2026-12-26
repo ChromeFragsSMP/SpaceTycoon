@@ -16,6 +16,7 @@ const box = (r) => { const d = PARTS[r[0]]; return [r[1], r[2], r[1] + d.w, r[2]
 const hits = (a, b) => { const p = box(a), q = box(b); return over(p[0], p[2], q[0], q[2]) > 0 && over(p[1], p[3], q[1], q[3]) > 0; };
 const linked = (a, b) => findLinks([makePart(a), makePart(b)]).length > 0;
 const kmap = (id) => PARTS[id];
+const same = (a, b) => { const k = (l) => l.map((r) => r.join()).sort().join('|'); return k(a) === k(b); };
 
 export class Hangar {
   constructor(app, arg = {}) {
@@ -28,17 +29,17 @@ export class Hangar {
     this.tiles = h('div.teile.rollt'); this.catBar = h('div.gruppen', { role: 'tablist' }); this.palette = h('aside.palette', this.catBar, this.tiles);
     this.cv = h('canvas.vollbild'); this.info = h('div.steckbrief', { hidden: true });
     this.bMirror = btn('Spiegeln', () => { this.mirror = !this.mirror; this.bMirror.classList.toggle('an', this.mirror); }, { ic: 'spiegel', cls: 'glas klein an', tip: 'Seitenteile auf beiden Seiten zugleich anbauen (X)' });
-    this.table = h('div.tisch', this.cv, h('div.werkzeug', this.bMirror, btn('', () => { this.zoom = 1; this.panY = 0; this.dirty = true; }, { ic: 'vollbild', cls: 'glas klein', tip: 'Ganze Rakete zeigen', label: 'Ganze Rakete zeigen' }), btn('', () => this.clear(), { ic: 'muell', cls: 'glas klein', tip: 'Tisch leer räumen', label: 'Tisch leer räumen' })), this.info, h('div.papierkorb', icon('muell', 26), h('span', 'Hier ablegen zum Entfernen')));
+    this.table = h('div.tisch', this.cv, h('div.werkzeug', this.bMirror, btn('', () => { this.zoom = 1; this.panY = 0; this.dirty = true; }, { ic: 'vollbild', cls: 'glas klein', tip: 'Ganze Rakete zeigen', label: 'Ganze Rakete zeigen' }), btn('', () => this.clear(), { ic: 'muell', cls: 'glas klein', tip: 'Tisch leer räumen', label: 'Tisch leer räumen' })), this.quick = btn('Start', () => this.launch(), { ic: 'rakete', cls: 'haupt klein schnellstart', label: 'Zur Startrampe' }), this.info, h('div.papierkorb', icon('muell', 26), h('span', 'Hier ablegen zum Entfernen')));
     this.data = h('div.daten.rollt'); this.crewBox = h('div.sitze.rollt'); this.launchBtn = btn('Zur Startrampe', () => this.launch(), { ic: 'rakete', cls: 'haupt gross start' }); this.why = h('p.grund');
     this.side = h('aside.pult', h('div.namen', this.nameEl = h('input.feld', { value: this.name, maxLength: 24, 'aria-label': 'Name der Rakete', oninput: (e) => { this.name = e.target.value || 'Rakete'; this.store(); } })), this.data, this.crewBox, h('div.startfeld', this.why, this.launchBtn));
     this.nav = tabs([['teile', 'Teile', 'triebwerk'], ['daten', 'Daten', 'tempo'], ['crew', 'Besatzung', 'crew']], 'teile', (id) => this.setPage(id), 'nurklein');
     this.el = h('main.raum.halle', { data: { seite: 'teile' } }, app.bar('Montagehalle', { ic: 'rakete', extra: [this.bUndo, this.bRedo, btn('Entwürfe', () => this.library(), { ic: 'laden', cls: 'klein entw', tip: 'Fertige und eigene Raketen laden' }), btn('', () => this.saveDesign(), { ic: 'speichern', cls: 'klein', tip: 'Entwurf sichern', label: 'Entwurf sichern' })] }), h('div.werk', this.palette, this.table, this.nav, this.side));
-    this.zoom = 1; this.panY = 0; this.t = 0; this.drawPalette(); this.changed(true); if (arg.launch) this.page = 'daten';
+    this.zoom = 1; this.panY = 0; this.t = 0; this.drawPalette(); this.changed(true); if (arg.launch) { this.page = this.el.dataset.seite = 'daten'; this.nav.set('daten'); }
   }
   setPage(id) { this.page = id; this.el.dataset.seite = id; this.resize(); }
   shown() {
     this.c = this.cv.getContext('2d'); this.bind(); this.resize(); const k = this.app.konrad; k.place = 'halleneck';
-    if (!this.S.stats.starts) k.say(['Dies ist der „Hüpfer“: Triebwerk, Tank, Kapsel, Fallschirm. Von unten nach oben, in dieser Reihenfolge.', 'Teile lassen sich ziehen oder antippen. Rechts steht, was die Rakete kann und was ihr fehlt. Dieser hier fehlt nichts außer einem Start.'], { key: 'halle' });
+    if (!this.S.stats.starts) k.say(['Dies ist der „Hüpfer“: Triebwerk, Tank, Kapsel, Fallschirm. Von unten nach oben, in dieser Reihenfolge.', `Teile lassen sich ziehen oder antippen. ${this.phone ? 'Unter „Daten“' : 'Rechts'} steht, was die Rakete kann und was ihr fehlt. Dieser hier fehlt nichts außer einem Start.`], { key: 'halle' });
     else if (this.S.tech.includes('stufen')) k.say('Trennringe teilen die Rakete in Stufen. Was unter dem Ring sitzt, wird abgeworfen, sobald es leer ist. Unter „Entwürfe“ steht der „Kiebitz“ mit zwei Stufen bereit.', { key: 'stufen', actions: [{ t: 'Kiebitz laden', ic: 'laden', fn: () => this.load(PRESETS[1]) }] });
   }
   destroy() { this.store(); }
@@ -83,7 +84,7 @@ export class Hangar {
         h('div.messlatte', h('i', { style: { width: Math.min(100, dv / top * 100) + '%' } }), steps.map(([t, n], i) => h('span', { class: (dv >= n ? 'ja' : 'nein') + (i === steps.length - 1 ? ' ende' : ''), style: { left: n / top * 100 + '%' } }))), h('ul.etappen', steps.map(([t, n]) => h('li', { class: dv >= n ? 'ja' : 'nein' }, icon(dv >= n ? 'haken' : 'zu', 15), h('span', t), h('small', fmt0(n) + ' m/s'))))),
       a.stages.length ? h('table.stufen', h('thead', h('tr', h('th', 'Stufe'), h('th', 'Δv'), h('th', { data: { tip: 'Schub geteilt durch Gewicht auf der Erde. Zum Abheben muss die erste Stufe über 1 liegen.' } }, 'Schub'), h('th', 'Brennt'))), h('tbody', a.stages.map((s, i) => h('tr', h('td', `${i + 1}`), h('td', fmt0(s.dv)), h('td', { class: i === 0 && s.twr0 < 1.02 ? 'rot' : '' }, fmt1(i ? s.twrV : s.twr0) + '×'), h('td', fmtDur(s.time)))))) : null,
       h('ul.maengel', bad.map((t) => h('li.schlimm', icon('warn', 16), h('span', t))), warn.map((t) => h('li', icon('info', 16), h('span', t))), !bad.length && !warn.length ? h('li.gut', icon('haken', 16), h('span', 'Keine Beanstandungen. Das ist verdächtig, aber erfreulich.')) : null));
-    this.bad = bad; setOff(this.launchBtn, bad.length); this.why.textContent = bad[0] ?? ''; this.why.hidden = !bad.length;
+    this.bad = bad; setOff(this.launchBtn, bad.length); setOff(this.quick, bad.length); this.why.textContent = bad[0] ?? ''; this.why.hidden = !bad.length;
   }
   drawCrew() {
     const S = this.S, v = this.v, seats = v?.crewMax ?? 0, free = S.crew.filter((p) => p.at === 'erde'), con = S.contracts.filter((c) => c.goal.guest), used = this.crew.length + this.guestSeats();
@@ -168,7 +169,7 @@ export class Hangar {
     if (!D.in || !a) { if (D.before) { this.past.push(D.before); this.future = []; sfx('weg'); } this.changed(); return; }
     if (!a.ok && !a.free && this.rows.length) { sfx('nein'); if (D.before) this.rows = JSON.parse(D.before); this.changed(); return; }
     this.past.push(D.before ?? JSON.stringify(this.rows)); this.future = []; this.drag = D; const rows = this.placed(a.x, a.y, a.turn); this.drag = null; this.rows.push(...rows); const off = Math.abs(a.x + PARTS[rows[0][0]].w / 2) > 0.1;
-    if (this.mirror && off && a.ok) { const tw = rows.map((r) => this.twin(r)); if (!tw.some((t) => this.rows.some((q) => hits(t, q)))) this.rows.push(...tw); } sfx(a.ok ? 'rasten' : 'tipp'); this.changed();
+    if (this.mirror && off && a.ok) { const tw = rows.map((r) => this.twin(r)); if (!tw.some((t) => this.rows.some((q) => hits(t, q)))) this.rows.push(...tw); } sfx(a.ok ? 'rasten' : 'tipp'); this.changed(); if (D.before && same(JSON.parse(D.before), this.rows)) { this.past.pop(); setOff(this.bUndo, !this.past.length); }
   }
 
   // ---------- Zeichnen ----------

@@ -116,8 +116,10 @@ export class FlightView {
     V.th = atan2(py, px); V.x = px; V.y = py; V.rc = hypot(px, py); V.ux = cos(V.th); V.uy = sin(V.th); V.ex = -V.uy; V.ey = V.ux;
     const gh = b.terr ? surface(b, V.th) : 0, agl = V.rc - b.R - gh, alt = V.rc - b.R; this.agl = agl; this.alt = alt; this.gh = gh;
     // Automatischer Bildausschnitt
-    let z = min(V.h * (V.h > V.w ? 0.26 : 0.36) / size, V.w * 0.5 / wide); const zmax = (w ? (ro ? 24 : 34) : 26) * this.dpr; z = min(z, zmax);
-    if (!w && b.terr && !f.over) { const chute = c.chutes.some((h) => h.chute >= 2 && h.chute < 4 && h.dep > 0); if (chute) z = min(z, V.h * 0.36 / (size * 0.6 + 26)); if (!c.landed && agl < 5000) { const down = c.vv < 0, zg = V.h * 0.48 / (agl + size * 0.3 + 2); z = max(min(z, zg), z * (down ? 0.13 : 0.46)); if (agl > 2500) z = lerp(z, min(V.h * 0.36 / size, zmax), (agl - 2500) / 2500); } }
+    let z = min(V.h * (V.h > V.w ? 0.26 : 0.36) / size, V.w * 0.5 / wide, (w ? (ro ? 24 : 34) : 26) * this.dpr);
+    if (!w && b.terr && !f.over) { const chute = c.chutes.some((h) => h.chute >= 2 && h.chute < 4 && h.dep > 0); if (chute) z = min(z, V.h * 0.3 / (size * 0.6 + 26));
+      // Bodennah weit genug hinaus, damit der Boden ins Bild kommt; weiter oben brächte das nichts, also wieder heran
+      if (!c.landed) { const low = z * (c.vv >= 0 ? 0.46 : chute ? 0.6 : 0.17), out = V.h * 0.48 / low; z = lerp(max(min(z, V.h * 0.48 / (agl + size * 0.3 + 2)), low), z * (chute ? 1 : 0.85), smooth(out * 1.4, out * 4.5, agl)); } }
     z = clamp(z * this.zoom, 0.35 * this.dpr, 70 * this.dpr); if (!this.zs || dt > 0.4) this.zs = z; this.zs *= Math.exp(Math.log(z / this.zs) * (1 - Math.exp(-dt * (this.quick ?? 2.6)))); V.z = this.zs;
     // Wackeln durch Schub und Einschläge
     const th = f.thrusting && !w && !f.over ? min(1, (c.tF ?? 0) / c.mass / 30) * (0.25 + 0.75 * airGlow(b, alt)) : 0; this.shake = max(0, this.shake - dt * 1.3); const sh = (this.shake ** 1.4 * 10 + th * 1.5) * this.dpr * (this.g.S.set.ruhig ? 0 : 1);

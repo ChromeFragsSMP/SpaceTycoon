@@ -7,7 +7,7 @@ import { planCirc, planRadius, planChild, planSibling, planParent, planCorrectio
 
 const { cos, sin, hypot, abs, max, min, atan2, sqrt, PI, exp, sign } = Math;
 
-const say = (f, text) => { if (f.auto) { f.auto.step = text; f.emit('auto-schritt', text); } };
+const say = (f, text) => { if (f.auto && f.auto.step !== text) { f.auto.step = text; f.emit('auto-schritt', text); } };
 
 function* sleep(f, s) { const t = f.ut + s; while (f.ut < t) yield; }
 function* idle(f, real) { for (let i = 0; i < real * 60; i++) yield; }
@@ -511,11 +511,11 @@ export function* landChute(f) {
   while (!f.phys) { say(f, 'Falle Richtung Atmosphäre'); if (!c.rail) { yield; continue; } const t = c.ev?.t; if (!Number.isFinite(t)) return 'Die Bahn verfehlt die Atmosphäre'; f.warpTo(t - 6); while (f.warpEnd) yield; break; }
   // Alles abwerfen, was nicht zur Kapsel gehört, sofern die Kapsel allein zurechtkommt
   if (b.id === 'erde' && c.chutes.some((h) => h.seg === 0)) while (c.segs.length > 1) { say(f, 'Werfe das Servicemodul ab'); const pl = c.plan(); if (pl?.type !== 'trennen') { if (pl?.type === 'zuenden') { const lv = c.segs.filter((s) => s.leaf && s.depth > 0); if (!lv.length) break; const deep = max(...lv.map((s) => s.depth)); f.dropSegs(lv.filter((s) => s.depth === deep)); } else break; } else f.stage(); yield* idle(f, 0.5); }
-  ctl.sas = 'retro'; say(f, 'Wiedereintritt');
+  ctl.sas = 'retro'; say(f, c.chutes.some((q) => q.chute === 1) ? 'Fallschirm ist scharf' : 'Wiedereintritt');
   while (!c.landed) {
     const h = c.alt - surface(b, c.th);
     if (h < 11e3 && c.vv < 0) for (const q of c.chutes) if (q.chute === 0) { q.chute = 1; say(f, 'Fallschirm ist scharf'); }
-    if (c.chutes.some((q) => q.chute >= 2)) ctl.sas = 'oben'; else ctl.sas = 'retro';
+    if (c.chutes.some((q) => q.chute >= 2)) { ctl.sas = 'oben'; say(f, c.chutes.some((q) => q.chute === 3) ? 'Schweben am Fallschirm' : 'Fallschirm gerefft'); } else ctl.sas = 'retro';
     if (h < 400 && !c.legsOut && c.legs.length) c.legsOut = true;
     f.warp = f.phys ? (h < 60 ? 1 : c.chutes.some((q) => q.chute === 3 && q.dep > 0.95) ? 10 : c.chutes.some((q) => q.chute === 2) ? (h > 2500 ? 10 : 4) : c.heat > 900 ? 2 : c.speed < 260 && h > 2500 ? 50 : 4) : 10;
     if (!c.chutes.length && c.legs.length && thrustNow(c).F && h < 1500) { const bk = brake(c, c); if (bk && bk.agl < 80) { f.stopWarp(); ctl.sas = 'retro'; ctl.throttle = 1; while (c.vv < -12 && !c.contacts) yield; return yield* touchdown(f, null); } }
