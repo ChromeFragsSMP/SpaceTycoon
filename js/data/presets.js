@@ -38,15 +38,15 @@ export const PRESETS = [
     rows: stack([['foehn', fin], ['tm4', boeller(0)], 'tm4', 'dm', 'foehn', 'tm2', 'fink', 'sat', 'nasem']),
   },
   {
-    id: 'mondfalke', name: 'Mondfalke', goal: 'Mondlandung mit Rückflug', reach: 'Mond, Phobos, Deimos',
+    id: 'mondfalke', name: 'Mondfalke', goal: 'Mondlandung mit Rückflug', reach: 'Mond, mit Rückflug',
     rows: stack([['orkan', rudder], 'tl8', 'alm', 'dm', 'mistral', ['tm4', legs], ['tm2', [lab(1)]], 'dm', 'schildm', 'spatz', 'schirm']),
   },
   {
-    id: 'packesel', name: 'Packesel', goal: 'Bringt einen Basis-Bausatz ans Ziel', reach: 'Mond, Mars, ohne Rückflug',
+    id: 'packesel', name: 'Packesel', goal: 'Bringt einen Basis-Bausatz ans Ziel', reach: 'Mond und Mars, ohne Rückflug',
     rows: stack([['orkan', rudder], 'tl8', 'tl8', 'alm', 'dm', 'mistral', ['tm8', [['beinl', 0]]], 'tm4', 'basis', 'fink', 'nasem']),
   },
   {
-    id: 'marsvogel', name: 'Marsvogel', goal: 'Marslandung mit Rückflug', reach: 'Mars, Merkur, Ceres',
+    id: 'marsvogel', name: 'Marsvogel', goal: 'Marslandung mit Rückflug', reach: 'Mars und Ceres, mit Rückflug',
     rows: stack([['orkan', rudder], 'tl8', 'tl8', 'alm', 'dm', 'mistral', ['tm8', legs], ['tm4', [lab(3)]], 'dm', 'schildm', 'spatz', 'schirm']),
   },
   {

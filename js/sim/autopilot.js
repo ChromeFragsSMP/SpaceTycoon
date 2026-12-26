@@ -3,7 +3,7 @@
 import { G0, clamp, wrapPi, smooth, lerp } from '../core/util.js';
 import { BODIES, density, pressure, surface, terrain, flatSpot, flatRegion, slope } from '../data/bodies.js';
 import { Orbit } from './orbit.js';
-import { planCirc, planRadius, planChild, planSibling, planParent, planCorrection, fromNode, nodeDv, aim } from './planner.js';
+import { planCirc, planRadius, planChild, planSibling, planParent, planCorrection, fromNode, toNode, nodeDv, aim } from './planner.js';
 
 const { cos, sin, hypot, abs, max, min, atan2, sqrt, PI, exp, sign } = Math;
 
@@ -209,30 +209,32 @@ export function* circularize(f) {
 /** Wartet, bis das Fahrzeug die Einflusssphäre von target betritt. */
 function* travel(f, target, rp, tArr = null) {
   const c = f.craft;
-  let fixes = 0;
+  let fixes = 0, next = 0;
   while (c.body !== target) {
     const o = c.orbit(f.ut);
-    // Kurs prüfen, sobald wir im System des Ziels unterwegs sind
-    if (c.body === target.par && fixes < 3) {
-      const a = aim(c.body, c, f.ut, target);
-      const left = a ? a.t - f.ut : 0;
-      if (a && left > 1200 && (!a.enc || abs(a.rp - rp) > max(rp * 0.04, 2500))) {
+    // Kurs prüfen, sobald wir im System des Ziels unterwegs sind. Auf langen Reisen mehrmals,
+    // denn ein Rest von wenigen Zentimetern pro Sekunde wird über Jahre zu tausenden Kilometern.
+    if (c.body === target.par && fixes < 7 && f.ut >= next) {
+      const a = aim(c.body, c, f.ut, target), left = a ? a.t - f.ut : 0;
+      if (a && left > 1200 && (!a.enc || abs(a.rp - rp) > max(rp * 0.03, min(2500, target.lowOrbit * 0.3)))) {
         let p = planCorrection(c.body, o, f.ut + min(120 + left * 0.01, left * 0.2), target, rp);
-        if ((!p || p.q > 1) && tArr && tArr - f.ut > 2000) p = planArrive(c.body, o, f.ut + 200, target, rp, tArr);
-        fixes++;
+        if (p && p.q >= 1) p = null;
+        // Teure Korrektur? Dann lieber zur geplanten Ankunftszeit zielen, falls das billiger kommt.
+        if ((!p || nodeDv(p.node) > 25) && tArr && tArr - f.ut > 2000) { const q = planArrive(c.body, o, f.ut + 200, target, rp, tArr); if (q && q.q < 1 && (!p || nodeDv(q.node) < nodeDv(p.node))) p = q; }
+        fixes++; next = f.ut + left * 0.55;
         if (p && p.q < 1 && nodeDv(p.node) > 0.05) { say(f, 'Kurskorrektur'); nodeFrom(f, p.node); const e = yield* burnNode(f, { quiet: true }); if (e) return e; continue; }
-      } else fixes = 3;
+      } else fixes = 9;
     }
     say(f, `Unterwegs zu ${target.name}`);
     if (!c.rail) { yield; if (!c.rail) { yield* idle(f, 0.1); if (f.phys) return 'Unterwegs in die Atmosphäre geraten'; } }
     const ev = c.ev;
     if (!ev || ev.type === 'boden') return 'Die Bahn führt in den Boden, breche ab';
-    if (ev.type === 'nix' && (!Number.isFinite(ev.t) || (tArr && f.ut > tArr + o.T * 0.5))) return `Diese Bahn trifft ${target.name} nicht`;
+    if (ev.type === 'nix' && !(next > f.ut && fixes < 7) && (!Number.isFinite(ev.t) || (tArr && f.ut > tArr + o.T * 0.5))) return `Diese Bahn trifft ${target.name} nicht`;
     const from = c.body;
-    f.warpTo(ev.t + 1);
+    f.warpTo(min(ev.t + 1, fixes < 7 && next > f.ut ? next : Infinity));
     while (c.body === from && f.warpEnd) yield;
     f.stopWarp();
-    if (c.body !== from && c.body !== target) { say(f, c.body === target.par ? `Unterwegs zu ${target.name}` : `Fliege an ${c.body.name} vorbei`); fixes = 0; }
+    if (c.body !== from && c.body !== target) { say(f, c.body === target.par ? `Unterwegs zu ${target.name}` : `Fliege an ${c.body.name} vorbei`); fixes = 0; next = 0; }
     yield;
   }
 }
@@ -243,24 +245,42 @@ export function* capture(f) {
   say(f, `Ankunft bei ${b.name}`);
   const want = b.gas ? null : b.R + b.lowOrbit;
   let o = c.orbit(f.ut);
-  if (want && (abs(o.rp - want) > want * 0.03 || o.rp < b.R + b.safeAlt * 1.02) && o.nextPe(f.ut) - f.ut > 200) {
+  if (want && (abs(o.rp - want) > want * 0.03 || o.rp < b.R + b.safeAlt * 1.02) && o.nextPe(f.ut) - f.ut > 45) {
     const left = o.nextPe(f.ut) - f.ut, p = planCorrection(b, o, f.ut + min(60, left * 0.1), b, want);
     if (p && nodeDv(p.node) < 200) { nodeFrom(f, p.node); say(f, 'Feinkorrektur der Ankunftshöhe'); const e = yield* burnNode(f, { quiet: true }); if (e) return e; }
     o = c.orbit(f.ut);
   }
-  const n = planCirc(b, o, f.ut, 'pe'); if (!n) return 'Kein Bremspunkt gefunden';
-  nodeFrom(f, n);
-  const e = yield* burnNode(f, { text: `Bremse in die Umlaufbahn um ${b.name}` });
+  const n = planCirc(b, o, f.ut, 'pe'); let e = null;
+  if (n) { nodeFrom(f, n); e = yield* burnNode(f, { text: `Bremse in die Umlaufbahn um ${b.name}` }); }
+  // Bei Zwergmonden dauert das Bremsen länger als der Vorbeiflug. Dann an Ort und Stelle auf Kreisbahn gehen.
+  for (let i = 0; i < 3 && !e; i++) {
+    const q = c.orbit(f.ut); if (q.a > 0 && q.ra < b.soi * 0.95) break;
+    if (c.r > b.soi * 0.9 && c.vv > 0 && i) return `An ${b.name} vorbeigeflogen`;
+    say(f, 'Fange die Restgeschwindigkeit ab');
+    const t = f.ut + 8, s = q.at(t), r = hypot(s.x, s.y), v = sqrt(b.mu / r) * q.dir;
+    nodeFrom(f, toNode(s, -s.y / r * v - s.vx, s.x / r * v - s.vy, t)); e = yield* burnNode(f, { quiet: true });
+  }
   const q = c.orbit(f.ut);
   if (e && !(q.a > 0 && q.ra < b.soi)) return e;
-  if (q.e > 0.05 && q.a > 0) return yield* circularize(f);
+  if (q.a < 0) return 'Einbremsen misslungen';
+  if (q.e > 0.05 || q.rp < b.R + b.safeAlt) return yield* circularize(f);
 }
 
 /** Transfer von der Umlaufbahn zu einem Ziel im selben oder benachbarten System, inklusive Einbremsen. */
 export function* transfer(f, target, { stop = true } = {}) {
   const c = f.craft, b = c.body;
   const hop = routeHop(b, target);
-  if (!hop) return `Von ${b.name} gibt es keinen direkten Weg zu ${target.name}`;
+  if (!hop) {
+    if (!b.par?.par || b.par.gas) return `Von ${b.name} gibt es keinen direkten Weg zu ${target.name}`;
+    // Vom Mond aus führt der Weg zu den Planeten erst in die Umlaufbahn des Mutterplaneten
+    const P = b.par, rp0 = P.R + P.lowOrbit, q = planParent(b, c.orbit(f.ut), f.ut, rp0);
+    if (!q || q.q > 0.2) return `Kein Weg von ${b.name} nach ${P.name} gefunden`;
+    say(f, `Zwischenstopp in der Umlaufbahn um ${P.name}`); nodeFrom(f, q.node);
+    let e = yield* burnNode(f, { quiet: true }); if (e) return e;
+    e = yield* toParent(f, P, rp0); if (e) return e;
+    e = yield* capture(f); if (e) return e;
+    return yield* transfer(f, target, { stop });
+  }
   const o = c.orbit(f.ut);
   const rp = hop.gas ? hopRadius(hop, target) : hop.R + hop.lowOrbit;
   say(f, `Berechne Transfer zu ${hop.name}`); yield* idle(f, 0.15);
@@ -277,7 +297,10 @@ export function* transfer(f, target, { stop = true } = {}) {
     nodeFrom(f, q.node); e = yield* burnNode(f, { text: `Kurs auf ${target.name}` }); if (e) return e;
     e = yield* travel(f, target, target.R + target.lowOrbit, q.aim?.t); if (e) return e;
   }
-  if (stop) return yield* capture(f);
+  if (!stop) return;
+  e = yield* capture(f); if (e) return e;
+  // Phobos und Deimos: erst um den Mars, dann weiter zum Mond
+  if (c.body !== target && routeHop(c.body, target)) { yield* idle(f, 0.4); return yield* transfer(f, target); }
 }
 
 const hopRadius = (gas, target) => (target.par === gas ? target.a * 0.97 : gas.R * 4);
@@ -523,10 +546,34 @@ function* toParent(f, P, rp) {
   return yield* trimPe(f, rp);
 }
 
+/** Höchster Bahntiefpunkt, bei dem die Kapsel allein sicher in der Atmosphäre bleibt. Schnelle Ankünfte müssen tiefer eintauchen. */
+function entryRadius(c, o) {
+  const b = c.body, v = c.clone();
+  if (v.segs.length > 1 && v.chutes.some((h) => h.seg === 0)) { for (const s of v.segs) if (s.depth === 1) v.cutAt(s.dec); v.rebuild(); v.compact((p) => p.seg >= 0); }
+  const cd = 0.5 * v.cdaB / v.mass, e0 = o.a > 0 ? -b.mu / (2 * o.a) : b.mu / (2 * -o.a);
+  const stays = (alt) => {
+    // Durchflug ab der Atmosphärengrenze nachrechnen
+    const rp = b.R + alt, r0 = b.R + b.atmo.h, v0 = sqrt(2 * (e0 + b.mu / r0)), vp = sqrt(2 * (e0 + b.mu / rp)), vt = rp * vp / r0;
+    let x = r0, y = 0, vx = -sqrt(max(0, v0 * v0 - vt * vt)), vy = vt; const dt = 0.1;
+    for (let i = 0; i < 6000; i++) {
+      const r = hypot(x, y), k = cd * density(b, r - b.R) * hypot(vx, vy), g = b.mu / r ** 3;
+      vx -= (k * vx + g * x) * dt; vy -= (k * vy + g * y) * dt; x += vx * dt; y += vy * dt;
+      if (r < b.R + 5e3) return true;
+      if (r > r0 + 10) { const e = (vx * vx + vy * vy) / 2 - b.mu / r; return e < 0 && b.mu / -e < b.R * 2.3; }
+    }
+    return true;
+  };
+  let lo = 2e3, hi = ENTRY_ALT;
+  if (stays(hi)) return b.R + hi;
+  for (let i = 0; i < 10; i++) { const m = (lo + hi) / 2; if (stays(m)) lo = m; else hi = m; }
+  return b.R + lo - 500;
+}
+
 /** Periapsis nach dem Wechsel der Einflusssphäre genau einstellen. */
 function* trimPe(f, rp) {
   const c = f.craft, o = c.orbit(f.ut), b = c.body;
-  if (abs(o.rp - rp) < 900) return;
+  if (rp - b.R <= ENTRY_ALT) rp = entryRadius(c, o);
+  if (abs(o.rp - rp) < 300) return;
   const left = (o.nextPe(f.ut) ?? f.ut + 4000) - f.ut, p = planCorrection(b, o, f.ut + min(90, left * 0.1), b, rp);
   if (p && nodeDv(p.node) > 0.04) { say(f, 'Kurskorrektur'); nodeFrom(f, p.node); return yield* burnNode(f, { quiet: true }); }
 }
