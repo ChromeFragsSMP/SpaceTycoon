@@ -32,7 +32,7 @@ const P = {
   ],
   mars: [
     ['rostsand', 'Rostsand', 1, '#d97b4a', '#8a3f1d', 'sand', '*', 'Der ganze Planet rostet. Eine Garantie gab es nicht.'],
-    ['marsbasalt', 'Marsbasalt', 1, '#7a4a3a', '#3c211a', 'brocken', 'ebene olympus canyon', 'Grundsolides Vulkangestein mit Migrationshintergrund: Manche Stücke fliegen von selbst zur Erde.'],
+    ['marsbasalt', 'Marsbasalt', 1, '#7a4a3a', '#3c211a', 'brocken', 'ebene olympus canyon', 'Grundsolides Vulkangestein mit Reiselust: Manche Stücke fliegen von selbst zur Erde.'],
     ['blaubeeren', 'Hämatit-Blaubeeren', 2, '#7d86a0', '#3c4257', 'kugel', 'ebene duenen', 'Kleine graue Kugeln, die nur im Wasser entstehen. Zum Kuchen ungeeignet.'],
     ['opal', 'Marsopal', 2, '#f4e6d8', '#b99a86', 'kristall', 'canyon delta', 'Schillert in allen Farben und verrät, dass es hier einmal nass war.'],
     ['tonstein', 'Tonstein aus dem Delta', 3, '#c7a583', '#7c5a3d', 'platte', 'delta', 'Schlamm aus einem Fluss, der vor drei Milliarden Jahren versiegte. Mit verdächtigen Flecken.'],

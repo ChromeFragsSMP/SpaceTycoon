@@ -1,7 +1,7 @@
 // KONRAD, der Bordrechner. Jedes Programm ist ein Generator, der pro Physikschritt einmal weiterläuft.
 // Rückgabe eines Texts bedeutet: abgebrochen, mit Begründung.
 import { G0, clamp, wrapPi, lerp } from '../core/util.js';
-import { BODIES, density, pressure, surface, flatSpot, flatRegion } from '../data/bodies.js';
+import { BODIES, bodyAbs, density, pressure, surface, flatSpot, flatRegion } from '../data/bodies.js';
 import { Orbit } from './orbit.js';
 import { planCirc, planRadius, planChild, planSibling, planParent, planCorrection, fromNode, toNode, nodeDv, aim } from './planner.js';
 import { planMoonEscape, planLambertTo, planArrive } from './planfar.js';
@@ -383,6 +383,12 @@ function trimLanding(c, ut, goal) {
   return fd !== null && abs(fd) < 400 && abs(d) > 0.03 ? { t, pro: d, rad: 0 } : null;
 }
 
+/** Läge der Landepunkt im Dunkeln, dann lieber weiter bis zum Vormittag. */
+function daylight(b, th, dir, ut) {
+  const p = bodyAbs(b, ut), sun = atan2(-p.y, -p.x);
+  return abs(wrapPi(th - sun)) < 1.7 ? th : sun - dir * 1.25;
+}
+
 export function* land(f, thGoal = null) {
   const c = f.craft, b = c.body, ctl = f.ctl;
   if (b.gas || b.star) return 'Hier gibt es keinen Boden';
@@ -406,7 +412,7 @@ export function* land(f, thGoal = null) {
     say(f, thGoal === null ? 'Suche einen Landeplatz' : 'Berechne Anflug auf den Zielpunkt'); yield* idle(f, 0.1);
     const rpW = b.R * (b.R < 2e4 ? 0.5 : b.atmo ? 0.9 : 0.74);
     let tb = f.ut + 70, fc = forecast(c, o, tb, rpW); if (!fc) return 'Landung nicht berechenbar';
-    const goal = thGoal ?? flatRegion(b, fc.th);
+    const goal = thGoal ?? flatRegion(b, daylight(b, fc.th, o.dir, tb));
     for (let i = 0; i < 6; i++) {
       let d = wrapPi(goal - fc.th) * o.dir; if (i === 0 && d < 0) d += PI * 2;
       if (abs(d) * b.R < 20) break;

@@ -283,7 +283,7 @@ export class FlightRoom {
     const wo = m.onPad ? 'Startrampe' : c.landed ? `${b.name}, ${biomeAt(b, c.th)?.name ?? 'am Boden'}` : f.phys && b.atmo && c.alt < b.atmo.h ? `${b.name}, Atmosphäre` : m.stable() ? `${this.phone ? 'Kreist' : 'Umlaufbahn'} ${um(b.id)}` : b.star ? 'Unterwegs im Sonnensystem' : `Freier Flug ${am(b.id)}`; set(this.ePlace, m.walk ? `${b.name}, ${biomeAt(b, m.walk.th)?.name ?? ''}` : wo);
     if (this.t - (this.dvT ?? -9) > (f.thrusting ? 0.6 : 2.5) || force) { this.dvT = this.t; try { this.dv = analyze(c); } catch { this.dv = null; } }
     set(this.rAlt, fmtDist(max(0, low ? agl : c.alt))); set(this.rSpeed, fmtSpeed(c.landed ? 0 : c.speed)); const vv = c.landed ? 0 : c.vv; set(this.rVv.previousSibling, vv < -0.5 ? 'Sinkt' : 'Steigt'); set(this.rVv, fmtSpeed(abs(vv))); this.rVv.classList.toggle('rot', vv < -13 && agl < 900 && !c.landed);
-    const esc = o && (o.e >= 1 || o.ap > (b.soi || 1e18)); set(this.rAp, o ? (esc ? 'offen' : fmtDist(o.ap)) : '–'); set(this.rPe, o ? (o.pe < 0 ? 'im Boden' : fmtDist(o.pe)) : '–'); this.rPe.classList.toggle('gut', !!o && m.stable()); set(this.rDv, this.dv ? fmt0(this.dv.dv) + ' m/s' : '–');
+    const esc = o && (o.e >= 1 || o.ap > (b.soi || 1e18)); set(this.rAp, o ? (esc ? 'offen' : fmtDist(low ? max(agl, o.ap - c.alt + agl) : o.ap)) : '–'); set(this.rPe, o ? (o.pe < 0 ? 'im Boden' : fmtDist(o.pe)) : '–'); this.rPe.classList.toggle('gut', !!o && m.stable()); set(this.rDv, this.dv ? fmt0(this.dv.dv) + ' m/s' : '–');
     for (const x of this.modes) x.classList.toggle('an', f.ctl.sas === x.dataset.sas); this.el.classList.toggle('auto', !!f.auto);
     this.drawTanks(); this.drawActions(); this.drawComputer(); this.drawLamps(c, b, agl); if (m.walk) this.drawFeet();
   }
