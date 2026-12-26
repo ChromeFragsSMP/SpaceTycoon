@@ -83,6 +83,15 @@ test('Mondbasis: Bausatz aufstellen, bauen, produzieren', () => {
   const ship = S.ships[0], c2 = unpackCraft(ship, S.ut); assert.ok(Math.abs(c2.r - BODIES.mond.R - surface(BODIES.mond, c2.th)) < 12);
 });
 
+test('Dauerauftrag: ohne ihn wird gehungert, mit ihm nicht', () => {
+  for (const abo of [false, true]) {
+    const g = fresh(), S = g.S; S.money = 900;
+    const b = g.foundBase(BODIES.mond, 1.2, 'Speisekammer'); b.abo = abo; b.crew.push('x', 'y');
+    let low = 1e9; for (let i = 0; i < 30; i++) { g.advance(10 * DAY); low = Math.min(low, b.res.vorrat); }
+    assert.equal(low > 0, abo, `Vorrat ${low}`); assert.equal(S.stats.ausgegeben > 0, abo);
+  }
+});
+
 test('Spielstand übersteht Speichern, Text und Neustart', () => {
   const g = fresh(), S = g.S; S.tech.push('sonden');
   const m = Mission.launch(g, preset('postbote').rows, 'Postbote'); run(m, 'Start', ascend(m.f)); m.leave();

@@ -43,7 +43,7 @@ Auf dem Telefon liegen alle Funktionen als Knöpfe auf dem Bildschirm.
 | Zünden und Stufe trennen | Leertaste |
 | Ausrichten: vorwärts, rückwärts, halten, nach oben | 1, 2, 3, 4 |
 | Landebeine, Fallschirm, Messen | L, P, T |
-| Aussteigen | F |
+| Aussteigen, umgekipptes Schiff aufrichten | F, H |
 | Karte, Bordrechner | M, K |
 | Zeitraffer langsamer, schneller, anhalten | Komma, Punkt, 0 |
 

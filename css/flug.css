@@ -58,3 +58,4 @@
   .rose { width: 112px; height: 112px; } .hebel { min-height: 112px; } .lagen { grid-template-rows: 33px 33px 1fr; } .stufe { min-height: 62px; } .stufe kbd { display: none; } .taten { max-width: calc(100% - 236px); } .taten .knopf { min-height: 38px; padding: 5px 10px; font-size: 13.5px; } .taten kbd { display: none; }
   .bordrechner { position: absolute; right: 0; bottom: 134px; width: 226px; max-height: calc(100dvh - 206px); } .prog { min-height: 40px; padding: 4px 8px; } .prog small { display: none; } .kleiste { padding: 5px 9px 5px 7px; } .kbild svg { width: 32px; height: 32px; } .zufuss { width: max-content; } .laufen .dreh, .sprung { height: 84px; } .eva .bordrechner { bottom: 150px; } .probenkarte { top: calc(54px + var(--o)); }
 }
+.messwerte b.lang { font-size: 13.5px; line-height: 1.6; }

@@ -13,21 +13,35 @@ const SKY = 23, DEEP = GAP + GRID_Y * CH + 5, HALF = (GRID_X + 0.5) * CW + 2, FO
 export class BaseView {
   constructor(root, game, base) {
     this.root = root; this.g = game; this.b = base; this.cv = root.appendChild(document.createElement('canvas')); this.cv.className = 'gelaende'; this.c = this.cv.getContext('2d');
-    this.t = 0; this.pan = 0; this.pick = null; this.sel = null; this.hover = null; this.dust = Array.from({ length: 70 }, (_, i) => ({ x: hash2(i, 1), y: hash2(i, 2), v: 0.4 + hash2(i, 3) })); this.resize();
+    this.t = 0; this.cx = 0; this.pick = null; this.sel = null; this.hover = null; this.dust = Array.from({ length: 70 }, (_, i) => ({ x: hash2(i, 1), y: hash2(i, 2), v: 0.4 + hash2(i, 3) })); this.resize();
   }
   destroy() { this.cv.remove(); }
-  setBase(b) { this.b = b; this.pan = 0; this.sel = null; this.back = null; }
+  setBase(b) { this.b = b; this.sel = null; this.resize(); }
   resize() {
-    const d = Math.min(devicePixelRatio || 1, 2); this.w = this.root.clientWidth || 1; this.h = this.root.clientHeight || 1; this.d = d; this.cv.width = Math.round(this.w * d); this.cv.height = Math.round(this.h * d);
-    this.s = Math.max(Math.min(this.w / (2 * HALF), this.h / (SKY + DEEP)), Math.min(5.4, this.h / 46)); const need = (SKY + DEEP) * this.s; this.y0 = need <= this.h ? (this.h - need) * 0.55 + SKY * this.s : Math.max(17 * this.s, this.h - DEEP * this.s); this.back = null; this.move(0);
+    const d = Math.min(devicePixelRatio || 1, 2); this.w = this.root.clientWidth || 1; this.h = this.root.clientHeight || 1; this.d = d; this.cv.width = Math.round(this.w * d); this.cv.height = Math.round(this.h * d); this.fit();
   }
-  get range() { return Math.max(0, HALF * this.s - this.w / 2); }
-  move(dx) { this.pan = clamp(this.pan + dx, -this.range, this.range); }
-  X(x) { return this.w / 2 + this.pan + x * this.s; }
+  /** Belegte Spalten und Ebenen samt Rand in Feldern. Parkt nebenan ein Schiff, gehört es mit ins Bild. */
+  extent(rim) {
+    let x0 = 0, x1 = 0, y = 1; for (const k of Object.keys(this.b.grid)) { const [a, q] = k.split(',').map(Number); x0 = Math.min(x0, a); x1 = Math.max(x1, a); y = Math.max(y, q); }
+    const side = this.g.S.ships.map((o) => this.parked(o)); return { l: Math.max(-HALF, (x0 - 0.5 - rim - (side.includes(-1) ? 1 : 0)) * CW), r: Math.min(HALF, (x1 + 0.5 + rim + (side.includes(1) ? 1 : 0)) * CW), deep: Math.min(DEEP, GAP + (y + rim) * CH + 3) };
+  }
+  /** Seite, auf der ein gelandetes Schiff neben der Basis steht: -1, 1 oder 0 */
+  parked(o) { if (!o.landed || o.body !== this.b.body) return 0; const d = wrapPi(o.landed.th - this.b.th) * BODIES[o.body].R; return Math.abs(d) < 420 ? (d > 0 ? 1 : -1) : 0; }
+  /** Maßstab und Ausschnitt so wählen, dass die Basis das Bild füllt und Platz zum Anbauen bleibt. */
+  fit() {
+    const e = this.extent(this.w < 560 ? 1 : 2), all = Math.min(this.w / (2 * HALF), this.h / (SKY + DEEP)), near = Math.min(this.w / (e.r - e.l), this.h / (SKY + e.deep), 9.5); this.s = Math.max(all, near, Math.min(5.4, this.h / 46));
+    const deep = Math.min(DEEP, e.deep + 9), need = (SKY + deep) * this.s; this.y0 = need <= this.h ? (this.h - need) * 0.45 + SKY * this.s : Math.max(17 * this.s, this.h - deep * this.s); this.cx = (e.l + e.r) / 2; this.back = null; this.move(0); this.count = this.size();
+  }
+  size() { return Object.keys(this.b.grid).length + this.g.S.ships.length / 1000; }
+  /** Nach dem Anbau nur dann neu ausrichten, wenn ringsum kein Feld mehr frei zu sehen ist. */
+  grown() { this.count = this.size(); const e = this.extent(1), q = this.w / 2 / this.s + 1; if (e.r - e.l < 2 * q && (e.l < this.cx - q || e.r > this.cx + q) || e.r - e.l >= 2 * q && this.s > 5.5 || this.y0 + e.deep * this.s > this.h + 4 * this.s) this.fit(); }
+  get range() { return Math.max(0, HALF - this.w / 2 / this.s); }
+  move(dx) { this.cx = clamp(this.cx - dx / this.s, -this.range, this.range); }
+  X(x) { return this.w / 2 + (x - this.cx) * this.s; }
   Y(y) { return this.y0 + y * this.s; }
   /** Feld unter einem Bildpunkt oder null */
   cell(px, py) {
-    const x = Math.round((px - this.w / 2 - this.pan) / this.s / CW), y = (py - this.y0) / this.s, r = y < 0 ? (y > -CH - 1.5 ? 0 : -1) : y < GAP ? 0 : 1 + Math.floor((y - GAP) / CH); return Math.abs(x) > GRID_X || r < 0 || r > GRID_Y ? null : { x, y: r };
+    const x = Math.round((px - this.X(0)) / this.s / CW), y = (py - this.y0) / this.s, r = y < 0 ? (y > -CH - 1.5 ? 0 : -1) : y < GAP ? 0 : 1 + Math.floor((y - GAP) / CH); return Math.abs(x) > GRID_X || r < 0 || r > GRID_Y ? null : { x, y: r };
   }
 
   /** Himmel und Erdreich ändern sich nicht und werden nur einmal gemalt. */
@@ -51,10 +65,10 @@ export class BaseView {
   }
 
   frame(dt) {
-    this.t += dt; if (!this.back) this.paint(); const c = this.c, b = this.b, S = this.g.S, s = this.s, B = BODIES[b.body], col = biomeOf(b).col, r = report(S, b);
-    c.setTransform(this.d, 0, 0, this.d, 0, 0); c.drawImage(this.back, this.w / 2 + this.pan - this.bw / 2, 0, this.bw, this.h);
+    this.t += dt; if (this.count !== this.size()) this.grown(); if (!this.back) this.paint(); const c = this.c, b = this.b, S = this.g.S, s = this.s, B = BODIES[b.body], col = biomeOf(b).col, r = report(S, b);
+    c.setTransform(this.d, 0, 0, this.d, 0, 0); c.drawImage(this.back, this.X(0) - this.bw / 2, 0, this.bw, this.h);
     c.save(); c.translate(this.X(0), this.y0); c.scale(s, s);
-    for (const o of S.ships) if (o.landed && o.body === b.body) { const d = wrapPi(o.landed.th - b.th) * B.R; if (Math.abs(d) < 420) { const side = d > 0 ? 1 : -1, rows = o.parts.filter((q) => PARTS[q[0]]), lo = Math.min(...rows.map((q) => q[2])); c.save(); c.translate(side * (HALF - 5), 0); c.scale(0.9, 0.9); drawRows(c, rows.map((q) => [q[0], q[1], q[2] - lo, !!q[3]]), s * this.d * 0.9); c.restore(); break; } }
+    const e = S.ships.length ? this.extent(1) : null; for (const o of S.ships) { const side = this.parked(o); if (side) { const rows = o.parts.filter((q) => PARTS[q[0]]), lo = Math.min(...rows.map((q) => q[2])); c.save(); c.translate(side > 0 ? e.r - 6 : e.l + 6, 0); c.scale(0.9, 0.9); drawRows(c, rows.map((q) => [q[0], q[1], q[2] - lo, !!q[3]]), s * this.d * 0.9); c.restore(); break; } }
     drawBase(c, b, { t: this.t, S, sun: b.storm > 0 ? 0.15 : 0.85, rock: col[1], dust: col[0], power: r.power }); this.marks(c, r); c.restore();
     if (b.storm > 0) { c.fillStyle = B.id === 'titan' ? 'rgba(196,120,40,.34)' : 'rgba(201,132,84,.36)'; c.fillRect(0, 0, this.w, this.y0); c.strokeStyle = 'rgba(255,226,190,.4)'; c.lineWidth = 1.6; c.beginPath(); for (const q of this.dust) { q.x += dt * q.v * 0.7; if (q.x > 1.1) q.x -= 1.2; const x = q.x * this.w, y = q.y * this.y0; c.moveTo(x, y); c.lineTo(x - 26 * q.v, y + 2); } c.stroke(); }
   }

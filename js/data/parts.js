@@ -34,8 +34,8 @@ const LIST = [
   { id: 'tm8', name: 'Tank M-8', cat: 'tank', w: 4, h: 8, m: 1150, fuel: 10000, cost: 0.95, maxT: 1450, tol: 7, att: 'TBLR', tech: 'stufen', desc: '10 t Treibstoff am Stück.' },
   { id: 'tl4', name: 'Tank L-4', cat: 'tank', w: 6, h: 4, m: 1400, fuel: 12000, cost: 1.2, maxT: 1450, tol: 7, att: 'TBLR', tech: 'schwerlast', desc: '12 t. Hier passt ein Kleinwagen quer hinein, warum auch immer.' },
   { id: 'tl8', name: 'Tank L-8', cat: 'tank', w: 6, h: 8, m: 2700, fuel: 24000, cost: 2.2, maxT: 1450, tol: 7, att: 'TBLR', tech: 'schwerlast', desc: '24 t Treibstoff. Rauchen in der Montagehalle ist ab sofort untersagt.' },
-  { id: 'ams', name: 'Übergang M auf S', cat: 'tank', w: 4, h: 2, m: 190, fuel: 1300, cost: 0.2, maxT: 1450, tol: 7, att: 'TB', poly: [[0, 0], [4, 0], [3, 2], [1, 2]], topW: 2, cdT: 0.4, desc: 'Verjüngt von 2 m auf 1 m Durchmesser. Mit Treibstoff, weil sonst schade.' },
-  { id: 'alm', name: 'Übergang L auf M', cat: 'tank', w: 6, h: 2, m: 520, fuel: 4300, cost: 0.5, maxT: 1450, tol: 7, att: 'TB', poly: [[0, 0], [6, 0], [5, 2], [1, 2]], topW: 4, cdT: 0.4, tech: 'schwerlast', desc: 'Verjüngt von 3 m auf 2 m Durchmesser.' },
+  { id: 'ams', name: 'Übergang M auf S', cat: 'tank', w: 4, h: 2, m: 190, fuel: 1300, cost: 0.2, maxT: 1900, tol: 7, att: 'TB', poly: [[0, 0], [4, 0], [3, 2], [1, 2]], topW: 2, cdT: 0.4, desc: 'Verjüngt von 2 m auf 1 m Durchmesser. Mit Treibstoff, weil sonst schade.' },
+  { id: 'alm', name: 'Übergang L auf M', cat: 'tank', w: 6, h: 2, m: 520, fuel: 4300, cost: 0.5, maxT: 1900, tol: 7, att: 'TB', poly: [[0, 0], [6, 0], [5, 2], [1, 2]], topW: 4, cdT: 0.4, tech: 'schwerlast', desc: 'Verjüngt von 3 m auf 2 m Durchmesser.' },
 
   // ---------- Antrieb ----------
   { id: 'foehn', name: 'Triebwerk „Föhn“', cat: 'antrieb', w: 4, h: 3, m: 850, cost: 0.9, maxT: 1900, tol: 9, att: 'TBLR', cdB: 0.9, eng: eng(225, 200, 188, 166, 0.09), desc: 'Das erste eigene Triebwerk. Laut, durstig, zuverlässig.' },

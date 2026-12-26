@@ -278,7 +278,7 @@ export class FlightRoom {
     const t = Math.round(f.ctl.throttle * 100); if (t !== this.lastThr) { this.lastThr = t; this.thrTxt.textContent = t; this.lever.style.setProperty('--k', t / 100); this.lever.setAttribute('aria-valuenow', t); }
   }
   refresh(force) {
-    const f = this.f, m = this.m, c = f.craft, set = (e, t) => { if (e.textContent !== t) e.textContent = t; }; if (!c) return; if (force) this.sig = {};
+    const f = this.f, m = this.m, c = f.craft, set = (e, t) => { if (e.textContent !== t) { e.textContent = t; e.classList.toggle('lang', t.length > 10); } }; if (!c) return; if (force) this.sig = {};
     const b = c.body, o = c.landed || f.over ? null : f.orbitInfo, agl = c.landed ? 0 : c.agl, low = b.terr && agl < 2e4; set(this.eClock, fmtClock(f.ut - m.meta.launch)); const w = f.auto || f.warpEnd ? f.lastWarpTotal : min(f.warp, f.phys ? f.warps().at(-1) : f.maxWarp()); set(this.eWarp, warpText(w)); this.eWarp.classList.toggle('schnell', w > 1.05);
     const wo = m.onPad ? 'Startrampe' : c.landed ? `${b.name}, ${biomeAt(b, c.th)?.name ?? 'am Boden'}` : f.phys && b.atmo && c.alt < b.atmo.h ? `${b.name}, Atmosphäre` : m.stable() ? `${this.phone ? 'Kreist' : 'Umlaufbahn'} ${um(b.id)}` : b.star ? 'Unterwegs im Sonnensystem' : `Freier Flug ${am(b.id)}`; set(this.ePlace, m.walk ? `${b.name}, ${biomeAt(b, m.walk.th)?.name ?? ''}` : wo);
     if (this.t - (this.dvT ?? -9) > (f.thrusting ? 0.6 : 2.5) || force) { this.dvT = this.t; try { this.dv = analyze(c); } catch { this.dv = null; } }

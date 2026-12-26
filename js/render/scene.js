@@ -28,25 +28,25 @@ export const airGlow = (b, alt) => { if (!b.atmo || alt >= b.atmo.h) return 0; r
 // Düsen je Triebwerk: [Mitte in Zellen, Mundbreite]
 const NOZ = { foehn: [[2, 3]], zephir: [[1, 1.7]], mistral: [[2, 3.5]], bora: [[1.05, 1.8], [2.95, 1.8]], orkan: [[1.05, 1.9], [3, 1.7], [4.95, 1.9]], passat: [[3, 5.4]], polarlicht: [[2, 3.3]], irrlicht: [[2, 3.4]], boeller: [[1, 1.6]], kanone: [[2, 3.2]] };
 const FX = {
-  kerosin: { a: '255,122,38', b: '255,190,74', c: '255,247,222', len: 3.1, smoke: 0.55, col: '#d9d5cb' },
-  fest: { a: '255,150,60', b: '255,214,120', c: '255,252,236', len: 4.2, smoke: 1.35, col: '#e6e3da' },
-  blau: { a: '92,150,255', b: '170,208,255', c: '250,252,255', len: 2.6, smoke: 0.12, col: '#d8dee0' },
-  gruen: { a: '70,220,170', b: '160,250,214', c: '244,255,250', len: 2.8, smoke: 0, col: '#d8dee0' },
+  kerosin: { a: '255,122,38', b: '255,190,74', c: '255,247,222', len: 6.6, smoke: 0.8, col: '#d9d5cb' },
+  fest: { a: '255,150,60', b: '255,214,120', c: '255,252,236', len: 7.6, smoke: 1.35, col: '#e6e3da' },
+  blau: { a: '92,150,255', b: '170,208,255', c: '250,252,255', len: 4.6, smoke: 0.12, col: '#d8dee0' },
+  gruen: { a: '70,220,170', b: '160,250,214', c: '244,255,250', len: 4.8, smoke: 0, col: '#d8dee0' },
   ion: { a: '60,190,255', b: '130,232,255', c: '235,253,255', len: 5, smoke: 0, col: '#d8dee0' },
 };
 
 /** Flamme in Rasterzellen, y nach unten ab Düsenmund. */
 export function plume(c, x, y, w, k, p, fx, t, seed = 0) {
-  const f = FX[fx] ?? FX.kerosin, vac = 1 - clamp(p * 1.6, 0, 1), fl = 1 + 0.07 * sin(t * 61 + seed * 5) + 0.05 * sin(t * 97 + seed), L = w * f.len * (0.45 + 0.55 * k) * fl * lerp(1, 1.75, vac);
+  const f = FX[fx] ?? FX.kerosin, vac = 1 - clamp(p * 1.6, 0, 1), fl = 1 + 0.07 * sin(t * 61 + seed * 5) + 0.05 * sin(t * 97 + seed), L = w * f.len * (0.45 + 0.55 * k) * fl * (fx === 'ion' ? 1.75 : lerp(1, 0.95, vac));
   const shape = (ws, we, len, g0, g1) => { const g = c.createLinearGradient(0, y, 0, y + len); g.addColorStop(0, g0); g.addColorStop(1, g1); c.fillStyle = g; c.beginPath(); c.moveTo(x - ws / 2, y); c.bezierCurveTo(x - ws / 2 - we * 0.32, y + len * 0.25, x - we / 2, y + len * 0.62, x - we * 0.1, y + len); c.quadraticCurveTo(x, y + len * 1.04, x + we * 0.1, y + len); c.bezierCurveTo(x + we / 2, y + len * 0.62, x + ws / 2 + we * 0.32, y + len * 0.25, x + ws / 2, y); c.fill(); };
   if (fx === 'ion') { for (let i = -3; i <= 3; i++) shapeBeam(c, x + i * w * 0.13, y, w * 0.05, L * (1 - abs(i) * 0.06), f); return; }
   if (vac > 0.02) { // Im Vakuum quillt der Strahl weit auf und verliert sich
     const fan = (we, len, col, a) => { const g = c.createLinearGradient(0, y, 0, y + len); g.addColorStop(0, `rgba(${col},${a})`); g.addColorStop(0.22, `rgba(${col},${a * 0.42})`); g.addColorStop(0.6, `rgba(${col},${a * 0.1})`); g.addColorStop(1, `rgba(${col},0)`); c.fillStyle = g; c.beginPath(); c.moveTo(x - w * 0.47, y); c.bezierCurveTo(x - w * 0.62, y + len * 0.08, x - we * 0.42, y + len * 0.3, x - we / 2, y + len); c.lineTo(x + we / 2, y + len); c.bezierCurveTo(x + we * 0.42, y + len * 0.3, x + w * 0.62, y + len * 0.08, x + w * 0.47, y); c.fill(); };
     c.save(); c.globalCompositeOperation = 'lighter'; const q = vac * (0.45 + 0.55 * k); for (let i = 0; i < 7; i++) { const u = i / 6; fan(w * lerp(0.7, lerp(1.5, 5.6, vac), u ** 1.35), L * lerp(1.05, 1.9, u), u < 0.25 ? f.c : u < 0.6 ? f.b : f.a, lerp(0.3, 0.13, u) * q); } c.restore();
   }
-  if (vac < 0.98) { c.globalAlpha = 1 - vac * 0.85; shape(w * 0.98, w * 1.12, L, `rgba(${f.a},.95)`, `rgba(${f.a},0)`); shape(w * 0.8, w * 0.8, L * 0.74, `rgba(${f.b},1)`, `rgba(${f.b},.1)`); c.globalAlpha = 1; }
+  if (vac < 0.98) { c.globalAlpha = 1 - vac * 0.85; shape(w * 0.98, w * 1.3, L, `rgba(${f.a},.95)`, `rgba(${f.a},0)`); shape(w * 0.86, w * 0.94, L * 0.7, `rgba(${f.b},1)`, `rgba(${f.b},.1)`); c.globalAlpha = 1; }
   c.save(); c.globalCompositeOperation = 'lighter'; shape(w * 0.62, w * lerp(0.4, 0.7, vac), L * lerp(0.44, 0.34, vac), `rgba(${f.c},.95)`, `rgba(${f.c},0)`);
-  if (vac < 0.7 && fx !== 'fest') for (let i = 0; i < 3; i++) { const q = y + L * (0.16 + i * 0.15), r = w * (0.17 - i * 0.035); c.fillStyle = `rgba(${f.c},${0.5 * (1 - vac) * k})`; c.beginPath(); c.moveTo(x, q - r * 1.5); c.lineTo(x + r, q); c.lineTo(x, q + r * 1.5); c.lineTo(x - r, q); c.fill(); }
+  if (vac < 0.7 && fx !== 'fest') for (let i = 0; i < 4; i++) { const q = y + w * (0.62 + i * 0.86) * fl, r = w * (0.2 - i * 0.034); c.fillStyle = `rgba(${f.c},${0.5 * (1 - vac) * k})`; c.beginPath(); c.moveTo(x, q - r * 1.5); c.lineTo(x + r, q); c.lineTo(x, q + r * 1.5); c.lineTo(x - r, q); c.fill(); }
   c.restore();
 }
 function shapeBeam(c, x, y, w, L, f) { const g = c.createLinearGradient(0, y, 0, y + L); g.addColorStop(0, `rgba(${f.c},.9)`); g.addColorStop(0.3, `rgba(${f.b},.6)`); g.addColorStop(1, `rgba(${f.a},0)`); c.fillStyle = g; c.fillRect(x - w, y, w * 2, L); }
@@ -268,14 +268,15 @@ export class FlightView {
   }
   /** Glühende Luft beim Eintritt. */
   plasma(v) {
-    const T = v.heat ?? 0, k = clamp((T - 700) / 1000, 0, 1) ** 0.8; if (k <= 0.01 || !(v.rho > 0) || v.speed < 500) return; const c = this.c, V = this.view, vx = v.vx / v.speed, vy = v.vy / v.speed, a = atan2(vx * V.ex + vy * V.ey, vx * V.ux + vy * V.uy);
-    const w = (v.box.x1 - v.box.x0) * CELL * 0.62 + 0.6, len = (v.box.y1 - v.box.y0) * CELL, off = abs(cos(a - wrapPi(v.dir - V.th))) * len / 2 + 0.4; c.save(); c.translate(V.ax, V.ay); c.rotate(a); c.scale(V.z, V.z); c.globalCompositeOperation = 'lighter';
+    const T = v.heat ?? 0, k = clamp((T - 900) / 950, 0, 1); if (k <= 0.01 || !(v.rho > 0) || v.speed < 500) return; const c = this.c, V = this.view, vx = v.vx / v.speed, vy = v.vy / v.speed, a = atan2(vx * V.ex + vy * V.ey, vx * V.ux + vy * V.uy);
+    const len = (v.box.y1 - v.box.y0) * CELL, rel = v.dir - V.th - a, cr = cos(rel), sr = sin(rel), mid = (v.box.y0 + v.box.y1) / 2 * CELL - v.ucy, w = (v.box.x1 - v.box.x0) * CELL * 0.62 + 0.6 + sr * sr * len * 0.4;
+    const off = mid * cr + abs(cr) * len / 2 + abs(sr) * w * 0.4, lat = mid * sr + sr * cr * abs(cr) * len / 2; c.save(); c.translate(V.ax, V.ay); c.rotate(a); c.scale(V.z, V.z); c.translate(lat, 0); c.globalCompositeOperation = 'lighter';
     // Weiche Ellipse mit verschobenem Brennpunkt: vorn hell, nach hinten auslaufend
     const blob = (y, rx, ry, fo, stops) => { c.save(); c.translate(0, y); c.scale(rx, ry); const g = c.createRadialGradient(0, -fo, 0, 0, 0, 1); for (const [p, col, al] of stops) g.addColorStop(p, `rgba(${col},${al * k})`); c.fillStyle = g; c.beginPath(); c.arc(0, 0, 1, 0, TAU); c.fill(); c.restore(); };
-    const fl = 1 + 0.04 * sin(this.t * 43) + 0.03 * sin(this.t * 71), T0 = len * (1.6 + 2.2 * k) * fl;
-    blob(T0 * 0.62 - off, w * 2.3, T0, 0.84, [[0, '255,150,70', 0.5], [0.25, '255,96,52', 0.32], [0.6, '214,52,60', 0.13], [1, '160,30,70', 0]]);
-    blob(T0 * 0.36 - off, w * 1.5, T0 * 0.6, 0.8, [[0, '255,214,140', 0.6], [0.4, '255,140,60', 0.28], [1, '255,90,50', 0]]);
-    blob(-off - 0.1, w * 1.55, w * 0.62 + 0.5, 0.35, [[0, '255,252,238', 1], [0.35, '255,226,160', 0.7], [1, '255,140,60', 0]]);
+    const fl = 1 + 0.04 * sin(this.t * 43) + 0.03 * sin(this.t * 71), T0 = (len * 1.2 + w * 1.6) * (0.9 + 1.5 * k) * fl, lead = w * 0.9 + 0.3, fo = (L) => clamp(1 - lead / L, 0.5, 0.97);
+    blob(T0 * fo(T0) - off - lead * 0.4, w * 2.3, T0, fo(T0), [[0, '255,150,70', 0.5], [0.25, '255,96,52', 0.32], [0.6, '214,52,60', 0.13], [1, '160,30,70', 0]]);
+    blob(T0 * 0.6 * fo(T0 * 0.6) - off - lead * 0.25, w * 1.5, T0 * 0.6, fo(T0 * 0.6), [[0, '255,214,140', 0.6], [0.4, '255,140,60', 0.28], [1, '255,90,50', 0]]);
+    blob(w * 0.1 - off, w * 1.3, w * 0.6 + 0.35, 0.45, [[0, '255,252,238', 1], [0.35, '255,226,160', 0.7], [1, '255,140,60', 0]]);
     c.lineCap = 'round'; for (let i = 0; i < 7; i++) { const u = hash2(i, Math.floor(this.t * 24)) * 2 - 1, L = len * (0.8 + 2.6 * hash2(i, Math.floor(this.t * 24) + 9)); c.strokeStyle = `rgba(255,${170 + 60 * hash2(i, 4)},130,${0.26 * k})`; c.lineWidth = 0.05 + 0.09 * hash2(i, 5); c.beginPath(); c.moveTo(u * w, -off * 0.3); c.lineTo(u * w * 1.15, -off * 0.3 + L); c.stroke(); }
     c.restore(); if (Math.random() < k * 0.8) { const s = Math.random() * 2 - 1; this.fx.add({ k: 'spark', col: '#ffb46a', x: v.x - vy * s * w, y: v.y + vx * s * w, vx: v.vx * 0.86 + s * -vy * 9, vy: v.vy * 0.86 + s * vx * 9, life: 0.4, r0: 0.08, r1: 0.02, len: 0.012, light: true, front: true }); }
   }
@@ -303,7 +304,7 @@ export class FlightView {
         const nx = cos(v.dir), ny = sin(v.dir), b = v.body, air = clamp(rho / 0.5, 0, 1);
         for (const e of on) {
           const fx = FX[e.d.eng.fx] ?? FX.kerosin, kk = e.d.eng.solid ? 1 : k, q = v.at(e.x + e.d.w / 2, e.y), w = e.d.w * CELL, dn = b.terr ? hypot(q.x, q.y) - b.R - surface(b, atan2(q.y, q.x)) : 1e9;
-          if (fx.smoke && air > 0.03) { const rate = 26 * fx.smoke * (0.4 + 0.6 * kk) * min(1, 0.4 + v.speed / 60); let n = rate * dt + Math.random() - 0.5; n = max(0, Math.round(n)); for (let i = 0; i < min(5, n); i++) { const s = Math.random(), back = -(v.speed * dt * s), j = (Math.random() - 0.5) * w * 0.4, ox = -nx * w * 1.7 - ny * j, oy = -ny * w * 1.7 + nx * j; this.fx.add({ k: 'puff', col: fx.col, x: q.x + ox + (v.speed > 1 ? v.vx / v.speed * back : 0), y: q.y + oy + (v.speed > 1 ? v.vy / v.speed * back : 0), vx: v.vx * 0.06 - nx * 14 + (Math.random() - 0.5) * 5, vy: v.vy * 0.06 - ny * 14 + (Math.random() - 0.5) * 5, life: (e.d.eng.solid ? 3.4 : 1.9) * (0.7 + Math.random() * 0.6), r0: w * 0.3, r1: w * (e.d.eng.solid ? 3.2 : 2.3), drag: 1.3, a: 0.62 * air ** 0.5 * min(1, fx.smoke + 0.3), g: -0.03, wind: 0.6 }); } }
+          if (fx.smoke && air > 0.03) { const rate = 26 * fx.smoke * (0.4 + 0.6 * kk) * min(1, 0.4 + v.speed / 60); let n = rate * dt + Math.random() - 0.5; n = max(0, Math.round(n)); for (let i = 0; i < min(5, n); i++) { const s = Math.random(), back = -(v.speed * dt * s), j = (Math.random() - 0.5) * w * 0.4, ox = -nx * w * 3.4 - ny * j, oy = -ny * w * 3.4 + nx * j; this.fx.add({ k: 'puff', col: fx.col, x: q.x + ox + (v.speed > 1 ? v.vx / v.speed * back : 0), y: q.y + oy + (v.speed > 1 ? v.vy / v.speed * back : 0), vx: v.vx * 0.06 - nx * 14 + (Math.random() - 0.5) * 5, vy: v.vy * 0.06 - ny * 14 + (Math.random() - 0.5) * 5, life: (e.d.eng.solid ? 3.4 : 1.9) * (0.7 + Math.random() * 0.6), r0: w * 0.6, r1: w * (e.d.eng.solid ? 3.8 : 3.1), drag: 1.3, a: 0.62 * air ** 0.5 * min(1, fx.smoke + 0.3), g: -0.03, wind: 0.6, hit: v.agl < 70 ? 2 : 0 }); } }
           // Strahl trifft Boden: Rauch und Staub rollen zur Seite weg
           const reach = w * 7; if (dn < reach && dn > -2) { const th = atan2(q.y, q.x), up = nx * cos(th) + ny * sin(th); if (up > 0.6) { const s = (1 - dn / reach) * kk, wet = isWater(b, th), pad = b.id === 'erde' && abs(wrapPi(th - LAUNCH_THETA)) * b.R < 30, col = wet ? '#e8f4f8' : pad ? '#e4e2da' : this.gcol?.[0] ?? '#ccc'; let n = Math.round(46 * s * dt * (0.5 + w * 0.4) + Math.random() * 0.8); for (let i = 0; i < min(6, n); i++) { const sd = Math.random() < 0.5 ? -1 : 1, sp = (8 + Math.random() * 20) * (0.5 + s), R = b.R + surface(b, th) + 0.3, ex = -sin(th), ey = cos(th), ux = cos(th), uy = sin(th), lift = air > 0.05 ? 0.16 + Math.random() * 0.3 : 0.1 + Math.random() * 0.3; this.fx.add({ k: 'puff', col, x: R * ux + ex * sd * w * 0.5, y: R * uy + ey * sd * w * 0.5, vx: (ex * sd + ux * lift) * sp, vy: (ey * sd + uy * lift) * sp, life: air > 0.05 ? 1.5 + Math.random() * 1.8 : 0.8 + Math.random() * 1.3, r0: w * 0.3, r1: air > 0.05 ? w * 1.7 : w * 0.7, drag: air > 0.05 ? 1.1 : 0, g: air > 0.05 ? -0.03 : 0.9, hit: air > 0.05 ? 0 : 2, a: 0.7 * min(1, 0.35 + s), front: Math.random() < 0.35 }); } } }
         }

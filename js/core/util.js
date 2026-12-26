@@ -44,9 +44,10 @@ export const pick = (arr, r = Math.random) => arr[Math.floor(r() * arr.length) %
 const nf0 = new Intl.NumberFormat('de-DE', { maximumFractionDigits: 0 });
 const nf1 = new Intl.NumberFormat('de-DE', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
 const nf2 = new Intl.NumberFormat('de-DE', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-export const fmt0 = (x) => nf0.format(x);
-export const fmt1 = (x) => nf1.format(x);
-export const fmt2 = (x) => nf2.format(x);
+// „+ 0“ macht aus einer gerundeten negativen Null eine schlichte Null
+export const fmt0 = (x) => nf0.format(Math.round(x) + 0);
+export const fmt1 = (x) => nf1.format(Math.round(x * 10) / 10 + 0);
+export const fmt2 = (x) => nf2.format(Math.round(x * 100) / 100 + 0);
 
 export function fmtMoney(m) {
   const a = Math.abs(m);
@@ -60,7 +61,7 @@ export function fmtDist(m) {
   if (a < 1000) return nf0.format(m) + ' m';
   if (a < 1e5) return nf1.format(m / 1e3) + ' km';
   if (a < 1e9) return nf0.format(m / 1e3) + ' km';
-  return nf2.format(m / 1e9) + ' Mio. km';
+  return (a < 1e10 ? nf2 : nf1).format(m / 1e9) + ' Mio. km';
 }
 
 export function fmtSpeed(v) {

@@ -5,6 +5,7 @@ import { TECH, canResearch } from '../data/techs.js';
 import { STORY, STORY_BY, AWARDS } from '../data/story.js';
 import { SAMPLES, SAMPLES_OF, FINDS, sampleValue } from '../data/samples.js';
 import { makePerson } from '../data/people.js';
+import { EAT } from '../data/modules.js';
 import * as B from './base.js';
 import * as C from './contracts.js';
 import { Der, auf, um } from '../data/sprache.js';
@@ -122,6 +123,8 @@ export class Game extends Emitter {
     const S = this.S, say = (t, k) => { this.news(t, k); b.log.unshift({ ut: S.tick, text: t.replace(b.name + ': ', ''), kind: k }); if (b.log.length > 12) b.log.pop(); };
     pay(B.step(S, b, d, say));
     for (const o of [...b.orders]) if (S.tick >= o.eta) { b.orders.splice(b.orders.indexOf(o), 1); this.arrive(b, o, say); }
+    // Dauerauftrag: rechtzeitig nachbestellen, damit der Eintopf nie ausgeht
+    if (b.abo && b.crew.length && !b.orders.some((o) => o.kind === 'vorrat') && b.res.vorrat < b.crew.length * EAT * (this.orderDays(b) + 12) && S.money >= this.orderCost(b, 'vorrat')) { this.order(b, 'vorrat', [], S.tick); say(`${b.name}: Dauerauftrag, ein Linienflug mit Vorräten ist unterwegs.`, 'info'); }
     if (b.trip && S.tick >= b.trip.end) {
       const t = b.trip, list = B.forage(b, t.biome, 3 + (this.rnd() * 3 | 0), this.rnd); b.trip = null; b.samples.push(...list);
       for (const id of t.crew) { const p = this.person(id); if (p) this.train(p, 6, 'forschung'); }
@@ -150,12 +153,12 @@ export class Game extends Emitter {
   // ---------- Linienflüge zu Basen ----------
   orderCost(b, kind) { const k = C.distOf(b.body); return Math.round({ material: 4 + k * 2.2, vorrat: 3 + k * 1.7, crew: 4 + k * 2.6 }[kind] * 10) / 10; }
   orderDays(b) { const x = BODIES[b.body]; return b.body === 'mond' ? 2 : Math.round({ mars: 55, phobos: 56, deimos: 56, venus: 38, merkur: 30, ceres: 110 }[b.body] ?? (x.par.id === 'jupiter' ? 210 : x.par.id === 'saturn' ? 470 : x.par.id === 'uranus' ? 900 : 1600)); }
-  order(b, kind, crew = []) {
+  order(b, kind, crew = [], at = this.S.ut) {
     const c = this.orderCost(b, kind);
     if (kind === 'crew') { if (!crew.length || b.crew.length + crew.length + b.orders.reduce((s, o) => s + (o.crew?.length ?? 0), 0) > B.beds(b)) return 'Nicht genug Betten'; }
     if (!this.spend(c, 'Linienflug')) return 'Das Budget reicht nicht';
     for (const id of crew) this.person(id).at = 'unterwegs';
-    b.orders.push({ kind, crew, eta: this.S.ut + this.orderDays(b) * DAY }); this.emit('basis', b);
+    b.orders.push({ kind, crew, eta: at + this.orderDays(b) * DAY }); this.emit('basis', b);
     return null;
   }
   arrive(b, o, say) {

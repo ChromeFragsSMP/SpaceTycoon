@@ -55,6 +55,16 @@ test('Mondfalke: Mondlandung und zurück', () => {
   assert.ok(f.craft.landed && f.craft.body.id === 'erde' && f.craft.controlled);
 });
 
+test('Umgekippt am Hang: aufrichten, dann starten', () => {
+  const f = onPad(preset('mondfalke').rows), c = f.craft;
+  c.placeOn(BODIES.mond, 0.7); c.dir = c.th + 2.1; c.landed.tilt = 2.1;
+  assert.ok(f.tipped);
+  assert.ok(f.upright());
+  assert.ok(!f.tipped && Math.abs(c.tilt) < 0.2 && c.landed, `Neigung ${c.tilt}`);
+  assert.equal(fly(f, 'Umlaufbahn', ascend(f)), null);
+  assert.ok(f.craft.orbit(f.ut).rp > BODIES.mond.R + 5e3);
+});
+
 test('Packesel: trifft einen vorgegebenen Landeplatz auf dem Mond', () => {
   const f = onPad(preset('packesel').rows), goal = 0.8;
   assert.equal(fly(f, 'Start', ascend(f)), null);

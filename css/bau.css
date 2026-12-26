@@ -13,6 +13,7 @@
 .nachrichten.dunkel { margin: 0; padding: 0; list-style: none; } .nachrichten.dunkel li { border-color: rgba(255,255,255,.14); grid-template-columns: 70px 1fr; font-size: 14.5px; } .nachrichten.dunkel time { color: #b9d6cf; font-family: var(--text); } .nachrichten.dunkel .warn span { color: #ffc4b2; }
 .konrad.bauecke { left: calc(14px + var(--l)); bottom: calc(14px + var(--u)); }
 
+.dauerauftrag { display: flex; align-items: center; gap: 12px; margin: 4px 2px 10px; } .dauerauftrag span { flex: 1; } .dauerauftrag b, .dauerauftrag small { display: block; } .dauerauftrag small { font-size: 13.5px; color: #b9d6cf; }
 @media (max-width: 1180px) and (min-width: 861px) { .baustelle, .leitstand { grid-template-columns: minmax(0, 1fr) 320px; } .speicher { grid-template-columns: repeat(3, minmax(0, 1fr)); } .lagebericht { top: 138px; } }
 @media (max-width: 860px) { .speicher { display: flex; overflow-x: auto; pointer-events: auto; scrollbar-width: none; right: 0; padding-right: 10px; } .fass { flex: none; padding: 5px 10px 9px 8px; } .fass span { font-size: 12px; } .fass b { font-size: 14px; } .lagebericht { top: 66px; } .lagebericht span { font-size: 13px; padding: 3px 8px; } }
 @media (max-width: 860px) and (orientation: portrait) { .baustelle { grid-template-columns: 1fr; grid-template-rows: minmax(0, 1fr) minmax(0, 48%); } .bauleitung { box-shadow: 0 -1px 0 var(--rand), 0 -8px 20px rgba(0,0,0,.35); } .bauleitung > header { padding: 5px 9px; } .bauleitung > .reiter { margin-top: 6px; } .bauleitung .reiter button { min-height: 46px; font-size: 12px; } }
