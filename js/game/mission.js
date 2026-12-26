@@ -1,12 +1,11 @@
 // Eine Mission verbindet die Flugsimulation mit der Agentur: Messungen, Etappen, Fracht, Aussteigen, Bergung.
-import { Emitter, DAY, clamp, wrapPi, pick } from '../core/util.js';
-import { BODIES, LAUNCH_THETA, biomeId, surface, isWater, addSite } from '../data/bodies.js';
-import { SAMPLES, SAMPLES_OF } from '../data/samples.js';
+import { Emitter, DAY, clamp, wrapPi } from '../core/util.js';
+import { BODIES, LAUNCH_THETA, biomeId, surface, isWater } from '../data/bodies.js';
+import { SAMPLES_OF } from '../data/samples.js';
 import { Craft } from '../sim/craft.js';
 import { Flight } from '../sim/flight.js';
 import { predict } from '../sim/orbit.js';
 import { partsValue, designCost } from '../sim/vessel.js';
-import { ascend, burnTime } from '../sim/autopilot.js';
 import { packCraft, unpackCraft } from './state.js';
 import { Walker, Rover } from './eva.js';
 import { rocksNear, findNear } from './rocks.js';
@@ -32,7 +31,7 @@ export class Mission extends Emitter {
 
   /** Neue Rakete auf die Rampe stellen. guests: Auftragsnummern der Gäste an Bord. */
   static launch(game, rows, name, crew = [], guests = [], pad = null) {
-    const S = game.S, cost = designCost(rows), c = new Craft(rows, name);
+    const cost = designCost(rows), c = new Craft(rows, name);
     if (!game.spend(cost, `Bau „${name}“`)) return null;
     c.crew = [...guests.map((g) => 'gast:' + g), ...crew];
     for (const id of crew) game.person(id).at = 'flug';
@@ -85,7 +84,7 @@ export class Mission extends Emitter {
   /** Bleibt das Schiff ohne Eingriff heil? */
   safe() { const c = this.f.craft; if (c.landed) return true; if (this.f.phys) return false; return !predict(c.body, c, this.f.ut, { patches: 5 }).some((p) => p.end === 'boden'); }
 
-  touchdown({ body, th, biome, wasser, kippt }) {
+  touchdown({ body, biome, wasser, kippt }) {
     const g = this.g, S = g.S, c = this.f.craft, m = this.meta;
     S.stats.landungen++;
     if (!m.landed.includes(body.id)) m.landed.push(body.id);
@@ -262,6 +261,9 @@ export class Mission extends Emitter {
     if (!this.safe()) { this.f.destroy('Unbemannt in die Atmosphäre gefallen'); return; }
     S.ships.push(packCraft(c, this.f.ut, { id: this.meta.id, meta: { ...this.meta } })); this.ended = 'verlassen'; this.g.save(); this.emit('ende', null);
   }
+  /** Unbemannter Träger ohne Schirm, dessen Fracht abgeliefert ist: er darf planmäßig verglühen. */
+  spentCarrier() { const c = this.f.craft; return !!c && c.body.id === 'erde' && !c.landed && !c.crew.length && !c.chutes.length && !this.loads().length && !c.samples.length && this.safe(); }
+  retire() { if (this.ended || !this.spentCarrier()) return false; this.ended = 'entsorgt'; this.g.news(`„${this.f.craft.name}“ ist nach getaner Arbeit planmäßig verglüht`); this.g.save(); this.emit('ende', null); return true; }
   /** Momentaufnahme für die Sicherung mitten im Flug. */
   snapshot() {
     const c = this.f.craft; if (this.ended || this.f.over || !c) return null;
@@ -277,8 +279,7 @@ export class Mission extends Emitter {
     // Niemand stirbt: Schleudersitz und Rettungskapsel sind Serienausstattung. Es dauert nur, und es kostet.
     for (const id of crew) { const p = g.person(id); if (!p) continue; p.at = 'erholung'; p.back = this.f.ut + (home ? 2 : 6 + far * 6) * DAY; fee += home ? 0.2 : far * 0.8; }
     fee = Math.min(fee, Math.max(0, S.money - 4)); if (fee > 0.05) g.spend(fee, 'Rettungsdienst');
-    g.news(`Verlust der „${c.name}“: ${why}.`, 'warn'); g.rescueBudget(); g.save();
+    g.news(`„${c.name}“ ist verloren: ${why}.`, 'warn'); g.rescueBudget(); g.save();
     this.emit('ende', { lost: true, why, crew, fee, samples: c.samples.length, body: c.body, v: c.speed });
   }
 }
-export { ascend, burnTime, addSite, SAMPLES, pick };

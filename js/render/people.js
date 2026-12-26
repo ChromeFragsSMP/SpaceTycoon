@@ -7,7 +7,7 @@ export const jobOf = (p) => (p ? Object.keys(JOB).reduce((a, k) => (p.skill[k] >
 const blob = (c, x, y, w, h, r, col) => { c.fillStyle = col; c.beginPath(); c.roundRect(x, y, w, h, r); c.fill(); };
 
 /** Raumanzug, Ursprung an den Füßen, Einheit 1 m, y nach unten. */
-export function drawSuit(c, { step = 0, ground = true, face = 1, act = 0, jet = 0, vy = 0, col = ORANGE, sit = false, t = 0 } = {}) {
+export function drawSuit(c, { step = 0, ground = true, face = 1, act = 0, jet = 0, col = ORANGE, sit = false, t = 0 } = {}) {
   c.save(); if (face < 0) c.scale(-1, 1);
   const sw = ground ? Math.sin(step * 2.5) : 0, idle = Math.sin(t * 1.6) * 0.012, sh = tint(CREAM, -0.2), hipY = sit ? -0.55 : -0.66;
   const leg = (k, shade) => {

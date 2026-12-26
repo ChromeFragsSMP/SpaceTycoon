@@ -5,7 +5,7 @@ import { CELL } from '../data/parts.js';
 import { density, pressure, surface, slope, isWater } from '../data/bodies.js';
 import { clamp, wrapPi } from '../core/util.js';
 
-const { cos, sin, hypot, abs, max, min, atan2, sqrt, sign } = Math;
+const { cos, sin, hypot, abs, max, min, atan2, sign } = Math;
 
 export class Craft extends Vessel {
   constructor(parts, name, links) {
@@ -178,4 +178,3 @@ export function step(c, dt, ctl, near, hits) {
 
 /** Gleichgewichtstemperatur der angeströmten Seite. */
 export const heatTemp = (b, rho, v) => (b.atmo ? b.atmo.T : 250) + (rho > 0 ? 0.72 * rho ** 0.125 * v ** 1.1 : 0);
-export { sqrt };

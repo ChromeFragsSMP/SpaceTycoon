@@ -3,7 +3,7 @@
 //
 // Winkel: theta = -90° ist oben. Größeres theta heißt am Bildschirm "nach rechts", das ist auch die Flugrichtung
 // aller Himmelskörper. "Grad" in den Zonen zählt ab oben (0) im Uhrzeigersinn.
-import { TAU, clamp, smooth, mod, noise1, hash2, wrapPi } from '../core/util.js';
+import { TAU, smooth, mod, noise1, hash2, wrapPi } from '../core/util.js';
 
 const RAW = [
   {
@@ -341,7 +341,7 @@ export const thOf = (deg) => wrapPi(deg * TAU / 360 - Math.PI / 2);
 
 /** Breite der Überblendung zwischen zwei Zonen in Grad: je größer der Höhenunterschied, desto länger die Rampe. */
 function blendWidth(b, i, j) {
-  const zs = b.zones, n = zs.length, w = (k) => zs[k][0] - (k ? zs[k - 1][0] : 0);
+  const zs = b.zones, w = (k) => zs[k][0] - (k ? zs[k - 1][0] : 0);
   const A = zs[i][1], B = zs[j][1];
   if (b.id === 'erde' && (A === 'kosmodrom' || B === 'kosmodrom')) return 0.35;
   const dh = Math.abs(b.biomes[A].h0 - b.biomes[B].h0);

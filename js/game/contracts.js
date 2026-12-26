@@ -6,6 +6,7 @@ import { DAY, pick, fmt0 } from '../core/util.js';
 
 const MASK = ['mond', 'mars', 'merkur', 'titan', 'jupiter', 'saturn', 'uranus', 'neptun', 'pluto'];
 export const am = (id) => (id === 'erde' ? 'über der Erde' : id === 'venus' ? 'an der Venus' : MASK.includes(id) ? `am ${BODIES[id].name}` : `bei ${BODIES[id].name}`);
+export const Der = (id) => (['erde', 'venus'].includes(id) ? `Die ${BODIES[id].name}` : MASK.includes(id) ? `Der ${BODIES[id].name}` : BODIES[id].name);
 export const zum = (id) => (['erde', 'venus'].includes(id) ? `zur ${BODIES[id].name}` : MASK.includes(id) ? `zum ${BODIES[id].name}` : `zu ${BODIES[id].name}`);
 export const des = (id) => (['erde', 'venus'].includes(id) ? `der ${BODIES[id].name}` : id === 'mond' ? 'des Mondes' : MASK.includes(id) ? `des ${BODIES[id].name}` : `von ${BODIES[id].name}`);
 export const auf = (id) => (id === 'venus' ? 'auf der Venus' : id === 'erde' ? 'auf der Erde' : MASK.includes(id) ? `auf dem ${BODIES[id].name}` : `auf ${BODIES[id].name}`);
@@ -72,8 +73,8 @@ const KINDS = {
   },
 };
 
-export function rollOffers(S, n = 4) {
-  const out = [], seen = new Set(S.contracts.map((c) => c.title));
+export function rollOffers(S, n = 4, keep = []) {
+  const out = [...keep], seen = new Set([...S.contracts, ...keep].map((c) => c.title));
   const kinds = Object.keys(KINDS);
   for (let i = 0; i < 60 && out.length < n; i++) {
     const kind = pick(kinds), c = KINDS[kind](S);

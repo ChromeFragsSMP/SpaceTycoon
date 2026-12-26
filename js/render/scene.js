@@ -1,12 +1,12 @@
 // Flugansicht: Himmel als Shader, davor Geländeschnitt, Bauwerke, Fahrzeuge, Flammen und Rauch als 2D-Zeichnung.
-import { TAU, clamp, lerp, smooth, wrapPi, mod, hash2 } from '../core/util.js';
-import { BODIES, SITES, LAUNCH_THETA, surface, terrain, zoneMix, biomeAt, density, bodyAbs, isWater, slope } from '../data/bodies.js';
+import { TAU, clamp, lerp, smooth, wrapPi, hash2 } from '../core/util.js';
+import { SITES, LAUNCH_THETA, surface, terrain, zoneMix, biomeAt, density, bodyAbs, isWater, slope } from '../data/bodies.js';
 import { CELL } from '../data/parts.js';
 import { unpackCraft } from '../game/state.js';
 import { rocksNear, findNear } from '../game/rocks.js';
 import { makeSky } from './skygl.js';
 import { Particles } from './particles.js';
-import { drawPart, legArt, shroud, tint, disc, rect, line, poly, roverArt, INK, CREAM, ORANGE } from './rocketart.js';
+import { drawPart, legArt, shroud, tint, disc, roverArt, CREAM, ORANGE } from './rocketart.js';
 import { drawSuit, JOB, jobOf } from './people.js';
 import { drawSample, drawFind } from './itemart.js';
 import { drawBase, drawStation, drawSat, CW } from './baseart.js';
@@ -117,9 +117,9 @@ export class FlightView {
     const gh = b.terr ? surface(b, V.th) : 0, agl = V.rc - b.R - gh, alt = V.rc - b.R; this.agl = agl; this.alt = alt; this.gh = gh;
     // Automatischer Bildausschnitt
     let z = min(V.h * (V.h > V.w ? 0.26 : 0.36) / size, V.w * 0.5 / wide, (w ? (ro ? 24 : 34) : 26) * this.dpr);
-    if (!w && b.terr && !f.over) { const chute = c.chutes.some((h) => h.chute >= 2 && h.chute < 4 && h.dep > 0); if (chute) z = min(z, V.h * 0.3 / (size * 0.6 + 26));
+    if (!w && b.terr && !f.over) { const chute = c.chutes.some((h) => h.chute >= 2 && h.chute < 4 && h.dep > 0); const big = c.chutes.some((h) => h.d.chute > 2000); if (chute) z = min(z, V.h * this.anchor.y * 0.88 / (size * 0.5 + (big ? 24 : 18.5)), V.w * 0.9 / (big ? 30 : 18));
       // Bodennah weit genug hinaus, damit der Boden ins Bild kommt; weiter oben brächte das nichts, also wieder heran
-      if (!c.landed) { const low = z * (c.vv >= 0 ? 0.46 : chute ? 0.6 : 0.17), out = V.h * 0.48 / low; z = lerp(max(min(z, V.h * 0.48 / (agl + size * 0.3 + 2)), low), z * (chute ? 1 : 0.85), smooth(out * 1.4, out * 4.5, agl)); } }
+      if (!c.landed) { const low = z * (c.vv >= 0 ? 0.46 : chute ? 0.85 : 0.17), out = V.h * 0.48 / low; z = lerp(max(min(z, V.h * 0.48 / (agl + size * 0.3 + 2)), low), z * (chute ? 1 : 0.85), smooth(out * 1.4, out * 4.5, agl)); } }
     z = clamp(z * this.zoom, 0.35 * this.dpr, 70 * this.dpr); if (!this.zs || dt > 0.4) this.zs = z; this.zs *= Math.exp(Math.log(z / this.zs) * (1 - Math.exp(-dt * (this.quick ?? 2.6)))); V.z = this.zs;
     // Wackeln durch Schub und Einschläge
     const th = f.thrusting && !w && !f.over ? min(1, (c.tF ?? 0) / c.mass / 30) * (0.25 + 0.75 * airGlow(b, alt)) : 0; this.shake = max(0, this.shake - dt * 1.3); const sh = (this.shake ** 1.4 * 10 + th * 1.5) * this.dpr * (this.g.S.set.ruhig ? 0 : 1);
@@ -171,7 +171,7 @@ export class FlightView {
     // Nacht und Dämmerung legen sich nur auf Gezeichnetes, der Himmel dahinter bleibt
     if (this.dark > 0.02) { c.save(); c.globalCompositeOperation = 'source-atop'; c.fillStyle = `rgba(9,14,32,${this.dark.toFixed(3)})`; c.fillRect(0, 0, V.w, V.h); c.restore(); }
     if (this.dusk > 0.04) { c.save(); c.globalCompositeOperation = 'source-atop'; c.fillStyle = `rgba(190,90,45,${(this.dusk * 0.2).toFixed(3)})`; c.fillRect(0, 0, V.w, V.h); c.restore(); }
-    if (low && this.night > 0.3) this.lights(b, O);
+    if (low && this.night > 0.3) this.lights(b);
     for (const v of [...f.debris.filter((d) => d.live.some((p) => p.fire > 0 || (p.on && p.d.eng?.solid && p.fuel > 0))), ...glowing]) this.flames(v, v === cr && f.phys && !cr.landed ? f.acc : 0);
     if (!f.over) this.plasma(cr);
     this.fx.draw(c, V, false, true); this.fx.draw(c, V, true, true);
@@ -182,12 +182,12 @@ export class FlightView {
   ground(b) {
     const c = this.c, V = this.view, want = 3.2 * this.dpr / V.z; let ds = 0.125; while (ds < want) ds *= 2;
     const key = b.id + ds + (SITES[b.id]?.length ?? 0); if (key !== this.tcKey || this.tc.size > 9000) { this.tc.clear(); this.tcKey = key; }
-    const xm = (V.w * 0.5 + 60) / V.z / b.R, dm = xm >= 0.98 ? PI : min(PI, Math.asin(xm) * 1.03 + 2 * ds / b.R), s0 = V.th * b.R, i0 = Math.floor((s0 - dm * b.R) / ds), i1 = Math.ceil((s0 + dm * b.R) / ds), pts = [], wet = []; let lo = 1e9, hi = -1e9, water = false;
+    const xm = (V.w * 0.5 + 60) / V.z / b.R, dm = xm >= 0.98 ? PI : min(PI, Math.asin(xm) * 1.03 + 2 * ds / b.R), s0 = V.th * b.R, i0 = Math.floor((s0 - dm * b.R) / ds), i1 = Math.ceil((s0 + dm * b.R) / ds), pts = []; let lo = 1e9, hi = -1e9, water = false;
     for (let i = i0; i <= i1; i++) { const h = this.height(i, ds), d = i * ds / b.R - V.th, r = b.R + h, x = V.ax + r * sin(d) * V.z, y = V.ay - (r * cos(d) - V.rc) * V.z; pts.push([x, y, d, h]); if (y < lo) lo = y; if (y > hi) hi = y; if (b.liquid && h < 0) water = true; }
     if (lo > V.h + 30 && !water) return; const full = dm >= PI, cyc = V.ay + V.rc * V.z, zm = zoneMix(b, V.th), col = [0, 1, 2].map((k) => mix(zm[1].col[k], zm[0].col[k], zm[2])); this.gcol = col;
     if (water) { // Meer: Fläche vom Wasserspiegel bis tief hinunter, der Meeresboden kommt davor
       const L = b.liquid.col, y0 = V.ay - (b.R - V.rc) * V.z, g = c.createLinearGradient(0, y0, 0, y0 + 260 * V.z ** 0.5); g.addColorStop(0, L[0]); g.addColorStop(0.25, L[1]); g.addColorStop(1, L[2]); c.fillStyle = g; c.beginPath(); let on = false;
-      for (const [x, y, d, h] of pts) { const wv = h < 0 ? sin(d * b.R * 0.5 + this.t * 1.4) * 0.16 + sin(d * b.R * 0.21 - this.t) * 0.2 : 0, yy = V.ay - ((b.R + min(0, h > 0 ? 0 : 0) + wv) * cos(d) - V.rc) * V.z; if (!on) { c.moveTo(x, yy); on = true; } else c.lineTo(x, yy); } c.lineTo(V.w + 80, V.h + 80); c.lineTo(-80, V.h + 80); c.fill();
+      for (const [x, , d, h] of pts) { const wv = h < 0 ? sin(d * b.R * 0.5 + this.t * 1.4) * 0.16 + sin(d * b.R * 0.21 - this.t) * 0.2 : 0, yy = V.ay - ((b.R + wv) * cos(d) - V.rc) * V.z; if (!on) { c.moveTo(x, yy); on = true; } else c.lineTo(x, yy); } c.lineTo(V.w + 80, V.h + 80); c.lineTo(-80, V.h + 80); c.fill();
       c.strokeStyle = 'rgba(255,255,255,.55)'; c.lineWidth = max(1, 0.14 * V.z); c.beginPath(); on = false; for (const [x, , d, h] of pts) { if (h >= 0) { on = false; continue; } const wv = sin(d * b.R * 0.5 + this.t * 1.4) * 0.16 + sin(d * b.R * 0.21 - this.t) * 0.2, yy = V.ay - ((b.R + wv) * cos(d) - V.rc) * V.z; if (on) c.lineTo(x, yy); else { c.moveTo(x, yy); on = true; } } c.stroke();
     }
     const path = (dy, wob = 0) => { c.beginPath(); pts.forEach(([x, y, d], i) => { const q = y + dy * V.z * (wob ? 1 + wob * (hash2(Math.round(d * b.R / 37 + V.th * b.R / 37), 7) - 0.5) : 1); if (i) c.lineTo(x, q); else c.moveTo(x, q); }); };
@@ -206,7 +206,7 @@ export class FlightView {
 
   /** Was hinter der Geländekante steht: Gebäude, Türme, Bäume in zweiter Reihe. */
   behind(b, O) {
-    if (b.id !== 'erde') return; const V = this.view, r = b.R + surface(b, LAUNCH_THETA), at = (x, fn, m = 60) => { const th = LAUNCH_THETA + x / b.R; if (this.seen(th, r, m)) this.place(th, r, fn); };
+    if (b.id !== 'erde') return; const r = b.R + surface(b, LAUNCH_THETA), at = (x, fn, m = 60) => { const th = LAUNCH_THETA + x / b.R; if (this.seen(th, r, m)) this.place(th, r, fn); };
     at(-168, (c) => P.hall(c, { ...O, open: 0.12 }), 70); at(-96, (c) => P.waterTower(c, O), 40); at(152, (c) => P.control(c, O), 60); at(212, (c) => P.lab(c, O), 50); at(262, (c) => P.museum(c, O), 50); at(-232, (c) => P.quarters(c, O), 50);
     at(52, (c) => P.sphereTank(c, '#1f7a73', 'O2'), 20); at(64, (c) => P.sphereTank(c, ORANGE, 'RP1'), 20); at(-28, (c) => P.floodlight(c, O, 1), 30); at(30, (c) => P.floodlight(c, O, -1), 30);
     const c0 = this.m.f.craft, near = c0.landed && abs(wrapPi(c0.th - LAUNCH_THETA)) * b.R < 6 && !this.m.left; this.arm = clamp(this.arm + (near && !this.m.f.thrusting ? 1 : -1.4) * this.dt * 0.7, 0, 1); this.padH ??= near ? (c0.box.y1 - c0.box.y0) * CELL : 20; this.padW ??= near ? -c0.box.x0 * CELL : 3;
@@ -214,7 +214,7 @@ export class FlightView {
   }
 
   onGround(b, O, S) {
-    const V = this.view, c = this.c, zz = V.z / this.dpr;
+    const V = this.view, zz = V.z / this.dpr;
     if (b.id === 'erde') { const r = b.R + surface(b, LAUNCH_THETA); if (this.seen(LAUNCH_THETA, r, 60)) this.place(LAUNCH_THETA, r, (q) => P.pad(q, O)); }
     // Pflanzen und Brocken an festen, zufällig wirkenden Stellen
     const cell = zz > 2.2 ? 7 : 28, half = V.w * 0.58 / V.z, s0 = V.th * b.R;
@@ -235,7 +235,7 @@ export class FlightView {
     const fd = findNear(b, V.th, half + 8, { finds: S.finds, held: this.m.held }); if (fd && zz > 2) this.place(fd.th, b.R + surface(b, fd.th) + 0.85, (x) => drawFind(x, fd.find.form, 0.95));
   }
   /** Lichter bei Nacht: Flutlicht auf der Rampe, Fenster leuchten schon im Gebäude selbst. */
-  lights(b, O) {
+  lights(b) {
     const c = this.c, glow = (th, r, R, col, a, flat = 1) => { const x = r * cos(th), y = r * sin(th), X = this.X(x, y), Y = this.Y(x, y), q = R * this.view.z; if (X < -q || X > this.view.w + q || Y < -q || Y > this.view.h + q) return; for (const [op, m] of [['source-atop', 1], ['lighter', 0.3 * this.air]]) { if (m < 0.02) continue; c.globalCompositeOperation = op; const g = c.createRadialGradient(X, Y, 0, X, Y, q); g.addColorStop(0, `rgba(${col},${a * m})`); g.addColorStop(0.35, `rgba(${col},${a * m * 0.5})`); g.addColorStop(1, `rgba(${col},0)`); c.fillStyle = g; c.save(); c.translate(X, Y); c.scale(1, flat); c.translate(-X, -Y); c.fillRect(X - q, Y - q, q * 2, q * 2); c.restore(); } };
     c.save(); const k = this.night;
     if (b.id === 'erde') { const r = b.R + 12; glow(LAUNCH_THETA, r + 9, 34, '255,236,190', 0.34 * k); for (const [x, h] of [[-168, 16], [152, 8], [212, 8], [262, 8], [-232, 6]]) glow(LAUNCH_THETA + x / b.R, r + h, 26, '255,214,140', 0.2 * k); }
@@ -263,7 +263,7 @@ export class FlightView {
       const a = v.at(h.x + h.d.w / 2, h.y + h.d.h), X = this.X(a.x, a.y), Y = this.Y(a.x, a.y), sp = v.speed, open = h.chute === 2 ? 0.16 : h.chute === 3 ? 0.2 + 0.8 * smooth(0, 1, h.dep) : h.dep * 0.8;
       let dx = -v.vx, dy = -v.vy; if (sp < 1.5) { dx = V.ux; dy = V.uy; } const l = hypot(dx, dy); let ang = atan2((dx * V.ex + dy * V.ey) / l, (dx * V.ux + dy * V.uy) / l); if (h.chute === 4) ang = lerp(1.35, ang, h.dep);
       ang += sin(this.t * 1.3 + h.x) * 0.05; const n = h.d.chute > 2000 ? 3 : 1;
-      for (let i = 0; i < n; i++) { const off = n > 1 ? (i - 1) * 0.42 * open : h.d.side ? (h.flip ? -0.3 : 0.3) * open : 0, R = (n > 1 ? 7.6 : 8.4) * open, L = (n > 1 ? 21 : 17) * (0.55 + 0.45 * open); c.save(); c.translate(X, Y); c.rotate(ang + off); c.scale(V.z, V.z); canopy(c, R, L, this.t + i * 2, h.d.id === 'schirmr'); c.restore(); }
+      for (let i = 0; i < n; i++) { const off = n > 1 ? (i - 1) * 0.42 * open : h.d.side ? (h.flip ? -0.3 : 0.3) * open : 0, R = (n > 1 ? 7.6 : 8.4) * open, L = (n > 1 ? 16 : 12.5) * (0.6 + 0.4 * open); c.save(); c.translate(X, Y); c.rotate(ang + off); c.scale(V.z, V.z); canopy(c, R, L, this.t + i * 2, h.d.id === 'schirmr'); c.restore(); }
     }
   }
   /** Glühende Luft beim Eintritt. */
@@ -281,7 +281,7 @@ export class FlightView {
   }
 
   orbitThings(cr, b, S, dt) {
-    const c = this.c, V = this.view, f = this.m.f;
+    const c = this.c, V = this.view;
     if (this.m.docked && !cr.landed) { c.save(); const q = cr.at(0, cr.box.y1), a = wrapPi(cr.dir - V.th); c.translate(this.X(q.x, q.y), this.Y(q.x, q.y)); c.rotate(a + PI / 2); c.scale(V.z, V.z); drawStation(c, this.m.docked, this.t); c.restore(); }
     if (this.sat) { const s = this.sat; s.age += dt * min(4, this.warp); if (s.age > 40 || this.warp > 60 || cr.landed) this.sat = null; else { c.save(); c.translate(this.X(cr.x + s.ox + s.dx * s.age, cr.y + s.oy + s.dy * s.age), this.Y(cr.x + s.ox + s.dx * s.age, cr.y + s.oy + s.dy * s.age)); c.rotate(s.age * 0.05); c.scale(V.z, V.z); drawSat(c, this.t); c.restore(); } }
   }
@@ -296,11 +296,11 @@ export class FlightView {
 
   // ---------- Teilchen aus Triebwerken ----------
   emit(dt) {
-    const f = this.m.f, V = this.view; if (f.over || this.warp > 12) return;
+    const f = this.m.f; if (f.over || this.warp > 12) return;
     for (const v of [f.craft, ...f.debris]) {
       const main = v === f.craft, k = main ? f.ctl.throttle : 0, on = v.live.filter((e) => e.on && e.d.eng && (e.d.eng.solid ? e.fuel > 1 : main && k > 0 && v.hasFuel(e))); const rho = v.rho ?? density(v.body, v.alt);
       if (on.length) {
-        const nx = cos(v.dir), ny = sin(v.dir), b = v.body, air = clamp(rho / 0.5, 0, 1); let agl = b.terr ? v.alt - surface(b, v.th) : 1e9;
+        const nx = cos(v.dir), ny = sin(v.dir), b = v.body, air = clamp(rho / 0.5, 0, 1);
         for (const e of on) {
           const fx = FX[e.d.eng.fx] ?? FX.kerosin, kk = e.d.eng.solid ? 1 : k, q = v.at(e.x + e.d.w / 2, e.y), w = e.d.w * CELL, dn = b.terr ? hypot(q.x, q.y) - b.R - surface(b, atan2(q.y, q.x)) : 1e9;
           if (fx.smoke && air > 0.03) { const rate = 26 * fx.smoke * (0.4 + 0.6 * kk) * min(1, 0.4 + v.speed / 60); let n = rate * dt + Math.random() - 0.5; n = max(0, Math.round(n)); for (let i = 0; i < min(5, n); i++) { const s = Math.random(), back = -(v.speed * dt * s), j = (Math.random() - 0.5) * w * 0.4, ox = -nx * w * 1.7 - ny * j, oy = -ny * w * 1.7 + nx * j; this.fx.add({ k: 'puff', col: fx.col, x: q.x + ox + (v.speed > 1 ? v.vx / v.speed * back : 0), y: q.y + oy + (v.speed > 1 ? v.vy / v.speed * back : 0), vx: v.vx * 0.06 - nx * 14 + (Math.random() - 0.5) * 5, vy: v.vy * 0.06 - ny * 14 + (Math.random() - 0.5) * 5, life: (e.d.eng.solid ? 3.4 : 1.9) * (0.7 + Math.random() * 0.6), r0: w * 0.3, r1: w * (e.d.eng.solid ? 3.2 : 2.3), drag: 1.3, a: 0.62 * air ** 0.5 * min(1, fx.smoke + 0.3), g: -0.03, wind: 0.6 }); } }
@@ -320,4 +320,3 @@ function canopy(c, R, L, t, plain) {
   const n = 7, H = R * 0.72; c.lineCap = 'round'; c.strokeStyle = 'rgba(22,41,43,.6)'; c.lineWidth = 0.07; for (let i = 0; i <= n; i++) { const x = lerp(-R, R, i / n); c.beginPath(); c.moveTo(0, 0); c.lineTo(x, -L + sin(t * 3 + i) * 0.12); c.stroke(); }
   for (let i = 0; i < n; i++) { const a = lerp(-1, 1, i / n), b = lerp(-1, 1, (i + 1) / n), ta = a * abs(a) ** 0.12, tb = b * abs(b) ** 0.12; c.fillStyle = tint(i % 2 ? CREAM : plain ? '#2aa79b' : ORANGE, i > n * 0.55 ? -0.14 : i < 2 ? 0.1 : 0); c.beginPath(); c.moveTo(ta * R, -L); c.bezierCurveTo(ta * R, -L - H * 0.75, ta * R * 0.6, -L - H, 0, -L - H); c.bezierCurveTo(tb * R * 0.6, -L - H, tb * R, -L - H * 0.75, tb * R, -L); c.quadraticCurveTo((ta + tb) / 2 * R, -L - R * 0.12, ta * R, -L); c.fill(); }
 }
-export { canopy, mix, disc, rect, line, poly, INK, mod };

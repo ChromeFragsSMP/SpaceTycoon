@@ -1,15 +1,15 @@
 // KONRAD, der Bordrechner. Jedes Programm ist ein Generator, der pro Physikschritt einmal weiterläuft.
 // Rückgabe eines Texts bedeutet: abgebrochen, mit Begründung.
-import { G0, clamp, wrapPi, smooth, lerp } from '../core/util.js';
-import { BODIES, density, pressure, surface, terrain, flatSpot, flatRegion, slope } from '../data/bodies.js';
+import { G0, clamp, wrapPi, lerp } from '../core/util.js';
+import { BODIES, density, pressure, surface, flatSpot, flatRegion } from '../data/bodies.js';
 import { Orbit } from './orbit.js';
 import { planCirc, planRadius, planChild, planSibling, planParent, planCorrection, fromNode, toNode, nodeDv, aim } from './planner.js';
+import { planMoonEscape, planLambertTo, planArrive } from './planfar.js';
 
-const { cos, sin, hypot, abs, max, min, atan2, sqrt, PI, exp, sign } = Math;
+const { cos, hypot, abs, max, min, atan2, sqrt, PI, exp, sign } = Math;
 
 const say = (f, text) => { if (f.auto && f.auto.step !== text) { f.auto.step = text; f.emit('auto-schritt', text); } };
 
-function* sleep(f, s) { const t = f.ut + s; while (f.ut < t) yield; }
 function* idle(f, real) { for (let i = 0; i < real * 60; i++) yield; }
 
 const thrustNow = (c) => { const p = pressure(c.body, density(c.body, c.alt)); return c.thrust(1, p); };
@@ -515,7 +515,7 @@ export function* landChute(f) {
   while (!c.landed) {
     const h = c.alt - surface(b, c.th);
     if (h < 11e3 && c.vv < 0) for (const q of c.chutes) if (q.chute === 0) { q.chute = 1; say(f, 'Fallschirm ist scharf'); }
-    if (c.chutes.some((q) => q.chute >= 2)) { ctl.sas = 'oben'; say(f, c.chutes.some((q) => q.chute === 3) ? 'Schweben am Fallschirm' : 'Fallschirm gerefft'); } else ctl.sas = 'retro';
+    if (c.chutes.some((q) => q.chute >= 2)) { ctl.sas = 'oben'; say(f, c.chutes.some((q) => q.chute > 2) ? 'Schweben am Fallschirm' : 'Fallschirm gerefft'); } else ctl.sas = 'retro';
     if (h < 400 && !c.legsOut && c.legs.length) c.legsOut = true;
     f.warp = f.phys ? (h < 60 ? 1 : c.chutes.some((q) => q.chute === 3 && q.dep > 0.95) ? 10 : c.chutes.some((q) => q.chute === 2) ? (h > 2500 ? 10 : 4) : c.heat > 900 ? 2 : c.speed < 260 && h > 2500 ? 50 : 4) : 10;
     if (!c.chutes.length && c.legs.length && thrustNow(c).F && h < 1500) { const bk = brake(c, c); if (bk && bk.agl < 80) { f.stopWarp(); ctl.sas = 'retro'; ctl.throttle = 1; while (c.vv < -12 && !c.contacts) yield; return yield* touchdown(f, null); } }
@@ -604,7 +604,6 @@ function* leaveMoon(f, E) {
   return yield* trimPe(f, rp);
 }
 
-import { planMoonEscape, planLambertTo, planArrive } from './planfar.js';
 function* cruiseHome(f, E, rp) {
   const c = f.craft; say(f, 'Berechne die Reise zur Erde'); yield* idle(f, 0.1);
   const p = planLambertTo(c.body, c.orbit(f.ut), f.ut, E, rp); if (!p) return 'Kein Weg zur Erde gefunden';
@@ -612,4 +611,4 @@ function* cruiseHome(f, E, rp) {
   nodeFrom(f, p.node); return yield* burnNode(f, { text: 'Kurs Erde' });
 }
 
-export { thrustNow, burnTime, brake, impactPoint, trimLanding, fall, slope, smooth, sign, terrain, G0, sin };
+export { burnTime };

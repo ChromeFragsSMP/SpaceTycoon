@@ -79,16 +79,28 @@ export class MapView {
   dragHandle(h, dx, dy, p) {
     const n = this.m.f.node; if (!n || this.m.f.auto) return;
     if (h.k === 't') { const o = this.orbitAt(p); if (o) { const t = timeAt(o.orb, o.nu, this.ut + 5); if (t > this.ut) n.t = t; } }
-    else { const d = (dx * h.ux + dy * h.uy) * h.s, v = d * max(0.4, (abs(n.pro) + abs(n.rad)) * 0.008); n[h.k] = Math.round((n[h.k] + v) * 10) / 10; }
+    else { const d = (dx * h.ux + dy * h.uy) * h.s, v = d * max(0.6, (abs(n.pro) + abs(n.rad)) * 0.01); n[h.k] = Math.round((n[h.k] + v) * 10) / 10; }
     this.onNode();
   }
 
   // ---------- Vorhersage ----------
   refresh() {
     const f = this.m.f, c = this.craft; if (!c || c.landed) { this.path = []; this.plan = null; return; }
-    const n = f.node, key = [c.rail ? c.rail.tp + ':' + c.rail.a : 'p' + (this.tick >> 3), c.body.id, n?.t, n?.pro, n?.rad].join('|'); this.tick = (this.tick ?? 0) + 1; if (key === this.key) return; this.key = key;
+    const n = f.node, key = [c.rail ? c.rail.tp + ':' + c.rail.a : 'p' + (this.tick >> 3), c.body.id, n?.t, n?.pro, n?.rad, this.sel?.body?.id].join('|'); this.tick = (this.tick ?? 0) + 1; if (key === this.key) return; this.key = key;
     this.path = predict(c.body, c, f.ut, { patches: 4 }); this.plan = null;
     if (n && n.t > f.ut) { const v = f.nodeVec(n); if (abs(n.pro) + abs(n.rad) > 0.01) this.plan = predict(c.body, c, f.ut, { patches: 5, node: { t: n.t, dvx: v.x, dvy: v.y } }).slice(1); }
+    this.near = this.approach(this.plan ?? this.path);
+  }
+  /** Engste Annäherung an einen Mond oder Planeten, den die Bahn verfehlt. Damit lässt sich von Hand zielen. */
+  approach(list) {
+    const p = list.at(-1); if (!p || p.end === 'ein' || p.end === 'aus' || this.m.f.phys) return null; const o = p.orb, span = min(p.t1, p.t0 + (o.a > 0 ? o.T : 4e8)) - p.t0; let best = null; if (!(span > 0) || !Number.isFinite(span)) return null;
+    for (const b of BODY_LIST) {
+      if (b.par !== p.body || this.anc(b) || b.a < o.rp * 0.6 || (o.a > 0 && b.a > o.ra * 1.6)) continue; const gap = (t) => { const s = o.at(t), q = bodyRel(b, t); return hypot(s.x - q.x, s.y - q.y); }, n = 160, h = span / n; let t = p.t0, d = Infinity;
+      for (let i = 0; i <= n; i++) { const g = gap(p.t0 + i * h); if (g < d) { d = g; t = p.t0 + i * h; } }
+      let lo = max(p.t0, t - h), hi = min(p.t0 + span, t + h); for (let i = 0; i < 28; i++) { const u = lo + (hi - lo) * 0.382, v = lo + (hi - lo) * 0.618; if (gap(u) < gap(v)) hi = v; else lo = u; }
+      t = (lo + hi) / 2; d = gap(t); const mine = this.sel?.body === b; if (mine || (d < b.a * 0.8 && !best?.mine && (!best || d / b.soi < best.d / best.body.soi))) best = { body: b, t, d, p, mine };
+    }
+    return best;
   }
 
   // ---------- Zeichnen ----------
@@ -148,7 +160,10 @@ export class MapView {
     if (o.e > 0.0015) { put(0, 'Tiefpunkt', later ? col : COL.pe); if (o.a > 0) put(PI, 'Scheitel', later ? col : COL.ap); }
   }
   /** Zielkörper am künftigen Begegnungsort. */
-  ghosts() { const list = [...(this.plan ?? this.path)]; list.forEach((p, i) => { if ((i || this.plan) && p.body !== this.craft.body && p.body.par && !this.anc(p.body)) this.bodyOf(p.body, p.t0, true); }); }
+  ghosts() { const list = [...(this.plan ?? this.path)]; list.forEach((p, i) => { if ((i || this.plan) && p.body !== this.craft.body && p.body.par && !this.anc(p.body)) this.bodyOf(p.body, p.t0, true); });
+    const n = this.near, c = this.c; if (!n || n.body.a * this.z < 16) return; const at = this.pos(n.p.body, n.p.t0), s = n.p.orb.at(n.t), q = this.pos(n.body, n.t), x = this.sx(at.x + s.x), y = this.sy(at.y + s.y), X = this.sx(q.x), Y = this.sy(q.y);
+    this.bodyOf(n.body, n.t, true); c.strokeStyle = 'rgba(229,154,208,.75)'; c.lineWidth = 1.4; c.setLineDash([2, 4]); c.beginPath(); c.moveTo(x, y); c.lineTo(X, Y); c.stroke(); c.setLineDash([]); this.dot(x, y, 3, '#e59ad0'); this.labels.push({ x: X, y: Y - 14, s: `${n.body.name}, Abstand ${fmtDist(max(0, n.d - n.body.R))}`, col: '#e59ad0', size: 11, w: 6 });
+  }
   anc(b) { for (let k = this.craft?.body; k; k = k.par) if (k === b) return true; return false; }
   dot(x, y, r, col) { const c = this.c; c.fillStyle = '#0a1a1c'; c.beginPath(); c.arc(x, y, r + 1.6, 0, TAU); c.fill(); c.fillStyle = col; c.beginPath(); c.arc(x, y, r, 0, TAU); c.fill(); }
   cross(x, y, col) { const c = this.c; c.strokeStyle = col; c.lineWidth = 2.4; c.beginPath(); c.moveTo(x - 5, y - 5); c.lineTo(x + 5, y + 5); c.moveTo(x + 5, y - 5); c.lineTo(x - 5, y + 5); c.stroke(); }

@@ -21,7 +21,7 @@ export class Lab {
   nextStep(id) { const S = this.g.S, t = TECH[id], r = t.req.find((q) => !S.tech.includes(q)); return r ? this.nextStep(r) : id; }
   shown() {
     if (this.arrived) return; this.arrived = true; this.nodes.get(this.cur)?.scrollIntoView({ block: 'center', inline: 'center' });
-    const k = this.app.konrad; k.place = 'laborecke'; if (!this.g.S.tech.length) k.say('Jede Technik bringt neue Bauteile. Für den Weg in die Umlaufbahn empfehle ich „Stufentechnik“: Wer leere Tanks abwirft, muss sie nicht mitschleppen.', { key: 'labor-1' });
+    const k = this.app.konrad; k.place = 'laborecke'; const goal = this.g.goal; if (!this.g.S.tech.length) k.say(`Jede Technik bringt neue Bauteile oder Module für Basen. Mein Vorschlag ist gelb umrandet: „${TECH[this.cur].name}“${goal?.tech ? `, der Weg zur nächsten Etappe „${goal.name}“` : ''}.`, { key: 'labor-1' });
   }
   state(t) { const S = this.g.S; return S.tech.includes(t.id) ? 'da' : !canResearch(S, t) ? 'zu' : t.cost <= S.fp ? 'bereit' : 'offen'; }
   draw() {
@@ -46,7 +46,7 @@ export class Lab {
   }
   research(t) {
     if (!this.g.research(t.id)) { sfx('nein'); return; } sfx('forschung'); this.g.save(); this.draw(); const b = this.nodes.get(t.id); b.classList.add('frisch'); setTimeout(() => b.classList.remove('frisch'), 900); this.select(t.id, false);
-    const p = this.g.goal, k = this.app.konrad; k.place = 'laborecke'; if (p?.tech === t.id) k.say(`Damit ist der Weg frei für „${p.name}“.`, { mood: 'froh', ms: 6000 }); else k.say(`„${t.name}“ ist verstanden. ${t.parts.length ? 'Die Bauteile liegen in der Montagehalle.' : 'Die Pläne liegen in jeder Basis bereit.'}`, { mood: 'froh', ms: 5000 });
+    const p = this.g.goal, k = this.app.konrad; k.place = 'laborecke'; if (p?.tech === t.id) k.say(`Damit ist der Weg frei für „${p.name}“.`, { mood: 'froh', ms: 6000, now: true }); else k.say(`„${t.name}“ ist verstanden. ${t.parts.length ? 'Die Bauteile liegen in der Montagehalle.' : 'Die Pläne liegen in jeder Basis bereit.'}`, { mood: 'froh', ms: 5000, now: true });
   }
   resize() { this.select(this.cur, false); }
 }

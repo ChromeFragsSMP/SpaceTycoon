@@ -34,13 +34,13 @@ export class Hangar {
     this.side = h('aside.pult', h('div.namen', this.nameEl = h('input.feld', { value: this.name, maxLength: 24, 'aria-label': 'Name der Rakete', oninput: (e) => { this.name = e.target.value || 'Rakete'; this.store(); } })), this.data, this.crewBox, h('div.startfeld', this.why, this.launchBtn));
     this.nav = tabs([['teile', 'Teile', 'triebwerk'], ['daten', 'Daten', 'tempo'], ['crew', 'Besatzung', 'crew']], 'teile', (id) => this.setPage(id), 'nurklein');
     this.el = h('main.raum.halle', { data: { seite: 'teile' } }, app.bar('Montagehalle', { ic: 'rakete', extra: [this.bUndo, this.bRedo, btn('Entwürfe', () => this.library(), { ic: 'laden', cls: 'klein entw', tip: 'Fertige und eigene Raketen laden' }), btn('', () => this.saveDesign(), { ic: 'speichern', cls: 'klein', tip: 'Entwurf sichern', label: 'Entwurf sichern' })] }), h('div.werk', this.palette, this.table, this.nav, this.side));
-    this.zoom = 1; this.panY = 0; this.t = 0; this.drawPalette(); this.changed(true); if (arg.launch) { this.page = this.el.dataset.seite = 'daten'; this.nav.set('daten'); }
+    this.zoom = 1; this.panY = 0; this.t = 0; this.drawPalette(); this.changed(!pre); if (arg.launch) { this.page = this.el.dataset.seite = 'daten'; this.nav.set('daten'); }
   }
   setPage(id) { this.page = id; this.el.dataset.seite = id; this.resize(); }
   shown() {
     this.c = this.cv.getContext('2d'); this.bind(); this.resize(); const k = this.app.konrad; k.place = 'halleneck';
     if (!this.S.stats.starts) k.say(['Dies ist der „Hüpfer“: Triebwerk, Tank, Kapsel, Fallschirm. Von unten nach oben, in dieser Reihenfolge.', `Teile lassen sich ziehen oder antippen. ${this.phone ? 'Unter „Daten“' : 'Rechts'} steht, was die Rakete kann und was ihr fehlt. Dieser hier fehlt nichts außer einem Start.`], { key: 'halle' });
-    else if (this.S.tech.includes('stufen')) k.say('Trennringe teilen die Rakete in Stufen. Was unter dem Ring sitzt, wird abgeworfen, sobald es leer ist. Unter „Entwürfe“ steht der „Kiebitz“ mit zwei Stufen bereit.', { key: 'stufen', actions: [{ t: 'Kiebitz laden', ic: 'laden', fn: () => this.load(PRESETS[1]) }] });
+    else if (this.app.g.goal?.id === 'orbit' && this.mains().length < 2) k.say('Trennringe teilen die Rakete in Stufen. Was unter dem Ring sitzt, wird abgeworfen, sobald es leer ist. Unter „Entwürfe“ steht der „Kiebitz“ mit zwei Stufen bereit.', { key: 'stufen', actions: [{ t: 'Kiebitz laden', ic: 'laden', fn: () => this.load(PRESETS[1]) }] });
   }
   destroy() { this.store(); }
   resize() { if (!this.c) return; this.phone = matchMedia('(max-width: 900px) and (orientation: portrait)').matches; const d = Math.min(devicePixelRatio || 1, 2); this.w = this.cv.clientWidth || 1; this.h = this.cv.clientHeight || 1; this.d = d; this.cv.width = this.w * d; this.cv.height = this.h * d; this.dirty = true; }
@@ -82,7 +82,7 @@ export class Hangar {
     fill(this.data, h('div.werte', cell('Masse', v ? fmtMass(v.mass) : '–'), cell('Höhe', v ? fmt1((v.box.y1 - v.box.y0) * CELL) + ' m' : '–'), cell('Kosten', fmtMoney(cost)), cell('Reichweite Δv', fmt0(dv) + ' m/s', 'Geschwindigkeitsvorrat: wie stark die Rakete ihre Geschwindigkeit insgesamt ändern kann. Je mehr, desto weiter.')),
       h('div.weit', h('label.zeile', h('span', 'Reicht das für'), h('select.feld.schmal', { 'aria-label': 'Reiseziel', onchange: (e) => { this.goal = e.target.value; this.drawData(); } }, h('option', { value: 'erde', selected: this.goal === 'erde' }, 'den Orbit?'), GOALS.map((x) => h('option', { value: x.id, selected: this.goal === x.id }, x.name + '?')))),
         h('div.messlatte', h('i', { style: { width: Math.min(100, dv / top * 100) + '%' } }), steps.map(([t, n], i) => h('span', { class: (dv >= n ? 'ja' : 'nein') + (i === steps.length - 1 ? ' ende' : ''), style: { left: n / top * 100 + '%' } }))), h('ul.etappen', steps.map(([t, n]) => h('li', { class: dv >= n ? 'ja' : 'nein' }, icon(dv >= n ? 'haken' : 'zu', 15), h('span', t), h('small', fmt0(n) + ' m/s'))))),
-      a.stages.length ? h('table.stufen', h('thead', h('tr', h('th', 'Stufe'), h('th', 'Δv'), h('th', { data: { tip: 'Schub geteilt durch Gewicht auf der Erde. Zum Abheben muss die erste Stufe über 1 liegen.' } }, 'Schub'), h('th', 'Brennt'))), h('tbody', a.stages.map((s, i) => h('tr', h('td', `${i + 1}`), h('td', fmt0(s.dv)), h('td', { class: i === 0 && s.twr0 < 1.02 ? 'rot' : '' }, fmt1(i ? s.twrV : s.twr0) + '×'), h('td', fmtDur(s.time)))))) : null,
+      a.stages.length ? h('table.stufen', h('thead', h('tr', h('th', 'Stufe'), h('th', 'Δv'), h('th', { data: { tip: 'Schub geteilt durch Gewicht auf der Erde. Zum Abheben muss die erste Stufe über 1 liegen.' } }, 'Schub'), h('th', 'Brennt'))), h('tbody', a.stages.map((s, i) => h('tr', h('td', this.stageName(s)), h('td', fmt0(s.dv)), h('td', { class: i === 0 && s.twr0 < 1.02 ? 'rot' : '' }, fmt1(i ? s.twrV : s.twr0) + '×'), h('td', fmtDur(s.time)))))) : null,
       h('ul.maengel', bad.map((t) => h('li.schlimm', icon('warn', 16), h('span', t))), warn.map((t) => h('li', icon('info', 16), h('span', t))), !bad.length && !warn.length ? h('li.gut', icon('haken', 16), h('span', 'Keine Beanstandungen. Das ist verdächtig, aber erfreulich.')) : null));
     this.bad = bad; setOff(this.launchBtn, bad.length); setOff(this.quick, bad.length); this.why.textContent = bad[0] ?? ''; this.why.hidden = !bad.length;
   }
@@ -204,9 +204,16 @@ export class Hangar {
     else if (this.v?.live.length > 1) { const X = this.v.cx / CELL, Y = -this.v.cy / CELL, R = 7 / s; for (let i = 0; i < 4; i++) { c.fillStyle = i % 2 ? '#fff' : INK; c.beginPath(); c.moveTo(X, Y); c.arc(X, Y, R, i * TAU / 4, (i + 1) * TAU / 4); c.fill(); } c.strokeStyle = INK; c.lineWidth = 1.2 / s; c.beginPath(); c.arc(X, Y, R, 0, TAU); c.stroke(); } c.restore();
     this.brackets(c, v);
   }
-  /** Klammern rechts zeigen die Abschnitte zwischen den Trennringen. */
+  /** Abschnitte der Mittelachse, Kopf zuerst */
+  mains() { const V = this.v; return V.segs.filter((q) => q.parts.length && (q.i === 0 || V.parts[q.dec].d.dec === 'stack')); }
+  /** Zeilenname in der Stufentabelle, gezählt wie an den Klammern der Zeichnung */
+  stageName(s) {
+    const main = this.mains(), at = s.eng.map((e) => this.v.segs.findIndex((q) => q.parts.some((p) => p.d.id === e.id && p.x === e.x && p.y === e.y))), own = main.findLastIndex((q) => at.includes(q.i)), side = at.some((i) => !main.some((q) => q.i === i));
+    return own < 0 ? 'Booster' : (own === 0 && main.length > 1 ? 'Kopf' : `${main.length - own}`) + (side ? ' + Booster' : '');
+  }
+  /** Klammern links zeigen die Abschnitte zwischen den Trennringen. */
   brackets(c, v) {
-    const V = this.v; if (!V || this.drag || this.w < 560) return; const main = V.segs.filter((q) => q.parts.length && (q.i === 0 || V.parts[q.dec].d.dec === 'stack')); if (main.length < 2) return; c.font = '700 12px B612, sans-serif'; c.textAlign = 'right';
+    const V = this.v; if (!V || this.drag || this.w < 560) return; const main = this.mains(); if (main.length < 2) return; c.font = '700 12px B612, sans-serif'; c.textAlign = 'right';
     main.forEach((q, i) => { const y0 = Math.min(...q.parts.map((p) => p.y)), y1 = Math.max(...q.parts.map((p) => p.y + p.d.h)), x = v.cx + V.box.x0 * v.s - 18, a = v.y0 - y1 * v.s + 2, b = v.y0 - y0 * v.s - 2; c.strokeStyle = 'rgba(244,241,230,.75)'; c.lineWidth = 1.5; c.beginPath(); c.moveTo(x + 7, a); c.lineTo(x, a); c.lineTo(x, b); c.lineTo(x + 7, b); c.stroke(); c.fillStyle = CREAM; c.fillText(q.i === 0 ? 'Kopf' : `Stufe ${main.length - i}`, x - 7, (a + b) / 2 + 4); });
   }
   showInfo() {

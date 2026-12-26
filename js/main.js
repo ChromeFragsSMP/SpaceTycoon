@@ -2,7 +2,7 @@
 import { Game } from './game/game.js';
 import { newState, load, wipe } from './game/state.js';
 import { Emitter, DAY, clamp, fmt0, fmtMoney, fmtDate } from './core/util.js';
-import { h, btn, icon, fill, toast, initTips, hideTip, dialogOpen, closeTop, closeAll } from './ui/dom.js';
+import { h, btn, icon, toast, initTips, hideTip, dialogOpen, closeTop, closeAll } from './ui/dom.js';
 import { Konrad } from './ui/konrad.js';
 import { wake, sfx, setVolume, setMood, tickMusic, ambience } from './core/audio.js';
 import { Title } from './ui/title.js';
@@ -44,7 +44,7 @@ class App extends Emitter {
   fresh() { wipe(); this.play(newState()); }
   listen() {
     const g = this.g; this.pending = [];
-    g.on('geld', ({ eur, why }) => { this.float('geld', eur, (eur > 0 ? '+' : '−') + fmtMoney(Math.abs(eur))); if (eur > 0.2) sfx('geld'); });
+    g.on('geld', ({ eur }) => { this.float('geld', eur, (eur > 0 ? '+' : '−') + fmtMoney(Math.abs(eur))); if (eur > 0.2) sfx('geld'); });
     g.on('fp', ({ fp }) => this.float('fp', fp, '+' + fmt0(fp)));
     g.on('etappe', (m) => this.banner({ title: 'Etappe geschafft: ' + m.name, text: m.done, eur: m.eur, fp: m.fp, ic: 'stern' }));
     g.on('auftrag', (c) => this.banner({ title: 'Auftrag erfüllt', text: `${c.client} bedankt sich: ${c.title}.`, eur: c.eur, fp: c.fp, ic: c.icon }));
@@ -59,7 +59,7 @@ class App extends Emitter {
   }
   /** Kopfleiste mit Rückweg, Datum, Forschungspunkten und Kasse */
   bar(title, { ic, back = 'zentrum', clock = false, extra = [] } = {}) {
-    const S = this.g.S, m = h('span'), f = h('span'), d = h('span'); this.readout = { m, f, d };
+    const m = h('span'), f = h('span'), d = h('span'); this.readout = { m, f, d };
     this.barEl = h('header.leiste', { class: clock ? 'mituhr' : '' }, back ? btn('', () => (typeof back === 'function' ? back() : this.go(back)), { ic: 'zurueck', cls: 'leise', label: 'Zurück', size: 24 }) : null, ic ? icon(ic, 22) : null, h('h1', title), h('div.luft'), extra, clock ? this.clockEl() : null, h('div.anzeige.datum', icon('kalender', 18), d), h('div.anzeige.fp', { data: { tip: 'Forschungspunkte. Ausgeben lassen sie sich im Labor.' } }, icon('fp', 18), f), h('div.anzeige.geld', { data: { tip: 'Kasse der Agentur' } }, icon('geld', 18), m));
     this.barTick(1); return this.barEl;
   }
@@ -105,4 +105,3 @@ class App extends Emitter {
   };
 }
 const app = new App(document.getElementById('app')); window.spacetycoon = app; app.start();
-export { app, fill };

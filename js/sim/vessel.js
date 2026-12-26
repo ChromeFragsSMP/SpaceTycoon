@@ -270,9 +270,9 @@ export function analyze(vessel, g = 9.81) {
     const running = guard === 0 && v.live.some((p) => p.on && p.d.eng && v.hasFuel(p));
     const pl = v.plan();
     if (!running && (!pl || pl.type === 'schirme')) break;
-    const st = running ? { engines: v.live.filter((p) => p.on) } : v.stage(pl);
+    if (!running) v.stage(pl);
     let dv = 0, dvs = 0, time = 0;
-    const m0 = v.mass, F0 = v.thrust(1, 1).F, Fv = v.thrust(1, 0).F;
+    const m0 = v.mass, F0 = v.thrust(1, 1).F, Fv = v.thrust(1, 0).F, eng = v.live.filter((p) => p.on && p.d.eng && v.hasFuel(p)).map((p) => ({ id: p.d.id, x: p.x, y: p.y }));
     for (let k = 0; k < 40; k++) {
       let F = 0, Fs = 0, fl = 0, t = Infinity;
       const need = new Map();
@@ -291,7 +291,7 @@ export function analyze(vessel, g = 9.81) {
       dv += F / fl * lnm; dvs += Fs / fl * lnm; time += t;
       if (v.segs.some((s) => s.leaf && s.depth > 0 && s.engines.some((e) => e.on) && v.spent(s))) break;
     }
-    if (dv > 0) out.push({ dv, dvs, time, m0, m1: v.mass, twr0: F0 / (m0 * g), twrV: Fv / (m0 * g), parts: st.engines?.map((e) => e.d.id) ?? [] });
+    if (dv > 0) out.push({ dv, dvs, time, m0, m1: v.mass, twr0: F0 / (m0 * g), twrV: Fv / (m0 * g), eng });
   }
   return { stages: out, dv: out.reduce((s, x) => s + x.dv, 0), end: v };
 }

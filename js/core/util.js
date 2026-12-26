@@ -95,7 +95,6 @@ export function fmtClock(s) {
 
 export const fmtDate = (ut) => `Tag ${nf0.format(Math.floor(ut / DAY) + 1)}`;
 
-export const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
 /** Winziger Ereignisverteiler. */
 export class Emitter {

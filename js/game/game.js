@@ -1,10 +1,9 @@
 // Die Raumfahrtagentur: Geld, Forschung, Etappen, Orden, Zeit. Kennt keinen Bildschirm, meldet alles als Ereignis.
-import { Emitter, DAY, rng, clamp, pick } from '../core/util.js';
+import { Emitter, DAY, rng, pick } from '../core/util.js';
 import { BODIES, clearSites, addSite, biomeId } from '../data/bodies.js';
-import { TECH, TECHS, canResearch } from '../data/techs.js';
+import { TECH, canResearch } from '../data/techs.js';
 import { STORY, STORY_BY, AWARDS } from '../data/story.js';
 import { SAMPLES, SAMPLES_OF, FINDS, sampleValue } from '../data/samples.js';
-import { MODULES } from '../data/modules.js';
 import { makePerson } from '../data/people.js';
 import * as B from './base.js';
 import * as C from './contracts.js';
@@ -30,7 +29,8 @@ export class Game extends Emitter {
   get goal() { return STORY.find((s) => !this.S.done[s.id]) ?? null; }
   milestone(id) {
     const S = this.S, m = STORY_BY[id]; if (!m || S.done[id]) return false;
-    S.done[id] = S.ut; this.earn(m.eur, m.name); this.learn(m.fp, m.name);
+    S.done[id] = S.ut; if (id === 'orbit') { C.rollOffers(S, 4, S.offers.filter((o) => !['hoehe', 'tempo'].includes(o.kind))); this.emit('angebote'); } // Hüpfer-Kundschaft ist nun unterfordert
+    this.earn(m.eur, m.name); this.learn(m.fp, m.name);
     this.news(`Etappe geschafft: ${m.name}`, 'etappe'); this.emit('etappe', m);
     return true;
   }
@@ -106,7 +106,7 @@ export class Game extends Emitter {
     const S = this.S, now = S.tick; let money = 0;
     for (const s of S.sats) {
       const age = (now - s.ut) / DAY, m = s.rate * Math.exp(-age / 420) * d; money += m; s.got += m;
-      const b = BODIES[s.body]; if (b.landable && (S.scan[s.body] ?? 0) < 1) { S.scan[s.body] = Math.min(1, (S.scan[s.body] ?? 0) + d / 12); if (S.scan[s.body] >= 1) this.news(`${b.name} ist kartiert. Die Karte zeigt eine Auffälligkeit im Gebiet „${b.biomes[biomeId(b, thDeg(FINDS[b.id].deg))].name}“.`, 'forschung'); }
+      const b = BODIES[s.body]; if (b.landable && (S.scan[s.body] ?? 0) < 1) { S.scan[s.body] = Math.min(1, (S.scan[s.body] ?? 0) + d / 12); if (S.scan[s.body] >= 1) { this.learn(Math.max(4, Math.round(6 * Math.sqrt(b.mult))), 'Kartierung'); this.news(`${C.Der(b.id)} ist kartiert. Die Karte zeigt eine Auffälligkeit im Gebiet „${b.biomes[biomeId(b, thDeg(FINDS[b.id].deg))].name}“.`, 'forschung'); } }
     }
     for (const st of S.stations) if (st.crew.length) { const b = BODIES[st.body], g = 0.35 * st.lvl * Math.sqrt(b.mult) * Math.max(0.05, 1 - st.known / (60 * Math.sqrt(b.mult) * st.lvl)) * d; st.known += g; this.quietFp = (this.quietFp ?? 0) + g; if (S.tech.includes('tourismus')) money += 0.05 * st.lvl * d; }
     for (const b of S.bases) this.baseDay(b, d, (r) => { money += r.money; this.quietFp = (this.quietFp ?? 0) + r.fp; });
@@ -208,4 +208,3 @@ export class Game extends Emitter {
   rescueBudget() { const S = this.S; if (S.money >= 3.4 || S.ships.some((x) => x.crew.length)) return false; S.money = 6; this.news('Der Förderverein hat gesammelt: Das Konto ist wieder bei 6 Mio. €.', 'info'); return true; }
 }
 const thDeg = (deg) => { let t = deg * Math.PI / 180 - Math.PI / 2; if (t > Math.PI) t -= 2 * Math.PI; return t; };
-export { thDeg, MODULES, TECHS, clamp };

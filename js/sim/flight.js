@@ -2,7 +2,7 @@
 // darum laufen ganze Missionen auch in den Tests.
 import { Craft, step, heatTemp } from './craft.js';
 import { nextEvent, crossSOI, Orbit } from './orbit.js';
-import { density, surface, terrain, biomeId, isWater } from '../data/bodies.js';
+import { density, surface, biomeId, isWater } from '../data/bodies.js';
 import { CELL } from '../data/parts.js';
 import { Emitter, clamp, wrapPi } from '../core/util.js';
 
@@ -89,7 +89,7 @@ export class Flight extends Emitter {
     const near = c.alt < c.body.maxTerr + 60 && c.agl < 30 + abs(c.vv) * 0.1;
     const n = near ? 4 : 1, hits = [];
     c.rho = density(c.body, c.alt);
-    this.steer(c, TICK);
+    this.steer(c);
     for (let i = 0; i < n; i++) {
       const a = step(c, TICK / n, ctl, near, hits);
       this.burnDv.x += a.ax * TICK / n; this.burnDv.y += a.ay * TICK / n;
@@ -108,7 +108,7 @@ export class Flight extends Emitter {
   }
 
   /** Lageregelung: Handsteuerung, Halten, Ausrichtung an der Bahn. */
-  steer(c, dt) {
+  steer(c) {
     const ctl = this.ctl, am = c.turnRate(ctl.throttle, c.rho ?? 0);
     if (!c.controlled) { ctl.acc = 0; return; }
     if (ctl.turn) {
@@ -248,7 +248,7 @@ export class Flight extends Emitter {
       const lit = c.live.filter((p) => before.has(p) && !c.blocked(p) && !p.on);
       for (const e of lit) e.on = true;
       const md = out.reduce((s, d) => s + d.mass, 0), nx = cos(c.dir), ny = sin(c.dir), k = min(0.8, 1.6 * md / m0);
-      if (pl.segs.some((s) => c.parts.length)) { c.vx += nx * k * 0.5; c.vy += ny * k * 0.5; }
+      if (pl.segs.length && c.parts.length) { c.vx += nx * k * 0.5; c.vy += ny * k * 0.5; }
       if (c.landed) { this.settle(c); }
       c.rail = null;
       this.emit('trennung', { out, lit });
@@ -326,7 +326,7 @@ export class Flight extends Emitter {
     this.lastWarpTotal = w;
     let left = real * w;
     if (this.warpEnd) left = min(left, this.warpEnd - this.ut);
-    if (w <= 1.01) { if (!c.landed) { this.steer(c, real); c.w += this.ctl.acc * real; c.dir = wrapPi(c.dir + c.w * real); } this.gadgets(c, real); }
+    if (w <= 1.01) { if (!c.landed) { this.steer(c); c.w += this.ctl.acc * real; c.dir = wrapPi(c.dir + c.w * real); } this.gadgets(c, real); }
     else if (!c.landed) { c.w = 0; const d = this.wantDir(c); if (d !== null) c.dir = wrapPi(c.dir + clamp(wrapPi(d - c.dir), -real * 2.5, real * 2.5)); if (this.debris.length) this.debris = []; }
     if (c.landed) {
       const l = c.landed; c.x = l.r * cos(l.th); c.y = l.r * sin(l.th); this.ut += left;
@@ -385,4 +385,3 @@ export class Flight extends Emitter {
   }
 }
 
-export { terrain };

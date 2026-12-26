@@ -66,8 +66,6 @@ export function initTips() {
 }
 export function hideTip() { tipEl?.remove(); tipEl = tipFor = null; }
 
-/** Balken 0..1 */
-export const bar = (k, col, cls = '') => h('div.balken', { class: cls }, h('i', { style: { width: Math.round(Math.max(0, Math.min(1, k)) * 100) + '%', background: col } }));
 /** Reiter: tabs = [[id, Name, Symbol]] */
 export function tabs(list, cur, fn, cls = '') { const el = h('div.reiter', { role: 'tablist', class: cls }); const draw = (c) => fill(el, list.map(([id, name, ic, badge]) => h('button', { type: 'button', role: 'tab', 'aria-selected': String(id === c), class: id === c ? 'an' : '', onclick: () => { if (id !== c) { sfx('tipp'); draw(id); fn(id); } } }, ic ? icon(ic, 18) : null, h('span', name), badge ? h('b.zahl', badge) : null))); draw(cur); el.set = draw; return el; }
 export { icon };

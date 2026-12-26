@@ -15,7 +15,7 @@
 .akte { border-radius: 0; box-shadow: -1px 0 0 var(--rand); } .akte > .inhalt { flex: 1; overflow: auto; scrollbar-width: thin; } .akte h3 { margin: 16px 0 7px; font-size: 13px; } .akte > header { padding: 12px 15px; } .akte > header h2 { font-size: 15px; } .aktenfuss { padding: 12px calc(13px + var(--r)) calc(14px + var(--u)) 13px; background: var(--kopf); } .aktenfuss .knopf { width: 100%; justify-content: center; }
 .neuteile { display: grid; gap: 7px; } .neuteile > div { display: flex; gap: 10px; align-items: center; padding: 6px 9px 6px 6px; border-radius: 8px; background: rgba(9,44,42,.45); } .neuteile canvas { width: 54px; height: 54px; object-fit: contain; flex: none; } .neuteile b { display: block; font-size: 14px; line-height: 1.25; } .neuteile small { display: block; font-size: 13px; line-height: 1.35; color: #c9e2dc; } .bedarf { flex-wrap: wrap; gap: 7px; } .bedarf .marke { border: 0; color: #fff; padding: 5px 10px; font: inherit; font-size: 14px; }
 .akte.blatt { box-shadow: none; background: none; color: inherit; } .blatt .neuteile > div { background: #dcd6c4; } .blatt .neuteile small { color: var(--grau); } .blatt .neuteile canvas { background: #2a6f69; border-radius: 6px; }
-.konrad.laborecke { bottom: calc(16px + var(--u)); }
+.konrad.laborecke { bottom: calc(16px + var(--u)); } @media (min-width: 861px) { .konrad.laborecke { left: auto; right: calc(var(--aktebreite, 372px) + 18px + var(--r)); } }
 
 /* Auftragsbüro */
 .buero { background: #9c6b3e; } .buero > .reiter, .museum > .reiter { margin: 12px calc(16px + var(--r)) 0 calc(16px + var(--l)); align-self: flex-start; background: rgba(20,40,38,.62); } .buero > .reiter button, .museum > .reiter button { min-width: 128px; }

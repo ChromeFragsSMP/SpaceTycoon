@@ -1,9 +1,9 @@
 // Flugplanung: Transferfenster, Einschuss, Kurskorrektur. Liefert Manöverknoten { t, pro, rad }.
-import { Orbit, predict, lambert, nextEvent } from './orbit.js';
+import { Orbit, predict, lambert } from './orbit.js';
 import { bodyRel } from '../data/bodies.js';
-import { TAU, DAY, wrapPi, wrapTau, clamp } from '../core/util.js';
+import { DAY, wrapPi, wrapTau, clamp } from '../core/util.js';
 
-const { sqrt, hypot, atan2, acos, abs, max, min, cos, sin, PI, sign } = Math;
+const { sqrt, hypot, atan2, acos, abs, max, min, PI, sign } = Math;
 
 /** Zerlegt eine Geschwindigkeitsänderung in "in Flugrichtung" und "nach außen". */
 export function toNode(s, dvx, dvy, t) {
@@ -255,4 +255,3 @@ export function planCorrection(body, orb, t, target, rp) {
   return refine(body, orb, t, { x: 0, y: 0 }, target, rp, { iter: 20, maxStep: 40 });
 }
 
-export { TAU, cos, sin };

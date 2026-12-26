@@ -1,5 +1,5 @@
 // Fenster rund um den Flug: Abrechnung nach der Heimkehr, Verlustmeldung, Reiseziele, Besatzungswechsel.
-import { h, btn, icon, fill, dialog, askText } from './dom.js';
+import { h, icon, fill, dialog, askText } from './dom.js';
 import { face } from './konrad.js';
 import { portrait } from '../render/people.js';
 import { itemCanvas } from '../render/itemart.js';
@@ -37,12 +37,12 @@ export function recovered(app, r, m) {
   });
 }
 
-const ADVICE = [[/hitzung/, 'Ein Hitzeschild ganz unten an der Kapsel hätte geholfen, ebenso ein flacherer Anflug.'], [/Aufprall/, 'Ein Fallschirm bremst zuverlässiger als der Boden. Auf luftleeren Himmelskörpern empfehle ich Landebeine und das Programm „Landen“.'], [/Druck/, 'Gasplaneten haben keinen Boden. Das wissen wir nun aus erster Hand.'], [/Sonne/, 'Die Sonne ist kein Ausflugsziel. Ich hatte es in den Unterlagen vermerkt.'], [/Aufgegeben/, 'Manchmal ist Loslassen die eleganteste Lösung.']];
+const ADVICE = [[/hitzung/, 'Ein Hitzeschild ganz unten an der Kapsel hätte geholfen, ebenso ein flacherer Anflug.'], [/Aufprall/, (b) => (b?.atmo?.rho0 > 0.6 ? 'Ein Fallschirm bremst zuverlässiger als der Boden.' : 'Hier hilft kein Fallschirm. Ich empfehle Landebeine, einen Rest Treibstoff und das Programm „Landen“.')], [/Druck/, 'Gasplaneten haben keinen Boden. Das wissen wir nun aus erster Hand.'], [/Sonne/, 'Die Sonne ist kein Ausflugsziel. Ich hatte es in den Unterlagen vermerkt.'], [/Aufgegeben/, 'Manchmal ist Loslassen die eleganteste Lösung.']];
 export function lostShip(app, r, m) {
-  const g = app.g, tip = ADVICE.find(([re]) => re.test(r.why))?.[1] ?? 'Ich habe den Hergang notiert. Beim nächsten Mal wissen wir mehr.', back = r.crew.length ? Math.max(...r.crew.map((id) => ((g.person(id)?.back ?? g.S.ut) - g.S.ut) / DAY)) : 0;
+  const g = app.g, hint = ADVICE.find(([re]) => re.test(r.why))?.[1] ?? 'Ich habe den Hergang notiert. Beim nächsten Mal wissen wir mehr.', tip = typeof hint === 'function' ? hint(r.body) : hint, back = r.crew.length ? Math.max(...r.crew.map((id) => ((g.person(id)?.back ?? g.S.ut) - g.S.ut) / DAY)) : 0;
   dialog({
-    title: `Verlust der „${m.f.craft.name}“`, ic: 'warn', closable: false, body: [
-      h('div.sprech', face(64, 'sorge', true), h('p', `${r.why}${r.v > 3 ? ` bei ${fmtSpeed(r.v)}` : ''}. ${tip}`)),
+    title: `„${m.f.craft.name}“ ist verloren`, ic: 'warn', closable: false, body: [
+      h('div.sprech', face(64, 'sorge', true), h('p', `${r.why}${r.v > 3 && !/m\/s/.test(r.why) ? ` bei ${fmtSpeed(r.v)}` : ''}. ${tip}`)),
       r.crew.length ? h('p', `Schleudersitz und Rettungskapsel haben funktioniert. ${r.crew.length === 1 ? 'Die Person' : 'Die Besatzung'} erholt sich ${fmt0(Math.max(1, back))} Tage lang${r.fee > 0.05 ? `, der Rettungsdienst berechnet ${fmtMoney(r.fee)}` : ''}.`) : h('p', 'Es war niemand an Bord.'),
       r.crew.length ? h('div.rueckkehr', r.crew.map((id) => g.person(id)).filter(Boolean).map((p) => h('div', portrait(p, 52, { tired: true }), h('span', h('b', p.name), h('small', 'braucht Ruhe'))))) : null, r.samples ? h('p', `${r.samples} ${r.samples === 1 ? 'Probe ging' : 'Proben gingen'} mit verloren.`) : null,
     ],
@@ -53,7 +53,7 @@ export function lostShip(app, r, m) {
 /** Reiseziel wählen. fn erhält den Himmelskörper. */
 export function travelPick(app, m, fn) {
   const c = m.f.craft, here = c.body, S = app.g.S, dv = analyze(c).dv, fromEarth = here.id === 'erde';
-  const list = BODY_LIST.filter((b) => !b.star && b !== here && b.id !== 'erde' && (routeHop(here, b) || here.par?.par && !here.par.gas)).map((b) => { const n = needs(b.id); return { b, n, hin: n.orbit - TO_ORBIT, lander: n.land === null ? null : n.land - TO_ORBIT, back: n.back === null ? null : n.back - TO_ORBIT }; }).sort((a, b) => a.hin - b.hin);
+  const list = BODY_LIST.filter((b) => !b.star && b !== here && b.id !== 'erde' && (routeHop(here, b) || here.par?.par && !here.par.gas)).map((b) => { const n = needs(b.id); return { b, n, hin: n.orbit - TO_ORBIT, lander: n.land === null ? null : n.land - TO_ORBIT, back: n.back === null ? null : n.back - TO_ORBIT }; }).sort((a, b) => (b.b.par === here) - (a.b.par === here) || a.hin - b.hin);
   const d = dialog({
     title: 'Wohin soll es gehen?', ic: 'karte', cls: 'breit', body: [
       h('p', fromEarth ? `In den Tanks stecken noch ${fmt0(dv)} m/s. Grün reicht für Landung und Rückflug, Gelb nur für den Hinweg.` : `In den Tanks stecken noch ${fmt0(dv)} m/s. Von hier aus kann ich den Bedarf nicht vorab beziffern.`),
@@ -69,4 +69,3 @@ export function crewSwap(app, m, b, done) {
   const draw = () => { const c = m.f.craft; fill(body, col('An Bord', c.crew, c.crewMax, (id) => m.moveIn(b, id), () => b.crew.length >= max), col(b.name, b.crew, max, (id) => m.moveOut(b, id), () => c.crew.length >= c.crewMax)); };
   draw(); dialog({ title: 'Besatzung wechseln', ic: 'leute', cls: 'breit', body: [body, h('p.matt', station ? 'Wer auf der Station wohnt, forscht dort und kostet nichts.' : 'Bewohner halten die Basis am Laufen. Sie brauchen Betten und Vorräte.')], actions: [{ t: 'Fertig', cls: 'haupt' }], onClose: done });
 }
-export { btn };

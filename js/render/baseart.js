@@ -2,8 +2,8 @@
 // Eine Zelle misst CW x CH Einheiten, Ursprung oben links, y nach unten. Zwei Einheiten sind etwa ein Meter.
 import { TAU, clamp, lerp, hash2 } from '../core/util.js';
 import { MODULES } from '../data/modules.js';
-import { poly, disc, rect, line, tint, cyl, round, text, window1, foil, emblem, INK, CREAM, ORANGE, TEAL, STEEL, DARK, GOLD, COPPER, roverArt } from './rocketart.js';
-import { drawIndoor, drawSuit } from './people.js';
+import { poly, disc, rect, line, tint, cyl, text, window1, foil, emblem, INK, CREAM, ORANGE, TEAL, STEEL, GOLD, COPPER, roverArt } from './rocketart.js';
+import { drawIndoor } from './people.js';
 import { drawSample } from './itemart.js';
 import { SAMPLES_OF } from '../data/samples.js';
 
@@ -111,4 +111,3 @@ export function drawStation(c, st, t = 0) {
 }
 /** Kleiner Satellit, Einheit 1 m, Ursprung in der Mitte. */
 export function drawSat(c, t = 0) { for (const s of [-1, 1]) { rect(c, s > 0 ? 0.8 : -3.9, -0.55, 3.1, 1.1, '#22406b'); for (let i = 0; i < 6; i++) rect(c, (s > 0 ? 0.8 : -3.9) + i * 0.52, -0.55, 0.05, 1.1, '#7fa8d8'); rect(c, s > 0 ? 0.5 : -0.8, -0.08, 0.3, 0.16, STEEL); } rect(c, -0.6, -0.75, 1.2, 1.5, GOLD); foil(c, -0.6, -0.75, 1.2, 1.5); c.fillStyle = CREAM; c.beginPath(); c.arc(0, 1, 0.65, 0, Math.PI); c.fill(); line(c, [[0, 1], [0, 1.9]], 0.07, INK); disc(c, 0, -0.9, 0.12, Math.sin(t * 5) > 0.3 ? '#8bd450' : '#2f5a2c'); }
-export { drawSuit, round };

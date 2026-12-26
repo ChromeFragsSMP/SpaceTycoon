@@ -1,10 +1,10 @@
 // Fernreisen: Flucht von einem Mond aus dem System seines Planeten, freie Transfers auf der Sonnenbahn.
-import { Orbit, predict, lambert } from './orbit.js';
+import { lambert } from './orbit.js';
 import { bodyRel } from '../data/bodies.js';
-import { refine, toNode, nodeDv } from './planner.js';
-import { clamp, wrapTau, TAU } from '../core/util.js';
+import { refine, toNode } from './planner.js';
+import { wrapTau, TAU } from '../core/util.js';
 
-const { sqrt, hypot, atan2, acos, cos, sin, PI, abs, max } = Math;
+const { sqrt, hypot, atan2, acos, PI, abs, max } = Math;
 
 /**
  * Einschuss aus der Umlaufbahn um einen Mond, der das Planetensystem in Richtung des Ziels verlässt.
@@ -71,4 +71,3 @@ export function planArrive(body, orb, t, target, rp, tArr) {
   }
   return refine(body, orb, t, best.dv, target, rp, { iter: 20, maxStep: 60 });
 }
-export { predict, Orbit, clamp, cos, sin, nodeDv };

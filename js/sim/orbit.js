@@ -1,5 +1,5 @@
 // Bahnmechanik in der Ebene: Kepler-Bahnen, Wechsel der Einflusssphären, Bahnvorhersage, Lambert-Problem.
-import { TAU, wrapPi } from '../core/util.js';
+import { TAU } from '../core/util.js';
 import { bodyRel } from '../data/bodies.js';
 
 const { sqrt, sin, cos, abs, hypot, atan2, sinh, cosh, asinh, acosh, acos, asin, floor, min, max } = Math;
@@ -314,5 +314,3 @@ export function lambert(mu, p1, p2, tof, dir = 1) {
   };
 }
 
-export const vCirc = (body, r) => sqrt(body.mu / r);
-export { wrapPi };

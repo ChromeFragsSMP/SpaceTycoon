@@ -1,5 +1,5 @@
 // Basen: Bauen, Stromhaushalt, Produktion, Ereignisse. Rechnet in Tagen und Tonnen.
-import { MODULES, GRID_X, GRID_Y, EAT, RES } from '../data/modules.js';
+import { MODULES, GRID_X, GRID_Y, EAT } from '../data/modules.js';
 import { BODIES, biomeId, addSite } from '../data/bodies.js';
 import { SAMPLES_OF } from '../data/samples.js';
 import { DAY, clamp } from '../core/util.js';
@@ -136,4 +136,3 @@ export function forage(b, biome, n, rnd) {
   }
   return out;
 }
-export { RES };

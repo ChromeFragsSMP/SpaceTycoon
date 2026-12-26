@@ -13,8 +13,9 @@ export function face(size = 64, mood = 'normal', talk = false) {
 export class Konrad {
   constructor(app) { this.app = app; this.queue = []; this.el = null; this.place = ''; }
   /** text: Zeichenkette oder Liste von Absätzen. key: nur einmal je Spielstand zeigen. */
-  say(text, { mood = 'normal', actions = [], key, ms, late = 0 } = {}) {
+  say(text, { mood = 'normal', actions = [], key, ms, late = 0, now = false } = {}) {
     const S = this.app.g?.S; if (key) { if (!S || S.hints[key] || !S.set.hilfe) return false; S.hints[key] = 1; }
+    if (now) this.clear(); // Neues ersetzt Altes, statt sich anzustellen
     this.queue.push({ text, mood, actions, ms }); if (late) setTimeout(() => this.next(), late); else this.next(); return true;
   }
   next() {

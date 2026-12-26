@@ -1,5 +1,5 @@
 // Flugraum: Bild oder Karte, davor die Konsole. Die Simulation steckt in Flight, die Regeln in Mission; hier wird nur bedient.
-import { h, btn, icon, fill, dialog, dialogOpen, toast, setOff } from './dom.js';
+import { h, btn, icon, fill, dialog, dialogOpen, toast } from './dom.js';
 import { face } from './konrad.js';
 import { FlightView } from '../render/scene.js';
 import { MapView } from '../render/mapview.js';
@@ -10,17 +10,23 @@ import { Mission, INSTRUMENTS, WHERE } from '../game/mission.js';
 import { ascend, circularize, capture, transfer, land, landChute, goHome, burnNode, hop, routeHop } from '../sim/autopilot.js';
 import { analyze } from '../sim/vessel.js';
 import { BODIES, biomeAt, thOf } from '../data/bodies.js';
-import { RARITY, FINDS } from '../data/samples.js';
+import { SAMPLES, RARITY, FINDS } from '../data/samples.js';
 import { am, auf, des, um, zum } from '../game/contracts.js';
-import { TO_ORBIT, climb, needs } from '../game/reach.js';
+import { climb, needs } from '../game/reach.js';
 import { recovered, lostShip, crewSwap, askName, travelPick } from './endings.js';
-import { clamp, wrapPi, fmt0, fmt1, fmtDist, fmtSpeed, fmtDur, fmtClock, fmtMoney } from '../core/util.js';
-import { sfx, ambience, setMood } from '../core/audio.js';
+import { clamp, wrapPi, fmt0, fmt1, fmtDist, fmtSpeed, fmtDur, fmtClock } from '../core/util.js';
+import { sfx, ambience } from '../core/audio.js';
 
-const { abs, min, max, hypot, atan2, sqrt, PI } = Math;
+const { abs, min, max, hypot, atan2, sqrt } = Math;
 const warpText = (w) => '×' + fmt0(w < 10 ? Math.round(w * 10) / 10 : w);
 /** Taste, die wirkt, solange sie gedrückt ist */
 const hold = (b, on, off) => { b.addEventListener('pointerdown', (e) => { e.preventDefault(); try { b.setPointerCapture(e.pointerId); } catch { /* egal */ } b.classList.add('gedrueckt'); on(); }); for (const t of ['pointerup', 'pointercancel', 'lostpointercapture']) b.addEventListener(t, () => { b.classList.remove('gedrueckt'); off(); }); b.addEventListener('contextmenu', (e) => e.preventDefault()); return b; };
+
+/** Zählknopf: ein Druck ein Schritt, beim Halten immer zügiger */
+const count = (b, room, fn) => {
+  let t = 0, n = 0; const stop = () => { clearTimeout(t); t = 0; room.counting = false; }, go = () => { n++; fn(n < 9 ? 1 : n < 24 ? 5 : 20); t = setTimeout(go, n === 1 ? 360 : 75); };
+  b.addEventListener('pointerdown', (e) => { if (e.button) return; e.preventDefault(); try { b.setPointerCapture(e.pointerId); } catch { /* egal */ } stop(); room.counting = true; n = 0; go(); }); for (const k of ['pointerup', 'pointercancel', 'lostpointercapture']) b.addEventListener(k, stop); b.addEventListener('click', (e) => { if (!e.detail) fn(1); }); return b;
+};
 
 export class FlightRoom {
   constructor(app, arg = {}) {
@@ -75,7 +81,7 @@ export class FlightRoom {
   wire() {
     const f = this.f, m = this.m, on = (o, e, fn) => this.off.push(o.on(e, fn)), home = () => f.craft.body.id === 'erde';
     on(f, 'auto-start', () => { this.sig = {}; }); on(f, 'auto-schritt', () => { this.sig.k = null; });
-    on(f, 'auto-ende', ({ error, abort }) => { this.sig = {}; if (error) { sfx('nein'); this.say(error + '.', 'sorge', 14); if (this.phone) toast(error + '.', 'warn'); } else if (abort) this.say('Sie haben das Steuer. Ich sehe solange aus dem Fenster.'); else { sfx('piep'); if (!f.craft.landed) this.say('Programm beendet. Was darf es als Nächstes sein?', 'froh'); } });
+    on(f, 'auto-ende', ({ error, abort }) => { this.sig = {}; if (error) { sfx('nein'); this.say(error + '.', 'sorge', 14); if (this.phone) toast(error + '.', 'warn'); } else if (abort) this.say('Sie haben das Steuer. Ich sehe solange aus dem Fenster.'); else { sfx('piep'); if (!f.craft.landed) { this.say('Programm beendet. Was darf es als Nächstes sein?', 'froh'); this.fold(false); } } });
     on(f, 'zuendung', () => { sfx('zuendung'); this.sig = {}; }); on(f, 'trennung', ({ lit }) => { sfx('stufe'); if (lit.length) sfx('zuendung', 0.2); this.sig = {}; if (!f.auto) this.say(lit.length ? 'Stufe getrennt, die nächste brennt.' : 'Stufe getrennt.'); });
     on(f, 'schirme-scharf', () => { sfx('bein'); this.say('Der Fallschirm ist scharf. Er öffnet sich, sobald die Luft ihn trägt.'); this.sig = {}; }); on(f, 'schirm', ({ voll }) => { sfx('schirm'); this.say(voll ? 'Fallschirm voll geöffnet. Ab hier wird es gemütlich.' : 'Fallschirm gerefft. Bitte festhalten.'); });
     on(f, 'abheben', () => { this.sig = {}; this.say(home() ? 'Wir haben abgehoben.' : 'Abgehoben. Auf Wiedersehen.', 'froh', 5); if (!this.g.S.hints.schub && home() && !f.auto) this.guide('flug'); });
@@ -124,9 +130,14 @@ export class FlightRoom {
   stage() {
     const f = this.f; if (this.done || f.over) return; if (f.auto) { this.busy(); return; }
     if (this.m.onPad && f.craft.plan()?.type === 'zuenden' && this.count === null) { if (f.ctl.throttle < 0.02) f.ctl.throttle = 1; this.count = 3.2; this.app.konrad.hide(); return; }
-    if (this.count !== null) { this.count = 0; return; } if (!f.stage()) { sfx('nein'); this.say('Da ist nichts mehr, was man auslösen könnte.'); }
+    if (this.count !== null) { this.count = 0; return; }
+    // Volle Stufen verabschiedet man nicht aus Versehen: erst fragen, beim zweiten Druck trennen
+    const left = this.wasted(), d = this.t - (this.asked ?? -9); if (left > 0.08 && !(d > 0.35 && d < 4)) { if (d > 0.35) { this.asked = this.t; sfx('nein'); this.say(`Dort sind noch ${fmt0(left * 100)} % Treibstoff im Tank. Ein zweiter Druck trennt trotzdem.`, 'sorge', 4); if (this.phone) toast(`Noch ${fmt0(left * 100)} % Treibstoff. Zum Trennen erneut drücken.`, 'warn'); } return; }
+    this.asked = -9; if (!f.stage()) { sfx('nein'); this.say('Da ist nichts mehr, was man auslösen könnte.'); }
   }
-  run(name, gen, ...arg) { const f = this.f; if (this.done || f.over) return; if (f.auto) f.abortAuto(); this.count = null; this.app.konrad.hide(); this.note = null; sfx('konrad'); if (this.m.onPad) { this.pending = [name, gen, arg]; this.count = 3.2; return; } f.run(name, gen(f, ...arg)); if (this.phone) this.fold(true); }
+  /** Füllstand der Stufe, die der nächste Druck abwerfen würde */
+  wasted() { const c = this.f.craft, pl = c.plan(); return pl?.type !== 'trennen' ? 0 : max(0, ...pl.segs.filter((s) => s.parts.some((p) => p.d.fuel)).map((s) => c.segFuel(s))); }
+  run(name, gen, ...arg) { const f = this.f; if (this.done || f.over) return; if (f.auto) f.abortAuto(); this.count = null; this.app.konrad.hide(); this.note = null; sfx('konrad'); if (this.phone) this.fold(true); if (this.m.onPad) { this.pending = [name, gen, arg]; this.count = 3.2; return; } f.run(name, gen(f, ...arg)); }
   legs() { const c = this.f.craft; c.legsOut = !c.legsOut; sfx('bein'); this.sig.a = null; }
   warpStep(d) { const f = this.f; if (f.auto) { this.busy(); return; } const l = f.warps(), cur = l.reduce((b, w, i) => (abs(w - f.warp) < abs(l[b] - f.warp) ? i : b), 0), n = clamp(cur + d, 0, l.length - 1); if (l[n] > 4 && f.thrusting) return; sfx('tipp'); f.setWarp(l[n]); if (l[n] > f.maxWarp() * 1.01 && !f.phys) f.setWarp(l.filter((w) => w <= f.maxWarp()).at(-1) ?? 1); }
   toggleMap(on = !this.onMap) {
@@ -153,7 +164,8 @@ export class FlightRoom {
     }
     if (!stable && eng) { if (o.a < 0 || o.ra > (b.soi || 1e18)) { if (!b.star) add('Hier einbremsen', `In eine Umlaufbahn ${um(b.id)}`, 'umlauf', R('Einbremsen', capture), { main: true }); } else if (orbitable) add('In die Umlaufbahn', 'Bahn anheben und runden', 'umlauf', R('Umlaufbahn', ascend), { main: c.vv > 0 }); }
     const far = eng && dv > needs('mond').orbit - climb(BODIES.erde); // reicht es wenigstens bis zum Mond?
-    if (b.id === 'erde') add(...(o.a > 0 && o.rp < b.R + b.atmo.h * 0.75 ? ['Am Schirm landen', 'Wiedereintritt, Hitzeschild voran, Schirm'] : ['Zur Erde zurück', 'Bremsschub, Wiedereintritt, Schirm']), 'landen', R('Landung', landChute), { main: stable ? !far : c.vv <= 0 || !orbitable });
+    const carrier = m.spentCarrier(); if (carrier) add('Flug abschließen', 'Der leere Träger verglüht planmäßig', 'haken', () => m.retire(), { main: true });
+    if (b.id === 'erde' && !carrier) add(...(o.a > 0 && o.rp < b.R + b.atmo.h * 0.75 ? ['Am Schirm landen', 'Wiedereintritt, Hitzeschild voran, Schirm'] : ['Zur Erde zurück', c.chutes.length ? 'Bremsschub, Wiedereintritt, Schirm' : 'Achtung, es ist kein Fallschirm an Bord']), 'landen', R('Landung', landChute), { main: stable ? !far : c.vv <= 0 || !orbitable });
     if (b.landable && b.id !== 'erde' && (eng || thick)) {
       const base = S.bases.filter((x) => x.body === b.id); for (const x of base.slice(0, 2)) add(`Bei „${x.name}“ landen`, 'Punktlandung neben der Basis', 'basis', () => { const k = S.ships.filter((s) => s.landed && s.body === b.id && abs(wrapPi(s.landed.th - x.th)) * b.R < 420).length; this.run('Landung', thick ? landChute : land, ...(thick ? [] : [wrapPi(x.th + (100 + 34 * k) / b.R)])); });
       add(`Landen ${auf(b.id)}`, thick ? 'Dichte Luft, der Schirm genügt' : scarce(n.land - n.orbit, 'Sucht eine ebene Stelle'), 'landen', R('Landung', thick ? landChute : land)); const fd = FINDS[b.id]; if (!thick && (S.scan[b.id] ?? 0) >= 1 && !S.finds[b.id]) add('Bei der Auffälligkeit landen', 'Der Satellit hat dort etwas gesehen', 'lupe', () => this.run('Landung', land, wrapPi(thOf(fd.deg) - 60 / b.R)));
@@ -170,16 +182,16 @@ export class FlightRoom {
   }
   drawComputer() {
     const f = this.f, a = f.auto, now = this.note && this.note.until > this.t ? this.note : null, mood = now?.mood ?? 'normal', list = a || this.done ? [] : this.programs(), sk = a ? [] : this.skips(), n = !a && f.node && !f.craft.landed && f.node.t > f.ut ? f.node : null;
-    const sig = [a?.name, a?.step, now?.text, list.map((x) => x.t + (x.main ? '*' : '')).join(), sk.map((x) => x[0]).join(), !!n, this.m.walk ? 1 : 0].join('|'); if (n && this.nodeEls) this.nodeText(n); if (sig === this.sig.k) return; this.sig.k = sig;
+    const sig = [a?.name, a?.step, now?.text, list.map((x) => x.t + (x.main ? '*' : '')).join(), sk.map((x) => x[0]).join(), !!n, this.m.walk ? 1 : 0].join('|'); if (n && this.nodeEls) this.nodeText(n); if (sig === this.sig.k || this.counting) return; this.sig.k = sig; // nicht unter dem Finger umbauen
     fill(this.kFace, face(40, mood, !!now && now !== this.spoken)); if (now && now !== this.spoken) { this.spoken = now; setTimeout(() => this.kFace.querySelector('.kkopf')?.classList.remove('redet'), 1300); }
     this.kText.textContent = a ? a.step || a.name : now?.text ?? (this.m.walk ? 'Ich passe hier auf das Schiff auf.' : list.length ? 'Womit kann ich dienen?' : f.craft.landed ? 'Wir stehen gut.' : 'Alle Systeme laufen normal.'); this.comp.classList.toggle('arbeitet', !!a);
     fill(this.kBody, a ? [h('div.programm', h('small', 'Programm'), h('b', a.name)), btn('Selbst fliegen', () => f.abortAuto(), { ic: 'hand', cls: 'klein' })] : [n ? this.nodeEditor(n) : null, h('div.programme', list.map((x) => h('button.prog', { type: 'button', class: x.main ? 'main' : '', onclick: () => { sfx('klick'); x.fn(); } }, icon(x.ic, 22), h('span', h('b', x.t), h('small', x.sub))))), sk.length ? h('div.spruenge', h('small', 'Vorspulen bis'), sk.map(([t], i) => btn(t, () => { const s = this.skips()[i]; if (s) { sfx('tipp'); f.warpTo(s[1]); } }, { cls: 'klein' }))) : null]);
   }
   nodeEditor(n) {
-    const E = this.nodeEls = { dv: h('b'), t: h('b'), pro: h('b'), rad: h('b') }, step = (k, s) => { n[k] = Math.round((n[k] + s) * 10) / 10; this.nodeText(n); this.sig.k = null; }, row = (label, k, a, b2) => h('div.knotenzeile', h('span', label), btn('', () => step(k, -a), { ic: 'minus', cls: 'klein', label: label + ' weniger' }), E[k], btn('', () => step(k, a), { ic: 'plus', cls: 'klein', label: label + ' mehr' }), b2);
-    const el = h('div.knoten', h('header', icon('knoten', 18), h('span', 'Manöver'), E.dv, h('button.zu', { type: 'button', 'aria-label': 'Manöver verwerfen', onclick: () => { this.f.node = null; this.sig.k = null; sfx('weg'); } }, icon('zu', 16))), row('Vorwärts', 'pro', 10), row('Seitlich', 'rad', 10), h('div.knotenzeile', h('span', 'Zeitpunkt'), btn('', () => { n.t = max(this.f.ut + 20, n.t - this.tStep()); }, { ic: 'minus', cls: 'klein', label: 'Früher' }), E.t, btn('', () => { n.t += this.tStep(); }, { ic: 'plus', cls: 'klein', label: 'Später' }))); this.nodeText(n); return el;
+    const E = this.nodeEls = { dv: h('b'), t: h('b'), pro: h('b'), rad: h('b') }, step = (k, s) => { n[k] = Math.round((n[k] + s) * 10) / 10; this.nodeText(n); }, shift = (s) => { n.t = max(this.f.ut + 20, n.t + s * this.tStep()); this.nodeText(n); }, key = (ic, label, fn) => count(h('button.knopf.klein', { type: 'button', 'aria-label': label }, icon(ic, 17)), this, fn), row = (label, k) => h('div.knotenzeile', h('span', label), key('minus', label + ' weniger', (x) => step(k, -x)), E[k], key('plus', label + ' mehr', (x) => step(k, x)));
+    const el = h('div.knoten', h('header', icon('knoten', 18), h('span', 'Manöver'), E.dv, h('button.zu', { type: 'button', 'aria-label': 'Manöver verwerfen', onclick: () => { this.f.node = null; this.sig.k = null; sfx('weg'); } }, icon('zu', 16))), row('Vorwärts', 'pro'), row('Seitlich', 'rad'), h('div.knotenzeile', h('span', 'Zeitpunkt'), key('minus', 'Früher', (x) => shift(-x)), E.t, key('plus', 'Später', (x) => shift(x)))); this.nodeText(n); return el;
   }
-  tStep() { const o = this.f.craft.orbit(this.f.ut); return o.a > 0 ? o.T / 72 : 600; }
+  tStep() { const o = this.f.craft.orbit(this.f.ut); return o.a > 0 ? o.T / 360 : 120; }
   nodeText(n) { const E = this.nodeEls, f = this.f; if (!E) return; E.dv.textContent = fmtSpeed(hypot(n.pro, n.rad)); E.t.textContent = 'in ' + fmtDur(n.t - f.ut); E.pro.textContent = fmt0(n.pro); E.rad.textContent = fmt0(n.rad); }
 
   // ---------- Aktionen am Ort ----------
@@ -272,7 +284,7 @@ export class FlightRoom {
     this.drawTanks(); this.drawActions(); this.drawComputer(); this.drawLamps(c, b, agl); if (m.walk) this.drawFeet();
   }
   drawTanks() {
-    const c = this.f.craft, pl = c.plan(), fuel = c.segs.filter((s) => s.parts.some((p) => p.d.fuel)).sort((a, b) => a.depth - b.depth || a.i - b.i), sig = fuel.map((s) => s.i + ':' + s.depth).join() + c.live.length; const name = { zuenden: 'Zünden', trennen: 'Trennen', schirme: 'Schirm' }[pl?.type] ?? 'Fertig'; if (this.stageTxt.textContent !== name) this.stageTxt.textContent = name; this.stageBtn.classList.toggle('leer', !pl); this.stageBtn.classList.toggle('dran', !!pl && !this.f.auto && (this.m.onPad || !this.f.thrusting && !c.landed && this.f.phys));
+    const c = this.f.craft, pl = c.plan(), fuel = c.segs.filter((s) => s.parts.some((p) => p.d.fuel)).sort((a, b) => a.depth - b.depth || a.i - b.i), sig = fuel.map((s) => s.i + ':' + s.depth).join() + c.live.length; const name = { zuenden: 'Zünden', trennen: 'Trennen', schirme: 'Schirm' }[pl?.type] ?? 'Fertig', sure = this.t - (this.asked ?? -9) < 4; if (this.stageTxt.textContent !== (sure ? 'Wirklich?' : name)) this.stageTxt.textContent = sure ? 'Wirklich?' : name; this.stageBtn.classList.toggle('leer', !pl); this.stageBtn.classList.toggle('dran', !!pl && !this.f.auto && (this.m.onPad || !this.f.thrusting && !c.landed && this.f.phys));
     if (sig !== this.sig.t) { this.sig.t = sig; const rows = new Map(); for (const s of fuel) { const k = s.depth + (s.engines.some((e) => e.d.eng.solid) ? 'b' : ''); rows.set(k, [...(rows.get(k) ?? []), s]); } this.tankRows = [...rows.values()].slice(0, 5).map((l) => ({ l, i: h('i') })); fill(this.tanks, this.tankRows.map((r) => h('div.tank', { data: { tip: r.l.length > 1 ? 'Treibstoff in den Seitenstufen' : r.l[0].depth ? 'Treibstoff dieser Stufe' : 'Treibstoff der letzten Stufe' } }, r.i))); }
     for (const r of this.tankRows ?? []) { const k = r.l.reduce((s, x) => s + c.segFuel(x), 0) / r.l.length, on = r.l.some((s) => s.engines.some((e) => e.fire > 0)); r.i.style.width = k * 100 + '%'; r.i.className = on ? 'brennt' : k < 0.02 ? 'leer' : ''; }
   }
@@ -283,9 +295,6 @@ export class FlightRoom {
   drawFeet() {
     const m = this.m, w = m.walk, r = m.rover, S = this.g.S, gap = m.gap(), set = (e, t) => { if (e.textContent !== t) e.textContent = t; }, k = w.air / w.airMax; this.eAir.style.width = k * 100 + '%'; this.eAir.style.background = k < 0.2 ? 'var(--signal)' : 'var(--blau)'; this.eJet.style.width = w.jet * 100 + '%'; this.eJet.style.background = 'var(--gelb)';
     set(this.eGap, abs(gap) < m.reach() ? 'Schiff in Reichweite' : `Schiff ${fmtDist(abs(gap))} ${gap > 0 ? 'links' : 'rechts'}${r ? `, ${fmt0(abs(r.v) * 3.6)} km/h` : ''}`); const f = FINDS[w.body.id], known = (S.scan[w.body.id] ?? 0) >= 1 && f && !S.finds[w.body.id] && !m.held?.[w.body.id]; this.eHint.hidden = !known; if (known) { const d = wrapPi(thOf(f.deg) - w.th) * w.body.R; set(this.eHint, abs(d) < 25 ? 'Die Auffälligkeit ist ganz nah' : `Auffälligkeit ${fmtDist(abs(d))} ${d > 0 ? 'rechts' : 'links'}`); }
-    const sig = w.pack.join(); if (sig !== this.sig.b) { this.sig.b = sig; fill(this.eBag, Array.from({ length: 6 }, (_, i) => { const id = w.pack[i], it = id && (id.startsWith('fund.') ? FINDS[id.slice(5)] : SAMPLE(id)); return h('span', { data: it ? { tip: it.name } : {} }, it ? itemCanvas(it, 26, 2) : null); })); }
+    const sig = w.pack.join(); if (sig !== this.sig.b) { this.sig.b = sig; fill(this.eBag, Array.from({ length: 6 }, (_, i) => { const id = w.pack[i], it = id && (id.startsWith('fund.') ? FINDS[id.slice(5)] : SAMPLES[id]); return h('span', { data: it ? { tip: it.name } : {} }, it ? itemCanvas(it, 26, 2) : null); })); }
   }
 }
-import { SAMPLES } from '../data/samples.js';
-const SAMPLE = (id) => SAMPLES[id];
-export { BODIES, fmtMoney, setOff, setMood, PI };

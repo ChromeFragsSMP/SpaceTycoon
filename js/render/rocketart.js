@@ -91,7 +91,7 @@ const ART = {
   dm(c, w, h) { cyl(c, 0, 0, w, h, '#5b666b'); hazard(c, 0, 0.26, w, 0.48); },
   ds(c, w, h) { cyl(c, 0, 0, w, h, '#5b666b'); hazard(c, 0, 0.26, w, 0.48); },
   dl(c, w, h) { cyl(c, 0, 0, w, h, '#5b666b'); hazard(c, 0, 0.26, w, 0.48); },
-  dr(c, w, h) { rect(c, 0, 0.3, 1, 1.4, '#5b666b'); hazard(c, 0.2, 0.42, 0.6, 1.16); rect(c, 0, 0.1, 0.24, 1.8, DARK); rect(c, 0.76, 0.1, 0.24, 1.8, DARK); },
+  dr(c) { rect(c, 0, 0.3, 1, 1.4, '#5b666b'); hazard(c, 0.2, 0.42, 0.6, 1.16); rect(c, 0, 0.1, 0.24, 1.8, DARK); rect(c, 0.76, 0.1, 0.24, 1.8, DARK); },
   nasem(c) { cone(c, 4, 3, 0.4); },
   nases(c) { cone(c, 2, 2, 0.2); },
   nasel(c) { cone(c, 6, 4, 0.4); },
@@ -167,7 +167,6 @@ export function sprite(id, s, variant = '') {
   } else v = { img: c, q, pad: PAD };
   cache.set(key, v); if (cache.size > 420) cache.clear(); return v;
 }
-export const clearSprites = () => cache.clear();
 
 /** Zeichnet ein Bauteil an Zellkoordinaten (y nach oben), ctx ist auf Zellen skaliert, Ursprung an x0/y0 der Rakete. */
 export function drawPart(c, d, x, y, flip, s, variant = '') {
@@ -193,4 +192,4 @@ export function thumb(rows, w, h, dpr = 1) {
   if (x1 < x0) return cv; const s = Math.min(w * dpr / (x1 - x0 + 0.6), h * dpr / (y1 - y0 + 0.6), 40 * dpr);
   c.translate(w * dpr / 2 - (x0 + x1) / 2 * s, h * dpr / 2 + (y0 + y1) / 2 * s); c.scale(s, s); drawRows(c, rows, s); return cv;
 }
-export { cyl, round, rect, disc, line, poly, text, window1, foil, bell, spark, seam };
+export { cyl, round, rect, disc, line, poly, text, window1, foil, spark };

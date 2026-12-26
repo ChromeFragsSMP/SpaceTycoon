@@ -1,12 +1,11 @@
 // Das Raumfahrtzentrum: Gebäude, Startrampe und Pflanzen. Einheit 1 m, Ursprung am Boden, y nach unten.
 import { TAU, clamp, lerp, hash2 } from '../core/util.js';
-import { poly, disc, rect, line, tint, cyl, round, text, emblem, spark, INK, CREAM, ORANGE, TEAL, STEEL, DARK, GOLD } from './rocketart.js';
+import { poly, disc, rect, line, tint, cyl, round, text, emblem, INK, CREAM, ORANGE, TEAL, STEEL, DARK, GOLD } from './rocketart.js';
 
 const rr = (c, x, y, w, h, r, col) => { c.fillStyle = col; c.beginPath(); c.roundRect(x, y, w, h, r); c.fill(); };
 const glass = '#7fc4d4', glassD = '#3f7f90', lit = '#ffe08a';
 /** Fensterreihe; bei Nacht leuchten die meisten. */
 function windows(c, x, y, n, w, h, gap, o, seed = 0) { for (let i = 0; i < n; i++) { const on = o.night > 0.45 && hash2(i, seed + 3) < 0.72; rect(c, x + i * (w + gap), y, w, h, on ? lit : i % 3 === 1 ? tint(glass, -0.12) : glass); if (!on) poly(c, [[x + i * (w + gap), y + h], [x + i * (w + gap), y + h * 0.4], [x + i * (w + gap) + w * 0.6, y], [x + i * (w + gap) + w, y], [x + i * (w + gap) + w * 0.25, y + h]], 'rgba(255,255,255,.28)'); } }
-const sign = (c, x, y, w, h, s, size, bg = INK, fg = CREAM) => { rr(c, x - w / 2, y, w, h, 0.3, bg); text(c, s, x, y + h * 0.54, size, fg); };
 const lamp = (t, p = 0) => (Math.sin(t * 2.6 + p) > 0.2 ? '#f0472b' : '#7a2a1c');
 
 /** Montagehalle, 46 m breit. open: Tor 0..1 */
@@ -52,12 +51,6 @@ export function lab(c, o) {
   c.save(); c.translate(9, -12); c.fillStyle = CREAM; c.beginPath(); c.arc(0, 0, 8.4, Math.PI, 0); c.fill(); c.save(); c.beginPath(); c.arc(0, 0, 8.4, Math.PI, 0); c.clip(); disc(c, 5, 2, 8.8, 'rgba(16,30,34,.14)'); c.restore(); c.save(); c.rotate(-0.55 + Math.sin(o.t * 0.05) * 0.3); rect(c, -1.5, -8.8, 3, 8.8, '#22343a'); rect(c, -0.9, -11, 1.8, 6, STEEL); rect(c, -1.2, -11.4, 2.4, 0.9, ORANGE); c.restore(); rect(c, -9, -0.8, 18, 1.2, ORANGE); c.restore();
   for (let i = 0; i < 3; i++) { const x = -16.5 + i * 3.6; rr(c, x, -20 + i * 1.6, 2.5, 8.6 - i * 1.6, 1.2, 'rgba(210,240,242,.72)'); const h = 5 - i; rr(c, x + 0.3, -12.2 - h, 1.9, h, 0.7, [ORANGE, '#8bd450', '#7fd0d8'][i]); const q = (o.t * 0.4 + i * 0.3) % 1; c.globalAlpha = 1 - q; disc(c, x + 1.2, -13 - h * 0.6 - q * 3, 0.36, '#ffffff'); c.globalAlpha = 1; }
 }
-/** Auftragsbüro, 26 m breit, mit Rohrpost */
-export function office(c, o) {
-  rect(c, -13, -10, 26, 10, '#e7b45c'); rect(c, 7, -10, 6, 10, tint('#e7b45c', -0.18)); poly(c, [[-14.4, -10], [14.4, -10], [11, -14], [-11, -14]], '#a34a30'); poly(c, [[7, -10], [14.4, -10], [11, -14], [7, -14]], '#86391f'); windows(c, -11, -7.6, 2, 3.4, 3.4, 1, o, 31); windows(c, 4, -7.6, 2, 3.4, 3.4, 1, o, 32); rr(c, -1.9, -6, 3.8, 6, 0.3, '#2f6f6a'); disc(c, 1.2, -3, 0.24, GOLD); poly(c, [[-3, -6.6], [3, -6.6], [3.8, -5.2], [-3.8, -5.2]], ORANGE);
-  sign(c, 0, -18.2, 15, 3.4, 'AUFTRÄGE', 1.35, INK, '#ffd97a'); line(c, [[-6, -14.6], [-6, -14]], 0.4, INK); line(c, [[6, -14.6], [6, -14]], 0.4, INK);
-  c.strokeStyle = 'rgba(200,236,240,.85)'; c.lineWidth = 1.2; c.beginPath(); c.moveTo(16, 0); c.lineTo(16, -6); c.quadraticCurveTo(16, -9, 13, -9); c.stroke(); const q = (o.t * 0.35) % 1.6; if (q < 1) rr(c, 15.5, -0.8 - q * 5, 1, 1.5, 0.4, ORANGE); rect(c, -17, -2.6, 2.2, 1.9, '#f2c23e'); rect(c, -16.2, -0.8, 0.5, 0.8, INK); rect(c, -16.6, -2.1, 1.4, 0.3, INK);
-}
 /** Museum mit Säulen, 36 m breit */
 export function museum(c, o) {
   rect(c, -18, -1.6, 36, 1.6, '#b6bab2'); rect(c, -17, -2.4, 34, 1, '#cfd2c8'); rect(c, -15, -13, 30, 10.6, '#cfc9b6'); for (let i = 0; i < 6; i++) { const x = -14 + i * 5.2; cyl(c, x, -13, 2, 10.6, CREAM); rect(c, x - 0.3, -13.2, 2.6, 0.8, CREAM); rect(c, x - 0.3, -3, 2.6, 0.7, CREAM); } rect(c, -1.6, -9.4, 3.4, 7, o.night > 0.4 ? lit : '#2f6f6a'); rect(c, -17, -15.6, 34, 2.6, CREAM); rect(c, -17, -13.4, 34, 0.5, tint(CREAM, -0.25)); poly(c, [[-18, -15.6], [18, -15.6], [0, -22.5]], tint(CREAM, 0.12)); poly(c, [[-13.4, -16.4], [13.4, -16.4], [0, -21.4]], TEAL); emblem(c, 0, -18.3, 1.7); text(c, 'MUSEUM', 0, -14.25, 1.5, INK);
@@ -77,4 +70,4 @@ export function grass(c, h, seed = 0, col = '#6fa24f', t = 0) { const w = Math.s
 export function boulder(c, r, seed, hi, mid, lo) { const n = 7, p = []; for (let i = 0; i <= n; i++) { const a = Math.PI + i / n * Math.PI, q = r * (0.72 + 0.42 * hash2(seed, i)); p.push([q * Math.cos(a) * 1.15, Math.min(0.05, q * Math.sin(a) * 0.86)]); } poly(c, [...p, [r * 0.7, r * 0.16], [-r * 0.7, r * 0.16]], mid); const m = [r * 0.12, -r * 0.42]; for (let i = 0; i < n; i++) { const a = Math.PI + (i + 0.5) / n * Math.PI; poly(c, [m, p[i], p[i + 1]], Math.cos(a) < -0.35 ? hi : Math.cos(a) > 0.3 ? lo : mid); } }
 /** Fahne am Mast. client: Werbeflagge statt Wappen. */
 export function flag(c, h, t, wind, client) { rect(c, -0.045, -h, 0.09, h, '#c9cfca'); disc(c, 0, -h, 0.09, GOLD); const w = 1.35, k = 0.86, n = 8, col = client ? ['#2f6fb0', '#8a4f9a', '#5a8a3f', '#c07a2a'][client.length % 4] : ORANGE; for (let i = 0; i < n; i++) { const a = i / n, b = (i + 1) / n, f = (q) => Math.sin(q * 6 - t * 5) * 0.09 * q * wind; poly(c, [[a * w, -h + 0.05 + f(a)], [b * w + 0.02, -h + 0.05 + f(b)], [b * w + 0.02, -h + 0.05 + k + f(b)], [a * w, -h + 0.05 + k + f(a)]], tint(col, Math.sin(a * 6 - t * 5) * 0.12 * wind)); } if (client) { rect(c, 0.25, -h + 0.3, 0.8, 0.13, CREAM); rect(c, 0.25, -h + 0.52, 0.55, 0.13, CREAM); } else emblem(c, 0.62, -h + 0.5, 0.3, ORANGE, CREAM); }
-export { spark, rr };
+export { rr };

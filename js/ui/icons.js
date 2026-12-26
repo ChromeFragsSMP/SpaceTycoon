@@ -57,4 +57,3 @@ export function icon(name, size = 20, cls = '') {
   let t = cache.get(name); if (!t) { t = document.createElement('template'); t.innerHTML = `<svg class="ico" viewBox="0 0 24 24" aria-hidden="true">${I[name] ?? I.info}</svg>`; cache.set(name, t); }
   const e = t.content.firstChild.cloneNode(true); e.style.width = e.style.height = size + 'px'; if (cls) e.classList.add(...cls.split(' ')); return e;
 }
-export const hasIcon = (n) => !!I[n];

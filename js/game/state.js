@@ -1,5 +1,5 @@
 // Spielstand: anlegen, laden, sichern, als Text weitergeben. Alles hier ist reines JSON.
-import { rng, DAY } from '../core/util.js';
+import { rng } from '../core/util.js';
 import { Craft } from '../sim/craft.js';
 import { coast } from '../sim/orbit.js';
 import { BODIES } from '../data/bodies.js';
@@ -94,4 +94,3 @@ export function importText(t) {
   if (!t.startsWith('ST1:')) return null;
   try { const s = atob(t.slice(4)), b = Uint8Array.from(s, (c) => c.charCodeAt(0)); return migrate(JSON.parse(new TextDecoder().decode(b))); } catch { return null; }
 }
-export const days = (n) => n * DAY;
