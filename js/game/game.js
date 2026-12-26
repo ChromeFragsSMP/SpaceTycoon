@@ -183,6 +183,24 @@ export class Game extends Emitter {
     const st = { id: 's' + this.S.seq++, body: body.id, name, a: o.a, ph: this.rnd() * 6.28, ut: this.S.ut, crew: [], fuel: 6, lvl: 1, known: 0 };
     this.S.stations.push(st); this.news(`Neue Orbitalstation ${C.um(body.id)}: ${name}`, 'bau'); this.emit('station', st); return st;
   }
+  // ---------- Stationen und Flotte vom Schreibtisch aus ----------
+  /** Eine Ausbaustufe mehr: Platz für drei weitere Bewohner, größerer Tank, mehr Forschung. */
+  upgradeStation(st) { if (st.lvl >= 4) return 'Die Station ist voll ausgebaut'; if (!this.spend(this.upgradeCost(st), 'Ausbau der Station')) return 'Das Budget reicht nicht'; st.lvl++; this.news(`„${st.name}“ ist jetzt Ausbaustufe ${st.lvl}.`, 'bau'); this.emit('station', st); return null; }
+  tankerCost(st) { return Math.round((2 + C.distOf(st.body) * 1.1) * 10) / 10; }
+  /** Tanklieferung: 8 t Treibstoff, soweit Platz ist. */
+  tanker(st) { const room = this.stationMax(st) - st.fuel; if (room < 0.5) return 'Der Tank ist voll'; if (!this.spend(this.tankerCost(st), 'Tanklieferung')) return 'Das Budget reicht nicht'; st.fuel += Math.min(8, room); this.emit('station', st); return null; }
+  crewHome(st, id) { const i = st.crew.indexOf(id), c = this.homeCost(st); if (i < 0) return 'Niemand da'; if (!this.spend(c, 'Heimflug')) return 'Das Budget reicht nicht'; st.crew.splice(i, 1); this.person(id).at = 'erde'; this.emit('station', st); return null; }
+  homeCost(st) { return Math.round((2 + C.distOf(st.body) * 1.3) * 10) / 10; }
+  rescueCost(ship) { const n = ship.crew.filter((id) => !id.startsWith('gast:')).length; return n ? Math.round((1.5 + C.distOf(ship.body) * 1.4) * 10) / 10 : 0; }
+  /** Der Rettungsdienst holt die Leute und die Proben, das Fahrzeug bleibt zurück und wird verschrottet. */
+  rescue(ship) {
+    const S = this.S, i = S.ships.indexOf(ship); if (i < 0) return 'Das Schiff ist nicht mehr da'; if (!this.spend(this.rescueCost(ship), 'Rettungsdienst') && this.rescueCost(ship) > 0) return 'Das Budget reicht nicht';
+    S.ships.splice(i, 1); for (const id of ship.crew) { const p = this.person(id); if (p) { p.at = 'erholung'; p.back = S.ut + (3 + C.distOf(ship.body) * 3) * DAY; } if (id.startsWith('gast:')) this.drop(id.slice(5)); }
+    this.news(ship.crew.length ? `Der Rettungsdienst bringt die Besatzung der „${ship.name}“ heim.` : `„${ship.name}“ wurde aufgegeben.`, 'info'); this.emit('leute'); if (ship.crew.length && ship.samples.length) this.deliver([...ship.samples]); return null;
+  }
+  /** Neue Angebote sofort, gegen eine kleine Gebühr für Porto und Geduld. */
+  askOffers() { if (!this.spend(0.3, 'Kundenpflege')) return false; this.refreshOffers(true); return true; }
+
   stationMax(st) { return 10 + 14 * st.lvl; }
   upgradeCost(st) { return 14 * st.lvl + 4 * C.distOf(st.body); }
 

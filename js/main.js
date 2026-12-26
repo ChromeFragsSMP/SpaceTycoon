@@ -66,14 +66,14 @@ class App extends Emitter {
   barTick(dt) {
     const r = this.readout, S = this.g?.S; if (!r || !S || !this.barEl?.isConnected && dt !== 1) return;
     const k = S.money - (this.shownMoney ?? S.money); this.shownMoney = Math.abs(k) < 0.05 ? S.money : this.shownMoney + k * Math.min(1, dt * 7);
-    const set = (e, t) => { if (e.textContent !== t) e.textContent = t; }; set(r.m, fmtMoney(this.shownMoney)); set(r.f, fmt0(S.fp)); set(r.d, fmtDate(S.ut));
+    const set = (e, t) => { if (e.textContent !== t) e.textContent = t; }; set(r.m, fmtMoney(this.shownMoney)); set(r.f, fmt0(S.fp)); set(r.d, fmtDate(S.ut)); if (this.clockDay) set(this.clockDay, fmtDate(S.ut));
   }
   float(cls, v, t) { const e = this.barEl?.querySelector('.anzeige.' + cls); if (!e || Math.abs(v) < 0.05) return; const p = e.appendChild(h('span.plus', { class: v < 0 ? 'ab' : '' }, t)); setTimeout(() => p.remove(), 1600); }
 
   // ---------- Zeit im Zentrum ----------
   clockEl() {
     this.clockBtns = [['pause', 'Zeit anhalten'], ['play', 'Zeit läuft: ein Tag in 4 Sekunden'], ['schnell', 'Zeit rennt: zwei Tage je Sekunde']].map(([ic, tip], i) => h('button', { type: 'button', 'aria-label': tip, data: { tip }, class: i === this.clock ? 'an' : '', onclick: () => { sfx('klick'); this.setClock(i); } }, icon(ic, 16)));
-    return h('div.zeitregler', { role: 'group', 'aria-label': 'Zeitlauf' }, this.clockBtns);
+    this.clockDay = h('span.uhrtag'); return h('div.zeitregler', { role: 'group', 'aria-label': 'Zeitlauf' }, this.clockDay, this.clockBtns);
   }
   setClock(i) { this.clock = i; this.clockBtns?.forEach((b, k) => b.classList.toggle('an', k === i)); }
 
@@ -91,7 +91,7 @@ class App extends Emitter {
 
   // ---------- Takt und Tasten ----------
   key(e, down) {
-    const typing = /^(INPUT|TEXTAREA|SELECT)$/.test(e.target?.tagName ?? ''); if (e.key === 'Escape' && down) { if (closeTop()) { e.preventDefault(); return; } if (this.konrad.el) { this.konrad.hide(); return; } }
+    const typing = /^(INPUT|TEXTAREA|SELECT)$/.test(e.target?.tagName ?? ''); if (e.key === 'Escape' && down) { if (closeTop()) { e.preventDefault(); return; } if (this.konrad.el) { this.konrad.hide(); return; } if (this.room?.escape?.()) return; if (['labor', 'auftraege', 'kontrolle', 'basis', 'museum', 'crew'].includes(this.name)) { this.go('zentrum'); return; } }
     if (dialogOpen() || typing || e.metaKey || e.ctrlKey && !['Control'].includes(e.key) && !['z', 'y'].includes(e.key.toLowerCase())) return; this.room?.key?.(e, down);
   }
   tick = (now) => {

@@ -59,7 +59,7 @@ const RAW = [
   {
     id: 'mond', name: 'Mond', parent: 'erde', R: 86.85e3, g: 1.62, a: 1.922e7, ph: 2.2, mult: 1, sun: 1,
     col: ['#dcdcd8', '#a5a6a4', '#5a5c5f'], dot: '#c9cac6',
-    info: 'Drei Tage Anreise, kein Wetter, keine Nachbarn. Ideal für einen Zweitwohnsitz.',
+    info: 'Ein Tag Anreise, kein Wetter, keine Nachbarn. Ideal für einen Zweitwohnsitz.',
     terr: { L: [50e3, 420], M: [6e3, 80], S: [420, 4], X: [30, 0.22], cr: [[8e3, 0.6, 0.1], [600, 0.65, 0.1], [64, 0.5, 0.11]] },
     zones: [[42, 'mare'], [98, 'hochland'], [120, 'pol'], [205, 'hochland'], [232, 'tycho'], [262, 'hochland'], [335, 'mare'], [360, 'hochland']],
     biomes: {

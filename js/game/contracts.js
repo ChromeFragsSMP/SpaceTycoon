@@ -2,7 +2,7 @@
 import { BODIES } from '../data/bodies.js';
 import { CLIENTS } from '../data/people.js';
 import { SAMPLES } from '../data/samples.js';
-import { DAY, pick } from '../core/util.js';
+import { DAY, pick, fmt0 } from '../core/util.js';
 
 const MASK = ['mond', 'mars', 'merkur', 'titan', 'jupiter', 'saturn', 'uranus', 'neptun', 'pluto'];
 export const am = (id) => (id === 'erde' ? 'über der Erde' : id === 'venus' ? 'an der Venus' : MASK.includes(id) ? `am ${BODIES[id].name}` : `bei ${BODIES[id].name}`);
@@ -35,7 +35,7 @@ const KINDS = {
   tempo(S) {
     if (S.done.orbit) return null;
     const v = pick([600, 800, 1000]);
-    return { icon: 'tempo', client: pick(CLIENTS.hoehe), title: `${v} m/s, bitte`, text: `Erreichen Sie eine Geschwindigkeit von ${v} m/s.`, goal: { speed: v }, eur: 2 + v / 320, fp: 2 };
+    return { icon: 'tempo', client: pick(CLIENTS.hoehe), title: `${fmt0(v)} m/s, bitte`, text: `Erreichen Sie eine Geschwindigkeit von ${fmt0(v)} m/s.`, goal: { speed: v }, eur: 2 + v / 320, fp: 2 };
   },
   sat(S) {
     if (!S.tech.includes('sonden')) return null;

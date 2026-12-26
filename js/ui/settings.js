@@ -1,1 +1,32 @@
-export function settings() {}
+// Einstellungen, Spielstand als Text zum Mitnehmen, Tastenhilfe.
+import { h, btn, dialog, toast, tabs, fill } from './dom.js';
+import { exportText, importText, save, newState } from '../game/state.js';
+import { setVolume, sfx } from '../core/audio.js';
+import { fmt0 } from '../core/util.js';
+
+const KEYS = [
+  ['Im Flug', [['A D', 'Rakete drehen'], ['W S', 'Schub mehr oder weniger'], ['E Q', 'Schub voll oder aus'], ['Leertaste', 'zünden, trennen, Schirm'], ['1 2', 'Nase in Flugrichtung, Gegenrichtung'], ['3 4', 'Lage halten, senkrecht'], ['M', 'Karte'], [', .', 'Zeit langsamer, schneller'], ['T', 'Messen'], ['L P', 'Landebeine, Fallschirm'], ['F', 'Aussteigen'], ['K', 'KONRAD ein- und ausklappen']]],
+  ['Zu Fuß', [['A D', 'laufen'], ['Leertaste', 'springen, gehalten: Düsen'], ['E', 'aufheben'], ['F', 'einsteigen'], ['G', 'Flagge hissen'], ['R', 'Rover auf- und absteigen'], ['B', 'Beutel ins Schiff leeren']]],
+  ['Montagehalle', [['Strg Z', 'rückgängig'], ['Strg Y', 'wiederholen'], ['Entf', 'Teil entfernen'], ['X', 'Spiegeln an und aus']]],
+];
+
+export function settings(app) {
+  const S = app.g?.S ?? app.saved, set = S?.set ?? newState().set, keep = () => { if (app.g) app.g.save(); else if (S) save(S); };
+  const slide = (k, label) => { const out = h('b', fmt0(set[k] * 100)), i = h('input.schieber', { type: 'range', min: 0, max: 100, step: 5, 'aria-label': label, oninput: () => { set[k] = i.value / 100; out.textContent = i.value; i.style.setProperty('--k', i.value + '%'); setVolume(set); }, onchange: () => { sfx('klick'); keep(); } }); i.value = Math.round(set[k] * 100); i.style.setProperty('--k', i.value + '%'); return h('label.einstellung', h('span', label), i, out); };
+  const flip = (k, label, note) => { const b = h('button.schalter', { type: 'button', role: 'switch', 'aria-checked': String(!!set[k]), 'aria-label': label, onclick: () => { set[k] = !set[k]; b.setAttribute('aria-checked', String(set[k])); sfx('klick'); keep(); } }, h('i')); return h('div.einstellung.breit', h('span', label, h('small', note)), b); };
+  const pickOne = (k, label, list) => { const row = h('div.wahlreihe'), draw = () => fill(row, list.map(([v, t]) => h('button', { type: 'button', class: set[k] === v ? 'an' : '', 'aria-pressed': String(set[k] === v), onclick: () => { set[k] = v; sfx('tipp'); keep(); draw(); if (app.name === 'flug') toast('Gilt ab dem nächsten Flug.'); } }, t))); draw(); return h('div.einstellung', h('span', label), row); };
+
+  const game = () => h('div.spalte', slide('ton', 'Geräusche'), slide('musik', 'Musik'), pickOne('grafik', 'Grafik', [['hoch', 'schön'], ['mittel', 'mittel'], ['niedrig', 'sparsam']]), flip('hilfe', 'Hinweise von KONRAD', 'Erklärt Neues beim ersten Mal'), flip('ruhig', 'Ruhige Kamera', 'Kein Wackeln beim Start'));
+  const stand = () => {
+    if (!S) return h('p', 'Es gibt noch keinen Spielstand.');
+    const out = h('textarea.feld', { rows: 4, readOnly: true, 'aria-label': 'Gesicherter Spielstand', onclick: (e) => e.target.select() }), inp = h('textarea.feld', { rows: 3, placeholder: 'Gesicherten Text hier einfügen (beginnt mit ST1:)', 'aria-label': 'Spielstand einlesen' }); if (app.g) app.g.save(); out.value = exportText(S);
+    const copy = async () => { try { await navigator.clipboard.writeText(out.value); toast('Spielstand kopiert.', 'gut'); } catch { out.focus(); out.select(); let ok = false; try { ok = document.execCommand('copy'); } catch { /* dann eben von Hand */ } toast(ok ? 'Spielstand kopiert.' : 'Bitte den markierten Text von Hand kopieren.', ok ? 'gut' : 'info'); } };
+    const read = () => { let N = null; try { N = importText(inp.value.trim()); } catch { /* unten gemeldet */ } if (!N) { sfx('nein'); toast('Damit kann ich leider nichts anfangen. Der Text ist unvollständig.', 'warn'); return; } d.close(); if (app.g) app.g.live = null; app.play(N); toast('Spielstand eingelesen.', 'gut'); };
+    return h('div.spalte', h('p', 'Der Spielstand liegt in diesem Browser. Als Text lässt er sich sichern oder auf ein anderes Gerät mitnehmen.'), out, h('div.zeile', btn('Kopieren', copy, { ic: 'kopie', cls: 'klein haupt' })), inp, h('div.zeile', btn('Einlesen', read, { ic: 'laden', cls: 'klein' })), h('hr'),
+      h('div.zeile', btn('Neu beginnen', () => dialog({ title: 'Alles auf Anfang?', ic: 'warn', body: h('p', 'Geld, Forschung, Basen und Sammlung dieses Spielstands gehen verloren. Der Text oben wäre die Versicherung dagegen.'), actions: [{ t: 'Neu beginnen', cls: 'haupt', fn: () => { d.close(); if (app.g) app.g.live = null; app.fresh(); } }, { t: 'Doch nicht', cls: 'hell' }] }), { ic: 'muell', cls: 'klein hell' })));
+  };
+  const keys = () => h('div.tasten', KEYS.map(([t, l]) => h('section', h('h3', t), h('dl', l.map(([k, d]) => [h('dt', k.split(' ').map((x) => h('kbd', x))), h('dd', d)])))));
+  const about = () => h('div.spalte', h('p', 'Space Tycoon rechnet mit echten Bahngesetzen in einem Sonnensystem, das auf ein Zwanzigstel verkleinert ist. Reisen dauern dadurch Tage statt Monate, das Prinzip bleibt.'), h('p', 'Personen, Firmen und Orte der Kundschaft sind erfunden. Himmelskörper, Landschaften und Gesteine haben Vorbilder in der Wirklichkeit.'), h('p.matt', 'Schriften: Michroma, B612 und B612 Mono, alle unter der SIL Open Font License. Bilder, Symbole und Klänge entstehen im Browser.'));
+  const body = h('div.seiten'), show = (id) => fill(body, { spiel: game, stand, tasten: keys, ueber: about }[id]());
+  const d = dialog({ title: 'Einstellungen', ic: 'regler', cls: 'einstellungen', body: [tabs([['spiel', 'Spiel', 'regler'], ['stand', 'Spielstand', 'speichern'], ['tasten', 'Tasten', 'hand'], ['ueber', 'Über', 'info']], 'spiel', show, 'hellreiter'), body] }); show('spiel'); return d;
+}
