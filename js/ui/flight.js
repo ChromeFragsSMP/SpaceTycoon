@@ -30,7 +30,7 @@ const count = (b, room, fn) => {
 
 export class FlightRoom {
   constructor(app, arg = {}) {
-    const g = app.g; this.app = app; this.g = g; this.m = arg.mission ?? Mission.resume(g, arg.ship); g.live = this.m; this.f = this.m.f; this.fresh = !!arg.fresh;
+    const g = app.g; this.app = app; this.g = g; this.again = !!arg.again; this.m = arg.mission ?? Mission.resume(g, arg.ship); g.live = this.m; this.f = this.m.f; this.fresh = !!arg.fresh;
     this.held = new Set(); this.touch = { turn: 0, x: 0, jet: false }; this.map = null; this.onMap = false; this.t = 0; this.hud = 0; this.sig = {}; this.paused = false; this.count = null; this.off = []; this.target = null; this.note = null; this.jump = false;
     const c = this.f.craft; if (this.m.onPad && this.fresh) this.f.ctl.throttle = 1; this.dv = null; if (c.fell) setTimeout(() => this.f.destroy('Unbemannt in die Atmosphäre gefallen'), 400);
     this.build();
@@ -69,7 +69,12 @@ export class FlightRoom {
   fold(on) { const v = this.comp.classList.toggle('zu', on); this.kHead.setAttribute('aria-expanded', String(!v)); if (on === undefined) sfx('klick'); if (this.phone) this.place(); }
 
   shown() {
-    this.view = new FlightView(this.scene, this.g, this.m); this.wire(); this.resize(); this.refresh(true); this.app.konrad.place = 'imflug'; this.guide('rampe');
+    this.view = new FlightView(this.scene, this.g, this.m); this.wire(); this.resize(); this.refresh(true); this.app.konrad.place = 'imflug'; this.guide('rampe'); if (this.again && !this.f.craft.fell && !this.m.safe()) this.whoFlies();
+  }
+  /** Nach Titelbild oder Neuladen mitten im Manöver: Das Triebwerk ist aus, also steht die Uhr, bis geklärt ist, wer fliegt. */
+  whoFlies() {
+    const c = this.f.craft, p = this.programs().find((x) => x.main), v = abs(c.vv) < 1 ? '' : `, wir ${c.vv > 0 ? 'steigen' : 'sinken'} mit ${fmtSpeed(abs(c.vv))}`;
+    dialog({ title: 'Wieder an Bord', ic: 'pause', body: h('div.sprech', face(64, 'normal', true), h('p', `Ich habe die Uhr angehalten, das Triebwerk ist aus. Höhe ${this.rAlt.textContent}${v}.${p ? ' Soll ich übernehmen?' : ''}`)), actions: p ? [{ t: p.t, ic: p.ic, cls: 'haupt', fn: p.fn }, { t: 'Selbst fliegen', ic: 'hand', cls: 'hell' }] : [{ t: 'Weiterfliegen', ic: 'play', cls: 'haupt' }] });
   }
   destroy() { this.dead = true; this.g.save(); this.g.live = null; for (const o of this.off) o(); this.view?.destroy(); this.map?.destroy(); ambience({}); }
   resize() { this.view?.resize(); this.map?.resize(); this.phone = matchMedia('(max-width: 900px) and (orientation: portrait)').matches; this.place(); }

@@ -40,9 +40,11 @@ class App extends Emitter {
     this.g?.map?.clear(); this.g = new Game(S); this.shownMoney = S.money; setVolume(S.set); this.listen();
     if (!storable()) toast('Dieser Browser merkt sich nichts. Bitte den Spielstand vor dem Schließen in den Einstellungen als Text sichern.', 'warn', null, 12000);
     // Lief beim Schließen des Fensters noch ein Flug, geht es genau dort weiter.
-    const ship = S.flight; S.flight = null; if (ship) { try { this.go('flug', { ship }); return; } catch (e) { console.error(e); this.g.live = null; } } this.go('zentrum');
+    const ship = S.flight; S.flight = null; if (ship) { try { this.go('flug', { ship, again: true }); return; } catch (e) { console.error(e); this.g.live = null; } } this.go('zentrum');
   }
   fresh() { wipe(); this.play(newState()); }
+  /** Zurück zum Titelbild. Ein laufender Flug sichert sich beim Schließen selbst und geht mit „Weiterspielen“ genau dort weiter. */
+  leave() { const g = this.g, flying = !!g.live; this.room.destroy?.(); this.room = null; if (!flying) g.save(); g.map?.clear(); this.g = null; this.pending = []; this.go('titel'); }
   listen() {
     const g = this.g; this.pending = [];
     g.on('geld', ({ eur }) => { this.float('geld', eur, (eur > 0 ? '+' : '−') + fmtMoney(Math.abs(eur))); if (eur > 0.2) sfx('geld'); });

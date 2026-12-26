@@ -7,6 +7,7 @@
 .titel .marke1 { font-size: 15px; color: var(--hell); }
 .titel .zeile1 { font-size: clamp(15px, 1.5vw, 18.5px); max-width: 30em; color: #dfe9e4; text-shadow: 0 1px 8px rgba(5,8,11,.8); }
 .wahl { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 24px; pointer-events: auto; }
+.teilen { position: absolute; z-index: 3; top: calc(10px + var(--o)); right: calc(12px + var(--r)); display: flex; gap: 8px; --claude-color: var(--creme); --claude-background: rgba(12,20,20,.72); --claude-radius: 8px; --claude-height: 38px; --claude-font-family: var(--text); }
 @media (orientation: portrait) {
   .titel .schrift { margin-left: 0; padding-top: calc(8vh + var(--o)); height: 100%; display: flex; flex-direction: column; }
   .titel h1 { font-size: clamp(32px, 11.5vw, 80px); }

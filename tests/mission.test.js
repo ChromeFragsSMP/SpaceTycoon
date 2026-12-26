@@ -7,6 +7,7 @@ import { Vessel, analyze } from '../js/sim/vessel.js';
 import { BODIES } from '../js/data/bodies.js';
 import { ascend, transfer, land, goHome } from '../js/sim/autopilot.js';
 import { onPad, fly, preset } from './hilfe.js';
+import { Flight } from '../js/sim/flight.js';
 import { packCraft, unpackCraft } from '../js/game/state.js';
 
 test('Fertigraketen sind vollständig verbunden und haben Schub', () => {
@@ -87,4 +88,13 @@ test('Abgeworfene Stufen sind wirklich weg, auch nach dem Speichern', () => {
   assert.ok(trennungen.length >= 2, 'mehrere Trennungen'); assert.equal(c.parts.length, c.live.length, 'keine Karteileichen');
   const alle = trennungen.flat(); assert.equal(new Set(alle).size, alle.length, 'keine Stufe fällt zweimal ab: ' + alle.join(' | '));
   const d = unpackCraft(packCraft(c, f.ut), f.ut); assert.deepEqual(d.live.map((p) => p.d.id), c.live.map((p) => p.d.id)); assert.ok(Math.abs(d.mass - c.mass) < 1);
+});
+
+test('Mitten im Abstieg gesichert: KONRAD landet nach dem Laden trotzdem heil', () => {
+  const f = onPad(preset('mondfalke').rows);
+  assert.equal(fly(f, 'Start', ascend(f)), null); assert.equal(fly(f, 'Transfer', transfer(f, BODIES.mond)), null);
+  f.run('Landung', land(f)); while (f.auto && !(f.phys && f.craft.agl < 150)) f.update(1 / 30);
+  assert.ok(!f.craft.landed && f.craft.vv < -5, 'noch im Sinkflug');
+  const g = new Flight(unpackCraft(JSON.parse(JSON.stringify(packCraft(f.craft, f.ut))), f.ut), f.ut); // Triebwerk aus, wie nach dem Neuladen
+  assert.equal(fly(g, 'Landung', land(g)), null); assert.ok(g.craft.landed && Math.abs(g.craft.tilt) < 0.35, 'steht aufrecht');
 });
