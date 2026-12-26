@@ -32,7 +32,9 @@ export class Hub {
   destroy() { this.view?.destroy(); for (const o of this.offs) o(); }
   passed() { this.dirty = true; }
   frame(dt) {
-    if (this.view) { this.view.frame(dt, this.rows); for (const { b, e } of this.tags) { const p = this.view.labelPos(b), w = e.offsetWidth / 2 + 6; p.y = p.up ? Math.max(p.y, this.headH + e.offsetHeight + 10) : Math.min(p.y, this.view.h - e.offsetHeight - 5); e.style.transform = `translate(${Math.round(p.x)}px, ${Math.round(p.y)}px) translate(-50%, ${p.up ? '-100%' : '0'})`; e.classList.toggle('fern', p.x < -w || p.x > this.view.w + w); } }
+    if (this.view) { this.view.frame(dt, this.rows); const card = this.card, edge = card.offsetLeft + card.offsetWidth; for (const { b, e } of this.tags) { const p = this.view.labelPos(b), w = e.offsetWidth / 2 + 6; p.y = p.up ? Math.max(p.y, this.headH + e.offsetHeight + 10) : Math.min(p.y, this.view.h - e.offsetHeight - 5);
+      if (!p.up && p.y + e.offsetHeight > card.offsetTop && p.x > edge - w * 0.7 && p.x < edge + w) p.x = edge + w; // nicht halb unter die Zielkarte rutschen
+      e.style.transform = `translate(${Math.round(p.x)}px, ${Math.round(p.y)}px) translate(-50%, ${p.up ? '-100%' : '0'})`; e.classList.toggle('fern', p.x < -w || p.x > this.view.w + w); } }
     if (this.dirty && (this.lazy = (this.lazy ?? 0) + dt) > 0.6) { this.lazy = 0; this.dirty = false; this.info(); }
   }
   info() {

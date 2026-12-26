@@ -41,6 +41,7 @@ export function noise1(seed, x, period) {
 export const pick = (arr, r = Math.random) => arr[Math.floor(r() * arr.length) % arr.length];
 
 // ---------- Zahlen für Menschen ----------
+// \u00a0 ist ein geschütztes Leerzeichen: Zahl und Einheit bleiben in einer Zeile
 const nf0 = new Intl.NumberFormat('de-DE', { maximumFractionDigits: 0 });
 const nf1 = new Intl.NumberFormat('de-DE', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
 const nf2 = new Intl.NumberFormat('de-DE', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
@@ -51,27 +52,27 @@ export const fmt2 = (x) => nf2.format(Math.round(x * 100) / 100 + 0);
 
 export function fmtMoney(m) {
   const a = Math.abs(m);
-  if (a >= 1000) return nf2.format(m / 1000) + ' Mrd. €';
-  if (a >= 100) return nf0.format(m) + ' Mio. €';
-  return nf1.format(m) + ' Mio. €';
+  if (a >= 1000) return nf2.format(m / 1000) + '\u00a0Mrd.\u00a0€';
+  if (a >= 100) return nf0.format(m) + '\u00a0Mio.\u00a0€';
+  return nf1.format(m) + '\u00a0Mio.\u00a0€';
 }
 
 export function fmtDist(m) {
   const a = Math.abs(m);
-  if (a < 1000) return nf0.format(m) + ' m';
-  if (a < 1e5) return nf1.format(m / 1e3) + ' km';
-  if (a < 1e9) return nf0.format(m / 1e3) + ' km';
-  return (a < 1e10 ? nf2 : nf1).format(m / 1e9) + ' Mio. km';
+  if (a < 1000) return nf0.format(m) + '\u00a0m';
+  if (a < 1e5) return nf1.format(m / 1e3) + '\u00a0km';
+  if (a < 1e9) return nf0.format(m / 1e3) + '\u00a0km';
+  return (a < 1e10 ? nf2 : nf1).format(m / 1e9) + '\u00a0Mio.\u00a0km';
 }
 
 export function fmtSpeed(v) {
   const a = Math.abs(v);
-  if (a < 20) return nf1.format(v) + ' m/s';
-  return nf0.format(v) + ' m/s';
+  if (a < 20) return nf1.format(v) + '\u00a0m/s';
+  return nf0.format(v) + '\u00a0m/s';
 }
 
 export function fmtMass(kg) {
-  return kg < 1000 ? nf0.format(kg) + ' kg' : nf1.format(kg / 1000) + ' t';
+  return kg < 1000 ? nf0.format(kg) + '\u00a0kg' : nf1.format(kg / 1000) + '\u00a0t';
 }
 
 /** Dauer: 3 T 4 Std, 12:05 min … */
@@ -79,11 +80,11 @@ export function fmtDur(s) {
   if (!Number.isFinite(s)) return '–';
   s = Math.max(0, Math.round(s));
   const d = Math.floor(s / DAY), h = Math.floor((s % DAY) / 3600), m = Math.floor((s % 3600) / 60), sec = s % 60;
-  if (d >= 100) return nf0.format(d) + ' Tage';
-  if (d > 0) return `${d} T ${h} Std`;
-  if (h > 0) return `${h} Std ${m} min`;
-  if (m > 0) return `${m}:${String(sec).padStart(2, '0')} min`;
-  return sec + ' s';
+  if (d >= 100) return nf0.format(d) + '\u00a0Tage';
+  if (d > 0) return `${d}\u00a0T ${h}\u00a0Std`;
+  if (h > 0) return `${h}\u00a0Std ${m}\u00a0min`;
+  if (m > 0) return `${m}:${String(sec).padStart(2, '0')}\u00a0min`;
+  return sec + '\u00a0s';
 }
 
 /** Missionsuhr T+ 1:02:03 */

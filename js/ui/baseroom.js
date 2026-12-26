@@ -99,7 +99,7 @@ export class BaseRoom {
   /** Schalter: Vorräte nachbestellen, bevor sie ausgehen. Praktisch bei langen Reisen. */
   standing() {
     const b = this.b, sw = h('button.schalter', { type: 'button', role: 'switch', 'aria-checked': String(!!b.abo), 'aria-label': 'Dauerauftrag für Vorräte', onclick: () => { b.abo = !b.abo; sw.setAttribute('aria-checked', String(b.abo)); sfx('klick'); this.g.save(); } }, h('i'));
-    return h('div.dauerauftrag', h('span', h('b', 'Dauerauftrag'), h('small', 'Bestellt Vorräte nach, bevor sie ausgehen.')), sw);
+    return h('label.dauerauftrag', h('span', h('b', 'Dauerauftrag'), h('small', 'Bestellt Vorräte nach, bevor sie ausgehen.')), sw);
   }
   expedition() {
     const b = this.b, g = this.g, S = g.S, body = BODIES[b.body], garage = B.cells(b).some((c) => c.m === 'garage' && c.t <= 0 && !c.kaputt), ok = garage && b.crew.length >= 2 && !b.trip, bag = b.samples.length ? [h('h3', 'Im Probenschrank', h('span.marke', String(b.samples.length))), h('div.schrank', b.samples.map((id) => { const x = id.startsWith('fund.') ? FINDS[id.slice(5)] : SAMPLES[id]; return x ? h('span', { data: { tip: x.name } }, itemCanvas(x, 40, 2)) : null; })), h('p.matt', 'Die Proben gehen mit dem nächsten Rückflug zur Erde, oder Sie holen sie mit einem eigenen Schiff ab.')] : null;
