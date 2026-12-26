@@ -11,7 +11,7 @@ import { ascend, circularize, capture, transfer, land, landChute, goHome, burnNo
 import { analyze } from '../sim/vessel.js';
 import { BODIES, biomeAt, thOf } from '../data/bodies.js';
 import { SAMPLES, RARITY, FINDS } from '../data/samples.js';
-import { am, auf, des, um, zum } from '../game/contracts.js';
+import { am, auf, des, um, zum } from '../data/sprache.js';
 import { climb, needs } from '../game/reach.js';
 import { recovered, lostShip, crewSwap, askName, travelPick } from './endings.js';
 import { clamp, wrapPi, fmt0, fmt1, fmtDist, fmtSpeed, fmtDur, fmtClock } from '../core/util.js';
@@ -151,10 +151,10 @@ export class FlightRoom {
     const m = this.m, f = this.f, c = f.craft, b = c.body, S = this.g.S, out = [], add = (t, sub, ic, fn, o) => out.push({ t, sub, ic, fn, ...o }), R = (name, gen, ...a) => () => this.run(name, gen, ...a); if (!c.controlled) return out;
     const eng = c.live.some((p) => p.d.eng && c.hasFuel(p)), dv = this.dv?.dv ?? 0, thick = b.atmo && b.atmo.rho0 > 0.6, n = b.landable ? needs(b.id) : null, scarce = (need, sub) => (dv < need * 0.97 ? 'Der Treibstoff reicht dafür wohl nicht' : sub);
     // Was schon an Tempo und Höhe da ist, muss der Tank nicht mehr liefern
-    const done = c.landed ? 0 : c.speed * 0.95 + sqrt(2 * b.g * max(0, c.alt)) * 0.35, orbitable = dv + done > climb(b) * 0.95;
+    const done = c.landed ? 0 : c.speed * 0.95 + sqrt(2 * b.g * max(0, c.alt)) * 0.35, orbitable = dv + done > climb(b) * 0.95, homeSub = c.chutes.length ? 'Kurs Erde und Landung' : 'Achtung, es ist kein Fallschirm an Bord';
     if (c.landed) {
       if (!eng) return out; if (b.id === 'erde') { if (orbitable) add('In die Umlaufbahn', 'Start, Kurve, Stufen, alles inklusive', 'umlauf', R('Umlaufbahn', ascend), { main: true }); add('Senkrecht hinauf', 'Bis in den Weltraum und am Schirm zurück', 'hoehe', R('Hüpfer', hop), { main: !orbitable }); }
-      else { add('Nach Hause', scarce(n.back - n.land, 'Abheben, Kurs Erde, Landung'), 'haus', R('Nach Hause', goHome), { main: true }); add('In die Umlaufbahn', scarce(climb(b), `Abheben und ${um(b.id)} kreisen`), 'umlauf', R('Umlaufbahn', ascend)); } return out;
+      else { add('Nach Hause', scarce(n.back - n.land, '') || (c.chutes.length ? 'Abheben, Kurs Erde, Landung' : homeSub), 'haus', R('Nach Hause', goHome), { main: true }); add('In die Umlaufbahn', scarce(climb(b), `Abheben und ${um(b.id)} kreisen`), 'umlauf', R('Umlaufbahn', ascend)); } return out;
     }
     if (f.node && f.node.t > f.ut && hypot(f.node.pro, f.node.rad) > 0.05 && eng && !f.phys) add('Manöver ausführen', 'Wie auf der Karte geplant', 'knoten', R('Manöver', burnNode), { main: true });
     const o = c.orbit(f.ut), stable = m.stable();
@@ -164,28 +164,28 @@ export class FlightRoom {
     }
     if (!stable && eng) { if (o.a < 0 || o.ra > (b.soi || 1e18)) { if (!b.star) add('Hier einbremsen', `In eine Umlaufbahn ${um(b.id)}`, 'umlauf', R('Einbremsen', capture), { main: true }); } else if (orbitable) add('In die Umlaufbahn', 'Bahn anheben und runden', 'umlauf', R('Umlaufbahn', ascend), { main: c.vv > 0 }); }
     const far = eng && dv > needs('mond').orbit - climb(BODIES.erde); // reicht es wenigstens bis zum Mond?
-    const carrier = m.spentCarrier(); if (carrier) add('Flug abschließen', 'Der leere Träger verglüht planmäßig', 'haken', () => m.retire(), { main: true });
-    if (b.id === 'erde' && !carrier) add(...(o.a > 0 && o.rp < b.R + b.atmo.h * 0.75 ? ['Am Schirm landen', 'Wiedereintritt, Hitzeschild voran, Schirm'] : ['Zur Erde zurück', c.chutes.length ? 'Bremsschub, Wiedereintritt, Schirm' : 'Achtung, es ist kein Fallschirm an Bord']), 'landen', R('Landung', landChute), { main: stable ? !far : c.vv <= 0 || !orbitable });
+    const carrier = m.spentCarrier(); if (carrier) add('Flug abschließen', b.id === 'erde' ? 'Der leere Träger verglüht planmäßig' : 'Der leere Träger bleibt zurück', 'haken', () => m.retire(), { main: true });
+    if (b.id === 'erde' && !carrier) add(...(o.a > 0 && o.rp < b.R + b.atmo.h * 0.75 ? ['Am Schirm landen', 'Wiedereintritt, Hitzeschild voran, Schirm'] : ['Zur Erde zurück', c.chutes.length ? 'Bremsschub, Wiedereintritt, Schirm' : 'Achtung, es ist kein Fallschirm an Bord']), 'landen', R('Landung', landChute), { main: stable ? !far && c.ev?.type !== 'ein' : c.vv <= 0 || !orbitable });
     if (b.landable && b.id !== 'erde' && (eng || thick)) {
       const base = S.bases.filter((x) => x.body === b.id); for (const x of base.slice(0, 2)) add(`Bei „${x.name}“ landen`, 'Punktlandung neben der Basis', 'basis', () => { const k = S.ships.filter((s) => s.landed && s.body === b.id && abs(wrapPi(s.landed.th - x.th)) * b.R < 420).length; this.run('Landung', thick ? landChute : land, ...(thick ? [] : [wrapPi(x.th + (100 + 34 * k) / b.R)])); });
       add(`Landen ${auf(b.id)}`, thick ? 'Dichte Luft, der Schirm genügt' : scarce(n.land - n.orbit, 'Sucht eine ebene Stelle'), 'landen', R('Landung', thick ? landChute : land)); const fd = FINDS[b.id]; if (!thick && (S.scan[b.id] ?? 0) >= 1 && !S.finds[b.id]) add('Bei der Auffälligkeit landen', 'Der Satellit hat dort etwas gesehen', 'lupe', () => this.run('Landung', land, wrapPi(thOf(fd.deg) - 60 / b.R)));
     }
-    if (b.id !== 'erde' && eng) add('Nach Hause', n ? scarce(n.back - n.land - climb(b), 'Kurs Erde und Landung') : 'Kurs Erde und Landung', 'haus', R('Nach Hause', goHome));
-    if (eng && stable) { add('Weiterreisen', 'Reiseziel wählen, KONRAD fliegt hin', 'karte', () => travelPick(this.app, this.m, (z) => { this.app.konrad.hide(); this.target = z.id; this.run(`Reise ${zum(z.id)}`, transfer, z); }), { main: b.id === 'erde' && !out.some((x) => x.main) }); if (o.e > 0.03) add('Bahn runden', 'Scheitel und Tiefpunkt angleichen', 'rund', R('Kreisbahn', circularize)); }
+    if (b.id !== 'erde' && eng) add('Nach Hause', n && scarce(n.back - n.land - climb(b), '') || homeSub, 'haus', R('Nach Hause', goHome));
+    if (eng && stable) { add('Weiterreisen', 'Reiseziel wählen, KONRAD fliegt hin', 'karte', () => travelPick(this.app, this.m, (z) => { this.app.konrad.hide(); this.target = z.id; this.run(`Reise ${zum(z.id)}`, transfer, z); }), { main: b.id === 'erde' && c.ev?.type !== 'ein' && !out.some((x) => x.main) }); if (o.e > 0.03) add('Bahn runden', 'Scheitel und Tiefpunkt angleichen', 'rund', R('Kreisbahn', circularize)); }
     return out;
   }
   /** Sinnvolle Sprünge in der Zeit */
   skips() {
     const f = this.f, c = f.craft, out = []; if (c.landed || f.phys || f.auto || !c.rail) return out; const o = c.rail, add = (t, at) => { if (at && at - f.ut > 25 && Number.isFinite(at)) out.push([t, at]); };
     if (f.node && f.node.t > f.ut) add('Manöver', f.node.t - 25); const ev = c.ev; if (ev && ev.type !== 'nix') add({ ein: `Ankunft ${ev.body?.name ?? ''}`, aus: 'Bereich verlassen', boden: 'Tiefflug' }[ev.type] ?? 'Ereignis', ev.t - 2);
-    if (o.a > 0) { const lim = ev && ev.type !== 'nix' ? ev.t : Infinity, ap = o.nextAp(f.ut), pe = o.nextPe(f.ut); if (o.e > 0.01) { if (ap < lim) add('Scheitel', ap - 10); if (pe < lim) add('Tiefpunkt', pe - 10); } } return out.slice(0, 4);
+    if (o.a > 0) { const lim = ev && ev.type !== 'nix' ? ev.t : Infinity, ap = o.nextAp(f.ut), pe = o.nextPe(f.ut); if (o.e > 0.01) { if (ap < lim) add('Scheitel', ap - 10); if (pe < lim) add('Tiefpunkt', pe - 10); } } else add('Tiefpunkt', o.tp - 30); return out.slice(0, 4);
   }
   drawComputer() {
     const f = this.f, a = f.auto, now = this.note && this.note.until > this.t ? this.note : null, mood = now?.mood ?? 'normal', list = a || this.done ? [] : this.programs(), sk = a ? [] : this.skips(), n = !a && f.node && !f.craft.landed && f.node.t > f.ut ? f.node : null;
     const sig = [a?.name, a?.step, now?.text, list.map((x) => x.t + (x.main ? '*' : '')).join(), sk.map((x) => x[0]).join(), !!n, this.m.walk ? 1 : 0].join('|'); if (n && this.nodeEls) this.nodeText(n); if (sig === this.sig.k || this.counting) return; this.sig.k = sig; // nicht unter dem Finger umbauen
     fill(this.kFace, face(40, mood, !!now && now !== this.spoken)); if (now && now !== this.spoken) { this.spoken = now; setTimeout(() => this.kFace.querySelector('.kkopf')?.classList.remove('redet'), 1300); }
     this.kText.textContent = a ? a.step || a.name : now?.text ?? (this.m.walk ? 'Ich passe hier auf das Schiff auf.' : list.length ? 'Womit kann ich dienen?' : f.craft.landed ? 'Wir stehen gut.' : 'Alle Systeme laufen normal.'); this.comp.classList.toggle('arbeitet', !!a);
-    fill(this.kBody, a ? [h('div.programm', h('small', 'Programm'), h('b', a.name)), btn('Selbst fliegen', () => f.abortAuto(), { ic: 'hand', cls: 'klein' })] : [n ? this.nodeEditor(n) : null, h('div.programme', list.map((x) => h('button.prog', { type: 'button', class: x.main ? 'main' : '', onclick: () => { sfx('klick'); x.fn(); } }, icon(x.ic, 22), h('span', h('b', x.t), h('small', x.sub))))), sk.length ? h('div.spruenge', h('small', 'Vorspulen bis'), sk.map(([t], i) => btn(t, () => { const s = this.skips()[i]; if (s) { sfx('tipp'); f.warpTo(s[1]); } }, { cls: 'klein' }))) : null]);
+    fill(this.kBody, a ? [h('div.programm', h('small', 'Programm'), h('b', a.name)), btn('Selbst fliegen', () => f.abortAuto(), { ic: 'hand', cls: 'klein' })] : [n ? this.nodeEditor(n) : null, h('div.programme', list.map((x) => h('button.prog', { type: 'button', class: x.main ? 'main' : '', onclick: () => { sfx('klick'); x.fn(); } }, icon(x.ic, 22), h('span', h('b', x.t), h('small', x.sub))))), sk.length ? h('div.spruenge', h('small', 'Vorspulen bis'), sk.map(([t], i) => btn(t, () => { const s = this.skips()[i]; if (s) { sfx('tipp'); f.warpTo(s[1]); } }, { cls: t.startsWith('Ankunft') && !list.some((x) => x.main) ? 'klein haupt' : 'klein' }))) : null]);
   }
   nodeEditor(n) {
     const E = this.nodeEls = { dv: h('b'), t: h('b'), pro: h('b'), rad: h('b') }, step = (k, s) => { n[k] = Math.round((n[k] + s) * 10) / 10; this.nodeText(n); }, shift = (s) => { n.t = max(this.f.ut + 20, n.t + s * this.tStep()); this.nodeText(n); }, key = (ic, label, fn) => count(h('button.knopf.klein', { type: 'button', 'aria-label': label }, icon(ic, 17)), this, fn), row = (label, k) => h('div.knotenzeile', h('span', label), key('minus', label + ' weniger', (x) => step(k, -x)), E[k], key('plus', label + ' mehr', (x) => step(k, x)));
@@ -276,7 +276,7 @@ export class FlightRoom {
   refresh(force) {
     const f = this.f, m = this.m, c = f.craft, set = (e, t) => { if (e.textContent !== t) e.textContent = t; }; if (!c) return; if (force) this.sig = {};
     const b = c.body, o = c.landed || f.over ? null : f.orbitInfo, agl = c.landed ? 0 : c.agl, low = b.terr && agl < 2e4; set(this.eClock, fmtClock(f.ut - m.meta.launch)); const w = f.auto || f.warpEnd ? f.lastWarpTotal : min(f.warp, f.phys ? f.warps().at(-1) : f.maxWarp()); set(this.eWarp, warpText(w)); this.eWarp.classList.toggle('schnell', w > 1.05);
-    const wo = m.onPad ? 'Startrampe' : c.landed ? `${b.name}, ${biomeAt(b, c.th)?.name ?? 'am Boden'}` : f.phys && b.atmo && c.alt < b.atmo.h ? `${b.name}, Atmosphäre` : m.stable() ? `Umlaufbahn ${um(b.id)}` : b.star ? 'Unterwegs im Sonnensystem' : `Freier Flug ${am(b.id)}`; set(this.ePlace, m.walk ? `${b.name}, ${biomeAt(b, m.walk.th)?.name ?? ''}` : wo);
+    const wo = m.onPad ? 'Startrampe' : c.landed ? `${b.name}, ${biomeAt(b, c.th)?.name ?? 'am Boden'}` : f.phys && b.atmo && c.alt < b.atmo.h ? `${b.name}, Atmosphäre` : m.stable() ? `${this.phone ? 'Kreist' : 'Umlaufbahn'} ${um(b.id)}` : b.star ? 'Unterwegs im Sonnensystem' : `Freier Flug ${am(b.id)}`; set(this.ePlace, m.walk ? `${b.name}, ${biomeAt(b, m.walk.th)?.name ?? ''}` : wo);
     if (this.t - (this.dvT ?? -9) > (f.thrusting ? 0.6 : 2.5) || force) { this.dvT = this.t; try { this.dv = analyze(c); } catch { this.dv = null; } }
     set(this.rAlt, fmtDist(max(0, low ? agl : c.alt))); set(this.rSpeed, fmtSpeed(c.landed ? 0 : c.speed)); const vv = c.landed ? 0 : c.vv; set(this.rVv.previousSibling, vv < -0.5 ? 'Sinkt' : 'Steigt'); set(this.rVv, fmtSpeed(abs(vv))); this.rVv.classList.toggle('rot', vv < -13 && agl < 900 && !c.landed);
     const esc = o && (o.e >= 1 || o.ap > (b.soi || 1e18)); set(this.rAp, o ? (esc ? 'offen' : fmtDist(o.ap)) : '–'); set(this.rPe, o ? (o.pe < 0 ? 'im Boden' : fmtDist(o.pe)) : '–'); this.rPe.classList.toggle('gut', !!o && m.stable()); set(this.rDv, this.dv ? fmt0(this.dv.dv) + ' m/s' : '–');

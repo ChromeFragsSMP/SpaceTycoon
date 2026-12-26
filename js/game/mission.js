@@ -10,6 +10,7 @@ import { packCraft, unpackCraft } from './state.js';
 import { Walker, Rover } from './eva.js';
 import { rocksNear, findNear } from './rocks.js';
 import { distOf } from './contracts.js';
+import { am } from '../data/sprache.js';
 
 export const INSTRUMENTS = {
   bericht: { name: 'Bordbericht', fp: 3, crew: true, text: ['Alles sehr beeindruckend. Bitte wenden.', 'Die Aussicht ist außerordentlich. Das Frühstück nicht.', 'Es blinkt nichts, was nicht blinken soll.'] },
@@ -262,8 +263,8 @@ export class Mission extends Emitter {
     S.ships.push(packCraft(c, this.f.ut, { id: this.meta.id, meta: { ...this.meta } })); this.ended = 'verlassen'; this.g.save(); this.emit('ende', null);
   }
   /** Unbemannter Träger ohne Schirm, dessen Fracht abgeliefert ist: er darf planmäßig verglühen. */
-  spentCarrier() { const c = this.f.craft; return !!c && c.body.id === 'erde' && !c.landed && !c.crew.length && !c.chutes.length && !this.loads().length && !c.samples.length && this.safe(); }
-  retire() { if (this.ended || !this.spentCarrier()) return false; this.ended = 'entsorgt'; this.g.news(`„${this.f.craft.name}“ ist nach getaner Arbeit planmäßig verglüht`); this.g.save(); this.emit('ende', null); return true; }
+  spentCarrier() { const c = this.f.craft; return !!c && !c.landed && !c.crew.length && !c.chutes.length && !this.loads().length && !c.samples.length && this.safe(); }
+  retire() { if (this.ended || !this.spentCarrier()) return false; this.ended = 'entsorgt'; const c = this.f.craft; this.g.news(`„${c.name}“ ${c.body.id === 'erde' ? 'ist nach getaner Arbeit planmäßig verglüht' : `bleibt nach getaner Arbeit ${am(c.body.id)} zurück`}`); this.g.save(); this.emit('ende', null); return true; }
   /** Momentaufnahme für die Sicherung mitten im Flug. */
   snapshot() {
     const c = this.f.craft; if (this.ended || this.f.over || !c) return null;

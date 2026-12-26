@@ -42,7 +42,7 @@ export class MapView {
   frameAll(body) {
     const c = this.craft; let R; this.ox = this.oy = 0; const s = min(this.w - this.pad.l - this.pad.r, this.h - this.pad.t - this.pad.b) * 0.42;
     if (body) { this.focus = body.id; R = body.star ? BODIES.mars.a * 1.15 : body.children.length ? max(...body.children.map((k) => k.a)) * 1.12 : body.R * 3.4; if (!body.star && body.children.some((k) => k.a > body.R * 80)) R = min(R, body.R * 90); }
-    else if (c) { this.focus = c.body.id; const o = c.landed ? null : c.orbit(this.ut); R = max(c.body.R * 1.7, o ? (o.a > 0 ? min(o.ra, c.body.soi || 1e15) : max(o.rp * 3, c.r * 1.3)) * 1.12 : 0); if (c.body.star) R = max(o?.ra < 1e14 ? o.ra : c.r, BODIES.mars.a) * 1.1; }
+    else if (c) { this.focus = c.body.id; const o = c.landed ? null : (this.plan?.[0]?.body === c.body ? this.plan[0].orb : c.orbit(this.ut)); R = max(c.body.R * 1.7, o ? (o.a > 0 ? min(o.ra, c.body.soi || 1e15) : max(o.rp * 3, c.r * 1.3)) * 1.12 : 0); if (c.body.star) R = max(o?.ra < 1e14 ? o.ra : c.r, BODIES.mars.a) * 1.1; }
     else R = BODIES.mars.a * 1.2;
     this.zt = clamp(s / R, 1e-10, 0.02); if (!this.ready) { this.z = this.zt; this.ready = true; }
   }
@@ -95,7 +95,7 @@ export class MapView {
   approach(list) {
     const p = list.at(-1); if (!p || p.end === 'ein' || p.end === 'aus' || this.m.f.phys) return null; const o = p.orb, span = min(p.t1, p.t0 + (o.a > 0 ? o.T : 4e8)) - p.t0; let best = null; if (!(span > 0) || !Number.isFinite(span)) return null;
     for (const b of BODY_LIST) {
-      if (b.par !== p.body || this.anc(b) || b.a < o.rp * 0.6 || (o.a > 0 && b.a > o.ra * 1.6)) continue; const gap = (t) => { const s = o.at(t), q = bodyRel(b, t); return hypot(s.x - q.x, s.y - q.y); }, n = 160, h = span / n; let t = p.t0, d = Infinity;
+      if (b.par !== p.body || this.anc(b) || list.some((x) => x.body === b) || b.a < o.rp * 0.6 || (o.a > 0 && b.a > o.ra * 1.6)) continue; const gap = (t) => { const s = o.at(t), q = bodyRel(b, t); return hypot(s.x - q.x, s.y - q.y); }, n = 160, h = span / n; let t = p.t0, d = Infinity;
       for (let i = 0; i <= n; i++) { const g = gap(p.t0 + i * h); if (g < d) { d = g; t = p.t0 + i * h; } }
       let lo = max(p.t0, t - h), hi = min(p.t0 + span, t + h); for (let i = 0; i < 28; i++) { const u = lo + (hi - lo) * 0.382, v = lo + (hi - lo) * 0.618; if (gap(u) < gap(v)) hi = v; else lo = u; }
       t = (lo + hi) / 2; d = gap(t); const mine = this.sel?.body === b; if (mine || (d < b.a * 0.8 && !best?.mine && (!best || d / b.soi < best.d / best.body.soi))) best = { body: b, t, d, p, mine };
@@ -156,7 +156,7 @@ export class MapView {
     });
   }
   apsides(p, at, later, col) {
-    const o = p.orb, b = p.body, t = p.t0, put = (nu, s, c) => { const when = timeAt(o, nu, t), q = o.point(nu); if (!(when >= t - 1 && when <= p.t1 + 1) || q.r < b.R * 0.98 || q.r > (b.soi ?? 1e15) || !Number.isFinite(q.r)) return; const x = this.sx(at.x + q.x), y = this.sy(at.y + q.y); if (this.z * q.r < 24) return; this.dot(x, y, 3.2, c); this.labels.push({ x, y: y - 9, s: `${s} ${fmtDist(q.r - b.R)}`, col: c, size: 11, w: later ? 3.5 : 4 }); };
+    const o = p.orb, b = p.body, t = p.t0, put = (nu, s, c) => { const when = timeAt(o, nu, t), q = o.point(nu); if (!(when >= t - 1 && when <= p.t1 + 1) || q.r < b.R * 0.98 || q.r > (b.soi ?? 1e15) || !Number.isFinite(q.r)) return; const x = this.sx(at.x + q.x), y = this.sy(at.y + q.y); if (this.z * q.r < 24) return; this.dot(x, y, 3.2, c); this.labels.push({ x, y: y - 9, s: `${b === this.craft.body ? '' : b.name + ', '}${s} ${fmtDist(q.r - b.R)}`, col: c, size: 11, w: b === this.craft.body ? (later ? 3.5 : 4) : 5.5 }); };
     if (o.e > 0.0015) { put(0, 'Tiefpunkt', later ? col : COL.pe); if (o.a > 0) put(PI, 'Scheitel', later ? col : COL.ap); }
   }
   /** Zielkörper am künftigen Begegnungsort. */

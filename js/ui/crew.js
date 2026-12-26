@@ -3,7 +3,7 @@ import { h, btn, icon, fill, toast } from './dom.js';
 import { portrait, JOB, jobOf } from '../render/people.js';
 import { SKILLS } from '../data/people.js';
 import { BODIES } from '../data/bodies.js';
-import { am } from '../game/contracts.js';
+import { am } from '../data/sprache.js';
 import { DAY, fmt0, fmtMoney } from '../core/util.js';
 import { sfx } from '../core/audio.js';
 

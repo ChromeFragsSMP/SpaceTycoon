@@ -7,6 +7,7 @@ import { SAMPLES, SAMPLES_OF, FINDS, sampleValue } from '../data/samples.js';
 import { makePerson } from '../data/people.js';
 import * as B from './base.js';
 import * as C from './contracts.js';
+import { Der, auf, um } from '../data/sprache.js';
 import { save } from './state.js';
 
 export class Game extends Emitter {
@@ -106,7 +107,7 @@ export class Game extends Emitter {
     const S = this.S, now = S.tick; let money = 0;
     for (const s of S.sats) {
       const age = (now - s.ut) / DAY, m = s.rate * Math.exp(-age / 420) * d; money += m; s.got += m;
-      const b = BODIES[s.body]; if (b.landable && (S.scan[s.body] ?? 0) < 1) { S.scan[s.body] = Math.min(1, (S.scan[s.body] ?? 0) + d / 12); if (S.scan[s.body] >= 1) { this.learn(Math.max(4, Math.round(6 * Math.sqrt(b.mult))), 'Kartierung'); this.news(`${C.Der(b.id)} ist kartiert. Die Karte zeigt eine Auffälligkeit im Gebiet „${b.biomes[biomeId(b, thDeg(FINDS[b.id].deg))].name}“.`, 'forschung'); } }
+      const b = BODIES[s.body]; if (b.landable && (S.scan[s.body] ?? 0) < 1) { S.scan[s.body] = Math.min(1, (S.scan[s.body] ?? 0) + d / 12); if (S.scan[s.body] >= 1) { this.learn(Math.max(4, Math.round(6 * Math.sqrt(b.mult))), 'Kartierung'); this.news(`${Der(b.id)} ist kartiert. Die Karte zeigt eine Auffälligkeit im Gebiet „${b.biomes[biomeId(b, thDeg(FINDS[b.id].deg))].name}“.`, 'forschung'); } }
     }
     for (const st of S.stations) if (st.crew.length) { const b = BODIES[st.body], g = 0.35 * st.lvl * Math.sqrt(b.mult) * Math.max(0.05, 1 - st.known / (60 * Math.sqrt(b.mult) * st.lvl)) * d; st.known += g; this.quietFp = (this.quietFp ?? 0) + g; if (S.tech.includes('tourismus')) money += 0.05 * st.lvl * d; }
     for (const b of S.bases) this.baseDay(b, d, (r) => { money += r.money; this.quietFp = (this.quietFp ?? 0) + r.fp; });
@@ -176,12 +177,12 @@ export class Game extends Emitter {
   foundBase(body, th, name) {
     const b = B.makeBase(this.S, body, th, name);
     if (body.id === 'mond') this.milestone('mondbasis'); if (body.id === 'mars') this.milestone('marsbasis');
-    this.news(`Neue Basis ${C.auf(body.id)}: ${name}`, 'bau'); this.emit('basis', b);
+    this.news(`Neue Basis ${auf(body.id)}: ${name}`, 'bau'); this.emit('basis', b);
     return b;
   }
   foundStation(body, o, name) {
     const st = { id: 's' + this.S.seq++, body: body.id, name, a: o.a, ph: this.rnd() * 6.28, ut: this.S.ut, crew: [], fuel: 6, lvl: 1, known: 0 };
-    this.S.stations.push(st); this.news(`Neue Orbitalstation ${C.um(body.id)}: ${name}`, 'bau'); this.emit('station', st); return st;
+    this.S.stations.push(st); this.news(`Neue Orbitalstation ${um(body.id)}: ${name}`, 'bau'); this.emit('station', st); return st;
   }
   // ---------- Stationen und Flotte vom Schreibtisch aus ----------
   /** Eine Ausbaustufe mehr: Platz für drei weitere Bewohner, größerer Tank, mehr Forschung. */

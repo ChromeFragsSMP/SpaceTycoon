@@ -6,6 +6,7 @@ const rr = (c, x, y, w, h, r, col) => { c.fillStyle = col; c.beginPath(); c.roun
 const glass = '#7fc4d4', glassD = '#3f7f90', lit = '#ffe08a';
 /** Fensterreihe; bei Nacht leuchten die meisten. */
 function windows(c, x, y, n, w, h, gap, o, seed = 0) { for (let i = 0; i < n; i++) { const on = o.night > 0.45 && hash2(i, seed + 3) < 0.72; rect(c, x + i * (w + gap), y, w, h, on ? lit : i % 3 === 1 ? tint(glass, -0.12) : glass); if (!on) poly(c, [[x + i * (w + gap), y + h], [x + i * (w + gap), y + h * 0.4], [x + i * (w + gap) + w * 0.6, y], [x + i * (w + gap) + w, y], [x + i * (w + gap) + w * 0.25, y + h]], 'rgba(255,255,255,.28)'); } }
+const sign = (c, x, y, w, h, s, size, bg = INK, fg = CREAM) => { rr(c, x - w / 2, y, w, h, 0.3, bg); text(c, s, x, y + h * 0.54, size, fg); };
 const lamp = (t, p = 0) => (Math.sin(t * 2.6 + p) > 0.2 ? '#f0472b' : '#7a2a1c');
 
 /** Montagehalle, 46 m breit. open: Tor 0..1 */
@@ -28,13 +29,13 @@ export function tower(c, h, gap, arm, o) {
   for (const q of [0.34, 0.62, 0.88]) { const y = -h * q, l = (gap + 1.6) * lerp(0.15, 1, arm); c.save(); c.translate(x + 3.7, y); c.rotate(-(1 - arm) * 0.9); rect(c, 0, -0.32, l, 0.64, '#d8573a'); rect(c, 0, -0.32, l, 0.16, '#f08a62'); if (q > 0.8) rect(c, l - 1.3, -1.7, 1.3, 1.7, CREAM); else line(c, [[l * 0.4, 0.3], [l * 0.75, 1.2], [l, 0.2]], 0.16, INK); c.restore(); }
 }
 /** Betonplatte der Startrampe samt Flammengraben und Versorgung. */
-export function pad(c, o) {
+export function pad(c) {
   rect(c, -36, 0, 72, 1.7, '#b6bab2'); rect(c, -36, 0, 72, 0.32, '#d9dcd2'); for (let i = -5; i <= 5; i++) rect(c, i * 6.6, 0.32, 0.12, 1.4, 'rgba(16,30,34,.22)');
   poly(c, [[-4.6, 0], [4.6, 0], [7.8, 5], [-7.8, 5]], '#3b454a'); poly(c, [[-3.8, 0], [3.8, 0], [6, 5], [-6, 5]], '#22302f'); for (let i = 0; i < 6; i++) { poly(c, [[-9 + i * 0.72, 0.32], [-8.64 + i * 0.72, 0.32], [-8.9 + i * 0.72, 0.9], [-9.26 + i * 0.72, 0.9]], INK); poly(c, [[5 + i * 0.72, 0.32], [5.36 + i * 0.72, 0.32], [5.1 + i * 0.72, 0.9], [4.74 + i * 0.72, 0.9]], INK); }
   rect(c, -4.6, -0.14, 1.3, 0.5, STEEL); rect(c, 3.3, -0.14, 1.3, 0.5, STEEL);
 }
 export function floodlight(c, o, dir = 1) { line(c, [[0, 0], [0, -13]], 0.34, '#59656a'); rr(c, -1.3, -14.4, 2.6, 1.8, 0.3, '#46545a'); for (const x of [-0.65, 0.65]) disc(c, x, -13.5, 0.44, o.night > 0.3 ? '#fff6d0' : '#c9cfca'); if (o.night > 0.3) { const g = c.createLinearGradient(0, -13, dir * 26, 0); g.addColorStop(0, `rgba(255,244,205,${0.3 * o.night})`); g.addColorStop(1, 'rgba(255,244,205,0)'); poly(c, [[0, -13.8], [dir * 32, -9], [dir * 24, 0.4], [dir * 5, 0.4]], g); } }
-export function waterTower(c, o) { for (const x of [-3.4, 0, 3.4]) line(c, [[x, 0], [x * 0.7, -15]], 0.42, STEEL); line(c, [[-3, -5], [3, -5]], 0.25, STEEL); line(c, [[-2.8, -10], [2.8, -10]], 0.25, STEEL); disc(c, 0, -18.5, 5.2, CREAM); c.save(); c.beginPath(); c.arc(0, -18.5, 5.2, 0, TAU); c.clip(); disc(c, 2.6, -16.6, 5.4, 'rgba(16,30,34,.13)'); rect(c, -6, -17.6, 12, 1.6, ORANGE); c.restore(); emblem(c, -0.6, -20.3, 1.6); }
+export function waterTower(c) { for (const x of [-3.4, 0, 3.4]) line(c, [[x, 0], [x * 0.7, -15]], 0.42, STEEL); line(c, [[-3, -5], [3, -5]], 0.25, STEEL); line(c, [[-2.8, -10], [2.8, -10]], 0.25, STEEL); disc(c, 0, -18.5, 5.2, CREAM); c.save(); c.beginPath(); c.arc(0, -18.5, 5.2, 0, TAU); c.clip(); disc(c, 2.6, -16.6, 5.4, 'rgba(16,30,34,.13)'); rect(c, -6, -17.6, 12, 1.6, ORANGE); c.restore(); emblem(c, -0.6, -20.3, 1.6); }
 export function sphereTank(c, col = TEAL, s = 'O2') { for (const x of [-2.6, 2.6]) line(c, [[x, 0], [x * 0.8, -4]], 0.4, STEEL); disc(c, 0, -5.4, 4, '#e6e4da'); c.save(); c.beginPath(); c.arc(0, -5.4, 4, 0, TAU); c.clip(); disc(c, 2, -3.8, 4.1, 'rgba(16,30,34,.14)'); rect(c, -5, -5.9, 10, 1, col); c.restore(); text(c, s, -0.3, -3.6, 1.2, INK); }
 
 function dish(c, x, y, r, a) { c.save(); c.translate(x, y); c.rotate(a); c.fillStyle = '#dfe1d9'; c.beginPath(); c.arc(0, 0, r, 0, Math.PI); c.fill(); c.fillStyle = '#aab3b6'; c.beginPath(); c.ellipse(0, 0, r, r * 0.24, 0, 0, TAU); c.fill(); line(c, [[-r * 0.6, 0], [0, -r * 0.85], [r * 0.6, 0]], r * 0.06, '#59656a'); disc(c, 0, -r * 0.85, r * 0.1, ORANGE); c.restore(); }
@@ -50,6 +51,12 @@ export function lab(c, o) {
   rect(c, -20, -11, 40, 11, '#dfe3dc'); rect(c, 10, -11, 10, 11, tint('#dfe3dc', -0.17)); rect(c, -20, -12, 40, 1.2, TEAL); windows(c, -18.2, -9.4, 7, 3, 3, 0.8, o, 21); windows(c, -18.2, -4.8, 4, 3, 3, 0.8, o, 22); rect(c, -1.4, -4.8, 4, 4.8, '#2f6f6a');
   c.save(); c.translate(9, -12); c.fillStyle = CREAM; c.beginPath(); c.arc(0, 0, 8.4, Math.PI, 0); c.fill(); c.save(); c.beginPath(); c.arc(0, 0, 8.4, Math.PI, 0); c.clip(); disc(c, 5, 2, 8.8, 'rgba(16,30,34,.14)'); c.restore(); c.save(); c.rotate(-0.55 + Math.sin(o.t * 0.05) * 0.3); rect(c, -1.5, -8.8, 3, 8.8, '#22343a'); rect(c, -0.9, -11, 1.8, 6, STEEL); rect(c, -1.2, -11.4, 2.4, 0.9, ORANGE); c.restore(); rect(c, -9, -0.8, 18, 1.2, ORANGE); c.restore();
   for (let i = 0; i < 3; i++) { const x = -16.5 + i * 3.6; rr(c, x, -20 + i * 1.6, 2.5, 8.6 - i * 1.6, 1.2, 'rgba(210,240,242,.72)'); const h = 5 - i; rr(c, x + 0.3, -12.2 - h, 1.9, h, 0.7, [ORANGE, '#8bd450', '#7fd0d8'][i]); const q = (o.t * 0.4 + i * 0.3) % 1; c.globalAlpha = 1 - q; disc(c, x + 1.2, -13 - h * 0.6 - q * 3, 0.36, '#ffffff'); c.globalAlpha = 1; }
+}
+/** Auftragsbüro, 26 m breit, mit Rohrpost */
+export function office(c, o) {
+  rect(c, -13, -10, 26, 10, '#e7b45c'); rect(c, 7, -10, 6, 10, tint('#e7b45c', -0.18)); poly(c, [[-14.4, -10], [14.4, -10], [11, -14], [-11, -14]], '#a34a30'); poly(c, [[7, -10], [14.4, -10], [11, -14], [7, -14]], '#86391f'); windows(c, -11, -7.6, 2, 3.4, 3.4, 1, o, 31); windows(c, 4, -7.6, 2, 3.4, 3.4, 1, o, 32); rr(c, -1.9, -6, 3.8, 6, 0.3, '#2f6f6a'); disc(c, 1.2, -3, 0.24, GOLD); poly(c, [[-3, -6.6], [3, -6.6], [3.8, -5.2], [-3.8, -5.2]], ORANGE);
+  sign(c, 0, -18.2, 15, 3.4, 'AUFTRÄGE', 1.35, INK, '#ffd97a'); line(c, [[-6, -14.6], [-6, -14]], 0.4, INK); line(c, [[6, -14.6], [6, -14]], 0.4, INK);
+  c.strokeStyle = 'rgba(200,236,240,.85)'; c.lineWidth = 1.2; c.beginPath(); c.moveTo(16, 0); c.lineTo(16, -6); c.quadraticCurveTo(16, -9, 13, -9); c.stroke(); const q = (o.t * 0.35) % 1.6; if (q < 1) rr(c, 15.5, -0.8 - q * 5, 1, 1.5, 0.4, ORANGE); rect(c, -17, -2.6, 2.2, 1.9, '#f2c23e'); rect(c, -16.2, -0.8, 0.5, 0.8, INK); rect(c, -16.6, -2.1, 1.4, 0.3, INK);
 }
 /** Museum mit Säulen, 36 m breit */
 export function museum(c, o) {

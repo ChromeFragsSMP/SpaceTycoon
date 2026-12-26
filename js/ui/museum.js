@@ -4,7 +4,7 @@ import { SAMPLES_OF, SAMPLES, FINDS, RARITY } from '../data/samples.js';
 import { BODIES, BODY_LIST, biomeId, thOf } from '../data/bodies.js';
 import { AWARDS } from '../data/story.js';
 import { itemCanvas } from '../render/itemart.js';
-import { von, auf } from '../game/contracts.js';
+import { vom, auf } from '../data/sprache.js';
 import { globe } from './endings.js';
 import { DAY, fmt0, fmt1, fmtDate, fmtDist, fmtMoney, fmtSpeed } from '../core/util.js';
 import { sfx } from '../core/audio.js';
@@ -20,7 +20,7 @@ export class Museum {
   proben() {
     const S = this.S; return h('div.vitrinen', BODY_LIST.filter((b) => SAMPLES_OF[b.id]).map((b) => {
       const l = SAMPLES_OF[b.id], have = l.filter((s) => S.coll[s.id]).length;
-      return h('section.vitrine', { class: have ? (have === l.length ? 'komplett' : '') : 'leer' }, h('header', globe(b.id, 34), h('h2', b.name), h('span.marke', have === l.length ? 'vollständig' : `${have} von ${l.length}`)), h('div.faecher', l.map((s) => { const c = S.coll[s.id]; return c ? h('button.fach', { type: 'button', onclick: () => this.look(s, `${c.n} ${c.n === 1 ? 'Stück' : 'Stücke'}, das erste kam an ${fmtDate(c.ut)}.`, RARITY[s.rar].name, 'r' + s.rar) }, itemCanvas(s, 62, 2), h('b', s.name), c.n > 1 ? h('i', '×' + c.n) : null) : h('div.fach.fehlt', { data: { tip: `Fehlt noch: eine ${['', 'gewöhnliche', 'seltene', 'einzigartige'][s.rar]} Probe ${von(b.id)}` } }, itemCanvas(s, 62, 2), h('b', '?')); })));
+      return h('section.vitrine', { class: have ? (have === l.length ? 'komplett' : '') : 'leer' }, h('header', globe(b.id, 34), h('h2', b.name), h('span.marke', have === l.length ? 'vollständig' : `${have} von ${l.length}`)), h('div.faecher', l.map((s) => { const c = S.coll[s.id]; return c ? h('button.fach', { type: 'button', onclick: () => this.look(s, `${c.n} ${c.n === 1 ? 'Stück' : 'Stücke'}, das erste kam an ${fmtDate(c.ut)}.`, RARITY[s.rar].name, 'r' + s.rar) }, itemCanvas(s, 62, 2), h('b', s.name), c.n > 1 ? h('i', '×' + c.n) : null) : h('div.fach.fehlt', { data: { tip: `Fehlt noch: eine ${['', 'gewöhnliche', 'seltene', 'einzigartige'][s.rar]} Probe ${vom(b.id)}` } }, itemCanvas(s, 62, 2), h('b', '?')); })));
     }));
   }
   funde() {

@@ -7,7 +7,7 @@ import { BODIES, biomeAt } from '../data/bodies.js';
 import { shipNow } from '../game/state.js';
 import { report } from '../game/base.js';
 import { Orbit } from '../sim/orbit.js';
-import { am, auf, um } from '../game/contracts.js';
+import { am, auf, um } from '../data/sprache.js';
 import { globe } from './endings.js';
 import { DAY, fmt0, fmt1, fmt2, fmtMoney } from '../core/util.js';
 import { sfx } from '../core/audio.js';

@@ -2,16 +2,8 @@
 import { BODIES } from '../data/bodies.js';
 import { CLIENTS } from '../data/people.js';
 import { SAMPLES } from '../data/samples.js';
+import { am, auf, des, um, vom } from '../data/sprache.js';
 import { DAY, pick, fmt0 } from '../core/util.js';
-
-const MASK = ['mond', 'mars', 'merkur', 'titan', 'jupiter', 'saturn', 'uranus', 'neptun', 'pluto'];
-export const am = (id) => (id === 'erde' ? 'über der Erde' : id === 'venus' ? 'an der Venus' : MASK.includes(id) ? `am ${BODIES[id].name}` : `bei ${BODIES[id].name}`);
-export const Der = (id) => (['erde', 'venus'].includes(id) ? `Die ${BODIES[id].name}` : MASK.includes(id) ? `Der ${BODIES[id].name}` : BODIES[id].name);
-export const zum = (id) => (['erde', 'venus'].includes(id) ? `zur ${BODIES[id].name}` : MASK.includes(id) ? `zum ${BODIES[id].name}` : `zu ${BODIES[id].name}`);
-export const des = (id) => (['erde', 'venus'].includes(id) ? `der ${BODIES[id].name}` : id === 'mond' ? 'des Mondes' : MASK.includes(id) ? `des ${BODIES[id].name}` : `von ${BODIES[id].name}`);
-export const auf = (id) => (id === 'venus' ? 'auf der Venus' : id === 'erde' ? 'auf der Erde' : MASK.includes(id) ? `auf dem ${BODIES[id].name}` : `auf ${BODIES[id].name}`);
-export const um = (id) => (['erde', 'venus'].includes(id) ? `um die ${BODIES[id].name}` : MASK.includes(id) ? `um den ${BODIES[id].name}` : `um ${BODIES[id].name}`);
-export const von = (id) => (id === 'venus' ? 'von der Venus' : id === 'erde' ? 'von der Erde' : MASK.includes(id) ? `vom ${BODIES[id].name}` : `von ${BODIES[id].name}`);
 
 /** Himmelskörper, die für Kundschaft schon in Frage kommen: alles Besuchte und der nächste Schritt. */
 function reach(S) {
@@ -46,7 +38,7 @@ const KINDS = {
   probe(S) {
     const l = reach(S).filter((x) => x !== 'erde'); if (!l.length) return null;
     const b = pick(l), n = pick([2, 3, 4, 5]), k = distOf(b);
-    return { icon: 'stein', client: pick(CLIENTS.probe), title: `${n} Proben ${von(b)}`, text: `Bringen Sie ${n} Gesteinsproben ${von(b)} zur Erde. Welche genau, ist egal, Hauptsache echt.`, body: b, goal: { samples: b, n }, have: 0, eur: 7 + n * 1.6 + k * 5.5, fp: Math.round(3 + k * 2) };
+    return { icon: 'stein', client: pick(CLIENTS.probe), title: `${n} Proben ${vom(b)}`, text: `Bringen Sie ${n} Gesteinsproben ${vom(b)} zur Erde. Welche genau, ist egal, Hauptsache echt.`, body: b, goal: { samples: b, n }, have: 0, eur: 7 + n * 1.6 + k * 5.5, fp: Math.round(3 + k * 2) };
   },
   gast(S) {
     if (!S.done.space) return null;

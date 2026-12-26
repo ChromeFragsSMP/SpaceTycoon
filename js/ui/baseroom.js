@@ -9,7 +9,7 @@ import { TECH } from '../data/techs.js';
 import { BODIES } from '../data/bodies.js';
 import { SAMPLES, SAMPLES_OF, FINDS } from '../data/samples.js';
 import * as B from '../game/base.js';
-import { auf } from '../game/contracts.js';
+import { auf } from '../data/sprache.js';
 import { DAY, clamp, fmt0, fmt1, fmt2, fmtMoney, fmtDate } from '../core/util.js';
 import { sfx } from '../core/audio.js';
 

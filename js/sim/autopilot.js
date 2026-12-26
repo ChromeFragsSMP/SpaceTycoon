@@ -5,6 +5,7 @@ import { BODIES, density, pressure, surface, flatSpot, flatRegion } from '../dat
 import { Orbit } from './orbit.js';
 import { planCirc, planRadius, planChild, planSibling, planParent, planCorrection, fromNode, toNode, nodeDv, aim } from './planner.js';
 import { planMoonEscape, planLambertTo, planArrive } from './planfar.js';
+import { an, beim, den, des, um, vom, zum } from '../data/sprache.js';
 
 const { cos, hypot, abs, max, min, atan2, sqrt, PI, exp, sign } = Math;
 
@@ -225,16 +226,16 @@ function* travel(f, target, rp, tArr = null) {
         if (p && p.q < 1 && nodeDv(p.node) > 0.05) { say(f, 'Kurskorrektur'); nodeFrom(f, p.node); const e = yield* burnNode(f, { quiet: true }); if (e) return e; continue; }
       } else fixes = 9;
     }
-    say(f, `Unterwegs zu ${target.name}`);
+    say(f, `Unterwegs ${zum(target.id)}`);
     if (!c.rail) { yield; if (!c.rail) { yield* idle(f, 0.1); if (f.phys) return 'Unterwegs in die Atmosphäre geraten'; } }
     const ev = c.ev;
     if (!ev || ev.type === 'boden') return 'Die Bahn führt in den Boden, breche ab';
-    if (ev.type === 'nix' && !(next > f.ut && fixes < 7) && (!Number.isFinite(ev.t) || (tArr && f.ut > tArr + o.T * 0.5))) return `Diese Bahn trifft ${target.name} nicht`;
+    if (ev.type === 'nix' && !(next > f.ut && fixes < 7) && (!Number.isFinite(ev.t) || (tArr && f.ut > tArr + o.T * 0.5))) return `Diese Bahn trifft ${den(target.id)} nicht`;
     const from = c.body;
     f.warpTo(min(ev.t + 1, fixes < 7 && next > f.ut ? next : Infinity));
     while (c.body === from && f.warpEnd) yield;
     f.stopWarp();
-    if (c.body !== from && c.body !== target) { say(f, c.body === target.par ? `Unterwegs zu ${target.name}` : `Fliege an ${c.body.name} vorbei`); fixes = 0; next = 0; }
+    if (c.body !== from && c.body !== target) { say(f, c.body === target.par ? `Unterwegs ${zum(target.id)}` : `Fliege ${an(c.body.id)} vorbei`); fixes = 0; next = 0; }
     yield;
   }
 }
@@ -242,7 +243,7 @@ function* travel(f, target, rp, tArr = null) {
 /** Bremst nach der Ankunft in eine Kreisbahn. */
 export function* capture(f) {
   const c = f.craft, b = c.body;
-  say(f, `Ankunft bei ${b.name}`);
+  say(f, `Ankunft ${beim(b.id)}`);
   const want = b.gas ? null : b.R + b.lowOrbit;
   let o = c.orbit(f.ut);
   if (want && (abs(o.rp - want) > want * 0.03 || o.rp < b.R + b.safeAlt * 1.02) && o.nextPe(f.ut) - f.ut > 45) {
@@ -251,11 +252,11 @@ export function* capture(f) {
     o = c.orbit(f.ut);
   }
   const n = planCirc(b, o, f.ut, 'pe'); let e = null;
-  if (n) { nodeFrom(f, n); e = yield* burnNode(f, { text: `Bremse in die Umlaufbahn um ${b.name}` }); }
+  if (n) { nodeFrom(f, n); e = yield* burnNode(f, { text: `Bremse in die Umlaufbahn ${um(b.id)}` }); }
   // Bei Zwergmonden dauert das Bremsen länger als der Vorbeiflug. Dann an Ort und Stelle auf Kreisbahn gehen.
   for (let i = 0; i < 3 && !e; i++) {
     const q = c.orbit(f.ut); if (q.a > 0 && q.ra < b.soi * 0.95) break;
-    if (c.r > b.soi * 0.9 && c.vv > 0 && i) return `An ${b.name} vorbeigeflogen`;
+    if (c.r > b.soi * 0.9 && c.vv > 0 && i) return `Vorbeiflug ${an(b.id)}`;
     say(f, 'Fange die Restgeschwindigkeit ab');
     const t = f.ut + 8, s = q.at(t), r = hypot(s.x, s.y), v = sqrt(b.mu / r) * q.dir;
     nodeFrom(f, toNode(s, -s.y / r * v - s.vx, s.x / r * v - s.vy, t)); e = yield* burnNode(f, { quiet: true });
@@ -271,11 +272,11 @@ export function* transfer(f, target, { stop = true } = {}) {
   const c = f.craft, b = c.body;
   const hop = routeHop(b, target);
   if (!hop) {
-    if (!b.par?.par || b.par.gas) return `Von ${b.name} gibt es keinen direkten Weg zu ${target.name}`;
+    if (!b.par?.par || b.par.gas) return `Es gibt ${vom(b.id)} keinen direkten Weg ${zum(target.id)}`;
     // Vom Mond aus führt der Weg zu den Planeten erst in die Umlaufbahn des Mutterplaneten
     const P = b.par, rp0 = P.R + P.lowOrbit, q = planParent(b, c.orbit(f.ut), f.ut, rp0);
-    if (!q || q.q > 0.2) return `Kein Weg von ${b.name} nach ${P.name} gefunden`;
-    say(f, `Zwischenstopp in der Umlaufbahn um ${P.name}`); nodeFrom(f, q.node);
+    if (!q || q.q > 0.2) return `Kein Weg ${vom(b.id)} ${zum(P.id)} gefunden`;
+    say(f, `Zwischenstopp in der Umlaufbahn ${um(P.id)}`); nodeFrom(f, q.node);
     let e = yield* burnNode(f, { quiet: true }); if (e) return e;
     e = yield* toParent(f, P, rp0); if (e) return e;
     e = yield* capture(f); if (e) return e;
@@ -283,7 +284,7 @@ export function* transfer(f, target, { stop = true } = {}) {
   }
   const o = c.orbit(f.ut);
   const rp = hop.gas ? hopRadius(hop, target) : hop.R + hop.lowOrbit;
-  say(f, `Berechne Transfer zu ${hop.name}`); yield* idle(f, 0.15);
+  say(f, `Berechne Transfer ${zum(hop.id)}`); yield* idle(f, 0.15);
   const p = hop.par === b ? planChild(b, o, f.ut, hop, rp) : planSibling(b, o, f.ut, hop, rp);
   if (!p || p.q > 9) return `Kein Weg zu ${hop.name} gefunden`;
   nodeFrom(f, p.node);
@@ -291,7 +292,7 @@ export function* transfer(f, target, { stop = true } = {}) {
   // Finite Brenndauer verfälscht den Kurs, unterwegs wird korrigiert
   e = yield* travel(f, hop, rp, p.aim?.t); if (e) return e;
   if (hop !== target && routeHop(hop, target) && hop.gas) {
-    say(f, `Suche Bahn zu ${target.name}`); yield* idle(f, 0.15);
+    say(f, `Suche Bahn ${zum(target.id)}`); yield* idle(f, 0.15);
     const q = planChild(hop, c.orbit(f.ut), f.ut, target, target.R + target.lowOrbit);
     if (!q || q.q > 9) return `Kein Weg zu ${target.name} gefunden`;
     nodeFrom(f, q.node); e = yield* burnNode(f, { text: `Kurs auf ${target.name}` }); if (e) return e;
@@ -594,9 +595,9 @@ function* trimPe(f, rp) {
 /** Von einem Mond aus (Ganymed, Titan …) direkt auf Sonnenbahn Richtung Erde. */
 function* leaveMoon(f, E) {
   const c = f.craft, b = c.body, P = b.par;
-  say(f, `Verlasse ${b.name}`); yield* idle(f, 0.1);
+  say(f, `Verlasse ${den(b.id)}`); yield* idle(f, 0.1);
   const p = planMoonEscape(b, c.orbit(f.ut), f.ut, E); if (!p) return 'Kein Fluchtweg gefunden';
-  nodeFrom(f, p.node); let e = yield* burnNode(f, { text: `Flucht aus dem System von ${P.name}` }); if (e) return e;
+  nodeFrom(f, p.node); let e = yield* burnNode(f, { text: `Flucht aus dem System ${des(P.id)}` }); if (e) return e;
   while (c.body !== P.par) { if (!c.rail) { yield; if (f.phys) return 'Unerwartet in Bodennähe'; continue; } if (c.ev.type === 'boden') return 'Bahn führt in den Planeten'; if (c.ev.type === 'nix' && !Number.isFinite(c.ev.t)) return 'Noch gefangen: Es fehlt Schub für die Flucht'; say(f, 'Unterwegs'); f.warpTo(c.ev.t + 1); const q = c.body; while (c.body === q && f.warpEnd) yield; f.stopWarp(); }
   const rp = E.R + ENTRY_ALT;
   e = yield* cruiseHome(f, E, rp); if (e) return e;
