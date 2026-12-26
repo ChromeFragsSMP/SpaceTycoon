@@ -2,7 +2,7 @@
 import { h, btn, icon, fill, dialog } from './dom.js';
 import { face } from './konrad.js';
 import { HubView, HOUSES } from '../render/hubview.js';
-import { TECH, TECHS, canResearch, missingTech } from '../data/techs.js';
+import { TECHS, canResearch, missingTech, wayTo } from '../data/techs.js';
 import { PARTS } from '../data/parts.js';
 import { PRESETS } from '../data/presets.js';
 import { fmt0, fmtMoney, fmtDate } from '../core/util.js';
@@ -18,7 +18,7 @@ export class Hub {
     this.info(); this.goalCard(); this.offs = ['etappe', 'technik', 'angebote', 'auftrag', 'leute', 'fp'].map((k) => app.g.on(k, () => { this.info(); this.goalCard(); }));
   }
   shown() {
-    this.view = new HubView(this.stage, this.app); const c = this.view.b; let p = null, moved = 0;
+    this.view = new HubView(this.stage, this.app); this.resize(); const c = this.view.b; let p = null, moved = 0;
     c.addEventListener('pointerdown', (e) => { p = { x: e.clientX, t: e.timeStamp }; moved = 0; this.view.vx = 0; try { c.setPointerCapture(e.pointerId); } catch { /* egal */ } });
     c.addEventListener('pointermove', (e) => { const r = c.getBoundingClientRect(); if (!p) { const id = this.view.hit(e.clientX - r.left, e.clientY - r.top); this.view.hover = id; c.style.cursor = id ? 'pointer' : this.view.wide ? 'default' : 'grab'; return; } const d = e.clientX - p.x; moved += Math.abs(d); this.view.vx = d / Math.max(0.008, (e.timeStamp - p.t) / 1000); this.view.pan(d); p = { x: e.clientX, t: e.timeStamp }; });
     const up = (e) => { if (p && moved < 6 && e.type === 'pointerup') { const r = c.getBoundingClientRect(), id = this.view.hit(e.clientX - r.left, e.clientY - r.top); if (id) { sfx('klick'); this.enter(id); } } p = null; }; c.addEventListener('pointerup', up); c.addEventListener('pointercancel', up);
@@ -28,11 +28,11 @@ export class Hub {
   rocket() { const d = this.app.g.S.draft; return d?.rows?.length ? d.rows : PRESETS[0].rows; }
   enter(id) { if (id === 'flug') this.app.go('halle', { launch: true }); else this.app.go(id); }
   key(e, down) { if (!down) return; const i = '1234567'.indexOf(e.key); if (i >= 0) this.enter(HOUSES[i].id); }
-  resize() { this.view?.resize(); }
+  resize() { this.view?.resize(); this.headH = this.el.querySelector('.leiste')?.offsetHeight ?? 50; }
   destroy() { this.view?.destroy(); for (const o of this.offs) o(); }
   passed() { this.dirty = true; }
   frame(dt) {
-    if (this.view) { this.view.frame(dt, this.rows); for (const { b, e } of this.tags) { const p = this.view.labelPos(b), w = e.offsetWidth / 2 + 6; e.style.transform = `translate(${Math.round(p.x)}px, ${Math.round(p.y)}px) translate(-50%, ${p.up ? '-100%' : '0'})`; e.classList.toggle('fern', p.x < -w || p.x > this.view.w + w); } }
+    if (this.view) { this.view.frame(dt, this.rows); for (const { b, e } of this.tags) { const p = this.view.labelPos(b), w = e.offsetWidth / 2 + 6; p.y = p.up ? Math.max(p.y, this.headH + e.offsetHeight + 10) : Math.min(p.y, this.view.h - e.offsetHeight - 5); e.style.transform = `translate(${Math.round(p.x)}px, ${Math.round(p.y)}px) translate(-50%, ${p.up ? '-100%' : '0'})`; e.classList.toggle('fern', p.x < -w || p.x > this.view.w + w); } }
     if (this.dirty && (this.lazy = (this.lazy ?? 0) + dt) > 0.6) { this.lazy = 0; this.dirty = false; this.info(); }
   }
   info() {
@@ -42,8 +42,8 @@ export class Hub {
   }
   goalCard() {
     const g = this.app.g, S = g.S, m = g.goal; if (!m) { fill(this.card, face(62, 'froh'), h('div', h('h3', 'Alle Etappen geschafft'), h('p', 'Das Sonnensystem kennt Ihren Namen. Es bleiben Basen, Rekorde und siebzehn Fundstücke.'))); return; }
-    const lack = m.tech && !S.tech.includes(m.tech) ? TECH[m.tech] : null, pre = m.tip ? PRESETS.find((p) => p.id === m.tip) : null, miss = pre ? missingTech(S, pre.rows, PARTS) : [], need = lack ?? (miss[0] && TECH[miss[0]]);
-    fill(this.card, face(62), h('div', h('h3', m.name), h('p', m.goal), need ? h('p.hin', icon('fp', 16), h('span', `Dafür fehlt noch: ${[...new Set([lack?.name, ...miss.map((t) => TECH[t].name)].filter(Boolean))].slice(0, 3).join(', ')}`)) : null, h('div.zeile', need ? btn('Ins Labor', () => this.app.go('labor', { show: need.id }), { cls: 'haupt klein', ic: 'fp' }) : btn(pre ? `„${pre.name}“ bauen` : 'In die Montagehalle', () => this.app.go('halle', { preset: m.tip ?? (S.done.alt1 ? null : 'huepfer') }), { cls: 'haupt klein', ic: 'rakete' }), btn('Worum geht es?', () => this.brief(m), { cls: 'klein leise' }), h('span.lohn', `${fmtMoney(m.eur)}, ${fmt0(m.fp)} FP`))));
+    const pre = m.tip ? PRESETS.find((p) => p.id === m.tip) : null, way = wayTo(S, [m.tech, ...(pre ? missingTech(S, pre.rows, PARTS) : [])]), need = way.length > 0;
+    fill(this.card, face(62), h('div', h('h3', m.name), h('p', m.goal), need ? h('p.hin', icon('fp', 16), h('span', `Zu erforschen: ${way.map((t) => t.name).slice(0, way.length > 4 ? 3 : 4).join(', ')}${way.length > 4 ? ` und ${way.length - 3} weitere` : ''}, zusammen ${fmt0(way.reduce((a, t) => a + t.cost, 0))} FP`)) : null, h('div.zeile', need ? btn('Ins Labor', () => this.app.go('labor', { way: way.map((t) => t.id) }), { cls: 'haupt klein', ic: 'fp' }) : btn(pre ? `„${pre.name}“ bauen` : 'In die Montagehalle', () => this.app.go('halle', { preset: m.tip ?? (S.done.alt1 ? null : 'huepfer') }), { cls: 'haupt klein', ic: 'rakete' }), btn('Worum geht es?', () => this.brief(m), { cls: 'klein leise' }), h('span.lohn', `${fmtMoney(m.eur)}, ${fmt0(m.fp)} FP`))));
   }
   brief(m) { dialog({ title: m.name, ic: 'ziel', body: [h('div.sprech', face(70, 'normal', true), h('p', m.brief)), h('p', h('b', 'Aufgabe: '), m.goal), h('p', h('b', 'Prämie: '), `${fmtMoney(m.eur)} und ${fmt0(m.fp)} Forschungspunkte`)], actions: [{ t: 'Verstanden', cls: 'haupt' }] }); }
   news() { const S = this.app.g.S; dialog({ title: 'Nachrichten', ic: 'post', cls: 'breit', body: S.news.length ? h('ul.nachrichten', S.news.map((n) => h('li', { class: n.kind }, h('time', fmtDate(n.ut)), h('span', n.text)))) : h('p', 'Noch keine Nachrichten. Die Presse wartet auf Rauch.') }); }

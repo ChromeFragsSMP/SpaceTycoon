@@ -34,6 +34,8 @@ export const TECHS = [
 export const TECH = Object.fromEntries(TECHS.map((t) => [t.id, t]));
 for (const t of TECHS) t.parts = PART_LIST.filter((p) => p.tech === t.id).map((p) => p.id);
 
+/** Alles, was bis zu diesen Techniken noch zu erforschen ist, Voraussetzungen zuerst */
+export function wayTo(S, ids) { const out = []; const go = (id) => { if (!id || S.tech.includes(id) || out.includes(TECH[id])) return; TECH[id].req.forEach(go); out.push(TECH[id]); }; ids.forEach(go); return out; }
 export const canResearch = (S, t) => !S.tech.includes(t.id) && t.req.every((r) => S.tech.includes(r));
 export const hasPart = (S, d) => !d.tech || S.tech.includes(d.tech) || !!S.sandbox;
 /** Fehlende Techniken für einen Entwurf. */

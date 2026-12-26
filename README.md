@@ -1,0 +1,96 @@
+# Space Tycoon
+
+Ein Raumfahrt-Tycoon für den Browser. Raketen aus Einzelteilen bauen, in den Weltraum fliegen, auf dem Mond, dem Mars und vierzehn weiteren Welten landen, dort Proben einsammeln und heil zurückkommen. Mit dem Verdienten entstehen Basen, Orbitalstationen und noch größere Raketen.
+
+**Spielen: https://chromefragssmp.github.io/SpaceTycoon/**
+
+Läuft auf Rechner, Tablet und Telefon. Keine Anmeldung, keine Installation, der Spielstand bleibt im eigenen Browser.
+
+![Raumfahrtzentrum](docs/zentrum.jpg)
+
+| Montagehalle | Landung auf dem Mond |
+| --- | --- |
+| ![Montagehalle](docs/halle.jpg) | ![Mond](docs/mond.jpg) |
+
+| Bahnkarte | Mondbasis im Querschnitt |
+| --- | --- |
+| ![Bahnkarte](docs/karte.jpg) | ![Basis](docs/basis.jpg) |
+
+## Worum es geht
+
+1. **Bauen.** In der Montagehalle hängen 51 Bauteile bereit: Kapseln, Tanks, Triebwerke, Booster, Landebeine, Hitzeschilde, Rover, Satelliten. Ein Balken zeigt, ob der Treibstoff bis zum Ziel und zurück reicht. Wer es eilig hat, nimmt einen der sieben fertigen Entwürfe.
+2. **Fliegen.** Selbst am Steuer oder mit KONRAD, dem Bordrechner mit Melone und Fliege. Er beherrscht Start, Umlaufbahn, Reisen zu anderen Planeten, Landung und Heimweg. Eingreifen ist jederzeit erlaubt.
+3. **Landen und aussteigen.** Zu Fuß, mit Düsenrucksack oder im Rover Proben sammeln, Flaggen setzen, Fundstücke suchen.
+4. **Zurückkommen.** Proben zählen erst, wenn sie auf der Erde sind. Dort bringen sie Geld, Forschungspunkte und einen Platz im Museum.
+5. **Ausbauen.** Eine Basis wächst unter der Oberfläche in die Tiefe: Wohnraum, Treibhaus, Mine, Schmelze, Treibstoffwerk, Reaktor. Sie liefert Treibstoff, Material und eigene Proben.
+
+## Der Anfang
+
+- KONRAD nennt im Raumfahrtzentrum immer die nächste Etappe und den passenden Entwurf.
+- Der „Hüpfer“ kommt bis an den Rand des Weltraums, der „Kiebitz“ in die Umlaufbahn, der „Postbote“ bringt Satelliten hinauf und kommt bis zum Mond, der „Mondfalke“ landet dort und kehrt zurück.
+- Satelliten verdienen jeden Tag Geld und kartieren den Himmelskörper unter ihnen. Fertige Karten verraten, wo etwas Merkwürdiges liegt.
+- Im Labor führt die gelbe Umrandung zur nächsten nützlichen Technik.
+
+## Steuerung
+
+Auf dem Telefon liegen alle Funktionen als Knöpfe auf dem Bildschirm.
+
+| Im Flug | Taste |
+| --- | --- |
+| Drehen | A und D, Pfeil links und rechts |
+| Schub | W und S, Pfeil hoch und runter |
+| Voller Schub, Schub aus | E, Q |
+| Zünden und Stufe trennen | Leertaste |
+| Ausrichten: vorwärts, rückwärts, halten, nach oben | 1, 2, 3, 4 |
+| Landebeine, Fallschirm, Messen | L, P, T |
+| Aussteigen | F |
+| Karte, Bordrechner | M, K |
+| Zeitraffer langsamer, schneller, anhalten | Komma, Punkt, 0 |
+
+| Zu Fuß | Taste |
+| --- | --- |
+| Gehen | A und D |
+| Springen, Düsen halten | Leertaste |
+| Aufheben, ein- und aussteigen | E, F |
+| Flagge hissen, Rover besteigen, Beutel leeren | G, R, B |
+
+Auf der Karte setzt ein Klick auf die eigene Bahn ein Manöver. An den Griffen zieht man die Bahn größer, kleiner oder schiefer, „Manöver ausführen“ überlässt KONRAD die Zündung.
+
+## Der Himmel
+
+Das Sonnensystem ist etwa im Maßstab 1:20 nachgebaut, damit eine Reise Minuten statt Jahre dauert. Schwerkraft und Lufthülle stammen von den Vorbildern: Merkur, Venus, Mond, Mars mit Phobos und Deimos, Ceres, die Monde von Jupiter, Saturn, Uranus und Neptun, und Pluto, der hier selbstverständlich dazugehört. Bahnen folgen den Keplerschen Gesetzen, Stufen, Luftwiderstand, Hitze und Schwerpunkt werden gerechnet.
+
+## Veröffentlichen mit GitHub Pages
+
+Das Spiel besteht nur aus statischen Dateien und braucht keinen Bauvorgang.
+
+1. Im Repository **Settings → Pages** öffnen.
+2. Unter **Build and deployment** als Quelle **Deploy from a branch** wählen.
+3. Zweig **main**, Ordner **/ (root)**, dann **Save**.
+
+Nach ein bis zwei Minuten ist die Adresse oben erreichbar. Jeder weitere Push auf `main` aktualisiert sie.
+
+## Entwicklung
+
+```bash
+npm start
+```
+
+startet einen kleinen Webserver auf http://localhost:8080. Jeder andere statische Server tut es auch, nur ein Doppelklick auf `index.html` genügt nicht, weil Browser Module nicht aus Dateien laden.
+
+```bash
+npm test
+```
+
+prüft Bahnmechanik, Autopilot und Spielregeln: Unter anderem fliegt KONRAD dabei zum Mond und zurück.
+
+| Ordner | Inhalt |
+| --- | --- |
+| `js/data` | Himmelskörper, Bauteile, Technikbaum, Module, Proben, Texte |
+| `js/sim` | Raketenmodell, Flugphysik, Bahnen, Reiseplanung, Autopilot |
+| `js/game` | Geld, Forschung, Aufträge, Basen, Außeneinsätze, Spielstand |
+| `js/render` | Himmel, Gelände, Raketen, Karte, Gebäude, Figuren |
+| `js/ui` | Räume und Bedienung |
+| `tests` | automatische Prüfungen |
+
+Reines JavaScript ohne Abhängigkeiten. Alle Zeichnungen und Töne entstehen zur Laufzeit im Browser. Die Schriften [B612](https://github.com/polarsys/b612) und [Michroma](https://github.com/googlefonts/Michroma-font) stehen unter der SIL Open Font License.

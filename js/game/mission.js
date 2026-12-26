@@ -134,6 +134,9 @@ export class Mission extends Emitter {
   }
 
   // ---------- Aussteigen ----------
+  /** Aufrichten braucht zwei Hände: ein Mitglied der Besatzung, draußen oder an Bord. */
+  canUpright() { const c = this.f.craft; return this.f.tipped && !isWater(c.body, c.th) && (!!this.walk || c.crew.some((id) => !id.startsWith('gast:'))); }
+  upright() { if (!this.canUpright()) return false; const w = this.walk, side = w ? wrapPi(w.th - this.f.craft.th) : 0; if (!this.f.upright()) return false; if (w) w.th = this.f.craft.th + side; return true; }
   canExit() { const c = this.f.craft; return !!c?.landed && !this.walk && c.body.landable && c.crew.some((id) => !id.startsWith('gast:')) && Math.abs(c.tilt) < 2.9 && !isWater(c.body, c.th); }
   exit(id) {
     if (!this.canExit()) return null;

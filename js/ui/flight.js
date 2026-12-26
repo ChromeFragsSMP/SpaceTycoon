@@ -66,7 +66,7 @@ export class FlightRoom {
     this.el.addEventListener('click', (e) => { if (e.detail) document.activeElement?.blur?.(); }); // sonst drückt die Leertaste den zuletzt geklickten Knopf noch einmal
     if (matchMedia('(max-width: 900px) and (orientation: portrait)').matches) this.fold(true);
   }
-  fold(on) { const v = this.comp.classList.toggle('zu', on); this.kHead.setAttribute('aria-expanded', String(!v)); if (on === undefined) sfx('klick'); }
+  fold(on) { const v = this.comp.classList.toggle('zu', on); this.kHead.setAttribute('aria-expanded', String(!v)); if (on === undefined) sfx('klick'); if (this.phone) this.place(); }
 
   shown() {
     this.view = new FlightView(this.scene, this.g, this.m); this.wire(); this.resize(); this.refresh(true); this.app.konrad.place = 'imflug'; this.guide('rampe');
@@ -74,7 +74,7 @@ export class FlightRoom {
   destroy() { this.dead = true; this.g.save(); this.g.live = null; for (const o of this.off) o(); this.view?.destroy(); this.map?.destroy(); ambience({}); }
   resize() { this.view?.resize(); this.map?.resize(); this.phone = matchMedia('(max-width: 900px) and (orientation: portrait)').matches; this.place(); }
   /** Bildmitte und Kartenrand an die Konsole anpassen */
-  place() { const H = this.el.clientHeight || 1, W = this.el.clientWidth || 1, low = (this.m.walk ? this.feet : this.desk).offsetHeight + 22 + (this.phone ? 60 : 0), side = this.phone ? 0 : W > 900 ? 300 : 230; if (this.view) { this.view.anchor.y = clamp((54 + H - low) / 2 / H, 0.3, 0.5); this.view.anchor.x = side ? 0.5 - side / W * 0.32 : 0.5; } if (this.map) Object.assign(this.map.pad, { l: 0, r: side, t: 54, b: low }); }
+  place() { const H = this.el.clientHeight || 1, W = this.el.clientWidth || 1, low = (this.m.walk ? this.feet : this.desk).offsetHeight + 22 + (this.phone ? 60 + (this.comp.classList.contains('zu') ? 0 : this.kBody.offsetHeight) : 0), side = this.phone ? 0 : W > 900 ? 300 : 230; if (this.view) { this.eye = clamp((54 + H - low) / 2 / H, 0.17, 0.5); if (!this.placed) this.view.anchor.y = this.eye; this.placed = true; this.view.anchor.x = side ? 0.5 - side / W * 0.32 : 0.5; } if (this.map) Object.assign(this.map.pad, { l: 0, r: side, t: 54, b: low }); }
 
   // ---------- Ereignisse ----------
   say(text, mood = 'normal', s = 7) { this.note = { text, mood, until: this.t + s }; this.sig.k = null; }
@@ -88,7 +88,8 @@ export class FlightRoom {
     on(f, 'weltraum', ({ body }) => { this.say(body.id === 'erde' ? 'Weltraum. Die Luft ist hier amtlich zu Ende.' : 'Wir haben die Atmosphäre verlassen.', 'froh'); }); on(f, 'atmosphaere', ({ body }) => { this.say(`Wir tauchen in die Atmosphäre ${des(body.id)} ein.`); });
     on(f, 'soi', ({ body }) => { this.sig = {}; sfx('quindar'); this.say(body.star ? 'Wir kreisen nun um die Sonne, wie alle anderen auch.' : `Wir sind im Bereich ${des(body.id)} angekommen.`, 'froh', 9); if (this.map) { this.map.key = null; this.map.frameAll(); } });
     on(f, 'gelandet', () => { this.sig = {}; f.stopWarp(); }); on(f, 'stoss', ({ v }) => { if (v > 0.5) sfx('stoss'); }); on(f, 'explosion', ({ main }) => { if (main) sfx('knall'); }); on(f, 'schaden', ({ parts, why }) => { this.sig = {}; sfx('alarm'); this.say(`${why}. Verloren: ${[...new Set(parts)].slice(0, 3).join(', ')}.`, 'sorge', 10); toast(`${why}: ${[...new Set(parts)].slice(0, 2).join(', ')} verloren.`, 'warn'); });
-    on(m, 'gelandet', ({ body, biome, wasser, kippt }) => { const b = body.biomes?.[biome]; this.say(kippt ? 'Gelandet, wenn auch in ungewohnter Lage.' : wasser ? 'Gewassert. Die Bergungsmannschaft bringt Handtücher.' : `Gelandet: ${b?.name ?? body.name}${v(this.m.lastHit)}.`, kippt ? 'sorge' : 'froh', 12); this.guide(body.id === 'erde' ? 'daheim' : 'fremd'); });
+    on(f, 'aufgerichtet', () => { this.sig = {}; sfx('bein'); this.say('Das Schiff steht wieder. Die Winde brauchte vier Stunden, der Stolz etwas länger.', 'froh', 9); });
+    on(m, 'gelandet', ({ body, biome, wasser, kippt }) => { const b = body.biomes?.[biome]; this.say(kippt ? 'Gelandet, wenn auch in ungewohnter Lage. Mit der Winde lässt sich das beheben.' : wasser ? 'Gewassert. Die Bergungsmannschaft bringt Handtücher.' : `Gelandet: ${b?.name ?? body.name}${v(this.m.lastHit)}.`, kippt ? 'sorge' : 'froh', 12); this.guide(body.id === 'erde' ? 'daheim' : 'fremd'); });
     const v = (x) => (x && x < 9 ? `, aufgesetzt mit ${fmt1(x)} m/s` : '');
     on(m, 'orbit', (b) => { sfx('quindar2'); this.sig = {}; this.say(`Stabile Umlaufbahn ${um(b.id)}.`, 'froh', 9); this.guide('orbit'); });
     on(m, 'messung', ({ sum, list }) => { sfx('messen'); this.sig.a = null; if (!sum) this.say(list.length ? 'Das kennen wir hier schon. An einem neuen Ort lohnt es sich wieder.' : 'Es ist kein Messgerät an Bord.'); else { const t = INSTRUMENTS.bericht.text; toast(`Messung ${WHERE[list[0].where]}: +${fmt0(sum)} Forschungspunkte`, 'fp'); if (list.some((i) => i.id === 'bericht' && !i.done)) this.say(`Bordbericht: „${t[Math.floor(Math.random() * t.length)]}“`); } });
@@ -199,10 +200,11 @@ export class FlightRoom {
     const m = this.m, f = this.f, c = f.craft, out = [], S = this.g.S, add = (t, ic, fn, o = {}) => out.push({ t, ic, fn, ...o }); if (this.done || f.over) return out; const L = (k) => !!m.hasLoad(k);
     if (m.walk) {
       const near = m.near(), atShip = abs(m.gap()) < m.reach(), r = m.rover; if (r) { add('Absteigen', 'rover', () => { if (!m.dismount()) { sfx('nein'); this.say('Bitte erst anhalten.'); } }, { key: 'R', main: true }); return out; }
-      if (near) add(near.find ? 'Fundstück nehmen' : 'Aufheben', near.find ? 'lupe' : 'stein', () => m.pick(), { key: 'E', main: true }); if (atShip) { add('Einsteigen', 'rakete', () => m.enter(), { key: 'F', main: !near }); if (m.walk.pack.length) add('Beutel leeren', 'kiste', () => m.drop(), { key: 'B' }); } if (m.roverHere()) add('Aufsteigen', 'rover', () => m.mount(), { key: 'R' });
+      if (near) add(near.find ? 'Fundstück nehmen' : 'Aufheben', near.find ? 'lupe' : 'stein', () => m.pick(), { key: 'E', main: true }); if (atShip) { add('Einsteigen', 'rakete', () => m.enter(), { key: 'F', main: !near }); if (m.walk.pack.length) add('Beutel leeren', 'kiste', () => m.drop(), { key: 'B' }); if (m.canUpright()) add('Schiff aufrichten', 'bein', () => m.upright(), { key: 'H' }); } if (m.roverHere()) add('Aufsteigen', 'rover', () => m.mount(), { key: 'R' });
       if (!S.flags.some((x) => x.body === m.walk.body.id && abs(wrapPi(x.th - m.walk.th)) * m.walk.body.R < 12) && (c.body.id !== 'erde')) add('Flagge hissen', 'flagge', () => m.flag(), { key: 'G' }); return out;
     }
     if (c.landed && c.body.id === 'erde' && !m.onPad) add('Bergen', 'bergen', () => { sfx('stempel'); m.recover(); }, { main: true, key: 'Enter' });
+    if (m.canUpright()) add('Schiff aufrichten', 'bein', () => m.upright(), { key: 'H' });
     const ins = m.instruments(), neu = ins.reduce((s, i) => s + i.fp, 0); if (ins.length && !m.onPad) add(neu ? `Messen, +${fmt0(neu)} FP` : 'Messen', 'thermo', () => m.measure(), { key: 'T', dim: !neu, main: !!neu && c.landed && c.body.id !== 'erde' && !m.canExit() });
     if (m.canExit() && !m.onPad) add('Aussteigen', 'helm', () => this.exit(), { key: 'F', main: c.body.id !== 'erde' }); if (c.landed && c.live.some((p) => p.d.drill) && c.body.id !== 'erde') add('Bohren', 'erz', () => { if (!m.drill()) { sfx('nein'); this.say(m.drills >= 3 ? 'Dieses Loch ist ausgeschöpft. Ein neuer Landeplatz hätte neuen Boden.' : 'Es ist kein Platz für weitere Proben.'); } }, { dim: !m.canDrill() });
     const st = m.stable(); if (L('satellit')) add('Satellit aussetzen', 'satellit', () => (m.stable() ? m.deploySat() : this.need()), { dim: !st, main: st && c.body.id !== 'x' }); if (L('station')) add('Station aussetzen', 'station', () => (m.stable() ? askName('Neue Orbitalstation', `Nest ${S.stations.length + 1}`, (n) => m.deployStation(n)) : this.need()), { dim: !st, main: st });
@@ -254,7 +256,7 @@ export class FlightRoom {
       else if (!f.over) { const turn = clamp(x + this.touch.turn, -1, 1); if (turn && f.auto) this.busy(); f.ctl.turn = f.auto ? 0 : turn; const t = (H.has('KeyW') || H.has('ArrowUp') || H.has('ShiftLeft') ? 1 : 0) - (H.has('KeyS') || H.has('ArrowDown') || H.has('ControlLeft') ? 1 : 0); if (t && !this.count) { if (f.auto) this.busy(); else this.throttle(f.ctl.throttle + t * dt * 0.75); } }
       f.update(dt);
     }
-    if (this.dead) return; if (this.onMap) this.map.frame(dt); else this.view.frame(dt);
+    if (this.dead) return; if (this.onMap) this.map.frame(dt); else { this.view.anchor.y += (this.eye - this.view.anchor.y) * (1 - Math.exp(-dt * 7)); this.view.frame(dt); }
     this.instrument(); if ((this.hud += dt) > 0.09) { this.hud = 0; this.refresh(); } this.sound();
   }
   countdown(dt) {

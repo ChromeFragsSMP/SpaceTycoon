@@ -2,7 +2,7 @@
 // darum laufen ganze Missionen auch in den Tests.
 import { Craft, step, heatTemp } from './craft.js';
 import { nextEvent, crossSOI, Orbit } from './orbit.js';
-import { density, surface, biomeId, isWater } from '../data/bodies.js';
+import { density, surface, biomeId, isWater, flatSpot } from '../data/bodies.js';
 import { CELL } from '../data/parts.js';
 import { Emitter, clamp, wrapPi } from '../core/util.js';
 
@@ -274,6 +274,13 @@ export class Flight extends Emitter {
 
   /** Nach Abwurf im Stand: neu absetzen lassen statt in der Luft zu hängen. */
   settle(c) { c.landed = null; c.rail = null; c.rest = 0; }
+
+  /** Umgekippt? Dann mit der Winde aufrichten, auf der nächsten ebenen Stelle. */
+  get tipped() { const c = this.craft; return !!c?.landed && abs(c.tilt) > 0.5; }
+  upright() {
+    if (!this.tipped) return false; const c = this.craft; if (c.legs.length) { c.legsOut = true; for (const p of c.legs) p.dep = 1; }
+    c.placeOn(c.body, flatSpot(c.body, c.th, 110)); this.ctl.throttle = 0; this.ctl.sas = 'halten'; this.ut += 4 * 3600; this.emit('aufgerichtet', { c }); return true;
+  }
 
   liftoff() {
     const c = this.craft;

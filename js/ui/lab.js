@@ -1,6 +1,6 @@
 // Labor: der Technikbaum. Forschungspunkte werden zu Bauteilen und Basismodulen.
 import { h, btn, icon, fill, dialog } from './dom.js';
-import { TECHS, TECH, canResearch } from '../data/techs.js';
+import { TECHS, TECH, canResearch, wayTo } from '../data/techs.js';
 import { PARTS } from '../data/parts.js';
 import { MODULE_LIST } from '../data/modules.js';
 import { thumb } from '../render/rocketart.js';
@@ -15,10 +15,8 @@ export class Lab {
     this.app = app; this.g = app.g; this.nodes = new Map(); this.svg = document.createElementNS(NS, 'svg'); this.svg.setAttribute('viewBox', '0 0 500 600'); this.svg.setAttribute('preserveAspectRatio', 'none'); this.svg.setAttribute('aria-hidden', 'true');
     this.tree = h('div.baum', this.svg, ERAS.map((e, i) => [h('h2.epoche', { style: { '--x': i } }, e), TECHS.filter((t) => t.x === i + 1).map((t) => { const b = h('button.technik', { type: 'button', style: { '--x': t.x - 1, '--y': t.y }, onclick: () => { sfx('tipp'); this.select(t.id, true); } }, h('span.bild', icon(t.icon, 26)), h('span', h('b', t.name), h('small', ''))); this.nodes.set(t.id, b); return b; })]));
     this.side = h('aside.tafel.akte'); this.el = h('main.raum.labor', app.bar('Labor', { ic: 'fp' }), h('div.laborraum', h('div.baumfeld', this.tree), this.side));
-    const S = this.g.S, next = this.g.goal?.tech, open = TECHS.filter((t) => canResearch(S, t)); this.cur = arg.show ?? (next && !S.tech.includes(next) ? this.nextStep(next) : (open.find((t) => t.cost <= S.fp) ?? open[0] ?? TECHS[0]).id); this.draw(); this.select(this.cur, false);
+    const S = this.g.S, open = TECHS.filter((t) => canResearch(S, t)); this.way = arg.way ?? [this.g.goal?.tech]; this.cur = arg.show ?? wayTo(S, this.way)[0]?.id ?? (open.find((t) => t.cost <= S.fp) ?? open[0] ?? TECHS[0]).id; this.draw(); this.select(this.cur, false);
   }
-  /** Erste noch offene Voraussetzung auf dem Weg zu einer Technik */
-  nextStep(id) { const S = this.g.S, t = TECH[id], r = t.req.find((q) => !S.tech.includes(q)); return r ? this.nextStep(r) : id; }
   shown() {
     if (this.arrived) return; this.arrived = true; this.nodes.get(this.cur)?.scrollIntoView({ block: 'center', inline: 'center' });
     const k = this.app.konrad; k.place = 'laborecke'; const goal = this.g.goal; if (!this.g.S.tech.length) k.say(`Jede Technik bringt neue Bauteile oder Module für Basen. Mein Vorschlag ist gelb umrandet: „${TECH[this.cur].name}“${goal?.tech ? `, der Weg zur nächsten Etappe „${goal.name}“` : ''}.`, { key: 'labor-1' });
@@ -46,7 +44,8 @@ export class Lab {
   }
   research(t) {
     if (!this.g.research(t.id)) { sfx('nein'); return; } sfx('forschung'); this.g.save(); this.draw(); const b = this.nodes.get(t.id); b.classList.add('frisch'); setTimeout(() => b.classList.remove('frisch'), 900); this.select(t.id, false);
-    const p = this.g.goal, k = this.app.konrad; k.place = 'laborecke'; if (p?.tech === t.id) k.say(`Damit ist der Weg frei für „${p.name}“.`, { mood: 'froh', ms: 6000, now: true }); else k.say(`„${t.name}“ ist verstanden. ${t.parts.length ? 'Die Bauteile liegen in der Montagehalle.' : 'Die Pläne liegen in jeder Basis bereit.'}`, { mood: 'froh', ms: 5000, now: true });
+    const next = wayTo(this.g.S, this.way)[0]; if (next) setTimeout(() => { if (this.cur !== t.id || this.app.room !== this) return; this.select(next.id, false); this.nodes.get(next.id).scrollIntoView({ block: 'nearest', inline: 'nearest', behavior: 'smooth' }); }, 1500);
+    const p = this.g.goal, k = this.app.konrad; k.place = 'laborecke'; if (p?.tech === t.id) k.say(`Damit ist der Weg frei für „${p.name}“.`, { mood: 'froh', ms: 6000, now: true }); else k.say(`„${t.name}“ ist verstanden. ${next ? `Als Nächstes empfehle ich „${next.name}“.` : t.parts.length ? 'Die Bauteile liegen in der Montagehalle.' : 'Die Pläne liegen in jeder Basis bereit.'}`, { mood: 'froh', ms: 5000, now: true });
   }
   resize() { this.select(this.cur, false); }
 }
