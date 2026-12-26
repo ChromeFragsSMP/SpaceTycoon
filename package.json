@@ -1,0 +1,11 @@
+{
+  "name": "spacetycoon",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Raumfahrt-Tycoon im Browser: Raketen bauen, landen, Proben sammeln, Basen errichten.",
+  "type": "module",
+  "scripts": {
+    "start": "npx --yes http-server . -p 8080 -c-1",
+    "test": "node --test"
+  }
+}
