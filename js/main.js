@@ -1,6 +1,6 @@
 // Einstieg: Spielstand laden, Räume wechseln, Zeit und Klang im Takt halten.
 import { Game } from './game/game.js';
-import { newState, load, wipe } from './game/state.js';
+import { newState, load, wipe, storable } from './game/state.js';
 import { Emitter, DAY, clamp, fmt0, fmtMoney, fmtDate } from './core/util.js';
 import { h, btn, icon, toast, initTips, hideTip, dialogOpen, closeTop, closeAll } from './ui/dom.js';
 import { Konrad } from './ui/konrad.js';
@@ -38,6 +38,7 @@ class App extends Emitter {
   get saved() { return load(); }
   play(S) {
     this.g?.map?.clear(); this.g = new Game(S); this.shownMoney = S.money; setVolume(S.set); this.listen();
+    if (!storable()) toast('Dieser Browser merkt sich nichts. Bitte den Spielstand vor dem Schließen in den Einstellungen als Text sichern.', 'warn', null, 12000);
     // Lief beim Schließen des Fensters noch ein Flug, geht es genau dort weiter.
     const ship = S.flight; S.flight = null; if (ship) { try { this.go('flug', { ship }); return; } catch (e) { console.error(e); this.g.live = null; } } this.go('zentrum');
   }

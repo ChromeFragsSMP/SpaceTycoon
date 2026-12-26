@@ -72,6 +72,8 @@ export function load() {
   if (!t) return null;
   try { return migrate(JSON.parse(t)); } catch { return null; }
 }
+/** Merkt sich der Browser überhaupt etwas? In privaten Fenstern mitunter nicht. */
+export function storable() { try { localStorage.setItem(KEY + '.probe', '1'); localStorage.removeItem(KEY + '.probe'); return true; } catch { return false; } }
 export function wipe() { memory = null; try { localStorage.removeItem(KEY); } catch { /* egal */ } }
 
 /** Ergänzt fehlende Felder älterer Spielstände. */

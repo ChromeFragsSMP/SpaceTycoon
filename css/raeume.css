@@ -31,8 +31,10 @@
 .nachrichten { display: grid; gap: 1px; } .nachrichten li { display: grid; grid-template-columns: 76px 1fr; gap: 10px; padding: 8px 4px; border-bottom: 1px solid rgba(22,41,43,.13); }
 .nachrichten time { font: 13px/1.6 var(--zahl); color: var(--grau); } .nachrichten .warn span { color: #9c2a12; font-weight: 700; } .nachrichten .etappe span, .nachrichten .orden span { font-weight: 700; }
 @media (max-width: 700px) {
-  .zentrum .leiste h1 { display: none; } .schild { padding: 5px 9px 5px 7px; } .schild small { font-size: 12px; }
+  .schild { padding: 5px 9px 5px 7px; } .schild small { font-size: 12px; }
   .zielkarte { padding: 11px; gap: 10px; } .zielkarte .lohn { margin-left: 0; } .zielkarte .kkopf svg { width: 48px; height: 48px; }
   .konrad.ueberkarte { bottom: calc(200px + var(--u)); } .konrad .kkopf svg { width: 54px; height: 54px; }
 }
+@media (max-width: 760px) { .zentrum .leiste h1 { display: none; } }
+@media (max-width: 380px) { .zielkarte { gap: 8px; } .zielkarte .kkopf svg { width: 36px; height: 36px; } }
 @media (max-height: 520px) and (orientation: landscape) { .titel .zeile1 { display: none; } .zielkarte { width: 336px; padding: 9px 11px 10px 10px; gap: 9px; } .zielkarte .kkopf svg { width: 42px; height: 42px; } .zielkarte h3 { font-size: 13px; margin-bottom: 2px; } .zielkarte p { font-size: 13.5px; line-height: 1.35; } .zielkarte .zeile { margin-top: 7px; } }
