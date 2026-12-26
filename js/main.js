@@ -1,0 +1,104 @@
+// Einstieg: Spielstand laden, Räume wechseln, Zeit und Klang im Takt halten.
+import { Game } from './game/game.js';
+import { newState, load, wipe } from './game/state.js';
+import { Emitter, DAY, clamp, fmt0, fmtMoney, fmtDate } from './core/util.js';
+import { h, btn, icon, fill, toast, initTips, hideTip, dialogOpen, closeTop, closeAll } from './ui/dom.js';
+import { Konrad } from './ui/konrad.js';
+import { wake, sfx, setVolume, setMood, tickMusic, ambience } from './core/audio.js';
+import { Title } from './ui/title.js';
+import { Hub } from './ui/hub.js';
+import { Hangar } from './ui/hangar.js';
+import { Lab } from './ui/lab.js';
+import { Orders } from './ui/orders.js';
+import { Control } from './ui/control.js';
+import { BaseRoom } from './ui/baseroom.js';
+import { Museum } from './ui/museum.js';
+import { Crew } from './ui/crew.js';
+import { FlightRoom } from './ui/flight.js';
+import { settings } from './ui/settings.js';
+
+const ROOMS = { titel: Title, zentrum: Hub, halle: Hangar, labor: Lab, auftraege: Orders, kontrolle: Control, basis: BaseRoom, museum: Museum, crew: Crew, flug: FlightRoom };
+const MUSIC = { titel: 'weltall', flug: 'weltall', halle: 'halle', labor: 'halle', basis: 'weltall', kontrolle: 'weltall' };
+export const RATES = [0, DAY / 4, DAY * 2];
+
+class App extends Emitter {
+  constructor(root) { super(); this.root = root; this.g = null; this.room = null; this.konrad = new Konrad(this); this.clock = 0; this.barEl = null; this.shownMoney = null; this.faults = 0; this.since = 0; }
+
+  async start() {
+    try { await Promise.race([Promise.all(['16px Michroma', '15px B612', '700 15px B612', '15px "B612 Mono"'].map((f) => document.fonts.load(f))), new Promise((r) => setTimeout(r, 2500))]); } catch { /* Systemschrift genügt */ }
+    initTips(); for (const ev of ['pointerdown', 'keydown', 'touchend']) window.addEventListener(ev, wake, { passive: true });
+    window.addEventListener('keydown', (e) => this.key(e, true)); window.addEventListener('keyup', (e) => this.key(e, false));
+    window.addEventListener('resize', () => this.room?.resize?.()); window.addEventListener('blur', () => this.room?.blur?.());
+    document.addEventListener('visibilitychange', () => { if (document.hidden) { this.g?.save(); ambience({}); this.room?.blur?.(); } });
+    window.addEventListener('pagehide', () => this.g?.save());
+    this.last = performance.now(); this.go('titel'); requestAnimationFrame(this.tick);
+  }
+
+  // ---------- Spielstand ----------
+  get saved() { const S = load(); return S && (S.stats.starts || S.fp || S.ut) ? S : S; }
+  play(S) {
+    this.g?.map?.clear(); this.g = new Game(S); this.shownMoney = S.money; setVolume(S.set); this.listen(); this.g.save(); this.go('zentrum');
+  }
+  fresh() { wipe(); this.play(newState()); }
+  listen() {
+    const g = this.g; this.pending = [];
+    g.on('geld', ({ eur, why }) => { this.float('geld', eur, (eur > 0 ? '+' : '−') + fmtMoney(Math.abs(eur))); if (eur > 0.2) sfx('geld'); });
+    g.on('fp', ({ fp }) => this.float('fp', fp, '+' + fmt0(fp)));
+    g.on('etappe', (m) => this.banner({ title: 'Etappe geschafft: ' + m.name, text: m.done, eur: m.eur, fp: m.fp, ic: 'stern' }));
+    g.on('auftrag', (c) => this.banner({ title: 'Auftrag erfüllt', text: `${c.client} bedankt sich: ${c.title}.`, eur: c.eur, fp: c.fp, ic: c.icon }));
+    g.on('orden', (a) => { sfx('orden'); toast(`Orden „${a.name}“: ${a.text}`, 'orden', null, 6000); });
+    g.on('news', ({ text, kind }) => { if (['etappe', 'auftrag', 'orden', 'forschung'].includes(kind) && !text.includes('kartiert')) return; if (kind === 'warn') { sfx('alarm'); this.setClock(0); } if (this.name !== 'flug' || kind === 'warn') toast(text, kind, null, 6500); });
+  }
+
+  // ---------- Räume ----------
+  go(name, arg) {
+    closeAll(); hideTip(); this.konrad.clear(); this.konrad.place = ''; ambience({}); this.room?.destroy?.(); this.clock = 0; this.barEl = null;
+    const r = new ROOMS[name](this, arg); this.room = r; this.name = name; this.root.replaceChildren(r.el); setMood(MUSIC[name] ?? 'zentrum'); r.shown?.(); this.g?.save();
+  }
+  /** Kopfleiste mit Rückweg, Datum, Forschungspunkten und Kasse */
+  bar(title, { ic, back = 'zentrum', clock = false, extra = [] } = {}) {
+    const S = this.g.S, m = h('span'), f = h('span'), d = h('span'); this.readout = { m, f, d };
+    this.barEl = h('header.leiste', { class: clock ? 'mituhr' : '' }, back ? btn('', () => (typeof back === 'function' ? back() : this.go(back)), { ic: 'zurueck', cls: 'leise', label: 'Zurück', size: 24 }) : null, ic ? icon(ic, 22) : null, h('h1', title), h('div.luft'), extra, clock ? this.clockEl() : null, h('div.anzeige.datum', icon('kalender', 18), d), h('div.anzeige.fp', { data: { tip: 'Forschungspunkte. Ausgeben lassen sie sich im Labor.' } }, icon('fp', 18), f), h('div.anzeige.geld', { data: { tip: 'Kasse der Agentur' } }, icon('geld', 18), m));
+    this.barTick(1); return this.barEl;
+  }
+  barTick(dt) {
+    const r = this.readout, S = this.g?.S; if (!r || !S || !this.barEl?.isConnected && dt !== 1) return;
+    const k = S.money - (this.shownMoney ?? S.money); this.shownMoney = Math.abs(k) < 0.05 ? S.money : this.shownMoney + k * Math.min(1, dt * 7);
+    const set = (e, t) => { if (e.textContent !== t) e.textContent = t; }; set(r.m, fmtMoney(this.shownMoney)); set(r.f, fmt0(S.fp)); set(r.d, fmtDate(S.ut));
+  }
+  float(cls, v, t) { const e = this.barEl?.querySelector('.anzeige.' + cls); if (!e || Math.abs(v) < 0.05) return; const p = e.appendChild(h('span.plus', { class: v < 0 ? 'ab' : '' }, t)); setTimeout(() => p.remove(), 1600); }
+
+  // ---------- Zeit im Zentrum ----------
+  clockEl() {
+    this.clockBtns = [['pause', 'Zeit anhalten'], ['play', 'Zeit läuft: ein Tag in 4 Sekunden'], ['schnell', 'Zeit rennt: zwei Tage je Sekunde']].map(([ic, tip], i) => h('button', { type: 'button', 'aria-label': tip, data: { tip }, class: i === this.clock ? 'an' : '', onclick: () => { sfx('klick'); this.setClock(i); } }, icon(ic, 16)));
+    return h('div.zeitregler', { role: 'group', 'aria-label': 'Zeitlauf' }, this.clockBtns);
+  }
+  setClock(i) { this.clock = i; this.clockBtns?.forEach((b, k) => b.classList.toggle('an', k === i)); }
+
+  banner({ title, text, eur, fp, ic = 'stern', ms = 7500 }) {
+    this.pending.push({ title, text, eur, fp, ic, ms }); if (!this.bannerEl) this.nextBanner();
+  }
+  nextBanner() {
+    const b = this.pending.shift(); if (!b) return; sfx('erfolg');
+    const el = this.bannerEl = document.body.appendChild(h('div.banner', { role: 'status', onclick: () => bye() }, h('div.siegel', icon(b.ic, 30)), h('div', h('h2', b.title), h('p', b.text), h('div.lohn', b.eur ? h('span.marke', '+' + fmtMoney(b.eur)) : null, b.fp ? h('span.marke', `+${fmt0(b.fp)} FP`) : null))));
+    const bye = () => { if (this.bannerEl !== el) return; el.classList.add('weg'); setTimeout(() => { el.remove(); this.bannerEl = null; this.nextBanner(); }, 300); }; setTimeout(bye, b.ms);
+  }
+  settings() { settings(this); }
+
+  // ---------- Takt und Tasten ----------
+  key(e, down) {
+    const typing = /^(INPUT|TEXTAREA|SELECT)$/.test(e.target?.tagName ?? ''); if (e.key === 'Escape' && down) { if (closeTop()) { e.preventDefault(); return; } if (this.konrad.el) { this.konrad.hide(); return; } }
+    if (dialogOpen() || typing || e.metaKey || e.ctrlKey && !['Control'].includes(e.key) && !['z', 'y'].includes(e.key.toLowerCase())) return; this.room?.key?.(e, down);
+  }
+  tick = (now) => {
+    const dt = clamp((now - this.last) / 1000, 0, 0.1); this.last = now;
+    try {
+      if (this.g && this.clock && !dialogOpen()) { this.g.advance(dt * RATES[this.clock]); this.room?.passed?.(); }
+      if ((this.since += dt) > 12) { this.since = 0; if (this.g && this.name !== 'flug') this.g.save(); }
+      this.barTick(dt); this.room?.frame?.(dt); tickMusic();
+    } catch (err) { if (this.faults++ < 6) console.error(err); }
+    requestAnimationFrame(this.tick);
+  };
+}
+const app = new App(document.getElementById('app')); window.spacetycoon = app; app.start();
+export { app, fill };
