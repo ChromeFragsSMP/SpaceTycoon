@@ -31,6 +31,10 @@ Läuft auf Rechner, Tablet und Telefon. Keine Anmeldung, keine Installation, der
 - Satelliten verdienen jeden Tag Geld und kartieren den Himmelskörper unter ihnen. Fertige Karten verraten, wo etwas Merkwürdiges liegt.
 - Im Labor führt die gelbe Umrandung zur nächsten nützlichen Technik.
 
+## Sandbox
+
+Auf dem Titelbild wartet neben dem normalen Spiel die Sandbox: Alles ist erforscht, das Geld geht nie aus. Gewonnen hat, wer alle 35 Erfolge schafft, also 16 Etappen und 19 Orden, in beliebiger Reihenfolge. Beide Spiele haben getrennte Spielstände.
+
 ## Steuerung
 
 Auf dem Telefon liegen alle Funktionen als Knöpfe auf dem Bildschirm.

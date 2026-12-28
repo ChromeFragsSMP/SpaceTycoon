@@ -1,6 +1,6 @@
 // Einstieg: Spielstand laden, Räume wechseln, Zeit und Klang im Takt halten.
 import { Game } from './game/game.js';
-import { newState, load, wipe, storable } from './game/state.js';
+import { newState, newSandbox, load, wipe, storable } from './game/state.js';
 import { Emitter, DAY, clamp, fmt0, fmtMoney, fmtDate } from './core/util.js';
 import { h, btn, icon, toast, initTips, hideTip, dialogOpen, closeTop, closeAll } from './ui/dom.js';
 import { Konrad } from './ui/konrad.js';
@@ -42,14 +42,15 @@ class App extends Emitter {
     // Lief beim Schließen des Fensters noch ein Flug, geht es genau dort weiter.
     const ship = S.flight; S.flight = null; if (ship) { try { this.go('flug', { ship, again: true }); return; } catch (e) { console.error(e); this.g.live = null; } } this.go('zentrum');
   }
-  fresh() { wipe(); this.play(newState()); }
+  fresh(sandbox = !!this.g?.S.sandbox) { wipe(sandbox); this.play(sandbox ? newSandbox() : newState()); }
   /** Zurück zum Titelbild. Ein laufender Flug sichert sich beim Schließen selbst und geht mit „Weiterspielen“ genau dort weiter. */
   leave() { const g = this.g, flying = !!g.live; this.room.destroy?.(); this.room = null; if (!flying) g.save(); g.map?.clear(); this.g = null; this.pending = []; this.go('titel'); }
   listen() {
     const g = this.g; this.pending = [];
     g.on('geld', ({ eur }) => { this.float('geld', eur, (eur > 0 ? '+' : '−') + fmtMoney(Math.abs(eur))); if (eur > 0.2) sfx('geld'); });
     g.on('fp', ({ fp }) => this.float('fp', fp, '+' + fmt0(fp)));
-    g.on('etappe', (m) => this.banner({ title: 'Etappe geschafft: ' + m.name, text: m.done, eur: m.eur, fp: m.fp, ic: 'stern' }));
+    g.on('etappe', (m) => this.banner({ title: 'Etappe geschafft: ' + m.name, text: m.done, ...(g.S.sandbox ? {} : { eur: m.eur, fp: m.fp }), ic: 'stern' }));
+    g.on('alles', (a) => this.banner({ title: `Alle ${a.total} Erfolge geschafft`, text: 'Mehr gibt es in diesem Sonnensystem nicht zu gewinnen. Es war mir ein Vergnügen, Direktion.', ic: 'orden', ms: 14000 }));
     g.on('auftrag', (c) => this.banner({ title: 'Auftrag erfüllt', text: `${c.client} bedankt sich: ${c.title}.`, eur: c.eur, fp: c.fp, ic: c.icon }));
     g.on('orden', (a) => this.calm(() => { sfx('orden'); toast(`Orden „${a.name}“: ${a.text}`, 'orden', null, 6000); }));
     g.on('news', ({ text, kind }) => { if (['etappe', 'auftrag', 'orden', 'forschung'].includes(kind) && !text.includes('kartiert')) return; if (kind === 'warn') { sfx('alarm'); this.setClock(0); } if (this.name !== 'flug' || kind === 'warn') toast(text, kind, null, 6500); });
@@ -63,13 +64,13 @@ class App extends Emitter {
   /** Kopfleiste mit Rückweg, Datum, Forschungspunkten und Kasse */
   bar(title, { ic, back = 'zentrum', clock = false, extra = [] } = {}) {
     const m = h('span'), f = h('span'), d = h('span'); this.readout = { m, f, d };
-    this.barEl = h('header.leiste', { class: clock ? 'mituhr' : '' }, back ? btn('', () => (typeof back === 'function' ? back() : this.go(back)), { ic: 'zurueck', cls: 'leise', label: 'Zurück', size: 24 }) : null, ic ? icon(ic, 22) : null, h('h1', title), h('div.luft'), extra, clock ? this.clockEl() : null, h('div.anzeige.datum', icon('kalender', 18), d), h('div.anzeige.fp', { data: { tip: 'Forschungspunkte. Ausgeben lassen sie sich im Labor.' } }, icon('fp', 18), f), h('div.anzeige.geld', { data: { tip: 'Kasse der Agentur' } }, icon('geld', 18), m));
+    this.barEl = h('header.leiste', { class: clock ? 'mituhr' : '' }, back ? btn('', () => (typeof back === 'function' ? back() : this.go(back)), { ic: 'zurueck', cls: 'leise', label: 'Zurück', size: 24 }) : null, ic ? icon(ic, 22) : null, h('h1', title), h('div.luft'), extra, clock ? this.clockEl() : null, h('div.anzeige.datum', icon('kalender', 18), d), this.g?.S.sandbox ? null : h('div.anzeige.fp', { data: { tip: 'Forschungspunkte. Ausgeben lassen sie sich im Labor.' } }, icon('fp', 18), f), h('div.anzeige.geld', { data: { tip: 'Kasse der Agentur' } }, icon('geld', 18), m));
     this.barTick(1); return this.barEl;
   }
   barTick(dt) {
     const r = this.readout, S = this.g?.S; if (!r || !S || !this.barEl?.isConnected && dt !== 1) return;
     const k = S.money - (this.shownMoney ?? S.money); this.shownMoney = Math.abs(k) < 0.05 ? S.money : this.shownMoney + k * Math.min(1, dt * 7);
-    const set = (e, t) => { if (e.textContent !== t) e.textContent = t; }; set(r.m, fmtMoney(this.shownMoney)); set(r.f, fmt0(S.fp)); set(r.d, fmtDate(S.ut)); if (this.clockDay) set(this.clockDay, fmtDate(S.ut));
+    const set = (e, t) => { if (e.textContent !== t) e.textContent = t; }; set(r.m, S.sandbox ? '∞' : fmtMoney(this.shownMoney)); set(r.f, fmt0(S.fp)); set(r.d, fmtDate(S.ut)); if (this.clockDay) set(this.clockDay, fmtDate(S.ut));
   }
   float(cls, v, t) { const e = this.barEl?.querySelector('.anzeige.' + cls); if (!e || Math.abs(v) < 0.05) return; const p = e.appendChild(h('span.plus', { class: v < 0 ? 'ab' : '' }, t)); setTimeout(() => p.remove(), 1600); }
 

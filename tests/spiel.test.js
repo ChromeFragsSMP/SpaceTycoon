@@ -2,12 +2,12 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { Game } from '../js/game/game.js';
-import { newState, exportText, importText, packCraft, unpackCraft } from '../js/game/state.js';
+import { newState, newSandbox, load, save, wipe, exportText, importText, packCraft, unpackCraft } from '../js/game/state.js';
 import { Mission } from '../js/game/mission.js';
 import * as B from '../js/game/base.js';
 import { MODULES } from '../js/data/modules.js';
 import { TECHS } from '../js/data/techs.js';
-import { STORY } from '../js/data/story.js';
+import { STORY, awardsFor, achievements } from '../js/data/story.js';
 import { BODIES, surface } from '../js/data/bodies.js';
 import { ascend, transfer, land, goHome } from '../js/sim/autopilot.js';
 import { DAY } from '../js/core/util.js';
@@ -114,4 +114,16 @@ test('Daten sind in sich stimmig', () => {
   for (const s of STORY) if (s.tip) assert.ok(preset(s.tip), s.id);
   const S = newState(3); S.done = Object.fromEntries(STORY.map((s) => [s.id, 1])); S.tech = TECHS.map((t) => t.id);
   for (let i = 0; i < 300; i++) for (const c of rollOffers(S, 5)) { assert.ok(c.title && c.text && c.eur > 0 && c.due > 0, JSON.stringify(c)); assert.ok(!/undefined|NaN/.test(c.title + c.text), c.title + c.text); }
+});
+
+test('Sandbox: Geld und Technik ohne Grenze, gewonnen ist sie mit allen Erfolgen', () => {
+  const g = new Game(newSandbox(3)), S = g.S, m0 = S.money; assert.equal(S.tech.length, TECHS.length); assert.equal(S.offers.length, 0);
+  assert.ok(g.spend(5000, 'Prüfung') && g.hire()); g.earn(7, 'Prüfung'); g.advance(80 * DAY); assert.equal(S.money, m0); assert.equal(S.offers.length, 0, 'keine Aufträge'); assert.equal(S.awards.reich, undefined);
+  let won = 0; g.on('alles', () => won++); for (const s of STORY) g.milestone(s.id); assert.equal(won, 0); for (const a of awardsFor(S)) g.award(a.id);
+  assert.equal(won, 1); assert.deepEqual(achievements(S), { done: 35, total: 35 });
+});
+
+test('Sandbox und normales Spiel überschreiben einander nicht', () => {
+  const a = newState(1), b = newSandbox(2); a.money = 12; save(a); save(b); assert.equal(load().money, 12); assert.ok(load(true).sandbox);
+  wipe(true); assert.equal(load(true), null); assert.equal(load().money, 12); wipe(); assert.equal(importText(exportText(b)).sandbox, true);
 });

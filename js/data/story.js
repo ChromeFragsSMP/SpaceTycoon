@@ -74,3 +74,8 @@ export const AWARDS = [
   { id: 'daneben', name: 'Knapp daneben', text: 'Im Meer gelandet' },
   { id: 'sonne', name: 'Zu nah', text: 'Der Sonne zum Opfer gefallen' },
 ];
+
+/** In der Sandbox ist das Konto von Anfang an voll, dafür gibt es keinen Orden. */
+export const awardsFor = (S) => AWARDS.filter((a) => !S.sandbox || a.id !== 'reich');
+/** Erfolge sind Etappen und Orden zusammen. */
+export function achievements(S) { const l = awardsFor(S); return { done: STORY.filter((m) => S.done[m.id] !== undefined).length + l.filter((a) => S.awards[a.id] !== undefined).length, total: STORY.length + l.length }; }

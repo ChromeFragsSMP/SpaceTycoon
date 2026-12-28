@@ -55,7 +55,7 @@ export function lab(c, o) {
 /** Auftragsbüro, 26 m breit, mit Rohrpost */
 export function office(c, o) {
   rect(c, -13, -10, 26, 10, '#e7b45c'); rect(c, 7, -10, 6, 10, tint('#e7b45c', -0.18)); poly(c, [[-14.4, -10], [14.4, -10], [11, -14], [-11, -14]], '#a34a30'); poly(c, [[7, -10], [14.4, -10], [11, -14], [7, -14]], '#86391f'); windows(c, -11, -7.6, 2, 3.4, 3.4, 1, o, 31); windows(c, 4, -7.6, 2, 3.4, 3.4, 1, o, 32); rr(c, -1.9, -6, 3.8, 6, 0.3, '#2f6f6a'); disc(c, 1.2, -3, 0.24, GOLD); poly(c, [[-3, -6.6], [3, -6.6], [3.8, -5.2], [-3.8, -5.2]], ORANGE);
-  sign(c, 0, -18.2, 15, 3.4, 'AUFTRÄGE', 1.35, INK, '#ffd97a'); line(c, [[-6, -14.6], [-6, -14]], 0.4, INK); line(c, [[6, -14.6], [6, -14]], 0.4, INK);
+  sign(c, 0, -18.2, 15, 3.4, o?.sandbox ? 'ERFOLGE' : 'AUFTRÄGE', 1.35, INK, '#ffd97a'); line(c, [[-6, -14.6], [-6, -14]], 0.4, INK); line(c, [[6, -14.6], [6, -14]], 0.4, INK);
   c.strokeStyle = 'rgba(200,236,240,.85)'; c.lineWidth = 1.2; c.beginPath(); c.moveTo(16, 0); c.lineTo(16, -6); c.quadraticCurveTo(16, -9, 13, -9); c.stroke(); const q = (o.t * 0.35) % 1.6; if (q < 1) rr(c, 15.5, -0.8 - q * 5, 1, 1.5, 0.4, ORANGE); rect(c, -17, -2.6, 2.2, 1.9, '#f2c23e'); rect(c, -16.2, -0.8, 0.5, 0.8, INK); rect(c, -16.6, -2.1, 1.4, 0.3, INK);
 }
 /** Museum mit Säulen, 36 m breit */

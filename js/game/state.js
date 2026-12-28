@@ -1,4 +1,5 @@
 // Spielstand: anlegen, laden, sichern, als Text weitergeben. Alles hier ist reines JSON.
+import { TECHS } from '../data/techs.js';
 import { rng } from '../core/util.js';
 import { Craft } from '../sim/craft.js';
 import { coast } from '../sim/orbit.js';
@@ -61,20 +62,26 @@ export function shipNow(o, ut) {
 }
 
 // ---------- Sichern ----------
-let memory = null; // Ersatz, falls der Browser keinen Speicher hergibt
+// Sandbox und normales Spiel haben getrennte Plätze und kommen sich nicht in die Quere.
+const slot = (sandbox) => (sandbox ? KEY + '.sandbox' : KEY);
+const memory = {}; // Ersatz, falls der Browser keinen Speicher hergibt
 export function save(S) {
-  const t = JSON.stringify(S); memory = t;
-  try { localStorage.setItem(KEY, t); return true; } catch { return false; }
+  const t = JSON.stringify(S), k = slot(S.sandbox); memory[k] = t;
+  try { localStorage.setItem(k, t); return true; } catch { return false; }
 }
-export function load() {
-  let t = memory;
-  try { t = localStorage.getItem(KEY) ?? memory; } catch { /* privater Modus */ }
+export function load(sandbox = false) {
+  const k = slot(sandbox); let t = memory[k];
+  try { t = localStorage.getItem(k) ?? t; } catch { /* privater Modus */ }
   if (!t) return null;
   try { return migrate(JSON.parse(t)); } catch { return null; }
 }
 /** Merkt sich der Browser überhaupt etwas? In privaten Fenstern mitunter nicht. */
 export function storable() { try { localStorage.setItem(KEY + '.probe', '1'); localStorage.removeItem(KEY + '.probe'); return true; } catch { return false; } }
-export function wipe() { memory = null; try { localStorage.removeItem(KEY); } catch { /* egal */ } }
+export function wipe(sandbox = false) { const k = slot(sandbox); delete memory[k]; try { localStorage.removeItem(k); } catch { /* egal */ } }
+
+/** Sandbox: alles erforscht, Geld ohne Ende. Zu tun bleiben die Erfolge. */
+export const ENDLESS = 1e9;
+export function newSandbox(seed) { const S = newState(seed); S.sandbox = true; S.tech = TECHS.map((t) => t.id); S.money = ENDLESS; return S; }
 
 /** Ergänzt fehlende Felder älterer Spielstände. */
 export function migrate(S) {
@@ -82,6 +89,7 @@ export function migrate(S) {
   const n = newState(1);
   for (const k of Object.keys(n)) if (S[k] === undefined) S[k] = n[k];
   for (const k of ['stats', 'set']) for (const j of Object.keys(n[k])) S[k][j] ??= n[k][j];
+  if (S.sandbox) { S.money = ENDLESS; S.tech = TECHS.map((t) => t.id); }
   S.v = VERSION;
   return S;
 }

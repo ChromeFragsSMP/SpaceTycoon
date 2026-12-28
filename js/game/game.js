@@ -2,7 +2,7 @@
 import { Emitter, DAY, rng, pick } from '../core/util.js';
 import { BODIES, clearSites, addSite, biomeId } from '../data/bodies.js';
 import { TECH, canResearch } from '../data/techs.js';
-import { STORY, STORY_BY, AWARDS } from '../data/story.js';
+import { STORY, STORY_BY, AWARDS, achievements } from '../data/story.js';
 import { SAMPLES, SAMPLES_OF, FINDS, sampleValue } from '../data/samples.js';
 import { makePerson } from '../data/people.js';
 import { EAT } from '../data/modules.js';
@@ -16,14 +16,14 @@ export class Game extends Emitter {
     super(); this.S = S; this.rnd = rng((S.seed ^ S.seq * 7919) >>> 0);
     clearSites();
     for (const b of S.bases) addSite(b.body, b.th, 130, 120);
-    if (!S.offers.length) C.rollOffers(S);
+    if (!S.offers.length && !S.sandbox) C.rollOffers(S);
   }
   /** Läuft gerade ein Flug, wird er mitgesichert und lässt sich später fortsetzen. */
   save() { this.S.flight = this.live?.snapshot() ?? null; return save(this.S); }
 
   // ---------- Kasse ----------
-  earn(eur, why) { if (!eur) return; this.S.money += eur; this.S.stats.verdient += eur; this.emit('geld', { eur, why }); if (this.S.money >= 1000) this.award('reich'); }
-  spend(eur, why) { if (this.S.money < eur) return false; this.S.money -= eur; this.S.stats.ausgegeben += eur; this.emit('geld', { eur: -eur, why }); return true; }
+  earn(eur, why) { if (!eur) return; this.S.stats.verdient += eur; if (this.S.sandbox) return; this.S.money += eur; this.emit('geld', { eur, why }); if (this.S.money >= 1000) this.award('reich'); }
+  spend(eur, why) { if (this.S.sandbox) { this.S.stats.ausgegeben += eur; return true; } if (this.S.money < eur) return false; this.S.money -= eur; this.S.stats.ausgegeben += eur; this.emit('geld', { eur: -eur, why }); return true; }
   learn(fp, why) { if (!fp) return; this.S.fp += fp; this.S.stats.fp += fp; this.emit('fp', { fp, why }); }
   news(text, kind = 'info') { this.S.news.unshift({ ut: this.S.ut, text, kind }); if (this.S.news.length > 60) this.S.news.pop(); this.emit('news', { text, kind }); }
 
@@ -31,12 +31,14 @@ export class Game extends Emitter {
   get goal() { return STORY.find((s) => !this.S.done[s.id]) ?? null; }
   milestone(id) {
     const S = this.S, m = STORY_BY[id]; if (!m || S.done[id]) return false;
-    S.done[id] = S.ut; if (id === 'orbit') { C.rollOffers(S, 4, S.offers.filter((o) => !['hoehe', 'tempo'].includes(o.kind))); this.emit('angebote'); } // Hüpfer-Kundschaft ist nun unterfordert
+    S.done[id] = S.ut; if (id === 'orbit' && !S.sandbox) { C.rollOffers(S, 4, S.offers.filter((o) => !['hoehe', 'tempo'].includes(o.kind))); this.emit('angebote'); } // Hüpfer-Kundschaft ist nun unterfordert
     this.earn(m.eur, m.name); this.learn(m.fp, m.name);
-    this.news(`Etappe geschafft: ${m.name}`, 'etappe'); this.emit('etappe', m);
+    this.news(`Etappe geschafft: ${m.name}`, 'etappe'); this.emit('etappe', m); this.complete();
     return true;
   }
-  award(id) { const S = this.S; if (S.awards[id]) return; S.awards[id] = S.ut; const a = AWARDS.find((x) => x.id === id); if (a) { this.news(`Orden verliehen: ${a.name}`, 'orden'); this.emit('orden', a); } }
+  award(id) { const S = this.S; if (S.awards[id] !== undefined || S.sandbox && id === 'reich') return; S.awards[id] = S.ut; const a = AWARDS.find((x) => x.id === id); if (a) { this.news(`Orden verliehen: ${a.name}`, 'orden'); this.emit('orden', a); this.complete(); } }
+  /** Sandbox: Sind alle Erfolge beisammen, ist das Spiel gewonnen. */
+  complete() { const S = this.S; if (!S.sandbox || S.won) return; const a = achievements(S); if (a.done < a.total) return; S.won = true; this.emit('alles', a); }
 
   research(id) {
     const S = this.S, t = TECH[id];
@@ -50,7 +52,7 @@ export class Game extends Emitter {
   accept(id) { const S = this.S, i = S.offers.findIndex((o) => o.id === id); if (i < 0 || S.contracts.length >= C.MAX_ACTIVE) return false; const [c] = S.offers.splice(i, 1); S.contracts.push(c); this.emit('auftrag-neu', c); return true; }
   drop(id) { const S = this.S, i = S.contracts.findIndex((o) => o.id === id); if (i < 0) return; S.contracts.splice(i, 1); this.emit('auftrag-weg', id); }
   check(type, d) { for (const c of C.check(this.S, type, d)) { this.earn(c.eur, c.title); this.learn(c.fp, c.title); this.news(`Auftrag erfüllt: ${c.title}`, 'auftrag'); this.emit('auftrag', c); } }
-  refreshOffers(force) { const S = this.S; if (force || S.ut - S.offerUt > 12 * DAY || !S.offers.length) { C.rollOffers(S); this.emit('angebote'); } }
+  refreshOffers(force) { const S = this.S; if (S.sandbox) return; if (force || S.ut - S.offerUt > 12 * DAY || !S.offers.length) { C.rollOffers(S); this.emit('angebote'); } }
 
   // ---------- Sammlung ----------
   /** Proben kommen auf der Erde an. Liefert die Abrechnung. */
@@ -116,7 +118,7 @@ export class Game extends Emitter {
     if (this.quietFp >= 1) { const f = Math.floor(this.quietFp); this.quietFp -= f; S.fp += f; S.stats.fp += f; }
     for (const p of S.crew) if (p.at === 'erholung' && now >= p.back) { p.at = 'erde'; delete p.back; this.emit('leute'); }
     for (const c of [...S.contracts]) if (now > c.due) { this.drop(c.id); this.news(`Auftrag verfallen: ${c.title}`, 'warn'); }
-    if (now - S.offerUt > 25 * DAY) { S.ut = Math.max(S.ut, now); C.rollOffers(S); this.emit('angebote'); }
+    if (now - S.offerUt > 25 * DAY && !S.sandbox) { S.ut = Math.max(S.ut, now); C.rollOffers(S); this.emit('angebote'); }
   }
 
   baseDay(b, d, pay) {
