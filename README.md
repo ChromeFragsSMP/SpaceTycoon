@@ -18,7 +18,7 @@ Läuft auf Rechner, Tablet und Telefon. Keine Anmeldung, keine Installation, der
 
 ## Worum es geht
 
-1. **Bauen.** In der Montagehalle hängen 51 Bauteile bereit: Kapseln, Tanks, Triebwerke, Booster, Landebeine, Hitzeschilde, Rover, Satelliten. Ein Balken zeigt, ob der Treibstoff bis zum Ziel und zurück reicht. Wer es eilig hat, nimmt einen der sieben fertigen Entwürfe.
+1. **Bauen.** In der Montagehalle hängen 51 Bauteile bereit: Kapseln, Tanks, Triebwerke, Booster, Landebeine, Hitzeschilde, Rover, Satelliten. Ein angetipptes Teil liegt in der Hand, Plus-Knöpfe zeigen, wo es hinpasst. „KONRAD baut“ entwirft zu Ziel und Auftrag eine Rakete aus den erforschten Teilen und fliegt sie zur Probe, danach lässt sich alles ändern. „Probeflug rechnen“ prüft auch eigene Raketen. Wer es eilig hat, nimmt einen der sieben fertigen Entwürfe.
 2. **Fliegen.** Selbst am Steuer oder mit KONRAD, dem Bordrechner mit Melone und Fliege. Er beherrscht Start, Umlaufbahn, Reisen zu anderen Planeten, Landung und Heimweg. Eingreifen ist jederzeit erlaubt.
    Auf der Rampe nennt man ihm unter „Reiseziel wählen“ ein Ziel. Er fliegt die Strecke erst zur Probe und sagt, ob der Treibstoff für hin und zurück reicht, dann startet, reist und landet er. Danach schaltet er sich ab, den Heimweg beginnt erst „Zurückfliegen“.
 3. **Landen und aussteigen.** Zu Fuß, mit Düsenrucksack oder im Rover Proben sammeln, Flaggen setzen, Fundstücke suchen.

@@ -39,7 +39,7 @@ export function* expedition(f, target, { down = true, guard = false } = {}) {
 }
 
 /** Ein Abschnitt des Probeflugs. Liefert null oder den Grund des Scheiterns. */
-function* leg(g, gen) {
+export function* leg(g, gen) {
   let res = null; const off = g.on('auto-ende', (d) => { res = d; }); g.run('Probeflug', gen);
   for (let t = 0; g.auto && !g.over && t < 2500; t += 1 / 30) { g.update(1 / 30); yield; }
   off(); return g.over ? 'Das Schiff ginge dabei verloren' : g.auto ? 'Das dauert zu lange' : res?.error ?? (g.craft.controlled ? null : 'Das Schiff wäre danach steuerlos');

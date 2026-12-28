@@ -111,3 +111,11 @@ export class Emitter {
     for (const fn of this.map.get('*') ?? []) fn(type, data);
   }
 }
+
+/** Lange Rechnung als Generator in Häppchen abarbeiten, damit das Bild nicht stehen bleibt. Liefert eine Funktion zum Abbrechen. */
+export function crunch(it, step, done, ms = 40) {
+  let stop = false; const work = () => {
+    if (stop) return; const t = performance.now(); let s; try { do s = it.next(); while (!s.done && performance.now() - t < ms); } catch (e) { console.error(e); done(null); return; }
+    if (s.done) done(s.value); else { step(s.value); setTimeout(work, 0); }
+  }; setTimeout(work, 60); return () => { stop = true; };
+}

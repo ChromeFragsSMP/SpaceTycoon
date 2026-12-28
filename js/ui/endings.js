@@ -14,7 +14,7 @@ import { vom, zum } from '../data/sprache.js';
 import { beds } from '../game/base.js';
 import { routeHop } from '../sim/autopilot.js';
 import { analyze } from '../sim/vessel.js';
-import { fmt0, fmtMoney, fmtDist, fmtDur, fmtSpeed, DAY } from '../core/util.js';
+import { fmt0, fmtMoney, fmtDist, fmtDur, fmtSpeed, crunch, DAY } from '../core/util.js';
 import { sfx } from '../core/audio.js';
 
 export const askName = (title, value, fn) => askText(title, 'Name', value, 'Einweihen', fn);
@@ -68,13 +68,9 @@ export function travelPick(app, m, fn) {
 /** Probeflug im Hintergrund, danach die Entscheidung */
 export function tripCheck(app, m, b, fn) {
   const f = m.f, c = f.craft, cargo = m.hasLoad('satellit') || m.hasLoad('station'), down = b.landable && !cargo, STEPS = [['hin', 'Hinflug'], ...(down ? [['landung', 'Landung']] : []), ...(returns(c) ? [['zurueck', 'Rückflug']] : [])];
-  let stop = false, at = ''; const rows = Object.fromEntries(STEPS.map(([k, t]) => [k, h('li', t)])), again = () => travelPick(app, m, fn), start = (o) => () => { sfx('klick'); fn(b, o); };
-  const d = dialog({ title: `Reise ${zum(b.id)}`, ic: 'karte', body: [h('div.sprech', face(64, 'normal', true), h('p', 'Einen Moment bitte. Ich fliege die Strecke einmal zur Probe, auf dem Papier.')), h('ol.probe', Object.values(rows))], actions: [{ t: 'Abbrechen', cls: 'hell' }], onClose: () => { stop = true; } });
+  let stop = null, at = ''; const rows = Object.fromEntries(STEPS.map(([k, t]) => [k, h('li', t)])), again = () => travelPick(app, m, fn), start = (o) => () => { sfx('klick'); fn(b, o); };
+  const d = dialog({ title: `Reise ${zum(b.id)}`, ic: 'karte', body: [h('div.sprech', face(64, 'normal', true), h('p', 'Einen Moment bitte. Ich fliege die Strecke einmal zur Probe, auf dem Papier.')), h('ol.probe', Object.values(rows))], actions: [{ t: 'Abbrechen', cls: 'hell' }], onClose: () => stop?.() });
   const mark = (k) => { if (k === at) return; const l = STEPS.map((x) => x[0]), n = l.indexOf(k === 'umkreist' ? 'zurueck' : k); at = k; l.forEach((x, i) => { rows[x].className = i < n ? 'fertig' : i === n ? 'jetzt' : ''; }); };
-  const it = trial(f, b, { down }), work = () => {
-    if (stop) return; const t = performance.now(); let s; try { do s = it.next(); while (!s.done && performance.now() - t < 40); } catch (e) { console.error(e); s = { done: true, value: { there: false, why: 'Die Rechnung ging nicht auf' } }; }
-    if (!s.done) { mark(s.value); setTimeout(work, 0); return; } d.close(); setTimeout(() => verdict(s.value), 0);
-  };
   const verdict = (r) => {
     const why = r.why ? ` ${r.why}.` : '', orbit = { t: 'Nur umkreisen', ic: 'umlauf', fn: start({ down: false }) }, other = { t: 'Anderes Ziel', ic: 'karte', cls: 'hell', fn: again }, home = returns(c), press = 'Für den Heimweg drücken Sie dann „Zurückfliegen“.';
     let mood = 'froh', title = 'Der Treibstoff reicht', text, actions;
@@ -84,7 +80,7 @@ export function tripCheck(app, m, b, fn) {
     else { mood = 'sorge'; const safe = !home || r.orbitBack; title = r.down ? 'Nur der Hinweg reicht' : 'Landen geht nicht'; text = `${r.down ? `Landen könnten wir, aber ${vom(b.id)} nicht wieder zurück.` : 'Bis in die Umlaufbahn kommen wir, eine Landung überstünde das Schiff nicht.'}${why} ${!home ? '' : safe ? `Ohne Landung reicht es auch für den Heimweg, mit ${fmt0(r.orbitSpare)} m/s Reserve.` : 'Selbst ohne Landung kämen wir nicht mehr nach Hause.'}`; actions = [...(safe ? [{ ...orbit, cls: 'haupt', fn: start({ down: false, trap: home }) }, other] : [{ ...other, cls: 'haupt' }]), { t: r.down ? 'Trotzdem landen' : 'Trotzdem fliegen', ic: 'warn', cls: 'hell', fn: start({ down: r.down }) }]; }
     dialog({ title, ic: mood === 'froh' ? 'haken' : 'warn', body: h('div.sprech', face(64, mood, true), h('p', text)), actions });
   };
-  mark('hin'); setTimeout(work, 60);
+  mark('hin'); stop = crunch(trial(f, b, { down }), mark, (r) => { d.close(); setTimeout(() => verdict(r ?? { there: false, why: 'Die Rechnung ging nicht auf' }), 0); });
 }
 
 /** Leute zwischen Schiff und Basis oder Station verschieben */

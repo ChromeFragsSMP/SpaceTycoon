@@ -20,7 +20,7 @@ export function stack(list) {
 }
 
 const boeller = (dy) => [['dr', dy + 1], ['dr', dy + 5], ['boeller', dy, 1], ['nases', dy + 8, 1]];
-const kanone = (dy) => [['dr', dy + 1], ['dr', dy + 6], ['kanone', dy - 2, 1], ['nasem', dy + 12, 1]];
+const kanone = (dy) => [['dr', dy + 1], ['dr', dy + 6], ['kanone', dy - 1, 1], ['nasem', dy + 13, 1]];
 const fin = [['flosse', 0]], rudder = [['leitwerk', 0]], legs = [['beins', 0]];
 const lab = (dy) => ['thermo', dy, 0, true];
 

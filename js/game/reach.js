@@ -6,7 +6,7 @@ const { sqrt, abs } = Math, E = BODIES.erde;
 const LOW = (b) => b.R + b.lowOrbit, circ = (b, r = LOW(b)) => sqrt(b.mu / r);
 export const TO_SPACE = 1000, TO_ORBIT = 2500;
 /** Schub aus niedriger Kreisbahn, um den Körper mit Restgeschwindigkeit v zu verlassen (oder umgekehrt einzufangen). */
-const kick = (b, v) => sqrt(v * v + 2 * b.mu / LOW(b)) - circ(b);
+const kick = (b, v, r = b.gas ? b.R * 4 : LOW(b)) => sqrt(v * v + 2 * b.mu / r) - circ(b, r); // Gasriesen umkreist KONRAD in weitem Bogen
 /** Restgeschwindigkeiten beim Wechsel zwischen zwei Kreisbahnen um denselben Körper. */
 function hohmann(mu, r1, r2) { const a = (r1 + r2) / 2; return [abs(sqrt(mu * (2 / r1 - 1 / a)) - sqrt(mu / r1)), abs(sqrt(mu * (2 / r2 - 1 / a)) - sqrt(mu / r2))]; }
 

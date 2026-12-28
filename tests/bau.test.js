@@ -54,3 +54,7 @@ test('Zufälliges Bauen hinterlässt nie Loses oder Verkeiltes', () => {
     }
   }
 });
+
+test('Die Werksentwürfe sind frei von Überschneidungen und lassen sich alle erweitern', () => {
+  for (const p of PRESETS) { sound(p.rows, p.name); const n = A.column(p.rows).filter((_, k) => A.insert(p.rows, [row('tm2')], k)).length; assert.ok(n >= 2, `${p.name}: nur ${n} freie Fugen`); }
+});

@@ -34,9 +34,9 @@ export function insert(rows, group, k) {
   if (d.side || low && !(def(low).att.includes('T') && d.att.includes('B')) || high && !(def(high).att.includes('B') && d.att.includes('T'))) return null;
   const y = low ? low[2] + def(low).h : high ? high[2] : 0, own = owners(rows), above = new Set(col.slice(k));
   const out = rows.map((r, i) => (above.has(own[i]) ? up(r, d.h) : [...r])), add = group.map((r) => [r[0], r[1] - group[0][1] - d.w / 2, r[2] - group[0][2] + y, r[3]]);
-  return add.some((a) => out.some((r) => hits(a, r))) || clash(out) ? null : [...out, ...add];
+  return add.some((a) => out.some((r) => hits(a, r))) || clash(out) > clash(rows) ? null : [...out, ...add];
 }
-const clash = (rows) => rows.some((a, i) => rows.some((b, j) => j > i && hits(a, b)));
+const clash = (rows) => rows.reduce((n, a, i) => n + rows.filter((b, j) => j > i && hits(a, b)).length, 0);
 
 /** Stapelteil samt Anhang herausnehmen; was darüber saß, rückt nach. lost: Seitenteile, die dabei keinen Platz mehr fanden. */
 export function take(rows, i) {
