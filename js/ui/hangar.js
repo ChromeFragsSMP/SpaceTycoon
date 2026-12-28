@@ -24,7 +24,7 @@ export class Hangar {
   constructor(app, arg = {}) {
     this.app = app; const S = app.g.S; this.S = S; this.cat = 'kapsel'; this.mirror = true; this.sel = -1; this.past = []; this.future = []; this.goal = 'erde'; this.page = 'teile';
     const pre = arg.preset && PRESETS.find((p) => p.id === arg.preset); this.name = 'Hüpfer'; this.rows = PRESETS[0].rows;
-    if (pre) { this.name = pre.name; this.rows = pre.rows; } else if (S.draft?.rows?.length) { this.name = S.draft.name; this.rows = S.draft.rows; }
+    if (pre) { const old = S.draft?.rows; if (old?.length && !same(old, pre.rows)) { this.remember(S.draft); this.past.push(JSON.stringify(old)); } this.name = pre.name; this.rows = pre.rows; } else if (S.draft?.rows?.length) { this.name = S.draft.name; this.rows = S.draft.rows; }
     this.rows = this.rows.filter((r) => PARTS[r[0]]).map((r) => [...r]); if (pre && ['mondfalke', 'packesel'].includes(pre.id)) this.goal = 'mond'; if (pre?.id === 'marsvogel') this.goal = 'mars'; if (pre?.id === 'albatros') this.goal = 'ganymed';
     this.crew = this.pilot(); this.guests = []; this.seats = 0;
     this.bUndo = btn('', () => this.undo(), { ic: 'undo', cls: 'leise', tip: 'Rückgängig (Strg+Z)', label: 'Rückgängig' }); this.bRedo = btn('', () => this.redo(), { ic: 'redo', cls: 'leise', tip: 'Wiederholen (Strg+Y)', label: 'Wiederholen' });
@@ -49,11 +49,16 @@ export class Hangar {
 
   // ---------- Entwurf ----------
   store() { this.S.draft = { name: this.name, rows: this.rows.map((r) => [...r]) }; }
+  /** Eigene Raketen aufheben, auch ungesichert: nach jedem Start und bevor ein anderer Entwurf sie vom Tisch schiebt. */
+  remember(e) {
+    const S = this.S; if (!e?.rows?.length || [...PRESETS, ...S.designs].some((p) => same(p.rows, e.rows))) return;
+    S.recent = [{ name: e.name, rows: e.rows.map((r) => [...r]) }, ...S.recent.filter((p) => !same(p.rows, e.rows))].slice(0, 8);
+  }
   snap() { this.past.push(JSON.stringify(this.rows)); if (this.past.length > 60) this.past.shift(); this.future = []; }
   undo() { if (!this.past.length) { sfx('nein'); return; } this.future.push(JSON.stringify(this.rows)); this.rows = JSON.parse(this.past.pop()); this.sel = -1; this.changed(); }
   redo() { if (!this.future.length) { sfx('nein'); return; } this.past.push(JSON.stringify(this.rows)); this.rows = JSON.parse(this.future.pop()); this.sel = -1; this.changed(); }
   clear() { if (!this.rows.length) return; this.snap(); this.rows = []; this.sel = -1; this.changed(); sfx('weg'); }
-  load(p) { this.snap(); this.rows = p.rows.map((r) => [...r]); this.name = p.name; this.nameEl.value = p.name; this.sel = -1; this.zoom = 1; this.panY = 0; if (p.id === 'mondfalke' || p.id === 'packesel') this.goal = 'mond'; if (p.id === 'marsvogel') this.goal = 'mars'; if (p.id === 'albatros') this.goal = 'ganymed'; this.changed(); sfx('rasten'); }
+  load(p) { this.remember({ name: this.name, rows: this.rows }); this.snap(); this.rows = p.rows.map((r) => [...r]); this.name = p.name; this.nameEl.value = p.name; this.sel = -1; this.zoom = 1; this.panY = 0; if (p.id === 'mondfalke' || p.id === 'packesel') this.goal = 'mond'; if (p.id === 'marsvogel') this.goal = 'mars'; if (p.id === 'albatros') this.goal = 'ganymed'; this.changed(); sfx('rasten'); }
   /** Auf dem Boden absetzen, Steuerteil auf die Mittelachse. */
   settle() { if (!this.rows.length) return; const y = Math.min(...this.rows.map((r) => r[2])), v = this.v, root = v && v.root >= 0 ? v.parts[v.root] : null, dx = root && !this.rows.some(A.inStack) ? root.x + root.d.w / 2 : 0; for (const r of this.rows) { r[1] -= dx; r[2] -= y; } }
   changed(first) {
@@ -274,16 +279,16 @@ export class Hangar {
 
   // ---------- Entwürfe ----------
   library() {
-    const S = this.S, card = (p, own) => { const miss = missingTech(S, p.rows, PARTS), cost = designCost(p.rows), dv = analyze(new Vessel(p.rows)).dv; return h('div.entwurf', { class: miss.length ? 'fehlt' : '' }, h('button', { type: 'button', onclick: () => { d.close(); this.load(p); } }, thumb(p.rows, 84, 132, 2), h('span', h('b', p.name), p.reach ? h('small', p.reach) : null, h('small.mono', `${fmtMoney(cost)}, ${fmt0(dv)} m/s`), miss.length ? h('small.rot', 'Es fehlt: ' + miss.map((t) => TECH[t].name).join(', ')) : null)), own ? h('button.weg', { type: 'button', 'aria-label': `„${p.name}“ löschen`, onclick: () => { confirmBox('Entwurf löschen?', `„${p.name}“ wird aus dem Regal genommen.`, 'Löschen', () => { S.designs.splice(S.designs.indexOf(p), 1); d.close(); this.library(); }); } }, icon('muell', 16)) : null); };
-    const d = dialog({ title: 'Entwürfe', ic: 'laden', cls: 'breit', body: [S.designs.length ? [h('h3', 'Eigene'), h('div.regal', S.designs.map((p) => card(p, true)))] : null, h('h3', 'Aus dem Werk'), h('div.regal', PRESETS.map((p) => card(p, false)))] });
+    const S = this.S, card = (p, own = null) => { const miss = missingTech(S, p.rows, PARTS), cost = designCost(p.rows), dv = analyze(new Vessel(p.rows)).dv; return h('div.entwurf', { class: miss.length ? 'fehlt' : '' }, h('button', { type: 'button', onclick: () => { d.close(); this.load(p); } }, thumb(p.rows, 84, 132, 2), h('span', h('b', p.name), p.reach ? h('small', p.reach) : null, h('small.mono', `${fmtMoney(cost)}, ${fmt0(dv)} m/s`), miss.length ? h('small.rot', 'Es fehlt: ' + miss.map((t) => TECH[t].name).join(', ')) : null)), own ? h('button.weg', { type: 'button', 'aria-label': `„${p.name}“ löschen`, onclick: () => { confirmBox('Entwurf löschen?', `„${p.name}“ wird aus dem Regal genommen.`, 'Löschen', () => { own.splice(own.indexOf(p), 1); d.close(); this.library(); }); } }, icon('muell', 16)) : null); };
+    const d = dialog({ title: 'Entwürfe', ic: 'laden', cls: 'breit', body: [S.designs.length ? [h('h3', 'Eigene'), h('div.regal', S.designs.map((p) => card(p, S.designs)))] : null, S.recent.length ? [h('h3', 'Zuletzt gebaut'), h('div.regal', S.recent.map((p) => card(p, S.recent)))] : null, h('h3', 'Aus dem Werk'), h('div.regal', PRESETS.map((p) => card(p)))] });
   }
-  saveDesign() { if (!this.rows.length) { sfx('nein'); return; } askText('Entwurf sichern', 'Name', this.name, 'Ins Regal', (n) => { const S = this.S, e = { name: n, rows: this.rows.map((r) => [...r]) }, i = S.designs.findIndex((x) => x.name === n); if (i >= 0) S.designs[i] = e; else S.designs.unshift(e); this.name = n; this.nameEl.value = n; this.store(); this.app.g.save(); toast(`„${n}“ steht im Regal.`, 'gut'); }); }
+  saveDesign() { if (!this.rows.length) { sfx('nein'); return; } askText('Entwurf sichern', 'Name', this.name, 'Ins Regal', (n) => { const S = this.S, e = { name: n, rows: this.rows.map((r) => [...r]) }, i = S.designs.findIndex((x) => x.name === n); if (i >= 0) S.designs[i] = e; else S.designs.unshift(e); S.recent = S.recent.filter((x) => !same(x.rows, e.rows)); this.name = n; this.nameEl.value = n; this.store(); this.app.g.save(); toast(`„${n}“ steht im Regal.`, 'gut'); }); }
   key(e, down) {
     if (!down) return; const k = e.key.toLowerCase(); if ((e.ctrlKey || e.metaKey) && k === 'z') { e.preventDefault(); if (e.shiftKey) this.redo(); else this.undo(); } else if ((e.ctrlKey || e.metaKey) && k === 'y') { e.preventDefault(); this.redo(); } else if ((k === 'delete' || k === 'backspace') && this.sel >= 0) this.remove(this.sel); else if (k === 'x') this.bMirror.click();
   }
 
   // ---------- Start ----------
   launch() {
-    if (this.bad.length) { sfx('nein'); toast(this.bad[0], 'warn'); return; } this.store(); const g = this.app.g, m = Mission.launch(g, this.rows, this.name, [...this.crew], [...this.guests]); if (!m) { toast('Das Budget reicht nicht.', 'warn'); return; } sfx('start'); this.app.go('flug', { mission: m, fresh: true });
+    if (this.bad.length) { sfx('nein'); toast(this.bad[0], 'warn'); return; } this.store(); const g = this.app.g, m = Mission.launch(g, this.rows, this.name, [...this.crew], [...this.guests]); if (!m) { toast('Das Budget reicht nicht.', 'warn'); return; } this.remember({ name: this.name, rows: this.rows }); sfx('start'); this.app.go('flug', { mission: m, fresh: true });
   }
 }

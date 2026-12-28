@@ -16,7 +16,7 @@ export function newState(seed = (Math.random() * 1e9) | 0) {
   ['flug', 'forschung', 'technik'].forEach((k, i) => { crew[i].skill = { flug: 1, forschung: 1, technik: 1, [k]: 2 }; });
   return {
     v: VERSION, seed, seq: 10, ut: 0, tick: 0, money: 26, fp: 0,
-    tech: [], designs: [], draft: null, crew,
+    tech: [], designs: [], recent: [], draft: null, crew,
     flight: null, ships: [], bases: [], stations: [], sats: [], flags: [], rovers: [],
     coll: {}, finds: {}, sci: {}, scan: {}, visited: {},
     done: {}, awards: {}, contracts: [], offers: [], offerUt: 0,
