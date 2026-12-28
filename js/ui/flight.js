@@ -7,13 +7,14 @@ import { Rose } from '../render/rose.js';
 import { itemCanvas } from '../render/itemart.js';
 import { portrait } from '../render/people.js';
 import { Mission, INSTRUMENTS, WHERE } from '../game/mission.js';
-import { ascend, circularize, capture, transfer, land, landChute, goHome, burnNode, hop, routeHop } from '../sim/autopilot.js';
+import { expedition } from '../game/reise.js';
+import { ascend, circularize, capture, land, landChute, goHome, burnNode, hop, routeHop } from '../sim/autopilot.js';
 import { analyze } from '../sim/vessel.js';
 import { BODIES, biomeAt, thOf } from '../data/bodies.js';
 import { SAMPLES, RARITY, FINDS } from '../data/samples.js';
 import { am, auf, des, um, zum } from '../data/sprache.js';
 import { climb, needs } from '../game/reach.js';
-import { recovered, lostShip, crewSwap, askName, travelPick } from './endings.js';
+import { recovered, lostShip, crewSwap, askName, travelPick, tripCheck } from './endings.js';
 import { clamp, wrapPi, fmt0, fmt1, fmtDist, fmtSpeed, fmtDur, fmtClock } from '../core/util.js';
 import { sfx, ambience } from '../core/audio.js';
 
@@ -64,7 +65,7 @@ export class FlightRoom {
     this.chartNav = h('div.kartennavi', { hidden: true }, [['schiff', 'Schiff', 'rakete'], ['hier', 'Bahn', 'umlauf'], ['sonne', 'Sonnensystem', 'karte']].map(([id, t, ic]) => btn(t, () => { if (!this.map) return; if (id === 'hier') this.map.frameAll(); else if (id === 'schiff') { this.map.setFocus('schiff'); this.map.zt = 0.004; } else this.map.setFocus('sonne'); }, { ic, cls: 'glas klein' })));
     this.el = h('main.raum.flug', this.scene, this.chart, this.top, this.lamps, this.chartNav, this.chartCard, this.card, this.big, h('div.funten', h('div.links', this.acts, this.desk, this.feet), this.comp));
     this.el.addEventListener('click', (e) => { if (e.detail) document.activeElement?.blur?.(); }); // sonst drückt die Leertaste den zuletzt geklickten Knopf noch einmal
-    if (matchMedia('(max-width: 900px) and (orientation: portrait)').matches) this.fold(true);
+    if (matchMedia('(max-width: 900px) and (orientation: portrait)').matches) this.fold(!this.m.onPad); // auf der Rampe offen, dort wählt man das Reiseziel
   }
   fold(on) { const v = this.comp.classList.toggle('zu', on); this.kHead.setAttribute('aria-expanded', String(!v)); if (on === undefined) sfx('klick'); if (this.phone) this.place(); }
 
@@ -86,7 +87,7 @@ export class FlightRoom {
   wire() {
     const f = this.f, m = this.m, on = (o, e, fn) => this.off.push(o.on(e, fn)), home = () => f.craft.body.id === 'erde';
     on(f, 'auto-start', () => { this.sig = {}; }); on(f, 'auto-schritt', () => { this.sig.k = null; });
-    on(f, 'auto-ende', ({ error, abort }) => { this.sig = {}; if (error) { sfx('nein'); this.say(error + '.', 'sorge', 14); if (this.phone) toast(error + '.', 'warn'); } else if (abort) this.say('Sie haben das Steuer. Ich sehe solange aus dem Fenster.'); else { sfx('piep'); if (!f.craft.landed) { this.say('Programm beendet. Was darf es als Nächstes sein?', 'froh'); this.fold(false); } } });
+    on(f, 'auto-ende', ({ error, abort }) => { this.sig = {}; if (!abort) m.meta.trip = null; if (/^Ich bleibe in der Umlaufbahn/.test(error ?? '')) m.meta.trap = f.craft.body.id; if (!f.over && this.phone && f.craft.landed && !home()) this.fold(false); if (error) { sfx('nein'); this.say(error + '.', 'sorge', 14); if (this.phone) toast(error + '.', 'warn'); } else if (abort) this.say('Sie haben das Steuer. Ich sehe solange aus dem Fenster.'); else { sfx('piep'); if (!f.craft.landed) { this.say('Programm beendet. Was darf es als Nächstes sein?', 'froh'); this.fold(false); } } });
     on(f, 'zuendung', () => { sfx('zuendung'); this.sig = {}; }); on(f, 'trennung', ({ lit }) => { sfx('stufe'); if (lit.length) sfx('zuendung', 0.2); this.sig = {}; if (!f.auto) this.say(lit.length ? 'Stufe getrennt, die nächste brennt.' : 'Stufe getrennt.'); });
     on(f, 'schirme-scharf', () => { sfx('bein'); this.say('Der Fallschirm ist scharf. Er öffnet sich, sobald die Luft ihn trägt.'); this.sig = {}; }); on(f, 'schirm', ({ voll }) => { sfx('schirm'); this.say(voll ? 'Fallschirm voll geöffnet. Ab hier wird es gemütlich.' : 'Fallschirm gerefft. Bitte festhalten.'); });
     on(f, 'abheben', () => { this.sig = {}; this.say(home() ? 'Wir haben abgehoben.' : 'Abgehoben. Auf Wiedersehen.', 'froh', 5); if (!this.g.S.hints.schub && home() && !f.auto) this.guide('flug'); });
@@ -96,7 +97,7 @@ export class FlightRoom {
     on(f, 'aufgerichtet', () => { this.sig = {}; sfx('bein'); this.say('Das Schiff steht wieder. Die Winde brauchte vier Stunden, der Stolz etwas länger.', 'froh', 9); });
     on(m, 'gelandet', ({ body, biome, wasser, kippt }) => { const b = body.biomes?.[biome]; this.say(kippt ? 'Gelandet, wenn auch in ungewohnter Lage. Mit der Winde lässt sich das beheben.' : wasser ? 'Gewassert. Die Bergungsmannschaft bringt Handtücher.' : `Gelandet: ${b?.name ?? body.name}${v(this.m.lastHit)}.`, kippt ? 'sorge' : 'froh', 12); this.guide(body.id === 'erde' ? 'daheim' : 'fremd'); });
     const v = (x) => (x && x < 9 ? `, aufgesetzt mit ${fmt1(x)} m/s` : '');
-    on(m, 'orbit', (b) => { sfx('quindar2'); this.sig = {}; this.say(`Stabile Umlaufbahn ${um(b.id)}.`, 'froh', 9); this.guide('orbit'); });
+    on(m, 'orbit', (b) => { sfx('quindar2'); this.sig = {}; this.say(`Stabile Umlaufbahn ${um(b.id)}.`, 'froh', 9); if (!m.meta.trip) this.guide('orbit'); });
     on(m, 'messung', ({ sum, list }) => { sfx('messen'); this.sig.a = null; if (!sum) this.say(list.length ? 'Das kennen wir hier schon. An einem neuen Ort lohnt es sich wieder.' : 'Es ist kein Messgerät an Bord.'); else { const t = INSTRUMENTS.bericht.text; toast(`Messung ${WHERE[list[0].where]}: +${fmt0(sum)} Forschungspunkte`, 'fp'); if (list.some((i) => i.id === 'bericht' && !i.done)) this.say(`Bordbericht: „${t[Math.floor(Math.random() * t.length)]}“`); } });
     on(m, 'probe', ({ s, n, max: mx }) => { sfx(s.rar > 1 ? 'selten' : 'probe'); this.showItem(s, RARITY[s.rar].name, `${n} von ${mx} Plätzen belegt`); this.sig = {}; }); on(m, 'fund', (x) => { sfx('selten'); this.showItem(x, 'Fundstück', 'Gehört offensichtlich nicht hierher'); this.sig = {}; });
     on(m, 'voll', () => { sfx('nein'); toast('Der Beutel ist voll. Im Schiff ist Platz.', 'info', 'stein'); }); on(m, 'verstaut', ({ n }) => { sfx('rasten'); toast(`${n} ${n === 1 ? 'Probe' : 'Proben'} im Schiff verstaut.`, 'gut', 'stein'); });
@@ -118,13 +119,14 @@ export class FlightRoom {
   guide(step) {
     const k = this.app.konrad, S = this.g.S, f = this.f, small = this.phone; if (!S.set.hilfe) return;
     if (step === 'rampe' && this.m.onPad) {
-      if (!S.stats.starts) k.say([`Wir stehen auf der Rampe, der Schub steht auf 100 Prozent. ${small ? 'Der rote Knopf unten rechts' : 'Der rote Knopf oder die Leertaste'} zündet.`, 'Die Nase halte ich gerade. Wer lieber zusieht, überlässt mir den ganzen Flug.'], { key: 'g-rampe', actions: [{ t: 'Zünden', ic: 'flamme', fn: () => this.stage() }, { t: 'KONRAD fliegt', ic: 'karte', cls: '', fn: () => this.run('Hüpfer', hop) }] });
+      if (this.farReach()) k.say('Auf Wunsch übernehme ich die ganze Reise: Sie nennen das Ziel, ich starte, fliege hin und lande. Vorher rechne ich nach, ob der Treibstoff auch für den Rückweg reicht.', { key: 'g-reise', actions: [{ t: 'Reiseziel wählen', ic: 'karte', fn: () => this.travel() }] });
+      else if (!S.stats.starts) k.say([`Wir stehen auf der Rampe, der Schub steht auf 100 Prozent. ${small ? 'Der rote Knopf unten rechts' : 'Der rote Knopf oder die Leertaste'} zündet.`, 'Die Nase halte ich gerade. Wer lieber zusieht, überlässt mir den ganzen Flug.'], { key: 'g-rampe', actions: [{ t: 'Zünden', ic: 'flamme', fn: () => this.stage() }, { t: 'KONRAD fliegt', ic: 'karte', cls: '', fn: () => this.run('Hüpfer', hop) }] });
       else if (S.done.space && !S.done.orbit && f.craft.segs.length > 1) k.say(['Für eine Umlaufbahn muss man vor allem seitwärts schnell werden. In rund 40 km Höhe sind 1.700 m/s gefragt.', 'Das Programm „In die Umlaufbahn“ kippt die Rakete im richtigen Moment und trennt leere Stufen ab.'], { key: 'g-orbit', actions: [{ t: 'Umlaufbahn, bitte', ic: 'umlauf', fn: () => this.run('Umlaufbahn', ascend) }] });
     }
     if (step === 'flug') { S.hints.schub = 1; k.say('Sobald der Tank leer ist, steigen wir noch eine Weile weiter. Danach macht die Leertaste den Fallschirm scharf. Er öffnet sich von selbst, wenn es Zeit ist.', { key: 'g-flug', ms: 11000 }); }
     if (step === 'daheim') k.say('Willkommen zurück. „Messen“ bringt hier noch Forschungspunkte, „Bergen“ holt Besatzung, Fracht und den größten Teil des Materials heim.', { key: 'g-daheim', mood: 'froh' });
     if (step === 'orbit' && f.craft.body.id === 'erde') k.say('Von hier aus steht das Sonnensystem offen, sofern der Treibstoff reicht. Messen lohnt sich an jedem neuen Ort. Für den Heimweg genügt „Zur Erde zurück“.', { key: 'g-imorbit', mood: 'froh' });
-    if (step === 'fremd') k.say([`Wir stehen ${auf(f.craft.body.id)}. Ich gratuliere, in aller Form.`, 'Aussteigen, Steine sammeln, Flagge hissen. Bunte Steine sind seltener. Die Heimreise übernimmt auf Wunsch das Programm „Nach Hause“.'], { key: 'g-fremd', mood: 'froh' });
+    if (step === 'fremd') k.say([`Wir stehen ${auf(f.craft.body.id)}. Ich gratuliere, in aller Form.`, 'Aussteigen, Steine sammeln, Flagge hissen. Bunte Steine sind seltener. Den Heimweg trete ich erst an, wenn Sie „Zurückfliegen“ drücken.'], { key: 'g-fremd', mood: 'froh' });
     if (step === 'eva') k.say(small ? 'Links laufen, rechts springen. Wer den Sprungknopf hält, fliegt mit den Düsen. Steine liegen überall, der Beutel fasst sechs.' : 'A und D laufen, die Leertaste springt, gehalten zünden die Düsen. E hebt auf, was vor den Füßen liegt. Der Beutel fasst sechs Proben.', { key: 'g-eva' });
   }
 
@@ -143,7 +145,7 @@ export class FlightRoom {
   }
   /** Füllstand der Stufe, die der nächste Druck abwerfen würde */
   wasted() { const c = this.f.craft, pl = c.plan(); return pl?.type !== 'trennen' ? 0 : max(0, ...pl.segs.filter((s) => s.parts.some((p) => p.d.fuel)).map((s) => c.segFuel(s))); }
-  run(name, gen, ...arg) { const f = this.f; if (this.done || f.over) return; if (f.auto) f.abortAuto(); this.count = null; this.app.konrad.hide(); this.note = null; sfx('konrad'); if (this.phone) this.fold(true); if (this.m.onPad) { this.pending = [name, gen, arg]; this.count = 3.2; return; } f.run(name, gen(f, ...arg)); }
+  run(name, gen, ...arg) { const f = this.f; if (this.done || f.over) return; this.m.meta.trip = null; if (f.auto) f.abortAuto(); this.count = null; this.app.konrad.hide(); this.note = null; sfx('konrad'); if (this.phone) this.fold(true); if (this.m.onPad) { this.pending = [name, gen, arg]; this.count = 3.2; return; } f.run(name, gen(f, ...arg)); }
   legs() { const c = this.f.craft; c.legsOut = !c.legsOut; sfx('bein'); this.sig.a = null; }
   warpStep(d) { const f = this.f; if (f.auto) { this.busy(); return; } const l = f.warps(), cur = l.reduce((b, w, i) => (abs(w - f.warp) < abs(l[b] - f.warp) ? i : b), 0), n = clamp(cur + d, 0, l.length - 1); if (l[n] > 4 && f.thrusting) return; sfx('tipp'); f.setWarp(l[n]); if (l[n] > f.maxWarp() * 1.01 && !f.phys) f.setWarp(l.filter((w) => w <= f.maxWarp()).at(-1) ?? 1); }
   toggleMap(on = !this.onMap) {
@@ -153,14 +155,23 @@ export class FlightRoom {
   mode() { const w = !!this.m.walk; this.desk.hidden = w; this.feet.hidden = !w; this.el.classList.toggle('eva', w); this.sig = {}; this.touch.x = 0; this.touch.jet = false; if (w && this.onMap) this.toggleMap(false); if (w) this.fold(true); else if (!this.phone) this.fold(false); if (this.view) this.view.zoom = 1; this.place(); }
 
   // ---------- Programme des Bordrechners ----------
+  /** Vom Boden der Erde aus: reicht es wenigstens bis zum Mond? */
+  farReach() { return (this.dv?.dv ?? 0) > needs('mond').orbit * 0.98; }
+  travel() { if (this.done || this.f.over) return; this.app.konrad.hide(); travelPick(this.app, this.m, (z, o) => this.trip(z, o)); }
+  /** Ganze Reise, vom jetzigen Ort bis zur Landung. Das Ziel steht im Logbuch, damit sie sich nach einer Pause fortsetzen lässt. */
+  trip(z, o) { this.target = z.id; this.run(`Reise ${zum(z.id)}`, expedition, z, o); this.m.meta.trip = { to: z.id, ...o }; this.m.meta.trap = o.trap ? z.id : null; }
   programs() {
+    const l = this.offers(), t = this.m.meta.trip, z = t && BODIES[t.to], c = this.f.craft; if (!z || !c.controlled || this.m.onPad || c.landed && c.body === z || !c.live.some((p) => p.d.eng && c.hasFuel(p))) return l;
+    for (const x of l) x.main = false; return [{ t: `Weiter ${zum(z.id)}`, sub: 'Unterbrochene Reise fortsetzen', ic: 'karte', main: true, fn: () => this.trip(z, { down: t.down, guard: t.guard, trap: t.trap }) }, ...l];
+  }
+  offers() {
     const m = this.m, f = this.f, c = f.craft, b = c.body, S = this.g.S, out = [], add = (t, sub, ic, fn, o) => out.push({ t, sub, ic, fn, ...o }), R = (name, gen, ...a) => () => this.run(name, gen, ...a); if (!c.controlled) return out;
     const eng = c.live.some((p) => p.d.eng && c.hasFuel(p)), dv = this.dv?.dv ?? 0, thick = b.atmo && b.atmo.rho0 > 0.6, n = b.landable ? needs(b.id) : null, scarce = (need, sub) => (dv < need * 0.97 ? 'Der Treibstoff reicht dafür wohl nicht' : sub);
     // Was schon an Tempo und Höhe da ist, muss der Tank nicht mehr liefern
     const done = c.landed ? 0 : c.speed * 0.95 + sqrt(2 * b.g * max(0, c.alt)) * 0.35, orbitable = dv + done > climb(b) * 0.95, homeSub = c.chutes.length ? 'Kurs Erde und Landung' : 'Achtung, es ist kein Fallschirm an Bord';
     if (c.landed) {
-      if (!eng) return out; if (b.id === 'erde') { if (orbitable) add('In die Umlaufbahn', 'Start, Kurve, Stufen, alles inklusive', 'umlauf', R('Umlaufbahn', ascend), { main: true }); add('Senkrecht hinauf', 'Bis in den Weltraum und am Schirm zurück', 'hoehe', R('Hüpfer', hop), { main: !orbitable }); }
-      else { add('Nach Hause', scarce(n.back - n.land, '') || (c.chutes.length ? 'Abheben, Kurs Erde, Landung' : homeSub), 'haus', R('Nach Hause', goHome), { main: c.crew.length > 0 || c.chutes.length > 0 }); add('In die Umlaufbahn', scarce(climb(b), `Abheben und ${um(b.id)} kreisen`), 'umlauf', R('Umlaufbahn', ascend)); } return out;
+      if (!eng) return out; if (b.id === 'erde') { const far = this.farReach(); if (far) add('Reiseziel wählen', 'KONRAD fliegt hin und landet', 'karte', () => this.travel(), { main: true }); if (orbitable) add('In die Umlaufbahn', 'Start, Kurve, Stufen, alles inklusive', 'umlauf', R('Umlaufbahn', ascend), { main: !far }); add('Senkrecht hinauf', 'Bis in den Weltraum und am Schirm zurück', 'hoehe', R('Hüpfer', hop), { main: !orbitable }); }
+      else { add('Zurückfliegen', scarce(n.back - n.land, '') || (c.chutes.length ? 'Abheben, Kurs Erde, Landung' : homeSub), 'haus', R('Nach Hause', goHome), { main: c.crew.length > 0 || c.chutes.length > 0 }); add('In die Umlaufbahn', scarce(climb(b), `Abheben und ${um(b.id)} kreisen`), 'umlauf', R('Umlaufbahn', ascend)); } return out;
     }
     if (f.node && f.node.t > f.ut && hypot(f.node.pro, f.node.rad) > 0.05 && eng && !f.phys) add('Manöver ausführen', 'Wie auf der Karte geplant', 'knoten', R('Manöver', burnNode), { main: true });
     const o = c.orbit(f.ut), stable = m.stable();
@@ -173,13 +184,13 @@ export class FlightRoom {
     const carrier = m.spentCarrier(); if (carrier) add('Flug abschließen', b.id === 'erde' ? 'Der leere Träger verglüht planmäßig' : 'Der leere Träger bleibt zurück', 'haken', () => m.retire(), { main: true });
     if (b.id === 'erde' && !carrier) add(...(o.a > 0 && o.rp < b.R + b.atmo.h * 0.75 ? ['Am Schirm landen', 'Wiedereintritt, Hitzeschild voran, Schirm'] : ['Zur Erde zurück', c.chutes.length ? 'Bremsschub, Wiedereintritt, Schirm' : 'Achtung, es ist kein Fallschirm an Bord']), 'landen', R('Landung', landChute), { main: stable ? !far && c.ev?.type !== 'ein' : c.vv <= 0 || !orbitable });
     // Empfehlung am Ziel: hinunter, solange der Rückweg danach noch im Tank steckt, sonst heim
-    const calm = !out.some((x) => x.main), down = calm && stable && n && !m.meta.landed.includes(b.id) && (c.legs.length || thick) && dv > (c.crew.length ? n.back : n.land) - n.orbit;
+    const calm = !out.some((x) => x.main), trap = m.meta.trap === b.id, down = calm && stable && n && !trap && !m.meta.landed.includes(b.id) && (c.legs.length || thick) && dv > (c.crew.length ? n.back : n.land) - n.orbit;
     if (b.landable && b.id !== 'erde' && (eng || thick)) {
       const base = S.bases.filter((x) => x.body === b.id); for (const [i, x] of base.slice(0, 2).entries()) add(`Bei „${x.name}“ landen`, 'Punktlandung neben der Basis', 'basis', () => { const k = S.ships.filter((s) => s.landed && s.body === b.id && abs(wrapPi(s.landed.th - x.th)) * b.R < 420).length; this.run('Landung', thick ? landChute : land, ...(thick ? [] : [wrapPi(x.th + (100 + 34 * k) / b.R)])); }, { main: down && !i });
-      add(`Landen ${auf(b.id)}`, thick ? 'Dichte Luft, der Schirm genügt' : scarce(n.land - n.orbit, 'Sucht eine ebene Stelle'), 'landen', R('Landung', thick ? landChute : land), { main: down && !base.length }); const fd = FINDS[b.id]; if (!thick && (S.scan[b.id] ?? 0) >= 1 && !S.finds[b.id]) add('Bei der Auffälligkeit landen', 'Der Satellit hat dort etwas gesehen', 'lupe', () => this.run('Landung', land, wrapPi(thOf(fd.deg) - 60 / b.R)));
+      add(`Landen ${auf(b.id)}`, trap ? 'Achtung, danach reicht es nicht mehr nach Hause' : thick ? 'Dichte Luft, der Schirm genügt' : scarce(n.land - n.orbit, 'Sucht eine ebene Stelle'), 'landen', R('Landung', thick ? landChute : land), { main: down && !base.length }); const fd = FINDS[b.id]; if (!thick && (S.scan[b.id] ?? 0) >= 1 && !S.finds[b.id]) add('Bei der Auffälligkeit landen', 'Der Satellit hat dort etwas gesehen', 'lupe', () => this.run('Landung', land, wrapPi(thOf(fd.deg) - 60 / b.R)));
     }
-    if (b.id !== 'erde' && eng) add('Nach Hause', n && scarce(n.back - n.land - climb(b), '') || homeSub, 'haus', R('Nach Hause', goHome), { main: calm && stable && !down && c.crew.length > 0 });
-    if (eng && stable) { add('Weiterreisen', 'Reiseziel wählen, KONRAD fliegt hin', 'karte', () => travelPick(this.app, this.m, (z) => { this.app.konrad.hide(); this.target = z.id; this.run(`Reise ${zum(z.id)}`, transfer, z); }), { main: b.id === 'erde' && c.ev?.type !== 'ein' && !out.some((x) => x.main) }); if (o.e > 0.03) add('Bahn runden', 'Scheitel und Tiefpunkt angleichen', 'rund', R('Kreisbahn', circularize)); }
+    if (b.id !== 'erde' && eng) add('Zurückfliegen', n && scarce(n.back - n.land - climb(b), '') || homeSub, 'haus', R('Nach Hause', goHome), { main: calm && stable && !down && c.crew.length > 0 });
+    if (eng && stable) { add('Weiterreisen', 'Reiseziel wählen, KONRAD fliegt hin', 'karte', () => this.travel(), { main: b.id === 'erde' && c.ev?.type !== 'ein' && !out.some((x) => x.main) }); if (o.e > 0.03) add('Bahn runden', 'Scheitel und Tiefpunkt angleichen', 'rund', R('Kreisbahn', circularize)); }
     return out;
   }
   /** Sinnvolle Sprünge in der Zeit */
@@ -234,7 +245,7 @@ export class FlightRoom {
   /** Himmelskörper oder Schiff auf der Karte angetippt */
   picked(p) {
     const c = this.chartCard; if (!p || p.self) { c.hidden = true; return; } c.hidden = false; const S = this.g.S;
-    if (p.body) { const b = p.body, here = this.f.craft.body, can = !this.f.auto && this.m.stable() && b !== here && !b.star && (routeHop(here, b) || here.par?.par); fill(c, h('header', h('b', b.name), h('button.zu', { type: 'button', 'aria-label': 'Schließen', onclick: () => { c.hidden = true; } }, icon('zu', 16))), h('p', b.info), h('p.matt', [`Schwerkraft ${fmt1(b.g / 9.81)} g`, b.atmo ? 'mit Luft' : b.star ? null : 'ohne Luft', S.visited[b.id] ? 'schon besucht' : null].filter(Boolean).join(', ')), h('div.zeile', btn('Zentrieren', () => this.map.setFocus(b.id), { cls: 'klein', ic: 'ziel' }), can ? btn('Hinfliegen', () => { this.run(`Reise ${zum(b.id)}`, transfer, b); c.hidden = true; }, { cls: 'klein haupt', ic: 'karte' }) : null)); return; }
+    if (p.body) { const b = p.body, here = this.f.craft.body, can = !this.f.auto && (this.m.stable() || this.m.onPad && this.farReach()) && b !== here && !b.star && (routeHop(here, b) || here.par?.par); fill(c, h('header', h('b', b.name), h('button.zu', { type: 'button', 'aria-label': 'Schließen', onclick: () => { c.hidden = true; } }, icon('zu', 16))), h('p', b.info), h('p.matt', [`Schwerkraft ${fmt1(b.g / 9.81)} g`, b.atmo ? 'mit Luft' : b.star ? null : 'ohne Luft', S.visited[b.id] ? 'schon besucht' : null].filter(Boolean).join(', ')), h('div.zeile', btn('Zentrieren', () => this.map.setFocus(b.id), { cls: 'klein', ic: 'ziel' }), can ? btn('Hinfliegen', () => { c.hidden = true; tripCheck(this.app, this.m, b, (z, o) => this.trip(z, o)); }, { cls: 'klein haupt', ic: 'karte' }) : null)); return; }
     const o = p.ship ?? p.base ?? p.station ?? p.sat; fill(c, h('header', h('b', o?.name ?? ''), h('button.zu', { type: 'button', 'aria-label': 'Schließen', onclick: () => { c.hidden = true; } }, icon('zu', 16))), h('p', p.ship ? 'Eines unserer Schiffe.' : p.base ? `Basis mit ${o.crew.length} Bewohnern.` : p.station ? `Orbitalstation, Ausbaustufe ${o.lvl}.` : 'Satellit im Dienst.'));
   }
 

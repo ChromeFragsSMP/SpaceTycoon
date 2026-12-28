@@ -9,6 +9,8 @@ import { RARITY } from '../data/samples.js';
 import { SKILLS } from '../data/people.js';
 import { TECH } from '../data/techs.js';
 import { needs, TO_ORBIT } from '../game/reach.js';
+import { trial, returns } from '../game/reise.js';
+import { vom, zum } from '../data/sprache.js';
 import { beds } from '../game/base.js';
 import { routeHop } from '../sim/autopilot.js';
 import { analyze } from '../sim/vessel.js';
@@ -51,15 +53,38 @@ export function lostShip(app, r, m) {
 }
 
 /** Reiseziel wählen. fn erhält den Himmelskörper. */
+/** Reiseziel wählen. fn(Körper, { down, guard }) startet die Reise, nachdem KONRAD sie durchgerechnet hat. */
 export function travelPick(app, m, fn) {
-  const c = m.f.craft, here = c.body, S = app.g.S, dv = analyze(c).dv, fromEarth = here.id === 'erde';
-  const list = BODY_LIST.filter((b) => !b.star && b !== here && b.id !== 'erde' && (routeHop(here, b) || here.par?.par && !here.par.gas)).map((b) => { const n = needs(b.id); return { b, n, hin: n.orbit - TO_ORBIT, lander: n.land === null ? null : n.land - TO_ORBIT, back: n.back === null ? null : n.back - TO_ORBIT }; }).sort((a, b) => (b.b.par === here) - (a.b.par === here) || a.hin - b.hin);
+  const c = m.f.craft, here = c.body, S = app.g.S, dv = analyze(c).dv, fromEarth = here.id === 'erde', off = c.landed ? 0 : TO_ORBIT;
+  const list = BODY_LIST.filter((b) => !b.star && b !== here && b.id !== 'erde' && (routeHop(here, b) || here.par?.par && !here.par.gas)).map((b) => { const n = needs(b.id); return { b, n, hin: n.orbit - off, lander: n.land === null ? null : n.land - n.orbit, back: n.back === null ? null : n.back - off }; }).sort((a, b) => (b.b.par === here) - (a.b.par === here) || a.hin - b.hin);
   const d = dialog({
     title: 'Wohin soll es gehen?', ic: 'karte', cls: 'breit', body: [
-      h('p', fromEarth ? `In den Tanks stecken noch ${fmt0(dv)} m/s. Grün reicht für Landung und Rückflug, Gelb nur für den Hinweg.` : `In den Tanks stecken noch ${fmt0(dv)} m/s. Von hier aus kann ich den Bedarf nicht vorab beziffern.`),
-      list.length ? h('div.ziele', list.map(({ b, hin, lander, back }) => { const k = !fromEarth ? '' : dv >= (back ?? hin) * 1.02 ? 'gruen' : dv >= hin * 1.03 ? 'gelb' : 'rot'; return h('button.ziel', { type: 'button', class: k, onclick: () => { d.close(); sfx('klick'); fn(b); } }, globe(b.id, 54), h('span', h('b', b.name), h('small', b.par.star ? 'umkreist die Sonne' : `Mond ${b.par.id === 'erde' ? 'der Erde' : 'von ' + b.par.name}`), fromEarth ? h('small', lander ? `hin ${fmt0(hin)}, Landung ${fmt0(lander)} m/s` : `hin ${fmt0(hin)} m/s, kein Boden`) : null), h('span.marken', S.visited[b.id] ? icon('flagge', 16) : null, S.bases.some((x) => x.body === b.id) ? icon('basis', 16) : null, S.stations.some((x) => x.body === b.id) ? icon('station', 16) : null)); })) : h('p', 'Von hier aus führt kein direkter Weg weiter. Die Heimreise beherrsche ich aber.'),
+      h('p', fromEarth ? `In den Tanks stecken noch ${fmt0(dv)} m/s. Grün reicht wohl für Landung und Rückflug, Gelb nur für den Hinweg. Genau rechne ich es nach der Auswahl aus.` : `In den Tanks stecken noch ${fmt0(dv)} m/s. Ob es reicht, rechne ich nach der Auswahl aus.`),
+      list.length ? h('div.ziele', list.map(({ b, hin, lander, back }) => { const k = !fromEarth ? '' : back !== null && dv >= back * 1.02 ? 'gruen' : dv >= hin * 1.03 ? 'gelb' : 'rot'; return h('button.ziel', { type: 'button', class: k, onclick: () => { d.close(); sfx('klick'); tripCheck(app, m, b, fn); } }, globe(b.id, 54), h('span', h('b', b.name), h('small', b.par.star ? 'umkreist die Sonne' : `Mond ${b.par.id === 'erde' ? 'der Erde' : 'von ' + b.par.name}`), fromEarth ? h('small', lander ? `hin ${fmt0(hin)}, Landung ${fmt0(lander)} m/s` : `hin ${fmt0(hin)} m/s, kein Boden`) : null), h('span.marken', S.visited[b.id] ? icon('flagge', 16) : null, S.bases.some((x) => x.body === b.id) ? icon('basis', 16) : null, S.stations.some((x) => x.body === b.id) ? icon('station', 16) : null)); })) : h('p', 'Von hier aus führt kein direkter Weg weiter. Die Heimreise beherrsche ich aber.'),
     ],
   });
+}
+
+/** Probeflug im Hintergrund, danach die Entscheidung */
+export function tripCheck(app, m, b, fn) {
+  const f = m.f, c = f.craft, cargo = m.hasLoad('satellit') || m.hasLoad('station'), down = b.landable && !cargo, STEPS = [['hin', 'Hinflug'], ...(down ? [['landung', 'Landung']] : []), ...(returns(c) ? [['zurueck', 'Rückflug']] : [])];
+  let stop = false, at = ''; const rows = Object.fromEntries(STEPS.map(([k, t]) => [k, h('li', t)])), again = () => travelPick(app, m, fn), start = (o) => () => { sfx('klick'); fn(b, o); };
+  const d = dialog({ title: `Reise ${zum(b.id)}`, ic: 'karte', body: [h('div.sprech', face(64, 'normal', true), h('p', 'Einen Moment bitte. Ich fliege die Strecke einmal zur Probe, auf dem Papier.')), h('ol.probe', Object.values(rows))], actions: [{ t: 'Abbrechen', cls: 'hell' }], onClose: () => { stop = true; } });
+  const mark = (k) => { if (k === at) return; const l = STEPS.map((x) => x[0]), n = l.indexOf(k === 'umkreist' ? 'zurueck' : k); at = k; l.forEach((x, i) => { rows[x].className = i < n ? 'fertig' : i === n ? 'jetzt' : ''; }); };
+  const it = trial(f, b, { down }), work = () => {
+    if (stop) return; const t = performance.now(); let s; try { do s = it.next(); while (!s.done && performance.now() - t < 40); } catch (e) { console.error(e); s = { done: true, value: { there: false, why: 'Die Rechnung ging nicht auf' } }; }
+    if (!s.done) { mark(s.value); setTimeout(work, 0); return; } d.close(); setTimeout(() => verdict(s.value), 0);
+  };
+  const verdict = (r) => {
+    const why = r.why ? ` ${r.why}.` : '', orbit = { t: 'Nur umkreisen', ic: 'umlauf', fn: start({ down: false }) }, other = { t: 'Anderes Ziel', ic: 'karte', cls: 'hell', fn: again }, home = returns(c), press = 'Für den Heimweg drücken Sie dann „Zurückfliegen“.';
+    let mood = 'froh', title = 'Der Treibstoff reicht', text, actions;
+    if (!r.there) { mood = 'sorge'; title = 'Der Treibstoff reicht nicht'; if (r.why && !/reibstoff/.test(r.why)) title = 'So kommen wir nicht hin'; text = `${zum(b.id)[0].toUpperCase() + zum(b.id).slice(1)} kommen wir mit diesem Schiff nicht.${why}`; actions = [{ ...other, cls: 'haupt' }, { t: 'Trotzdem versuchen', ic: 'warn', cls: 'hell', fn: start({ down }) }]; }
+    else if (!down) { const ok = !home || r.orbitBack; if (!ok) { mood = 'sorge'; title = 'Nur der Hinweg reicht'; } text = `${b.landable ? 'Unsere Fracht gehört in die Umlaufbahn, dort halte ich an.' : `Zum Landen fehlt ${vom(b.id)} leider der Boden, ich halte in der Umlaufbahn an.`} ${!home ? 'Ein Rückflug ist für dieses Schiff nicht vorgesehen.' : ok ? `Für den Rückflug bleiben am Ende ${fmt0(r.orbitSpare)} m/s Reserve. ${press}` : `Zurück kämen wir nicht mehr.${why}`}`; actions = ok ? [{ ...orbit, t: 'Losfliegen', ic: 'rakete', cls: 'haupt' }, other] : [{ ...other, cls: 'haupt' }, { ...orbit, t: 'Trotzdem fliegen', ic: 'warn', cls: 'hell' }]; }
+    else if (r.down && (r.back || !home)) { text = home ? `Hinflug, Landung und Rückflug sind gedeckt, am Ende bleiben ${fmt0(r.spare)} m/s Reserve. Nach der Landung schalte ich mich ab. ${press}` : 'Hinflug und Landung sind gedeckt. Ein Rückflug ist für dieses Schiff nicht vorgesehen, es hat weder Besatzung noch Fallschirm.'; actions = [{ t: 'Losfliegen', ic: 'rakete', cls: 'haupt', fn: start({ down: true, guard: home }) }, { ...orbit, cls: 'hell' }, other]; }
+    else { mood = 'sorge'; const safe = !home || r.orbitBack; title = r.down ? 'Nur der Hinweg reicht' : 'Landen geht nicht'; text = `${r.down ? `Landen könnten wir, aber ${vom(b.id)} nicht wieder zurück.` : 'Bis in die Umlaufbahn kommen wir, eine Landung überstünde das Schiff nicht.'}${why} ${!home ? '' : safe ? `Ohne Landung reicht es auch für den Heimweg, mit ${fmt0(r.orbitSpare)} m/s Reserve.` : 'Selbst ohne Landung kämen wir nicht mehr nach Hause.'}`; actions = [...(safe ? [{ ...orbit, cls: 'haupt', fn: start({ down: false, trap: home }) }, other] : [{ ...other, cls: 'haupt' }]), { t: r.down ? 'Trotzdem landen' : 'Trotzdem fliegen', ic: 'warn', cls: 'hell', fn: start({ down: r.down }) }]; }
+    dialog({ title, ic: mood === 'froh' ? 'haken' : 'warn', body: h('div.sprech', face(64, mood, true), h('p', text)), actions });
+  };
+  mark('hin'); setTimeout(work, 60);
 }
 
 /** Leute zwischen Schiff und Basis oder Station verschieben */

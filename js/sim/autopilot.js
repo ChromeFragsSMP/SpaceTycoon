@@ -9,7 +9,7 @@ import { an, beim, den, des, um, vom, zum } from '../data/sprache.js';
 
 const { cos, hypot, abs, max, min, atan2, sqrt, PI, exp, sign } = Math;
 
-const say = (f, text) => { if (f.auto && f.auto.step !== text) { f.auto.step = text; f.emit('auto-schritt', text); } };
+export const say = (f, text) => { if (f.auto && f.auto.step !== text) { f.auto.step = text; f.emit('auto-schritt', text); } };
 
 function* idle(f, real) { for (let i = 0; i < real * 60; i++) yield; }
 
@@ -291,6 +291,12 @@ export function* transfer(f, target, { stop = true } = {}) {
   let e = yield* burnNode(f, { text: `Einschuss Richtung ${hop.name}` }); if (e) return e;
   // Finite Brenndauer verfälscht den Kurs, unterwegs wird korrigiert
   e = yield* travel(f, hop, rp, p.aim?.t); if (e) return e;
+  return yield* onward(f, hop, target, stop);
+}
+
+/** Ankunft beim Etappenziel: weiter zum Mond dahinter oder einbremsen. */
+function* onward(f, hop, target, stop = true) {
+  const c = f.craft; let e;
   if (hop !== target && routeHop(hop, target) && hop.gas) {
     say(f, `Suche Bahn ${zum(target.id)}`); yield* idle(f, 0.15);
     const q = planChild(hop, c.orbit(f.ut), f.ut, target, target.R + target.lowOrbit);
@@ -302,6 +308,12 @@ export function* transfer(f, target, { stop = true } = {}) {
   e = yield* capture(f); if (e) return e;
   // Phobos und Deimos: erst um den Mars, dann weiter zum Mond
   if (c.body !== target && routeHop(c.body, target)) { yield* idle(f, 0.4); return yield* transfer(f, target); }
+}
+
+/** Nimmt eine unterbrochene Reise wieder auf, deren Bahn das Etappenziel schon trifft. */
+export function* rejoin(f, hop, target) {
+  const e = yield* travel(f, hop, hop.gas ? hopRadius(hop, target) : hop.R + hop.lowOrbit); if (e) return e;
+  return yield* onward(f, hop, target);
 }
 
 const hopRadius = (gas, target) => (target.par === gas ? target.a * 0.97 : gas.R * 4);
@@ -503,6 +515,13 @@ export function* hop(f) {
   return yield* land(f);
 }
 
+/** Der Heimweg streift das Schwerefeld eines Mondes: erst vorbeifliegen, dann den Eintritt neu ausrichten. */
+function* passBy(f, b) {
+  const c = f.craft; let dodged = 0; say(f, `Fliege ${an(c.ev.body.id)} vorbei`); f.warpTo(c.ev.t + 1); while (c.body === b && f.warpEnd) yield;
+  while (c.body !== b) { if (f.phys) return 'Unerwartet in Bodennähe'; if (!c.rail) { yield; continue; } const m = c.body; if (c.ev.type !== 'aus') { if (dodged++ > 1) return 'Die Bahn führt in den Mond'; const e = yield* trimPe(f, m.R + 30e3); if (e) return e; yield; continue; } f.warpTo(c.ev.t + 1); while (c.body === m && f.warpEnd) yield; }
+  f.stopWarp(); yield; if (b.id === 'erde' && c.live.some((e) => e.d.eng && c.hasFuel(e))) return yield* trimPe(f, b.R + ENTRY_ALT);
+}
+
 /** Landung in dichter Luft: Bremsschub, Ballast abwerfen, Hitzeschild voran, Schirm. */
 export function* landChute(f) {
   const c = f.craft, b = c.body, ctl = f.ctl;
@@ -515,7 +534,9 @@ export function* landChute(f) {
     nodeFrom(f, n); const e = yield* burnNode(f, { text: 'Bremsschub' }); if (e && c.orbit(f.ut).rp > b.R + b.atmo.h * 0.7) return e;
   }
   ctl.sas = 'retro'; c.legsOut = false;
-  while (!f.phys) { say(f, 'Falle Richtung Atmosphäre'); if (!c.rail) { yield; continue; } const t = c.ev?.t; if (!Number.isFinite(t)) return 'Die Bahn verfehlt die Atmosphäre'; f.warpTo(t - 6); while (f.warpEnd) yield; break; }
+  while (!f.phys) {
+    if (c.rail && c.ev?.type === 'ein') { const e = yield* passBy(f, b); if (e) return e; ctl.sas = 'retro'; continue; }
+    say(f, 'Falle Richtung Atmosphäre'); if (!c.rail) { yield; continue; } const t = c.ev?.t; if (!Number.isFinite(t)) return 'Die Bahn verfehlt die Atmosphäre'; f.warpTo(t - 6); while (f.warpEnd) yield; break; }
   // Alles abwerfen, was nicht zur Kapsel gehört, sofern die Kapsel allein zurechtkommt
   if (b.id === 'erde' && c.chutes.some((h) => h.seg === 0)) while (c.segs.length > 1) { say(f, 'Werfe das Servicemodul ab'); const pl = c.plan(); if (pl?.type !== 'trennen') { if (pl?.type === 'zuenden') { const lv = c.segs.filter((s) => s.leaf && s.depth > 0); if (!lv.length) break; const deep = max(...lv.map((s) => s.depth)); f.dropSegs(lv.filter((s) => s.depth === deep)); } else break; } else f.stage(); yield* idle(f, 0.5); }
   ctl.sas = 'retro'; ctl.throttle = 0; say(f, c.chutes.some((q) => q.chute === 1) ? 'Fallschirm ist scharf' : 'Wiedereintritt');

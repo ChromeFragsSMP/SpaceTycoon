@@ -25,7 +25,7 @@ export class Mission extends Emitter {
     super();
     const S = game.S;
     this.g = game; this.f = new Flight(craft, S.ut);
-    this.meta = { id: meta.id ?? 'v' + S.seq++, launch: meta.launch ?? S.ut, cost: meta.cost ?? 0, maxAlt: meta.maxAlt ?? 0, maxV: meta.maxV ?? 0, bodies: meta.bodies ?? [], guests: meta.guests ?? [], hand: meta.hand ?? true, space: !!meta.space, orbit: meta.orbit ?? [], landed: meta.landed ?? [] };
+    this.meta = { id: meta.id ?? 'v' + S.seq++, launch: meta.launch ?? S.ut, cost: meta.cost ?? 0, maxAlt: meta.maxAlt ?? 0, maxV: meta.maxV ?? 0, bodies: meta.bodies ?? [], guests: meta.guests ?? [], hand: meta.hand ?? true, space: !!meta.space, orbit: meta.orbit ?? [], landed: meta.landed ?? [], trip: meta.trip ?? null, trap: meta.trap ?? null };
     this.walk = null; this.rover = null; this.t = 0; this.drills = 0; this.docked = null; this.ended = null;
     this.wire();
   }

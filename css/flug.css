@@ -59,3 +59,6 @@
   .bordrechner { position: absolute; right: 0; bottom: 134px; width: 226px; max-height: calc(100dvh - 206px); } .prog { min-height: 40px; padding: 4px 8px; } .prog small { display: none; } .kleiste { padding: 5px 9px 5px 7px; } .kbild svg { width: 32px; height: 32px; } .zufuss { width: max-content; } .laufen .dreh, .sprung { height: 84px; } .eva .bordrechner { bottom: 150px; } .probenkarte { top: calc(54px + var(--o)); }
 }
 .messwerte b.lang { font-size: 13.5px; line-height: 1.6; }
+
+/* Probeflug: Abschnitte der Reise */
+.probe { list-style: none; margin: 14px 0 0; padding: 0; display: flex; gap: 8px; } .probe li { flex: 1; padding: 7px 10px 8px; border-radius: 7px; border-bottom: 5px solid #c9c2ae; background: #dcd6c4; color: var(--grau); } .probe .jetzt { color: var(--tinte); font-weight: 700; border-color: #e0a400; animation: probe .7s infinite alternate; } .probe .fertig { color: var(--tinte); border-color: #4f9a24; } @keyframes probe { to { border-color: #f3d98a; } } @media (prefers-reduced-motion: reduce) { .probe .jetzt { animation: none; } }
