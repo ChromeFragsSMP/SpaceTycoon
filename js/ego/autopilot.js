@@ -6,9 +6,10 @@
 // Art Rules (style-guide.md): Farben, Radien, Striche und Dauern kommen aus tokens.js. Verläufe nur für Licht, Himmel, Füllstand, nie als Schmuck.
 // Leuchten darf nur, was eingeschaltet ist. Teilchen brauchen eine Ursache, Details eine Funktion. Die Silhouette entscheidet. Symbole: 24er-Raster, 2 px, runde Enden.
 import { P, al } from '../core/tokens.js';
-import { AdditiveBlending, BoxGeometry, BufferAttribute, BufferGeometry, CanvasTexture, Color, CylinderGeometry, DynamicDrawUsage, Group, Matrix4, Mesh, Points, PointsMaterial, Quaternion, Sprite, SpriteMaterial, SRGBColorSpace, Vector3 } from './vendor/three.js';
+import { AdditiveBlending, BufferAttribute, BufferGeometry, CanvasTexture, Color, DynamicDrawUsage, Group, Matrix4, Mesh, Points, PointsMaterial, Quaternion, Sprite, SpriteMaterial, SRGBColorSpace, Vector3 } from './vendor/three.js';
 import { clamp, lerp, smooth, wrapPi } from '../core/util.js';
 import { STATUS } from './bridge.js';
+import { lathe, panel, put, ring, slots, weld } from './kit.js';
 
 const GLOW = new Color(P.see5).multiplyScalar(1.4);
 
@@ -40,13 +41,17 @@ export class Motion {
     // Düsenschein mit glockenförmigem Verlauf, der am Rand wirklich bei null ankommt
     const e = document.createElement('canvas'); e.width = e.height = 128; const y = e.getContext('2d'), w = y.createRadialGradient(64, 64, 0, 64, 64, 64); for (let i = 0; i <= 24; i++) { const p = i / 24; w.addColorStop(p, al(P.creme, max(0, 0.62 * exp(-p * p * 26) + 0.38 * exp(-p * p * 5) * (1 - p) ** 2).toFixed(4))); } y.fillStyle = w; y.fillRect(0, 0, 128, 128); const halo = this.bin.add(new CanvasTexture(e)); halo.colorSpace = SRGBColorSpace;
     this.pods = [-1, 1].map((s) => { const glow = new Sprite(this.bin.add(new SpriteMaterial({ map: halo, color: new Color(), transparent: true, depthWrite: false, blending: AdditiveBlending }))); glow.position.set(s * 1.55, -0.44, -3.32); glow.renderOrder = 9; this.outside.add(glow); return { s, glow }; });
-    this.podGeo = this.bin.add(new CylinderGeometry(0.06, 0.12, 0.34, 14)).rotateX(PI / 2);
     // Staubteilchen aus einem festen Vorrat. Sie ziehen vorbei und machen Fahrt sichtbar.
     this.pos = new Float32Array(POOL * 3); this.rgb = new Float32Array(POOL * 3); for (let i = 0; i < POOL; i++) this.seed(i, true); const geo = this.bin.add(new BufferGeometry()); this.aPos = new BufferAttribute(this.pos, 3).setUsage(DynamicDrawUsage); this.aRgb = new BufferAttribute(this.rgb, 3).setUsage(DynamicDrawUsage); geo.setAttribute('position', this.aPos); geo.setAttribute('color', this.aRgb);
     this.dust = new Points(geo, this.bin.add(new PointsMaterial({ map: soft, size: 0.05, sizeAttenuation: true, vertexColors: true, transparent: true, depthWrite: false, blending: AdditiveBlending }))); this.dust.frustumCulled = false; this.dust.renderOrder = 8; this.outside.add(this.dust);
   }
-  /** Streben für die beiden Leitwerksdüsen, werden vom Cockpit in seine Bauteile aufgenommen */
-  podMeshes(mat) { return this.pods.map(({ s }) => { const m = new Mesh(this.podGeo, mat), fin = new Mesh(this.finGeo ??= this.bin.add(new BoxGeometry(0.8, 0.022, 0.42)), mat); m.position.set(s * 1.55, -0.44, -3.1); fin.position.set(s * 1.22, -0.52, -2.95); fin.rotation.set(0, s * 0.3, s * 0.16); this.outside.add(m, fin); return m; }); }
+  /** Die beiden Leitwerksdüsen: gedrehte Glocke mit Hals und Spannring, dazu die gefaste Flosse mit Ruderspalt und Kühlschlitzen */
+  podMeshes(mats) {
+    for (const { s } of this.pods) {
+      const x = s * 1.55, fin = panel(0.8, 0.42, 0.022, { r: 0.012, holes: [[0, -0.13, 0.68, 0.01], ...slots(s * 0.12, 0.07, 0.2, 0.09, 3)] }).translate(0, 0, -0.011).rotateX(-PI / 2), parts = { hull: [put(lathe([[0, 0.17], [0.06, 0.17], [0.12, -0.17], [0.106, -0.17], [0.05, 0.05], [0, 0.05]], 40, 0.004), x, -0.44, -3.1, PI / 2), put(fin, s * 1.22, -0.52, -2.95, 0, s * 0.3, s * 0.16)], frame: [put(panel(0.72, 0.36, 0.006, { r: 0.01 }).translate(0, 0, -0.003).rotateX(-PI / 2), s * 1.22, -0.52, -2.95, 0, s * 0.3, s * 0.16)], metal: [put(ring(0.0785, 0.004), x, -0.44, -3.04), put(ring(0.112, 0.006), x, -0.44, -3.25)] };
+      for (const [k, l] of Object.entries(parts)) this.outside.add(new Mesh(this.bin.add(weld(l, [[x - 0.11, -0.55, -3.27, x + 0.11, -0.33, -2.93]])), mats[k]));
+    }
+  }
   seed(i, spread) { const a = Math.random() * 6.283, r = 2.6 + Math.random() * 11; this.pos[i * 3] = cos(a) * r; this.pos[i * 3 + 1] = sin(a) * r; this.pos[i * 3 + 2] = spread ? 4 - Math.random() * 44 : -40 - Math.random() * 6; }
 
   /** Kräftiger Ruck, etwa bei Stufentrennung */

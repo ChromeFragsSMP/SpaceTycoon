@@ -44,8 +44,15 @@ const rect = (c, x, y, w, h, col) => { if (!(col = ink(col))) return; c.fillStyl
 const disc = (c, x, y, r, col) => { if (!(col = ink(col))) return; c.fillStyle = col; c.beginPath(); c.arc(x, y, r, 0, TAU); c.fill(); };
 function line(c, pts, w, col) { if (!(col = ink(col))) return; c.strokeStyle = col; c.lineWidth = w; c.lineJoin = c.lineCap = 'round'; c.beginPath(); pts.forEach(([x, y], i) => (i ? c.lineTo(x, y) : c.moveTo(x, y))); c.stroke(); }
 function text(c, s, x, y, size, col, rot = 0) { if (!(col = ink(col))) return; c.save(); c.translate(x, y); c.rotate(rot); c.fillStyle = col; c.font = schrift(size, { titel: true }); c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(s, 0, 0); c.restore(); }
-function seam(c, x, y, w, k = 0.07) { rect(c, x, y, w, k, al(P.kohle, 0.45)); }
-function rivets(c, x, y, w, n) { for (let i = 0; i < n; i++) disc(c, x + w * (i + 0.5) / n, y, 0.045, al(P.kohle, 0.4)); }
+/** Fuge: dunkler Spalt, darunter die beschienene Unterkante. Der Shader liest daraus das Relief. */
+function seam(c, x, y, w, k = 0.07) { rect(c, x, y, w, k, al(P.kohle, 0.45)); rect(c, x, y + k, w, k * 0.45, al(P.creme, 0.2)); }
+/** Senkrechter Stoß zwischen zwei Blechen */
+function joint(c, x, y, h, k = 0.035) { rect(c, x, y, k, h, al(P.kohle, 0.3)); rect(c, x + k, y, k * 0.6, h, al(P.creme, 0.16)); }
+function rivets(c, x, y, w, n) { for (let i = 0; i < n; i++) { const X = x + w * (i + 0.5) / n; disc(c, X, y, 0.05, al(P.kohle, 0.4)); disc(c, X - 0.012, y - 0.014, 0.024, al(P.creme, 0.4)); } }
+/** Eingelassene Klappe mit umlaufender Fuge und vier Schrauben */
+function hatch(c, x, y, w, h) { const k = 0.045; rect(c, x, y, w, h, al(P.kohle, 0.06)); for (const [a, b, m, n] of [[x, y, w, k], [x, y, k, h]]) rect(c, a, b, m, n, al(P.kohle, 0.42)); for (const [a, b, m, n] of [[x, y + h - k, w, k], [x + w - k, y, k, h]]) rect(c, a, b, m, n, al(P.creme, 0.26)); for (const a of [x + 0.11, x + w - 0.11]) for (const b of [y + 0.11, y + h - 0.11]) disc(c, a, b, 0.032, al(P.kohle, 0.45)); }
+/** Lüftungsschlitze */
+function vents(c, x, y, w, h, n) { for (let i = 0; i < n; i++) { const Y = y + h * i / n; rect(c, x, Y, w, h / n * 0.45, al(P.kohle, 0.55)); rect(c, x, Y + h / n * 0.45, w, h / n * 0.16, al(P.creme, 0.24)); } }
 function hazard(c, x, y, w, h) { c.save(); c.beginPath(); c.rect(x, y, w, h); c.clip(); rect(c, x, y, w, h, P.gold3); if (ink(P.stahl1)) for (let i = (c.fillStyle = ink(P.stahl1), -h); i < w + h; i += 0.62) { c.beginPath(); c.moveTo(x + i, y + h); c.lineTo(x + i + 0.31, y + h); c.lineTo(x + i + 0.31 + h, y); c.lineTo(x + i + h, y); c.fill(); } c.restore(); if (MODE) return; const g = c.createLinearGradient(x, 0, x + w, 0); g.addColorStop(0, al(P.kohle, 0.25)); g.addColorStop(0.2, al(P.kohle, 0)); g.addColorStop(0.5, al(P.kohle, 0.05)); g.addColorStop(1, al(P.kohle, 0.42)); c.fillStyle = g; c.fillRect(x, y, w, h); }
 function window1(c, x, y, r, face = true) {
   disc(c, x, y, r * 1.34, P.schiefer); disc(c, x, y, r * 1.12, P.stahl1); disc(c, x, y, r, P.petrol5);
@@ -56,7 +63,9 @@ function window1(c, x, y, r, face = true) {
 function bell(c, x, y, a, b, h, col, ribs = 4) {
   const n = 7, at = (t) => lerp(a, b, Math.pow(t, 0.62)) / 2;
   for (let i = 0; i < n; i++) { const t0 = i / n, t1 = (i + 1) / n; round(c, x - at(t0), x + at(t0), y + h * t0, x - at(t1), x + at(t1), y + h * t1 + 0.01, i > n - 3 ? HOT[i - n + 2] : col); }
-  for (let i = 1; i <= ribs; i++) { const t = i / (ribs + 0.6), w = at(t); rect(c, x - w, y + h * t, w * 2, 0.06, al(P.kohle, 0.35)); }
+  // Kühlröhrchen laufen vom Hals zum Mund, Spannringe halten sie zusammen
+  for (let k = -3; k <= 3; k++) { const pts = []; for (let i = 0; i <= n; i++) pts.push([x + at(i / n) * Math.sin(k * 0.42) * 0.99, y + h * i / n]); line(c, pts, 0.03, al(P.kohle, 0.2)); }
+  for (let i = 1; i <= ribs; i++) { const t = i / (ribs + 0.6), w = at(t); rect(c, x - w, y + h * t, w * 2, 0.06, al(P.kohle, 0.35)); rect(c, x - w, y + h * t - 0.03, w * 2, 0.03, al(P.creme, 0.22)); }
   rect(c, x - at(1), y + h - 0.1, at(1) * 2, 0.1, tint(col, -0.45));
 }
 /** Funke: Zeichen der Feststoffbooster. */
@@ -73,26 +82,29 @@ function tank(c, w, h, name, stripe) {
   if (h >= 3) { cyl(c, 0, h * 0.5 - 0.42, w, 0.84, stripe); if (h >= 6) { cyl(c, 0, h * 0.5 + 0.62, w, 0.2, stripe); cyl(c, 0, h * 0.5 - 0.82, w, 0.2, stripe); } } else cyl(c, 0, h - k - 0.42, w, 0.3, stripe);
   for (let y = 2; y < h - 0.6; y += 2) if (Math.abs(y - h / 2) > 0.8) seam(c, 0, y, w, 0.05);
   rivets(c, 0, k + 0.16, w, w * 3); rivets(c, 0, h - k - 0.16, w, w * 3);
+  // Bleche: je Ring versetzte Stöße, dazu Wartungsklappe und Entlüftung
+  if (h >= 2) { let row = 0; for (let y = k + 0.32; y < h - k - 0.5; row++) { const e = Math.min(Math.floor(y / 2 + 1.001) * 2, h - k - 0.32); if (Math.abs((y + e) / 2 - h / 2) > 0.8) for (const p of row % 2 ? [0.2, 0.62] : [0.08, 0.4, 0.92]) joint(c, w * p, y, e - y); y = e + 0.05; } }
+  if (h >= 4) { hatch(c, w * 0.24, h - k - 0.96, w > 4 ? 0.8 : w > 2 ? 0.58 : 0.3, 0.54); vents(c, w * 0.48, h - k - 0.88, w > 4 ? 0.7 : w > 2 ? 0.48 : 0.24, 0.38, 4); }
   if (w > 2) { rect(c, w * 0.76, k + 0.2, 0.16, h - 2 * k - 0.4, al(P.stahl2, 0.55)); for (let y = 1; y < h - 1; y += 1.4) rect(c, w * 0.76 - 0.06, y, 0.28, 0.14, al(P.stahl2, 0.7)); }
   if (h >= 3) text(c, name, w * 0.42, h * 0.5 + 0.03, w > 2 ? 0.52 : 0.36, CREAM);
   if (h >= 8 && w > 2) emblem(c, w * 0.42, h * 0.22, w * 0.14);
 }
-function mount(c, w, h) { cyl(c, 0, 0, w, h, DARK); rivets(c, 0, h * 0.5, w, w * 2); }
+function mount(c, w, h) { cyl(c, 0, 0, w, h, DARK); seam(c, 0, h * 0.14, w, 0.035); seam(c, 0, h * 0.82, w, 0.035); rivets(c, 0, h * 0.5, w, w * 2); }
 
 const ART = {
   spatz(c, w, h) {
     round(c, 1, 3, 0, 0.12, 3.88, h - 0.34, P.fels5); round(c, 0.12, 3.88, h - 0.34, 0, 4, h, P.fels2);
-    round(c, 0.42, 3.58, 2.02, 0.28, 3.72, 2.4, ORANGE); seam(c, 0.9, 0.34, 2.2, 0.05);
+    round(c, 0.42, 3.58, 2.02, 0.28, 3.72, 2.4, ORANGE); seam(c, 0.9, 0.34, 2.2, 0.05); rivets(c, 0.95, 0.47, 2.1, 7); joint(c, 1.18, 0.55, 1.42); joint(c, 2.78, 0.55, 1.42); vents(c, 1.36, 2.12, 0.5, 0.2, 2); rivets(c, 0.36, 2.52, 3.28, 9);
     window1(c, 2, 1.28, 0.5); rect(c, 0.95, 1.5, 0.3, 0.16, INK); rect(c, 2.86, 1.5, 0.3, 0.16, INK);
   },
   biene(c, w, h) {
     round(c, 0.6, 3.4, 0, 0, 4, h, P.stahl5); c.save(); poly(c, [[0.6, 0], [3.4, 0], [4, 3], [0, 3]]); c.clip(); rect(c, 0, 1.95, 4, 1.05, GOLD); foil(c, 0, 1.95, 4, 1.05); c.restore();
     for (const s of [-1, 1]) { poly(c, [[2 + s * 0.25, 0.5], [2 + s * 1.15, 0.7], [2 + s * 0.3, 1.55]], P.stahl1); poly(c, [[2 + s * 0.35, 0.62], [2 + s * 0.98, 0.76], [2 + s * 0.38, 1.35]], P.petrol5); }
-    seam(c, 0.2, 1.9, 3.6, 0.08); rect(c, 1.5, 2.15, 1, 0.85, P.schiefer); rect(c, 1.62, 2.27, 0.76, 0.73, P.stahl1);
+    seam(c, 0.2, 1.9, 3.6, 0.08); rect(c, 1.5, 2.15, 1, 0.85, P.schiefer); rect(c, 1.62, 2.27, 0.76, 0.73, P.stahl1); rivets(c, 0.75, 0.2, 2.5, 8); joint(c, 0.62, 0.9, 1); joint(c, 3.34, 0.9, 1);
   },
   adler(c, w, h) {
     round(c, 2, 4, 0, 0.16, 5.84, h - 0.42, P.stahl5); round(c, 0.16, 5.84, h - 0.42, 0, 6, h, P.fels2);
-    round(c, 0.92, 5.08, 2.72, 0.7, 5.3, 3.24, ORANGE); text(c, 'ADLER', 3, 3, 0.4, CREAM); window1(c, 2.1, 1.75, 0.46); window1(c, 3.7, 1.75, 0.46);
+    round(c, 0.92, 5.08, 2.72, 0.7, 5.3, 3.24, ORANGE); rivets(c, 1.8, 0.78, 2.4, 8); for (const x of [1.5, 3, 4.46]) joint(c, x, 1, 1.62); rivets(c, 0.8, 3.4, 4.4, 14); hatch(c, 2.55, 3.32, 0.9, 0.5); text(c, 'ADLER', 3, 3, 0.4, CREAM); window1(c, 2.1, 1.75, 0.46); window1(c, 3.7, 1.75, 0.46);
     seam(c, 1.75, 0.6, 2.5, 0.06); rect(c, 1.15, 3.7, 0.4, 0.2, INK); rect(c, 4.4, 3.7, 0.4, 0.2, INK); for (let i = 0; i < 3; i++) seam(c, 0.7 - i * 0.12, 3.9 + i * 0.22, 4.6 + i * 0.24, 0.03);
   },
   fink(c, w, h) { cyl(c, 0, 0, w, h, P.stahl2); cyl(c, 0, 0, w, 0.16, STEEL); cyl(c, 0, h - 0.16, w, 0.16, STEEL); for (let i = 0; i < 5; i++) disc(c, 0.6 + i * 0.36, 0.5, 0.1, [P.moos4, P.gold3, P.moos4, P.petrol5, P.rot3][i]); rect(c, 2.5, 0.28, 1, 0.44, P.kohle); rect(c, 2.6, 0.4, 0.5, 0.06, P.moos4); rect(c, 2.6, 0.54, 0.7, 0.06, P.moos4); },
@@ -115,8 +127,8 @@ const ART = {
   nasem(c) { cone(c, 4, 3, 0.4); },
   nases(c) { cone(c, 2, 2, 0.2); },
   nasel(c) { cone(c, 6, 4, 0.4); },
-  flosse(c) { poly(c, [[0, 0], [2, 2], [2, 3.4], [0, 3]], ORANGE); poly(c, [[0, 0], [2, 2], [2, 2.36], [0, 0.5]], tint(ORANGE, 0.25)); poly(c, [[0, 2.5], [2, 2.98], [2, 3.4], [0, 3]], CREAM); line(c, [[0.1, 1.5], [1.9, 2.7]], 0.05, al(P.kohle, 0.35)); },
-  leitwerk(c) { poly(c, [[0, 0], [3, 2.8], [3, 4.4], [0, 4]], ORANGE); poly(c, [[0, 0], [3, 2.8], [3, 3.2], [0, 0.55]], tint(ORANGE, 0.25)); poly(c, [[0, 3.1], [3, 3.6], [3, 4.4], [0, 4]], CREAM); line(c, [[0, 3.1], [3, 3.6]], 0.09, INK); disc(c, 0.4, 3.2, 0.16, DARK); },
+  flosse(c) { poly(c, [[0, 0], [2, 2], [2, 3.4], [0, 3]], ORANGE); poly(c, [[0, 0], [2, 2], [2, 2.36], [0, 0.5]], tint(ORANGE, 0.25)); poly(c, [[0, 2.5], [2, 2.98], [2, 3.4], [0, 3]], CREAM); line(c, [[0.1, 1.5], [1.9, 2.7]], 0.05, al(P.kohle, 0.35)); line(c, [[0.1, 1.54], [1.9, 2.74]], 0.03, al(P.creme, 0.22)); for (let i = 0; i < 5; i++) disc(c, 0.3 + i * 0.36, 1.86 + i * 0.26, 0.04, al(P.kohle, 0.4)); },
+  leitwerk(c) { poly(c, [[0, 0], [3, 2.8], [3, 4.4], [0, 4]], ORANGE); poly(c, [[0, 0], [3, 2.8], [3, 3.2], [0, 0.55]], tint(ORANGE, 0.25)); poly(c, [[0, 3.1], [3, 3.6], [3, 4.4], [0, 4]], CREAM); line(c, [[0, 3.1], [3, 3.6]], 0.09, INK); line(c, [[0.1, 1.5], [2.9, 3.3]], 0.05, al(P.kohle, 0.35)); line(c, [[0.1, 1.55], [2.9, 3.35]], 0.03, al(P.creme, 0.22)); for (let i = 0; i < 7; i++) disc(c, 0.35 + i * 0.4, 1.9 + i * 0.23, 0.045, al(P.kohle, 0.4)); disc(c, 0.4, 3.2, 0.16, DARK); disc(c, 0.4, 3.2, 0.07, P.stahl4); },
   gitter(c, w, h) { rect(c, 0, 0, w, 0.24, STEEL); rect(c, 0, h - 0.24, w, 0.24, STEEL); for (const x of [0.12, 2, 3.88]) line(c, [[x, 0.2], [x, h - 0.2]], 0.16, P.stahl3); line(c, [[0.12, 0.2], [2, h - 0.2], [3.88, 0.2]], 0.13, P.stahl4); line(c, [[0.12, h - 0.2], [2, 0.2], [3.88, h - 0.2]], 0.13, P.schiefer); },
   schirm(c) { round(c, 0.5, 1.5, 0, 0, 2, 0.82, CREAM); for (let i = 0; i < 3; i++) poly(c, [[0.66 + i * 0.28, 0], [0.8 + i * 0.28, 0], [0.62 + i * 0.52, 0.82], [0.34 + i * 0.52, 0.82]], ORANGE); cyl(c, 0, 0.8, 2, 0.2, DARK); },
   schirmg(c) { round(c, 0.6, 1.4, 0, 0, 2, 1.7, CREAM); for (let i = 0; i < 3; i++) poly(c, [[0.72 + i * 0.22, 0], [0.84 + i * 0.22, 0], [0.62 + i * 0.52, 1.7], [0.34 + i * 0.52, 1.7]], ORANGE); cyl(c, 0, 1.68, 2, 0.32, DARK); },
@@ -142,9 +154,10 @@ const ART = {
 function cone(c, w, h, t) {
   const n = 8, half = (k) => lerp(t, w / 2, Math.pow(k, 0.66));
   for (let i = 0; i < n; i++) { const a = i / n, b = (i + 1) / n; round(c, w / 2 - half(a), w / 2 + half(a), h * a, w / 2 - half(b), w / 2 + half(b), h * b + 0.01, a > 0.62 ? CREAM : ORANGE); }
-  rect(c, w / 2 - half(0.62), h * 0.62, half(0.62) * 2, 0.06, al(P.kohle, 0.35)); cyl(c, 0, h - 0.18, w, 0.18, STEEL);
+  rect(c, w / 2 - half(0.62), h * 0.62, half(0.62) * 2, 0.06, al(P.kohle, 0.35)); rect(c, w / 2 - half(0.62), h * 0.62 + 0.06, half(0.62) * 2, 0.03, al(P.creme, 0.22)); rivets(c, w / 2 - half(0.7), h * 0.7, half(0.7) * 2, w * 2); for (const p of [-0.45, 0.45]) joint(c, w / 2 + w * p * 0.72, h * 0.76, h * 0.24 - 0.2); cyl(c, 0, h - 0.18, w, 0.18, STEEL);
 }
-function shield(c, w, t) { for (let i = 0; i < 6; i++) { const a = i / 6, b = (i + 1) / 6, e = (k) => t * k ** 2.2 * 1.6; round(c, e(a), w - e(a), a, e(b), w - e(b), b + 0.01, i ? P.fels2 : P.schiefer); } for (let i = 1; i < w * 2; i++) rect(c, i * 0.5, 0.2, 0.04, 0.62, al(P.kohle, 0.35)); }
+function shield(c, w, t) { // Waben des Hitzeschilds
+  for (let i = 0; i < 6; i++) { const a = i / 6, b = (i + 1) / 6, e = (k) => t * k ** 2.2 * 1.6; round(c, e(a), w - e(a), a, e(b), w - e(b), b + 0.01, i ? P.fels2 : P.schiefer); } for (let i = 1; i < w * 2; i++) rect(c, i * 0.5, 0.2, 0.04, 0.62, al(P.kohle, 0.35)); }
 function foil(c, x, y, w, h) { c.save(); c.beginPath(); c.rect(x, y, w, h); c.clip(); for (let i = 0; i < w * h * 9; i++) { const a = Math.abs(Math.sin(i * 12.9898) * 43758.5453) % 1, b = Math.abs(Math.sin(i * 78.233) * 12543.123) % 1, s = 0.12 + 0.25 * ((i * 7) % 5) / 5; poly(c, [[x + a * w, y + b * h], [x + a * w + s, y + b * h + s * 0.5], [x + a * w + s * 0.2, y + b * h + s]], i % 2 ? al(P.gold4, 0.5) : al(P.gold1, 0.28)); } c.restore(); }
 function cradle(c, w, h) { rect(c, 0, 0, w, 0.24, STEEL); rect(c, 0, h - 0.28, w, 0.28, STEEL); for (const x of [0, w - 0.18]) rect(c, x, 0.2, 0.18, h - 0.4, P.stahl3); }
 function hold(c, w, h, name) { cradle(c, w, h); rect(c, 0.18, 0.24, w - 0.36, h - 0.52, al(P.stahl1, 0.72)); text(c, name + ' LEER', w / 2, h / 2, 0.28, al(P.papier, 0.6)); }
@@ -171,7 +184,7 @@ export function legArt(c, d, k, comp = 0) {
 
 // ---------- Bilderspeicher ----------
 const cache = new Map(), PAD = 1; // Rand in Zellen
-const STEPS = [5, 10, 20, 40, 80];
+const STEPS = [5, 10, 20, 40, 80, 120];
 const seedOf = (id) => { let s = 7; for (const k of id) s = (s * 31 + k.charCodeAt(0)) % 211; return s; };
 let left = Infinity, stored = 0;
 /** Wie viele Bauteile dürfen in diesem Bild neu beleuchtet werden? Der Rest zeigt so lange die vorige Beleuchtung. */
@@ -206,7 +219,8 @@ export function drawPart(c, d, x, y, flip, s, variant = '', lit = studio) {
 
 /** Verkleidung um ein Triebwerk, unter dem noch etwas hängt. Je Größe ein eigenes, ebenso beleuchtetes Teil. */
 const HULLS = new Map();
-function hull(c, x, y, w, h) { cyl(c, x, y, w, h, P.fels5); for (let i = 0; i < 3; i++) seam(c, x, y + h * (i + 0.5) / 3, w, 0.05); for (let i = 0; i < w; i++) rect(c, x + i + 0.42, y + 0.14, 0.16, 0.3, al(P.kohle, 0.45)); }
+const max0 = (v) => Math.max(0, v);
+function hull(c, x, y, w, h) { cyl(c, x, y, w, h, P.fels5); for (let i = 0; i < 3; i++) seam(c, x, y + h * (i + 0.5) / 3, w, 0.05); for (let i = 0; i < 4; i++) joint(c, x + w * (i % 2 ? 0.3 : 0.7), y + (i ? h * (i - 0.5) / 3 + 0.08 : 0.5), i ? (i < 3 ? h / 3 - 0.08 : h / 6 - 0.08) : max0(h / 6 - 0.5)); for (let i = 0; i < w; i++) rect(c, x + i + 0.42, y + 0.14, 0.16, 0.3, al(P.kohle, 0.45)); }
 export function shroud(c, x, y, w, h, s = 40, lit = studio) { const id = `huelle${w}x${h.toFixed(2)}`; let d = HULLS.get(id); if (!d) HULLS.set(id, d = { id, w, h, hull: true }); drawPart(c, d, x, y, false, s, '', lit); }
 
 /** Ganzes Fahrzeug aus Entwurfszeilen oder Bauteil-Instanzen, auf Zellen skaliert, ohne Flammen. */

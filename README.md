@@ -114,7 +114,7 @@ prüft Bahnmechanik, Autopilot und Spielregeln: Unter anderem fliegt KONRAD dabe
 
 ### Optik
 
-Farben, Maße, Schrift und Licht regelt [style-guide.md](style-guide.md). Die Werte stehen an einer Stelle, in `js/core/tokens.js`. Nach einer Änderung dort schreibt `npm run tokens` die Datei `css/tokens.css` neu. `tests/stil.test.js` meldet jede Farbe, die an der Palette vorbei gesetzt wird.
+Farben, Maße, Schrift und Licht regelt [style-guide.md](style-guide.md). Die Werte stehen an einer Stelle, in `js/core/tokens.js`. Nach einer Änderung dort schreibt `npm run tokens` die Datei `css/tokens.css` neu. `tests/stil.test.js` meldet jede Farbe, die an der Palette vorbei gesetzt wird. Vergleichsbilder, Silhouetten-Check und Dreiecksbudget stehen in [docs/modelle.md](docs/modelle.md).
 
 - `js/render/material.js`: Aus jeder Bauteilzeichnung entstehen Karten für Farbe, Wölbung, Metall und Rauheit. Ein Shader legt Kratzer, Schmutz und Abplatzer darauf und beleuchtet sie nach Sonnenstand. Das Ergebnis wird gemerkt und nur bei neuem Lichteinfall neu gerechnet.
 - `js/render/film.js`: Bloom, Lichtstrahlen, nasse Flächen und Farbgebung über dem fertigen Bild.

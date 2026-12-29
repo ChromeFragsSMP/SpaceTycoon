@@ -39,12 +39,15 @@ void main(){
  float e=.5/uQ+.012;float b0=bump(p);vec2 gr=vec2(bump(p+vec2(e,0.))-b0,bump(p+vec2(0.,e))-b0)/e;
  vec2 q1=px*1.2;vec2 sm=vec2(lum(v+vec2(q1.x,0.))-lum(v-vec2(q1.x,0.)),lum(v+vec2(0.,q1.y))-lum(v-vec2(0.,q1.y)));
  vec2 q2=.075/uCells;vec2 ed=vec2(texture2D(uA,v+vec2(q2.x,0.)).a-texture2D(uA,v-vec2(q2.x,0.)).a,texture2D(uA,v+vec2(0.,q2.y)).a-texture2D(uA,v-vec2(0.,q2.y)).a);
- float flat_=1.-step(.5,g.b);vec3 n=vec3(nx,0.,sqrt(1.-nx*nx));n.xy-=gr*vec2(1.,1.)*1.1*uWear;n.xy-=sm*.5;n.xy-=ed*(.35+.45*flat_);n=normalize(vec3(n.xy,max(n.z,.12)));
+ float flat_=1.-step(.5,g.b);vec3 n=vec3(nx,0.,sqrt(1.-nx*nx));n.xy-=gr*vec2(1.,1.)*1.1*uWear;n.xy-=sm*.62;
+ // Weite Stufe fürs gleiche Relief: gibt Klappen und Fugen aus der Ferne eine Fase
+ vec2 q3=.035/uCells;n.xy-=vec2(lum(v+vec2(q3.x,0.))-lum(v-vec2(q3.x,0.)),lum(v+vec2(0.,q3.y))-lum(v-vec2(0.,q3.y)))*.22*step(1.6,.035*uQ);n.xy-=ed*(.35+.45*flat_);n=normalize(vec3(n.xy,max(n.z,.12)));
  vec3 V=vec3(0.,0.,1.),H=normalize(uL+V);float nl=max(dot(n,uL),0.),nv=max(n.z,.08),nh=max(dot(n,H),0.),vh=max(H.z,0.);
  float a=ro*ro,a2=a*a,dd=nh*nh*(a2-1.)+1.,D=min(a2/(3.1416*dd*dd),14.),k=(ro+1.)*(ro+1.)/8.,G=nl/(nl*(1.-k)+k)*nv/(nv*(1.-k)+k);
  vec3 F0=mix(vec3(.045),al,met),F=F0+(1.-F0)*pow(1.-vh,5.),spec=D*G*F/(4.*nv*max(nl,.02));
  vec3 sun=mix(${glsl(P.creme, 4.46, true)},${glsl(P.papier, 4.73, true)},uAir);vec3 col=((1.-F)*(1.-met)*al/3.1416+spec)*sun*nl;
- vec3 amb=sky(n.xy,1.),R=2.*n.z*n-V;vec3 Fe=F0+(max(vec3(1.-ro),F0)-F0)*pow(1.-nv,5.);float ao=1.-.35*smoothstep(.06,.0,rim)*step(.5,g.b);
+ vec3 amb=sky(n.xy,1.),R=2.*n.z*n-V;vec3 Fe=F0+(max(vec3(1.-ro),F0)-F0)*pow(1.-nv,5.);float ao=1.-.35*smoothstep(.06,.0,rim)*step(.5,g.b);{vec2 q4=.09/uCells;float c0=lum(v),ring=(lum(v+vec2(q4.x,0.))+lum(v-vec2(q4.x,0.))+lum(v+vec2(0.,q4.y))+lum(v-vec2(0.,q4.y)))*.25;ao*=1.-clamp((ring-c0)*.8,0.,.3)*step(.5,t.a);} // Fugen liegen tiefer und bekommen weniger Himmel
+
  col+=(al*(1.-met)*amb*.34+sky(R.xy*(.55+.45*length(R.xy)),ro)*Fe*(1.-ro*.45)*.8)*ao;col+=al*.018;col=mix(col,al*1.6,em);
  col=col*(1.+col*.18)/(1.+col*.33);col=sqrt(clamp(col,0.,1.));
  vec4 ink=vec4(.06,.1,.12,1.)*.5*o;gl_FragColor=vec4(clamp(col,0.,1.)*t.a,t.a)+ink*(1.-t.a);

@@ -2,11 +2,12 @@
 // Davor: Statusleiste, Zielkarte und Betriebsart als gewöhnliches DOM über dem Bild.
 // Art Rules (style-guide.md): Farben, Radien, Striche und Dauern kommen aus tokens.js. Verläufe nur für Licht, Himmel, Füllstand, nie als Schmuck.
 // Leuchten darf nur, was eingeschaltet ist. Teilchen brauchen eine Ursache, Details eine Funktion. Die Silhouette entscheidet. Symbole: 24er-Raster, 2 px, runde Enden.
-import { P, al, schrift, FORM, KLASSE } from '../core/tokens.js';
-import { CanvasTexture, Mesh, MeshStandardMaterial, PlaneGeometry, SRGBColorSpace, LinearMipmapLinearFilter } from './vendor/three.js';
+import { P, al, schrift, FORM } from '../core/tokens.js';
+import { CanvasTexture, Mesh, PlaneGeometry, SRGBColorSpace, LinearMipmapLinearFilter } from './vendor/three.js';
 import { h, btn, icon } from '../ui/dom.js';
 import { fmt0, fmtDist, fmtDur, fmtSpeed, clamp } from '../core/util.js';
 import { CHART, STATUS } from './bridge.js';
+import { zeichen } from '../render/zeichen.js';
 
 const COL = { paper: P.creme, dim: P.petrol5, teal: P.petrol5, yellow: P.gold3, red: P.rot4, green: P.moos4, back: P.kohle };
 const MONO = (n) => schrift(n), HEAD = (n) => schrift(n, { titel: true });
@@ -17,12 +18,12 @@ export const eta = (t, ut) => (Number.isFinite(t) ? fmtDur(Math.max(0, t - ut)) 
 
 /** Drei Bildschirme, reihum aktualisiert, damit nie alle in dasselbe Bild fallen */
 export class Screens {
-  constructor(bin, bridge, anisotropy) {
-    this.bin = bin; this.bridge = bridge; this.t = 0; this.beat = 0; this.step = 0; this.p = { x: 0, y: 0, r: 0 }; this.meshes = {}; this.chart = this.make('karte', bridge.chart.cv, anisotropy);
+  constructor(bin, bridge, anisotropy, mats) {
+    this.bin = bin; this.mats = mats; this.bridge = bridge; this.t = 0; this.beat = 0; this.step = 0; this.p = { x: 0, y: 0, r: 0 }; this.meshes = {}; this.chart = this.make('karte', bridge.chart.cv, anisotropy);
     this.left = this.make('fahrt', this.canvas(512 * FINE, 384 * FINE), anisotropy); this.right = this.make('lage', this.canvas(512 * FINE, 384 * FINE), anisotropy); this.wing = this.make('system', this.canvas(256 * WING, 192 * WING), anisotropy); this.wave = 0; for (let i = 0; i < 4; i++) this.draw(i, 0.1);
   }
   canvas(w, h) { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; }
-  make(id, cv, anisotropy) { const tex = this.bin.add(new CanvasTexture(cv)); tex.colorSpace = SRGBColorSpace; tex.minFilter = LinearMipmapLinearFilter; tex.generateMipmaps = true; tex.anisotropy = anisotropy; const mat = this.bin.add(new MeshStandardMaterial({ color: P.see1, roughness: KLASSE.kunststoff[0], metalness: 0, emissive: P.creme, emissiveMap: tex, emissiveIntensity: 0.82, envMapIntensity: 0.2 })); return { id, cv, c: cv.getContext('2d'), tex, mat }; }
+  make(id, cv, anisotropy) { const tex = this.bin.add(new CanvasTexture(cv)); tex.colorSpace = SRGBColorSpace; tex.minFilter = LinearMipmapLinearFilter; tex.generateMipmaps = true; tex.anisotropy = anisotropy; const mat = this.mats.screen(tex); return { id, cv, c: cv.getContext('2d'), tex, mat }; }
   mesh(which, w, h) { const s = this[which], m = new Mesh(this.bin.add(new PlaneGeometry(w, h)), s.mat); m.userData.screen = s.id; (this.meshes[s.id] ??= []).push(m); return m; }
 
   update(dt) { this.t += dt; if ((this.beat += dt) < 0.05) return; const d = this.beat; this.beat = 0; this.step = (this.step + 1) % 4; this.since = (this.since ?? 0) + d; if (this.step % 2 === 0) { this.draw(0, this.since); this.since = 0; } else this.draw(this.step === 1 ? 1 : (this.odd = !this.odd) ? 2 : 3, d); }
@@ -31,13 +32,13 @@ export class Screens {
   // ---------- Karte ----------
   drawChart(c, dt) {
     const b = this.bridge, s = b.state, p = this.p, w = CHART.w, H = CHART.h, k = CHART.px / CHART.w; b.plot(dt); c.setTransform(k, 0, 0, k, 0, 0); const way = s.route;
-    // Route: vom Schiff über die Wegpunkte zum Ziel
-    b.shipOnChart(p); const sx = p.x, sy = p.y; if (way.count) { c.strokeStyle = al(P.gold3, 0.55); c.lineWidth = FORM.haar; c.setLineDash([2, 4]); c.beginPath(); c.moveTo(sx, sy); for (let i = 0; i < way.count; i++) c.lineTo(clamp(way.points[i].x, -999, 1999), clamp(way.points[i].y, -999, 1999)); if (b.goalOnChart(p)) c.lineTo(clamp(p.x, -999, 1999), clamp(p.y, -999, 1999)); c.stroke(); c.setLineDash([]); }
-    for (let i = 0; i < way.count; i++) { const q = way.points[i]; if (q.x < -9 || q.y < -9 || q.x > w + 9 || q.y > H + 9) continue; c.save(); c.translate(q.x, q.y); c.rotate(Math.PI / 4); c.fillStyle = COL.back; c.strokeStyle = COL.yellow; c.lineWidth = FORM.haar; c.fillRect(-4.5, -4.5, 9, 9); c.strokeRect(-4.5, -4.5, 9, 9); c.restore(); c.fillStyle = COL.yellow; c.font = MONO(7); c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(String(i + 1), q.x, q.y + 0.5); }
+    // Route, Zeichen und Schilder zeichnet die Bahnkarte selbst. Hier kommen Nummern der Wegpunkte, Ziel und Statuszeilen dazu.
+    b.shipOnChart(p); const sx = p.x, sy = p.y;
+    for (let i = 0; i < way.count; i++) { const q = way.points[i]; if (q.x < -9 || q.y < -9 || q.x > w + 9 || q.y > H + 9) continue; zeichen(c, 'wegpunkt', q.x, q.y, { rolle: 'accent' }); c.fillStyle = COL.yellow; c.font = MONO(8); c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(String(i + 1), q.x, q.y + 0.5); }
     // Ziel als Fadenkreuz, außerhalb des Ausschnitts als Pfeil am Rand
-    if (b.goalOnChart(p)) { const m = 18, X = clamp(p.x, m, w - m), Y = clamp(p.y, m + 14, H - m - 14), off = X !== p.x || Y !== p.y, r = Math.min(Math.max(p.r + 6, 10), 60); c.strokeStyle = COL.red; c.fillStyle = COL.red; c.lineWidth = FORM.haar; if (off) { c.save(); c.translate(X, Y); c.rotate(Math.atan2(p.y - Y, p.x - X)); c.beginPath(); c.moveTo(9, 0); c.lineTo(-4, 6); c.lineTo(-4, -6); c.fill(); c.restore(); } else { c.beginPath(); c.arc(X, Y, r, 0, 7); for (let i = 0; i < 4; i++) { const a = i * Math.PI / 2; c.moveTo(X + Math.cos(a) * (r - 4), Y + Math.sin(a) * (r - 4)); c.lineTo(X + Math.cos(a) * (r + 7), Y + Math.sin(a) * (r + 7)); } c.stroke(); } }
-    // Eigener Ort als pulsierender Punkt
-    const f = (this.t * 0.8) % 1; c.strokeStyle = al(P.moos4, 1 - f); c.lineWidth = FORM.strich; c.beginPath(); c.arc(sx, sy, 4 + f * 15, 0, 7); c.stroke(); c.fillStyle = COL.green; c.beginPath(); c.arc(sx, sy, 3.4, 0, 7); c.fill();
+    if (b.goalOnChart(p)) { const m = 18, X = clamp(p.x, m, w - m), Y = clamp(p.y, m + 14, H - m - 14), off = X !== p.x || Y !== p.y, r = Math.min(Math.max(p.r + 6, 10), 60); if (off) zeichen(c, 'pfeil', X, Y, { rolle: 'accent', turn: Math.atan2(p.y - Y, p.x - X) }); else { c.strokeStyle = COL.yellow; c.lineWidth = FORM.haar; c.beginPath(); c.arc(X, Y, r, 0, 7); for (let i = 0; i < 4; i++) { const a = i * Math.PI / 2; c.moveTo(X + Math.cos(a) * (r - 4), Y + Math.sin(a) * (r - 4)); c.lineTo(X + Math.cos(a) * (r + 7), Y + Math.sin(a) * (r + 7)); } c.stroke(); } }
+    // Eigener Ort: Welle um das Schiffszeichen
+    const f = (this.t * 0.8) % 1; c.strokeStyle = al(P.gold3, 1 - f); c.lineWidth = FORM.strich; c.beginPath(); c.arc(sx, sy, 9 + f * 12, 0, 7); c.stroke();
     c.fillStyle = al(P.kohle, 0.86); c.fillRect(0, 0, w, 17); c.fillRect(0, H - 18, w, 18); c.textBaseline = 'middle'; c.textAlign = 'left'; c.font = HEAD(8.5); c.fillStyle = COL.paper; c.fillText(s.target.name ? `Kurs ${s.target.name}` : `Bei ${s.body.name}`, 8, 9); c.textAlign = 'right'; c.fillStyle = STATUS_COL[s.auto.status]; c.fillText(s.auto.status, w - 8, 9);
     c.font = schrift(9); c.fillStyle = COL.dim; c.textAlign = 'left'; const n = way.count ? way.points[0] : null; c.fillText(n ? `Nächster Punkt: ${n.name} in ${eta(n.t, s.ut)}` : s.landed ? 'Am Boden' : 'Freie Bahn', 8, H - 8.5); c.textAlign = 'right'; c.fillText(s.auto.on ? 'Klick: selbst fliegen' : 'Klick: Autopilot', w - 8, H - 8.5);
   }

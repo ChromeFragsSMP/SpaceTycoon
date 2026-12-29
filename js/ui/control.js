@@ -22,7 +22,7 @@ export class Control {
   }
   tabList() { const S = this.g.S, n = (l) => (l.length ? String(l.length) : null); return [['schiffe', 'Schiffe', 'rakete', n(S.ships)], ['basen', 'Basen', 'basis', n(S.bases)], ['stationen', 'Stationen', 'station', n(S.stations)], ['satelliten', 'Satelliten', 'satellit', n(S.sats)]]; }
   shown() {
-    this.map = new MapView(this.chart, this.g, null, { onPick: (p) => this.picked(p) }); const s = this.g.S.ships[0]; if (s && !BODIES[s.body].star) this.map.setFocus(s.body); else this.map.setFocus(this.g.S.done.mond ? 'sonne' : 'erde'); this.map.z = this.map.zt;
+    this.map = new MapView(this.chart, this.g, null, { onPick: (p) => this.picked(p) }); this.map.panels = [...this.el.querySelectorAll('.kartennavi > *, .kartenblatt')]; const s = this.g.S.ships[0]; if (s && !BODIES[s.body].star) this.map.setFocus(s.body); else this.map.setFocus(this.g.S.done.mond ? 'sonne' : 'erde'); this.map.z = this.map.zt;
     this.app.konrad.say('Hier sehen Sie alles, was unterwegs ist. Oben rechts lässt sich die Zeit vorspulen. Schiffe, die übernommen werden, warten geduldig, wo man sie abgestellt hat.', { key: 'kontrolle-1' });
   }
   destroy() { this.map?.destroy(); for (const o of this.offs) o(); }

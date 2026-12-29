@@ -32,6 +32,9 @@ export const ROLLE = Object.freeze({
 
 /** Form: ein Eckenradius, zwei Strichstärken, dazu der dunkle Saum hinter Schrift und Zeichen auf der Karte. Maße in CSS-Pixeln. */
 export const FORM = Object.freeze({ radius: 4, haar: 1, strich: 2, saum: 3 });
+/** Bahnkarte. Zeichen in zwei Größen aus einem 24er-Raster. ebenen: ab wann [zurück, vor] Planeten und Systeme groß genug sind, in Pixeln. takt: Sekunden zwischen zwei
+    Neuzeichnungen ohne Eingabe. route, fern: Strichmuster der Flugbahn und der Entfernungslinie. pfeile: Abstand der Richtungspfeile. lauf: Pixel je Sekunde, mit denen die Striche wandern. */
+export const KARTE = Object.freeze({ raster: 24, zeichen: 20, klein: 14, ebenen: { planet: [20, 26], system: [50, 60] }, takt: 0.1, route: [8, 6], fern: [2, 6], pfeile: 130, lauf: 14, stern: 7, planet: 5, mond: 3.5 });
 /** Kanten im Cockpit in Metern: Fase für Bauteile, feine Fase für Bedienelemente */
 export const FASE = Object.freeze({ bauteil: 0.008, fein: 0.004, segmente: 2 });
 
@@ -47,8 +50,11 @@ export const SCHATTEN = Object.freeze({ dx: 0.5, dy: 0.75, weich: 2, alpha: 0.35
 
 /** Cockpit: ein Schlüssellicht (Sonne), dezente Aufhellung vom Planeten, warmer Schein der Instrumente */
 export const LICHT3D = Object.freeze({ sonne: 3.2, fuellung: 0.18, planet: 0.6, instrumente: 1, umgebung: 0.55, reflexion: 0.55, belichtung: 1.05 });
+/** Planeten vor dem Fenster. stufen: Unterteilung des Ikosaeders (46.080, 8.000 und 1.280 Dreiecke), ab: halber Sehwinkel in Bogenmaß, unter dem die nächste Stufe gilt.
+    relief, wolken, saum: Höhe der Berge, der Wolken und des Luftsaums als Anteil am Radius. schraeg: wie stark das Relief die Beleuchtung kippt. drehung: Wolken je Sekunde in Bogenmaß. naehe: zwischen diesen Höhen, in Radien, übernimmt das Netz von der Himmelskuppel. */
+export const PLANET = Object.freeze({ stufen: [47, 19, 7], ab: [0.16, 0.05], radius: 20, relief: 0.012, wolken: 0.018, saum: 1.05, schraeg: 0.24, drehung: 0.0012, naehe: [1.2, 1.5] });
 /** Werkstoffklassen im Cockpit: [Rauheit, Metall]. Jede Oberfläche gehört zu genau einer. */
-export const KLASSE = Object.freeze({ lack: [0.62, 0.15], metall: [0.38, 0.85], kunststoff: [0.55, 0], stoff: [0.92, 0], gummi: [0.85, 0] });
+export const KLASSE = Object.freeze({ lack: [0.62, 0.15], metall: [0.38, 0.85], kunststoff: [0.55, 0], stoff: [0.92, 0], gummi: [0.85, 0], glas: [0.07, 0] });
 /** Gemeinsame Farbgebung für 2D (js/render/film.js) und 3D (js/ego/cockpit-scene.js) */
 export const FILM = Object.freeze({ bloom: 0.6, bloomRadius: 0.5, bloomSchwelle: 0.9, saettigung: 0.94, kontrast: 1.05, waerme: 0.018, vignette: 0.12 });
 

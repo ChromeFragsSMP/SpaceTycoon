@@ -20,6 +20,7 @@ float fbm(vec3 p,float px){float s=0.,a=.5,n=0.;for(int i=0;i<6;i++){float w=a*(
 float step4(float x,float n){float y=x*n,f=floor(y);return (f+smoothstep(.36,.64,y-f))/n;}
 vec2 crater(vec3 p){vec3 i=floor(p),f=fract(p);float d=9.,r=0.;for(int x=-1;x<=1;x++)for(int y=-1;y<=1;y++)for(int z=-1;z<=1;z++){vec3 g=vec3(float(x),float(y),float(z));vec3 q=i+g;
  vec3 o=vec3(h3(q),h3(q+7.7),h3(q+15.1));float rr=.16+.34*h3(q+31.)*h3(q+3.);float e=length(g+.2+.6*o-f)/rr;if(e<d){d=e;r=h3(q+51.);}}return vec2(d,r);}
+float bowl(vec3 p){float d=crater(p).x;return exp(-(d-.88)*(d-.88)*26.)*.42-(1.-smoothstep(.2,.86,d));}
 vec3 surf(vec3 n,float psi,float px,out float wet){
  float lat=n.z;float cs=cos(uTh),sn=sin(uTh);vec3 q=vec3(n.x*cs+n.y*sn,-n.x*sn+n.y*cs,n.z);
  float big=fbm(q*2.6+3.,px*2.6);
@@ -61,7 +62,12 @@ void main(){
   float t=-b-sqrt(D);vec3 p=vec3(0.,uEye,0.)+dir*t;vec3 n=normalize(p);
   float px=t/uF/max(.12,-dot(n,dir));float psi=uTh+atan(n.x,n.y);float wet;
   col=surf(n,psi,px,wet);
-  vec3 L=uSun;float nd=dot(n,L);float lit=step4(clamp(nd*1.25+.16,0.,1.),5.);
+  vec3 L=uSun;float nd=dot(n,L);float rel=0.;
+  if(uDisc>.5&&uFeat.z<=0.&&wet<.5&&uFeat2.x<.5){ // Relief der Kugel: Hänge zum Licht sind heller, Kraterwände werfen ihren Schatten
+   float cs=cos(uTh),sn=sin(uTh);vec3 q=vec3(n.x*cs+n.y*sn,-n.x*sn+n.y*cs,n.z),T=L-n*nd;T=vec3(T.x*cs+T.y*sn,-T.x*sn+T.y*cs,T.z);
+   rel=(fbm(q*9.+11.,px*9.)-fbm((q+T*.03)*9.+11.,px*9.))*1.3+(fbm(q*24.+31.,px*24.)-fbm((q+T*.012)*24.+31.,px*24.))*1.1;
+   if(uFeat.x>0.&&px<.12)rel+=(bowl(q*5.)-bowl((q+T*.02)*5.))*.55*uFeat.x;}
+  float lit=mix(step4(clamp(nd*1.25+.16,0.,1.),5.),clamp(nd*1.25+.16,0.,1.),uDisc*.5);lit=clamp(lit+rel*smoothstep(-.1,.25,nd),0.,1.12);
   vec3 nc=mix(${glsl(P.see2, 0.82)},uHaze*.2,.35);
   vec3 lc=uAtm>0.?mix(${glsl(P.rost5, 1.08)},vec3(1.),smoothstep(0.,.35,nd)):vec3(1.);if(uDet>0.){float f=smoothstep(-.08,.22,sunUp);lit=max(lit,f*.86);lc=mix(lc,vec3(1.),f*.8);}
   vec3 base=col;col=base*mix(nc,lc,lit);
@@ -164,7 +170,7 @@ export class SkyGL {
     const gl = this.gl; gl.activeTexture(gl.TEXTURE1);
     if (this.btId !== id) {
       this.btId = id; this.bt ??= gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, this.bt);
-      const c = document.createElement('canvas'); c.width = c.height = 512; drawPlanet(c.getContext('2d'), id, 256, 256, 256 / BODY_PAD, 384);
+      const c = document.createElement('canvas'); c.width = c.height = 512; drawPlanet(c.getContext('2d'), id, 256, 256, 256 / BODY_PAD);
       gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, c); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false);
       gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
     } else gl.bindTexture(gl.TEXTURE_2D, this.bt);
@@ -236,17 +242,17 @@ export function planet(id, size = 256, lon = null) {
   const b = BODIES[id], key = id + size + (lon ?? ''); let c = cache.get(key); if (c) return c;
   if (!tried) { tried = true; try { discGL = new SkyGL(document.createElement('canvas'), { alpha: true }); } catch { discGL = null; } }
   c = document.createElement('canvas'); c.width = c.height = size; const x = c.getContext('2d');
-  if (discGL && !discGL.dead) { discGL.disc(b, size, { lon: lon ?? LON[id] ?? 0.6, sun: b.star ? [0, 0.1, 1] : undefined }); x.drawImage(discGL.cv, 0, 0); }
+  if (discGL && !discGL.dead) { x.imageSmoothingQuality = 'high'; discGL.disc(b, Math.min(1024, size * 2), { lon: lon ?? LON[id] ?? 0.6, sun: b.star ? [0, 0.1, 1] : undefined }); x.drawImage(discGL.cv, 0, 0, size, size); } // doppelt so fein gerechnet und verkleinert: glatte Kanten
   else { const g = x.createRadialGradient(size * 0.36, size * 0.34, size * 0.05, size / 2, size / 2, size * 0.5); g.addColorStop(0, b.col[0]); g.addColorStop(0.55, b.col[1]); g.addColorStop(1, b.col[2]); x.fillStyle = g; x.beginPath(); x.arc(size / 2, size / 2, size * 0.48, 0, TAU); x.fill(); }
   cache.set(key, c); if (cache.size > 90) cache.delete(cache.keys().next().value);
   return c;
 }
 const LON = { erde: thOf(115), mond: thOf(330), mars: thOf(200), pluto: thOf(150), io: thOf(300), europa: thOf(310), ceres: thOf(140), jupiter: 0.35 };
 
-/** Zeichnet eine Kugel samt Ringen in einen Kontext, Mittelpunkt x/y, Radius r in Pixeln. */
-export function drawPlanet(ctx, id, x, y, r, size = 0) {
+/** Zeichnet eine Kugel samt Ringen in einen Kontext, Mittelpunkt x/y, Radius r in Pixeln. Die Auflösung richtet sich nach den Gerätepixeln. */
+export function drawPlanet(ctx, id, x, y, r) {
   const b = BODIES[id]; if (r < 0.7) { ctx.fillStyle = b.dot; ctx.beginPath(); ctx.arc(x, y, Math.max(0.7, r), 0, TAU); ctx.fill(); return; }
-  const want = size || (r > 170 ? 768 : r > 80 ? 384 : r > 26 ? 192 : 64), img = planet(id, want), k = b.atmo && !b.gas ? 1 / 0.93 : 1 / 0.985, q = r * k;
+  const t = ctx.getTransform(), need = r * 2 * Math.hypot(t.a, t.b), want = need > 512 ? 1024 : need > 256 ? 512 : need > 128 ? 256 : need > 56 ? 128 : 64, img = planet(id, want), k = b.atmo && !b.gas ? 1 / 0.93 : 1 / 0.985, q = r * k;
   if (b.rings) ring(ctx, x, y, r, false);
   if (b.star) { const g = ctx.createRadialGradient(x, y, r * 0.8, x, y, r * 2.6); g.addColorStop(0, al(P.gold4, 0.55)); g.addColorStop(1, al(P.gold3, 0)); ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y, r * 2.6, 0, TAU); ctx.fill(); }
   if (b.star) { const g = ctx.createRadialGradient(x, y, 0, x, y, r); g.addColorStop(0, P.creme); g.addColorStop(0.7, P.gold4); g.addColorStop(1, P.gold3); ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y, r, 0, TAU); ctx.fill(); return; }

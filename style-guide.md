@@ -107,10 +107,29 @@ Schatten folgen überall einer Formel. Für die Höhe h gilt: Versatz `0,5 h` na
 | Kunststoff | 0,55 | 0 | Schalter, Knöpfe |
 | Stoff | 0,92 | 0 | Sitze, Anzüge, Gurte |
 | Gummi | 0,85 | 0 | Griffe, Dichtungen |
+| Glas | 0,07 | 0 | Scheiben, Visiere |
 
 - **Anzeigen:** mindestens 1024 Bildpunkte breit, höchste anisotrope Filterung, Mipmaps. Creme und Bernstein für laufende Werte, Hellpetrol für Beschriftung und Hilfslinien.
 - **Meldelampen:** Jede zeigt einen Zustand des Schiffs, etwa Treibstoff, Schub, Hitze, Luftdichte oder Autopilot. Zufälliges Blinken gibt es nicht.
 - **Besatzung und Cockpit** haben denselben Detailgrad: Fasen, Nähte und Schnallen in gleicher Feinheit.
+- **Netze** entstehen aus `js/ego/kit.js`. Harte Quader kommen nicht vor. Klappen und Schlitze sind eingelassen, Verdeckung ist in die Ecken gebacken.
+- **Ein Maßsatz** für alle Personen (`MASS` in `crew.js`). Unterschiede gibt es nur bei Gesicht, Haar und Farbstreifen. Bewegungen laufen weich an und aus.
+
+## Planeten
+
+- Werte: `PLANET`. Netz aus unterteiltem Zwanzigflächner, drei Stufen nach Größe im Bild.
+- Oberfläche aus Rauschen über die Raumrichtung, nie über Bildkoordinaten. Welten unterscheiden sich durch Startwert, Oktavenzahl und Farbrampe.
+- Relief nur so stark, dass es an der Schattengrenze auffällt. Wolken sind eine eigene Schale mit langsamer Drehung.
+- Der Luftsaum ist schmal und endet bei 1,05 Radien. Welten ohne Luft haben keinen.
+
+## Karte
+
+- Werte: `KARTE`. Lesbarkeit geht vor Schmuck. Rangfolge: Ziel und Route, eigenes Schiff, Himmelskörper, Basen und Stationen, Raster.
+- **Drei Stufen:** Sonnensystem, Planet mit Monden, Oberfläche. Kleinere Dinge erscheinen erst, wenn Platz ist.
+- **Zeichen:** ein Satz in `js/render/zeichen.js`, Raster 24 × 24, Strich 2 px. Jede Art hat ihre eigene Grundform.
+- **Farbrollen:** Creme für die eigene Bahn, Bernstein für Plan und Ziel, Hellpetrol für Basen, Stationen und Hilfslinien. Rot bleibt der Gefahr vorbehalten.
+- **Schilder:** Namen von Himmelskörpern in gesperrten Versalien, Einzelheiten in normaler Schrift, beides mit dunklem Saum. Schilder überlappen nie, auch nicht mit Bedienfeldern. Das wichtigere gewinnt.
+- **Ebenen:** Raster, Objekte, Route und Schilder werden getrennt gemerkt und höchstens zehnmal je Sekunde neu gezeichnet.
 
 ## Farbgebung und Nachbearbeitung
 

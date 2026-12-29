@@ -2,12 +2,13 @@
 // Einen eigenen Takt gibt es nicht: frame() wird vom gemeinsamen Takt des Spiels gerufen (main.js → FlightRoom → EgoMode).
 // Art Rules (style-guide.md): Farben, Radien, Striche und Dauern kommen aus tokens.js. Verläufe nur für Licht, Himmel, Füllstand, nie als Schmuck.
 // Leuchten darf nur, was eingeschaltet ist. Teilchen brauchen eine Ursache, Details eine Funktion. Die Silhouette entscheidet. Symbole: 24er-Raster, 2 px, runde Enden.
-import { P, FASE, FILM, LICHT3D, grading } from '../core/tokens.js';
+import { P, FILM, LICHT3D, grading } from '../core/tokens.js';
 import {
-  ACESFilmicToneMapping, BackSide, BufferAttribute, BufferGeometry, Color, CylinderGeometry, DirectionalLight, DoubleSide, EffectComposer, Group, HalfFloatType, HemisphereLight, InstancedMesh, Matrix4, Mesh, MeshBasicMaterial, OutputPass,
-  PCFShadowMap, PerspectiveCamera, PlaneGeometry, PMREMGenerator, PointLight, Quaternion, Raycaster, RenderPass, RoundedBoxGeometry, Scene, SMAAPass, SphereGeometry, SRGBColorSpace, TorusGeometry, UnrealBloomPass, Vector2, Vector3, WebGLRenderer, WebGLRenderTarget, mergeGeometries,
+  ACESFilmicToneMapping, BackSide, Color, DirectionalLight, DoubleSide, EffectComposer, Group, HalfFloatType, HemisphereLight, InstancedMesh, Matrix4, Mesh, MeshBasicMaterial, OutputPass,
+  PCFShadowMap, PerspectiveCamera, PlaneGeometry, PMREMGenerator, PointLight, Quaternion, Raycaster, RenderPass, Scene, SMAAPass, SphereGeometry, SRGBColorSpace, UnrealBloomPass, Vector2, Vector3, WebGLRenderer, WebGLRenderTarget,
 } from './vendor/three.js';
 import { clamp, hash2, lerp, smooth } from '../core/util.js';
+import { Bin, Kit, ball, bezel, box, capsule, cylinder, lathe, put, ring, slots, weld } from './kit.js';
 import { makeMaterials } from './textures.js';
 import { Pace } from './pace.js';
 import { Starfield, patch } from './starfield.js';
@@ -21,37 +22,11 @@ const REST = -7.5 * RAD;
 const tint = (hex, k) => new Color(hex).multiplyScalar(k), SPACE = new Color(P.see6), DUSK = new Color(P.rost4), PLASMA = new Color(P.rost4), SKYLIGHT = new Color(P.see5);
 const wait = () => new Promise((r) => setTimeout(r, 0));
 
-/** Sammelt alles, was dispose() braucht. child() legt eine Untergruppe an, free() gibt Einzelnes vorzeitig frei. */
-export class Bin {
-  constructor() { this.items = new Set(); }
-  add(x) { this.items.add(x); return x; }
-  child() { return this.add(new Bin()); }
-  free(x) { if (this.items.delete(x)) x.dispose(); }
-  dispose() { for (const x of this.items) x.dispose(); this.items.clear(); }
-}
-
-// ---------- Baukasten ----------
-/** Texturkoordinaten in Metern, damit Tafeln und Riefen überall gleich groß sind */
-function metric(g, scale) { const p = g.attributes.position, n = g.attributes.normal, uv = g.attributes.uv; for (let i = 0; i < p.count; i++) { const x = Math.abs(n.getX(i)), y = Math.abs(n.getY(i)), z = Math.abs(n.getZ(i)); if (x > y && x > z) uv.setXY(i, p.getZ(i) * scale, p.getY(i) * scale); else if (y > z) uv.setXY(i, p.getX(i) * scale, p.getZ(i) * scale); else uv.setXY(i, p.getX(i) * scale, p.getY(i) * scale); } return g; }
-class Kit {
-  constructor() { this.parts = new Map(); this.m = new Matrix4(); this.q = new Quaternion(); this.a = new Vector3(); this.b = new Vector3(); this.x = new Vector3(); this.y = new Vector3(); this.z = new Vector3(); this.rivets = []; }
-  put(mat, g, scale = 1.6) { const n = g.index ? g.toNonIndexed() : g; if (n !== g) g.dispose(); metric(n, scale); if (!this.parts.has(mat)) this.parts.set(mat, []); this.parts.get(mat).push(n); return this; }
-  box(mat, w, h, d, x, y, z, rx = 0, ry = 0, rz = 0, r = FASE.bauteil) { const g = new RoundedBoxGeometry(w, h, d, FASE.segmente, Math.min(r, w / 2.1, h / 2.1, d / 2.1)); if (rz) g.rotateZ(rz); if (rx) g.rotateX(rx); if (ry) g.rotateY(ry); return this.put(mat, g.translate(x, y, z)); }
-  /** Strebe von a nach b, mit Nieten auf der Innenseite */
-  bar(mat, a, b, w, d, rivets = true) {
-    this.a.set(...a); this.b.set(...b); const l = this.z.subVectors(this.b, this.a).length(); this.z.divideScalar(l); this.y.addVectors(this.a, this.b).multiplyScalar(-0.5); this.y.addScaledVector(this.z, -this.y.dot(this.z)).normalize(); this.x.crossVectors(this.y, this.z); this.m.makeBasis(this.x, this.y, this.z).setPosition((a[0] + b[0]) / 2, (a[1] + b[1]) / 2, (a[2] + b[2]) / 2); this.put(mat, new RoundedBoxGeometry(w, d, l + w * 0.7, FASE.segmente, FASE.bauteil).applyMatrix4(this.m), 2.2);
-    if (rivets) for (let s = 0.07; s < l - 0.04; s += 0.23) for (const e of w > 0.05 ? [-1, 1] : [0]) this.rivets.push(new Vector3(...a).addScaledVector(this.z, s).addScaledVector(this.x, e * w * 0.3).addScaledVector(this.y, d / 2));
-    return this;
-  }
-  /** Tafel aus vier Ecken gegen den Uhrzeigersinn, gesehen vom Innenraum */
-  quad(mat, a, b, c, d, scale = 1) { const g = new BufferGeometry(); g.setAttribute('position', new BufferAttribute(new Float32Array([...a, ...b, ...c, ...a, ...c, ...d]), 3)); g.setAttribute('uv', new BufferAttribute(new Float32Array(12), 2)); g.computeVertexNormals(); return this.put(mat, g, scale); }
-  tube(mat, r, points) { for (let i = 1; i < points.length; i++) { this.a.set(...points[i - 1]); this.b.set(...points[i]); const l = this.z.subVectors(this.b, this.a).length(); this.q.setFromUnitVectors(this.y.set(0, 1, 0), this.z.divideScalar(l)); this.put(mat, new CylinderGeometry(r, r, l, 14).applyQuaternion(this.q).translate((points[i][0] + points[i - 1][0]) / 2, (points[i][1] + points[i - 1][1]) / 2, (points[i][2] + points[i - 1][2]) / 2)); this.put(mat, new SphereGeometry(r * 1.35, 14, 10).translate(...points[i])); } return this; }
-  /** Je Werkstoff ein einziges Netz, das hält die Zahl der Zeichenaufrufe klein */
-  finish(bin, mats, group) { for (const [k, l] of this.parts) { const g = bin.add(mergeGeometries(l)); for (const x of l) x.dispose(); const m = new Mesh(g, mats[k]); m.castShadow = k !== 'glass'; m.receiveShadow = true; if (k === 'glass') m.renderOrder = 12; group.add(m); } }
-}
 /** Eckpunkte der Kanzel, rechte Seite. Links entsteht durch Spiegeln. */
 const A = [0.62, -0.34, -1.8], B = [0.56, 0.62, -1.62], C = [1.3, -0.3, -1.15], D = [1.12, 0.72, -0.95], E = [0.46, 1.02, -0.7], F = [1, 0.98, -0.35], G = [1.4, -0.25, 0.15], H = [1.16, 0.8, 0.15];
 const mir = (p) => [-p[0], p[1], p[2]], TILT = Math.atan2(0.23, 0.44);
+/** Für die gebackene Verdeckung: die Hülle (vorn offen, dort sind Scheiben) und die großen Einbauten als Quader */
+const HULL = [-1.45, -1.21, -9, 1.45, 1.06, 1.47], BLOCKS = [[-0.66, -1.2, -1.72, 0.66, -0.36, -1.0], [-1.38, -1.17, -0.4, -1.16, -0.67, 1.4], [1.16, -1.17, -0.4, 1.38, -0.67, 1.4], [-1.28, -1.2, -1.66, -0.78, -0.55, -1.3], [0.78, -1.2, -1.66, 1.28, -0.55, -1.3], [-0.37, 0.94, -0.59, 0.37, 1.0, 0.03], [-0.44, -0.56, 1.36, 0.44, 0.32, 1.45], [-0.26, -0.91, -0.2, 0.26, -0.81, 0.3], [-0.25, -0.84, 0.32, 0.25, 0, 0.42], [-0.43, -0.72, -0.67, -0.29, -0.65, -0.17], [0.29, -0.72, -0.67, 0.43, -0.65, -0.17]];
 
 export class Cockpit {
   constructor(layer, bridge, { quality = 'hoch', calm = false, onLost, leave }) {
@@ -63,50 +38,70 @@ export class Cockpit {
   async build() {
     const canvas = this.canvas = document.createElement('canvas'); canvas.className = 'egobild'; canvas.setAttribute('aria-label', 'Blick aus dem Cockpit'); this.layer.append(canvas);
     const R = this.renderer = new WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance', stencil: false }); R.outputColorSpace = SRGBColorSpace; R.toneMapping = ACESFilmicToneMapping; R.toneMappingExposure = LICHT3D.belichtung; R.shadowMap.enabled = this.tier === 0; R.shadowMap.type = PCFShadowMap; R.shadowMap.autoUpdate = false; R.info.autoReset = false; this.listen(canvas, 'webglcontextlost', (e) => { e.preventDefault(); if (!this.dead) this.onLost(); });
-    this.scene = new Scene(); this.camera = new PerspectiveCamera(FOV, 1.6, 0.03, 3000); this.camera.rotation.order = 'YXZ'; this.scene.add(this.camera); const fine = R.capabilities.getMaxAnisotropy(), steps = [() => { this.mats = makeMaterials(this.bin, fine); }, () => { this.sky = new Starfield(R, this.bin, { rich: this.rich, anisotropy: fine }); this.scene.add(this.sky.build()); }, () => { this.motion = new Motion(this.bin, this.calm); this.motion.podMeshes(this.mats.hull); this.scene.add(this.motion.outside); this.buildRoom(); }, () => { this.screens = new Screens(this.bin, this.bridge, fine); this.buildDash(); }, () => { this.crew = new Crew(this.bin, this.mats, fine); this.scene.add(this.crew.group); this.crew.sync(this.bridge.state); }, () => this.buildLight(), () => this.buildComposer()];
+    this.scene = new Scene(); this.camera = new PerspectiveCamera(FOV, 1.6, 0.03, 3000); this.camera.rotation.order = 'YXZ'; this.scene.add(this.camera); const fine = R.capabilities.getMaxAnisotropy(), steps = [() => { this.mats = makeMaterials(this.bin, fine); }, () => { this.sky = new Starfield(R, this.bin, { rich: this.rich, anisotropy: fine }); this.scene.add(this.sky.build()); }, () => { this.motion = new Motion(this.bin, this.calm); this.motion.podMeshes(this.mats); this.scene.add(this.motion.outside); this.buildRoom(); }, () => { this.screens = new Screens(this.bin, this.bridge, fine, this.mats); this.buildDash(); }, () => { this.crew = new Crew(this.bin, this.mats); this.scene.add(this.crew.group); this.crew.sync(this.bridge.state); }, () => this.buildLight(), () => this.buildComposer()];
     for (const s of steps) { s(); await wait(); if (this.dead) return; }
-    this.hud = new Hud(this.layer, this.bridge, this.leave, /[?&]debug\b/.test(location.search)); this.bindInput(); const s = this.bridge.read(); this.motion.update(0.016, s); this.sky.update(0.016, s, this.motion.view); await this.renderer.compileAsync(this.scene, this.camera); if (!this.dead) this.resize();
+    this.hud = new Hud(this.layer, this.bridge, this.leave, /[?&]debug\b/.test(location.search)); this.bindInput(); const s = this.bridge.read(); this.motion.update(0.016, s); this.sky.update(0.016, s, this.motion.view, this.camera); this.sky.worlds.update(true); await this.renderer.compileAsync(this.scene, this.camera); if (!this.dead) this.resize();
   }
 
   // ---------- Raum ----------
   buildRoom() {
-    const k = new Kit(), g = this.room = new Group(); this.scene.add(g); const both = (fn) => { fn((p) => p, 1); fn(mir, -1); };
+    const k = new Kit(), g = this.room = new Group(); this.scene.add(g);
+    // Beide Seiten in einem Zug. Beim Spiegeln tauschen die Ecken, damit jede Fläche nach innen zeigt.
+    const both = (fn) => { for (const s of [1, -1]) { const m = s > 0 ? (p) => p : mir, c = (a, b, d, e) => (s > 0 ? [a, b, d, e] : [b, a, e, d]).map(m); fn(m, s, (mat, ...p) => k.quad(mat, ...c(...p)), (mat, o, ...p) => k.cover(mat, c(...p), o)); } };
     // Fensterrahmen: außen kräftige Holme, vorn das schlanke Fensterkreuz
     k.bar('frame', mir(A), A, 0.075, 0.06).bar('frame', mir(B), B, 0.07, 0.06).bar('frame', mir(E), E, 0.08, 0.07); k.bar('frame', [0, A[1], A[2]], [0, B[1], B[2]], 0.02, 0.045, false).bar('frame', [-0.58, 0.28, -1.685], [0.58, 0.28, -1.685], 0.02, 0.045, false);
     both((m) => { for (const [a, b, w] of [[A, B, 0.07], [A, C, 0.075], [B, D, 0.07], [C, D, 0.075], [B, E, 0.065], [D, F, 0.07], [C, G, 0.075], [D, H, 0.07], [G, H, 0.085], [E, F, 0.07]]) k.bar('frame', m(a), m(b), w, 0.06); k.quad('glass', m(A), m(C), m(D), m(B)).quad('glass', m(C), m(G), m(H), m(D)); });
     k.quad('glass', mir(A), A, B, mir(B)).quad('glass', mir(B), B, E, mir(E));
     // Hülle: Brüstung, Wände, Decke, Boden, Schott
     const z = 1.45, y = -1.2; k.quad('dark', [-0.62, y, -1.72], [0.62, y, -1.72], A, mir(A)).quad('hull', [-0.46, 1.02, -0.7], [0.46, 1.02, -0.7], [0.46, 1.02, z], [-0.46, 1.02, z]).quad('deck', [-1.42, y, z], [1.42, y, z], [1.42, y, -1.75], [-1.42, y, -1.75], 1.1).quad('hull', [1.42, y, z], [-1.42, y, z], [-1.42, 1.02, z], [1.42, 1.02, z]);
-    both((m) => { k.quad('hull', m([0.62, y, -1.72]), m([1.3, y, -1.1]), m(C), m(A)).quad('hull', m([1.3, y, -1.1]), m([1.4, y, 0.15]), m(G), m(C)).quad('hull', m([1.4, y, 0.15]), m([1.4, y, z]), m([1.4, -0.25, z]), m(G)).quad('teal', m(G), m([1.4, -0.25, z]), m([1.16, 0.8, z]), m(H)).quad('hull', m(H), m([1.16, 0.8, z]), m([1, 0.98, z]), m(F)).quad('hull', m(D), m(H), m(F), m(F)).quad('hull', m(F), m([1, 0.98, z]), m([0.46, 1.02, z]), m(E)).quad('hull', m(B), m(D), m(F), m(E)); });
+    both((m, s, wall, cover) => {
+      wall('hull', [0.62, y, -1.72], [1.3, y, -1.1], C, A); wall('hull', [1.3, y, -1.1], [1.4, y, 0.15], G, C); wall('hull', [1.4, y, 0.15], [1.4, y, z], [1.4, -0.25, z], G); wall('teal', G, [1.4, -0.25, z], [1.16, 0.8, z], H); wall('hull', H, [1.16, 0.8, z], [1, 0.98, z], F); wall('hull', D, H, F, F); wall('hull', F, [1, 0.98, z], [0.46, 1.02, z], E); wall('hull', B, D, F, E);
+      // Aufgesetzte Tafeln mit Lüftungsschlitzen, verschraubt
+      cover('hull', { gap: 0.09, holes: slots(s * 0.2, 0.16, 0.42, 0.16, 5) }, [1.3, y, -1.1], [1.4, y, 0.15], G, C); cover('teal', { gap: 0.11, holes: slots(s * 0.36, -0.28, 0.3, 0.14, 4) }, G, [1.4, -0.25, z], [1.16, 0.8, z], H); cover('hull', { gap: 0.07, depth: 0.01 }, F, [1, 0.98, z], [0.46, 1.02, z], E);
+    });
+    for (const s of [-1, 1]) k.cover('hull', [[s * 0.98 + 0.4, -0.62, z], [s * 0.98 - 0.4, -0.62, z], [s * 0.98 - 0.4, 0.9, z], [s * 0.98 + 0.4, 0.9, z]], { gap: 0.06, holes: slots(0, 0.42, 0.4, 0.2, 5) });
     // Einbauten: Rohre, Griffe, Luke, Deckenpult, Staufächer
-    both((m, s) => { k.tube('brass', 0.013, [m([1.34, -0.42, 1.4]), m([1.34, -0.42, 0.2]), m([1.24, -0.42, -1.0])]).tube('metal', 0.018, [m([1.33, -0.52, 1.4]), m([1.33, -0.52, 0.2]), m([1.22, -0.52, -1.0])]).tube('orange', 0.012, [m([1.24, 0.2, 0.3]), m([1.19, 0.24, 0.36]), m([1.19, 0.24, 0.62]), m([1.24, 0.2, 0.68])]); k.box('orange', 0.16, 0.26, 0.2, s * 1.24, 0.12, 1.0).box('hull', 0.14, 0.2, 0.16, s * 1.25, 0.1, 1.24); k.box('dark', 0.22, 0.5, 1.3, s * 1.27, -0.92, 0.75).box('metal', 0.03, 0.03, 1.2, s * 1.15, -0.72, 0.75); });
-    k.put('metal', new TorusGeometry(0.46, 0.045, 10, 36).translate(0, -0.12, z - 0.03)).put('teal', new CylinderGeometry(0.44, 0.44, 0.05, 32).rotateX(Math.PI / 2).translate(0, -0.12, z - 0.03)).put('brass', new TorusGeometry(0.13, 0.014, 8, 24).translate(0, -0.12, z - 0.11)).box('brass', 0.24, 0.02, 0.02, 0, -0.12, z - 0.11).box('brass', 0.02, 0.24, 0.02, 0, -0.12, z - 0.11);
+    both((m, s) => {
+      k.tube('brass', 0.013, [m([1.34, -0.42, 1.4]), m([1.34, -0.42, 0.2]), m([1.24, -0.42, -1.0])]).tube('metal', 0.018, [m([1.33, -0.52, 1.4]), m([1.33, -0.52, 0.2]), m([1.22, -0.52, -1.0])], 'frame').tube('orange', 0.012, [m([1.24, 0.2, 0.3]), m([1.19, 0.24, 0.36]), m([1.19, 0.24, 0.62]), m([1.24, 0.2, 0.68])], 'orange'); k.box('orange', 0.16, 0.26, 0.2, s * 1.24, 0.12, 1.0).box('hull', 0.14, 0.2, 0.16, s * 1.25, 0.1, 1.24).box('metal', 0.012, 0.03, 0.09, s * 1.157, 0.16, 1.0); k.box('dark', 0.22, 0.5, 1.3, s * 1.27, -0.92, 0.75).box('metal', 0.03, 0.03, 1.2, s * 1.15, -0.72, 0.75);
+      // Klappen der Staufächer, je mit Griffmulde
+      for (const c of [0, 1, 2]) { const x = s * 1.16, Z = 0.33 + c * 0.42, q = [[x, -1.15, Z + s * 0.2], [x, -1.15, Z - s * 0.2], [x, -0.75, Z - s * 0.2], [x, -0.75, Z + s * 0.2]]; k.cover('dark', q, { gap: 0.012, depth: 0.01, holes: [[0, 0.1, 0.12, 0.028]] }); }
+    });
+    const M = (n) => (g0) => k.put(n, g0.rotateX(-Math.PI / 2).translate(0, -0.12, z - 0.03)); k.add('metal', ring(0.46, 0.045, Math.PI * 2, 56), 0, -0.12, z - 0.03); M('teal')(lathe([[0, -0.025], [0.44, -0.025], [0.44, 0.025], [0.34, 0.025], [0.325, 0.014], [0.2, 0.014], [0.185, 0.03], [0, 0.03]], 56)); M('brass')(lathe([[0, 0.02], [0.036, 0.02], [0.036, 0.075], [0.026, 0.092], [0, 0.092]], 28)); for (let i = 0; i < 12; i++) { const a = (i + 0.5) / 12 * Math.PI * 2; M('metal')(put(lathe([[0, 0.02], [0.014, 0.02], [0.014, 0.034], [0, 0.034]], 6, 0.002), Math.cos(a) * 0.392, 0, Math.sin(a) * 0.392)); }
+    k.add('brass', ring(0.13, 0.014, Math.PI * 2, 40), 0, -0.12, z - 0.11).add('brass', capsule(0.01, 0.22), 0, -0.12, z - 0.11).add('brass', capsule(0.01, 0.22), 0, -0.12, z - 0.11, 0, 0, Math.PI / 2);
     k.box('dark', 0.74, 0.06, 0.62, 0, 0.97, -0.28, 0.1).box('metal', 0.78, 0.02, 0.03, 0, 0.955, 0.04);
-    k.finish(this.bin, this.mats, g); this.mats.glass.side = DoubleSide; for (const n of ['hull', 'teal', 'dark', 'deck']) this.mats[n].side = DoubleSide; this.rivets(k.rivets, g);
+    k.finish(this.bin, this.mats, g, BLOCKS, HULL); this.rivets(k.rivets, g);
   }
-  rivets(list, g) { const m = this.bin.add(new InstancedMesh(this.bin.add(new SphereGeometry(0.0062, 10, 6)), this.mats.metal, list.length)), x = new Matrix4(); list.forEach((p, i) => m.setMatrixAt(i, x.makeTranslation(p.x, p.y, p.z))); g.add(m); }
+  /** Halbrunde Nietköpfe, nach der Fläche ausgerichtet. Die verdeckte Hälfte gibt es nicht. */
+  rivets(list, g) { const m = this.bin.add(new InstancedMesh(this.bin.add(weld([put(new SphereGeometry(0.0062, 10, 3, 0, Math.PI * 2, 0, Math.PI / 2))])), this.mats.metal, list.length)), x = new Matrix4(), q = new Quaternion(), up = new Vector3(0, 1, 0), one = new Vector3(1, 1, 1); list.forEach(([p, n], i) => m.setMatrixAt(i, x.compose(p, q.setFromUnitVectors(up, n), one))); g.add(m); }
 
   // ---------- Armaturen ----------
   buildDash() {
     const k = new Kit(), g = new Group(); this.scene.add(g); const face = (x, v, lift = 0) => [x, -0.3 - v * Math.cos(TILT) + lift * Math.sin(TILT), -1.15 + v * Math.sin(TILT) + lift * Math.cos(TILT)];
     // Pultkörper: Blendschutz oben, schräge Front, Sockel
     k.quad('dark', [-0.66, -0.285, -1.13], [0.66, -0.285, -1.13], [0.62, -0.35, -1.74], [-0.62, -0.35, -1.74]).box('rubber', 1.36, 0.03, 0.05, 0, -0.288, -1.12, 0, 0, 0, 0.014).quad('teal', [-0.66, -0.74, -0.92], [0.66, -0.74, -0.92], [0.66, -0.3, -1.15], [-0.66, -0.3, -1.15]).quad('dark', [-0.66, -1.2, -1.0], [0.66, -1.2, -1.0], [0.66, -0.74, -0.92], [-0.66, -0.74, -0.92]);
-    for (const s of [-1, 1]) { const q = [[s * 0.66, -1.2, -1.0], [s * 0.66, -0.74, -0.92], [s * 0.66, -0.3, -1.15], [s * 0.62, -0.35, -1.74]]; k.quad('teal', q[0], q[1], q[2], q[3]); }
+    for (const s of [-1, 1]) { const q = [[s * 0.66, -1.2, -1.0], [s * 0.66, -0.74, -0.92], [s * 0.66, -0.3, -1.15], [s * 0.62, -0.35, -1.74]]; k.quad('teal', ...(s < 0 ? q : [q[1], q[0], q[3], q[2]])); }
+    k.cover('dark', [[-0.66, -0.285, -1.13], [0.66, -0.285, -1.13], [0.62, -0.35, -1.74], [-0.62, -0.35, -1.74]], { gap: 0.05, depth: 0.008, holes: [-0.4, 0, 0.4].flatMap((x) => slots(x, 0.16, 0.3, 0.09, 3)) }).cover('dark', [[-0.66, -1.2, -1.0], [0.66, -1.2, -1.0], [0.66, -0.74, -0.92], [-0.66, -0.74, -0.92]], { gap: 0.05, depth: 0.01, holes: slots(0, 0.04, 0.5, 0.2, 5) });
     // Kantenschutz, wo zwei Flächen des Pults aufeinandertreffen
     for (const s of [-1, 1]) k.bar('frame', [s * 0.66, -0.74, -0.92], [s * 0.66, -0.3, -1.15], 0.022, 0.022, false).bar('frame', [s * 0.66, -1.2, -1.0], [s * 0.66, -0.74, -0.92], 0.022, 0.022, false); k.bar('frame', [-0.66, -0.74, -0.92], [0.66, -0.74, -0.92], 0.022, 0.022, false);
-    const frame = (x, v, w, h) => { for (const [dx, dv, a, b] of [[0, -h / 2 - 0.012, w + 0.05, 0.024], [0, h / 2 + 0.012, w + 0.05, 0.024], [-w / 2 - 0.012, 0, 0.024, h], [w / 2 + 0.012, 0, 0.024, h]]) { const p = face(x + dx, v + dv, 0.008); k.box('frame', a, b, 0.022, ...p, -TILT, 0, 0, FASE.fein); } }; frame(0, 0.24, 0.7, 0.4375); frame(-0.515, 0.13, 0.244, 0.183); frame(0.515, 0.13, 0.244, 0.183);
+    const frame = (x, v, w, h) => k.add('frame', bezel(w, h, 0.024, 0.022), ...face(x, v, -0.003), -TILT); frame(0, 0.24, 0.7, 0.4375); frame(-0.515, 0.13, 0.244, 0.183); frame(0.515, 0.13, 0.244, 0.183);
     // Plätze der Besatzung vorn: Seitenpulte mit eigenem Bildschirm
     for (const s of [-1, 1]) k.box('teal', 0.52, 0.08, 0.36, s * 1.02, -0.58, -1.5, 0.35, -s * 0.5).box('dark', 0.46, 0.6, 0.24, s * 1.02, -0.9, -1.5, 0, -s * 0.5).box('frame', 0.25, 0.18, 0.03, s * 1.03, -0.43, -1.58, -0.3, -s * 0.5);
     // Eigene Armlehnen mit Schubhebel und Steuerknüppel
-    for (const s of [-1, 1]) k.box('dark', 0.13, 0.07, 0.5, s * 0.36, -0.68, -0.42).box('seat', 0.115, 0.03, 0.3, s * 0.36, -0.632, -0.3).box('frame', 0.05, 0.5, 0.06, s * 0.36, -0.95, -0.35); k.box('seat', 0.52, 0.1, 0.5, 0, -0.86, 0.05).box('seat', 0.5, 0.85, 0.1, 0, -0.42, 0.36, -0.1).box('metal', 0.09, 0.012, 0.16, -0.36, -0.64, -0.6);
-    k.finish(this.bin, this.mats, g);
+    for (const s of [-1, 1]) k.box('dark', 0.13, 0.07, 0.5, s * 0.36, -0.68, -0.42).box('seat', 0.115, 0.03, 0.3, s * 0.36, -0.632, -0.3, 0, 0, 0, 0.013).box('frame', 0.05, 0.5, 0.06, s * 0.36, -0.95, -0.35); for (const s of [-1, 1]) k.box('seat', 0.08, 0.1, 0.5, s * 0.22, -0.86, 0.05, 0, 0, 0, 0.022).box('seat', 0.07, 0.85, 0.1, s * 0.215, -0.42, 0.36, -0.1, 0, 0, 0.022); for (const c of [0, 1, 2]) k.box('seat', 0.36, 0.09, 0.164, 0, -0.86, -0.115 + c * 0.165, 0, 0, 0, 0.018); for (const c of [0, 1, 2, 3]) { const y = -0.318 + c * 0.212; k.box('seat', 0.36, 0.211, 0.088, 0, -0.42 + y * 0.995, 0.36 - y * 0.0998, -0.1, 0, 0, 0.018); } k.box('metal', 0.09, 0.012, 0.16, -0.36, -0.64, -0.6);
+    k.finish(this.bin, this.mats, g, BLOCKS); this.rivets(k.rivets, g);
     const place = (m, x, v) => { m.position.set(...face(x, v, 0.012)); m.rotation.x = -TILT; g.add(m); return m; }; this.display = place(this.screens.mesh('chart', 0.7, 0.4375), 0, 0.24); this.display.userData.act = 'autopilot'; place(this.screens.mesh('left', 0.244, 0.183), -0.515, 0.13); place(this.screens.mesh('right', 0.244, 0.183), 0.515, 0.13); for (const s of [-1, 1]) { const m = this.screens.mesh('wing', 0.22, 0.15); m.position.set(s * 1.024, -0.425, -1.56); m.rotation.set(-0.3, -s * 0.5, 0, 'YXZ'); g.add(m); }
     // Großer roter Knopf: nächster Schritt der Rakete
-    const red = this.stageMat = this.bin.add(this.mats.shell.clone()); red.color.set(P.rot3); red.emissive.set(P.rot3); red.emissiveIntensity = 0.25; const knob = this.knob = new Mesh(this.bin.add(new CylinderGeometry(0.034, 0.038, 0.026, 24)), red), kp = face(0.515, 0.33, 0.014); knob.position.set(...kp); knob.rotation.x = Math.PI / 2 - TILT; knob.userData.act = 'stage'; const seat = new Mesh(this.bin.add(new TorusGeometry(0.046, 0.008, 8, 28)), this.mats.brass); seat.position.copy(knob.position); seat.rotation.x = -TILT; g.add(knob, seat);
+    this.stageMat = this.mats.knopf; const knob = this.knob = new Mesh(this.bin.add(lathe([[0, -0.013], [0.038, -0.013], [0.035, 0.009], [0.03, 0.013], [0.022, 0.011], [0, 0.0105]], 40, 0.0025)), this.mats.knopf), kp = face(0.515, 0.33, 0.014); knob.position.set(...kp); knob.rotation.x = Math.PI / 2 - TILT; knob.userData.act = 'stage'; const seat = new Mesh(this.bin.add(weld([put(ring(0.046, 0.008, Math.PI * 2, 44))])), this.mats.brass); seat.position.copy(knob.position); seat.rotation.x = -TILT; g.add(knob, seat);
     // Schubhebel und Knüppel mit den eigenen Handschuhen
-    const hand = (parent, s) => { const palm = new Mesh(this.bin.add(new SphereGeometry(0.046, 14, 10)), this.mats.rubber); palm.scale.set(1, 0.72, 1.2); const arm = new Mesh(this.bin.add(new CylinderGeometry(0.046, 0.062, 0.34, 14)), this.mats.suit); arm.rotation.set(1.42, 0, -s * 0.12); arm.position.set(s * 0.02, -0.022, 0.2); const cuff = new Mesh(this.bin.add(new TorusGeometry(0.05, 0.01, 8, 20)), this.mats.orange); cuff.position.set(0, -0.008, 0.05); parent.add(palm, arm, cuff); for (let i = 0; i < 4; i++) { const f = new Mesh(this.fingerGeo ??= this.bin.add(new CylinderGeometry(0.0125, 0.0115, 0.062, 8)), this.mats.rubber); f.position.set((i - 1.5) * 0.023, -0.012, -0.052); f.rotation.x = 1.0; parent.add(f); } };
-    const pivot = (x) => { const p = new Group(); p.position.set(x, -0.645, -0.6); g.add(p); const rod = new Mesh(this.bin.add(new CylinderGeometry(0.009, 0.011, 0.12, 10)), this.mats.metal); rod.position.y = 0.06; const grip = new Group(); grip.position.y = 0.135; const top = new Mesh(this.bin.add(new RoundedBoxGeometry(0.075, 0.034, 0.034, 2, 0.012)), this.mats.orange); grip.add(top); p.add(rod, grip); return { p, grip }; }; this.lever = pivot(-0.36); this.stick = pivot(0.36); for (const [q, s] of [[this.lever, -1], [this.stick, 1]]) { const a = new Group(); a.position.y = 0.024; hand(a, s); q.grip.add(a); }
-    this.buildLamps(g, face); this.targets = [this.display, knob]; this.buildSwitches(g, face);
+    const group = (parent, parts) => { for (const [n, l] of Object.entries(parts)) { const m = new Mesh(this.bin.add(weld(l)), this.mats[n]); m.castShadow = m.receiveShadow = true; parent.add(m); } };
+    const hand = (s) => ({ rubber: [put(ball(0.046), 0, 0, 0, 0, 0, 0, new Vector3(1, 0.72, 1.2)), ...[0, 1, 2, 3].flatMap((i) => [put(capsule(0.0125, 0.026), (i - 1.5) * 0.023, 0.003, -0.05, 1.25), put(capsule(0.0118, 0.022), (i - 1.5) * 0.023, -0.018, -0.068, 0.35)]), put(capsule(0.0125, 0.03), -s * 0.046, -0.012, -0.018, 1.0, 0, -s * 0.35)], suit: [put(cylinder(0.046, 0.062, 0.34, 28), s * 0.02, -0.022, 0.2, 1.42, 0, -s * 0.12)], orange: [put(ring(0.05, 0.01), 0, -0.008, 0.05)] });
+    const pivot = (x, s) => { const p = new Group(), grip = new Group(), a = new Group(); p.position.set(x, -0.645, -0.6); grip.position.y = 0.135; a.position.y = 0.024; group(p, { metal: [put(lathe([[0, -0.004], [0.022, -0.004], [0.022, 0.004], [0.012, 0.012], [0.009, 0.12], [0, 0.12]], 24))] }); group(grip, { orange: [box(0.075, 0.034, 0.034, 0.012)].map((q) => put(q)) }); group(a, hand(s)); grip.add(a); p.add(grip); g.add(p); return { p, grip }; }; this.lever = pivot(-0.36, -1); this.stick = pivot(0.36, 1);
+    this.buildLamps(g, face); this.targets = [this.display, knob]; this.buildSwitches(g, face); this.buildSigns(g, face);
+  }
+  /** Gravuren am Pult: Was eine Lampe meldet, steht daneben. Alle Schilder liegen auf dem gemeinsamen Bogen. */
+  buildSigns(g, face) {
+    const S = this.mats.signs, l = [], at = (text, x, v, w) => l.push(put(S.map(new PlaneGeometry(w, w / 8), S.write(text)), ...face(x, v, 0.004), -TILT)); ['TREIBSTOFF', 'SCHUB', 'HITZE', 'LUFT'].forEach((t, i) => at(t, -0.569, 0.254 + i * 0.032, 0.09)); ['KONRAD', 'GELANDET', 'TRIEBWERK', 'LAST'].forEach((t, i) => at(t, 0.43, 0.254 + i * 0.032, 0.066)); ['ROUTE', 'LUFT', 'HITZE', 'TANK LEER'].forEach((t, i) => at(t, 0.6, 0.254 + i * 0.032, 0.066)); at('STUFE', 0.53, 0.393, 0.066);
+    const m = new Mesh(this.bin.add(weld(l)), this.mats.schild); m.receiveShadow = true; g.add(m);
   }
   /** Meldelampen als ein einziges Instanznetz. Jede hat eine Aufgabe: Balken für Treibstoff, Schub, Hitze und Luft, Merker für den Flug, dazu die Sicherungen an der Decke. */
   buildLamps(g, face) {
@@ -117,11 +112,11 @@ export class Cockpit {
     for (let r = 0; r < 5; r++) for (let c = 0; c < 9; c++) { const on = hash2(r * 9 + c, 9) < 0.6 ? 5 : 0; add(() => on, (c - 4) * 0.072, 0.934 - (r - 2) * 0.009, -0.28 + (r - 2) * 0.09, 1.67, 0); }
     // aus, Hellpetrol, Grün, Bernstein, Rot, gedämpftes Grün. Über 1 glimmt eine Lampe im Bloom.
     this.ledPalette = [tint(P.stahl2, 0.5), tint(P.petrol5, 1.2), tint(P.moos4, 1.3), tint(P.gold3, 1.7), tint(P.rot3, 2.4), tint(P.moos4, 0.5)]; this.ledKind = new Int8Array(spots.length).fill(-1);
-    const m = this.leds = this.bin.add(new InstancedMesh(this.bin.add(new RoundedBoxGeometry(0.02, 0.013, 0.008, FASE.segmente, 0.003)), this.bin.add(new MeshBasicMaterial({ color: P.creme })), spots.length)), o = new Group(); spots.forEach(([x, y, z, rx, ry], i) => { o.position.set(x, y, z); o.rotation.set(rx, ry, 0, 'YXZ'); o.updateMatrix(); m.setMatrixAt(i, o.matrix); }); this.light(this.bridge.state); g.add(m);
+    const m = this.leds = this.bin.add(new InstancedMesh(this.bin.add(box(0.02, 0.013, 0.008, 0.003, 1)), this.mats.lampe, spots.length)), o = new Group(); spots.forEach(([x, y, z, rx, ry], i) => { o.position.set(x, y, z); o.rotation.set(rx, ry, 0, 'YXZ'); o.updateMatrix(); m.setMatrixAt(i, o.matrix); }); this.light(this.bridge.state); g.add(m);
   }
   /** Schaltet nur Lampen um, deren Zustand sich geändert hat */
   light(s) { let n = 0; for (let i = 0; i < this.rules.length; i++) { const k = this.rules[i](s); if (k !== this.ledKind[i]) { this.ledKind[i] = k; this.leds.setColorAt(i, this.ledPalette[k]); n++; } } if (n) this.leds.instanceColor.needsUpdate = true; }
-  buildSwitches(g, face) { const l = []; for (let c = 0; c < 12; c++) l.push([...face((c < 6 ? -0.64 : 0.4) + (c % 6) * 0.046, 0.44, 0.012), -TILT]); for (let r = 0; r < 4; r++) for (let c = 0; c < 8; c++) l.push([(c - 3.5) * 0.072, 0.93 - (r - 1.5) * 0.009, -0.28 + (r - 1.5) * 0.09, 1.67]); const m = this.bin.add(new InstancedMesh(this.bin.add(new CylinderGeometry(0.0035, 0.005, 0.03, 12)), this.mats.shell, l.length)), o = new Group(); l.forEach(([x, y, z, rx], i) => { o.position.set(x, y, z); o.rotation.set(rx + (hash2(i, 5) > 0.5 ? 0.45 : -0.45) + Math.PI / 2, 0, 0); o.updateMatrix(); m.setMatrixAt(i, o.matrix); }); g.add(m); }
+  buildSwitches(g, face) { const l = []; for (let c = 0; c < 12; c++) l.push([...face((c < 6 ? -0.64 : 0.4) + (c % 6) * 0.046, 0.44, 0.012), -TILT]); for (let r = 0; r < 4; r++) for (let c = 0; c < 8; c++) l.push([(c - 3.5) * 0.072, 0.93 - (r - 1.5) * 0.009, -0.28 + (r - 1.5) * 0.09, 1.67]); const m = this.bin.add(new InstancedMesh(this.bin.add(weld([put(lathe([[0, -0.015], [0.005, -0.015], [0.0036, 0.006], [0.0046, 0.011], [0.0036, 0.015], [0, 0.015]], 10, 0.001))])), this.mats.shell, l.length)), o = new Group(); l.forEach(([x, y, z, rx], i) => { o.position.set(x, y, z); o.rotation.set(rx + (hash2(i, 5) > 0.5 ? 0.45 : -0.45) + Math.PI / 2, 0, 0); o.updateMatrix(); m.setMatrixAt(i, o.matrix); }); g.add(m); }
 
   // ---------- Licht ----------
   buildLight() {
@@ -159,7 +154,7 @@ export class Cockpit {
 
   // ---------- Bild ----------
   frame(dt) {
-    if (this.dead || !this.hud) return; this.age += dt; const s = this.bridge.state, M = this.motion; this.ease(); M.update(dt, s); this.sky.space.quaternion.copy(M.space); this.sky.space.updateMatrixWorld(); this.sky.update(dt, s, M.view); if (this.crew.sync(s)) this.shadowT = 9; this.crew.update(dt, s, this.calm ? 0 : M.shake); this.screens.update(dt); this.steer(dt, s); this.lightUp(dt, s); this.controls(dt, s);
+    if (this.dead || !this.hud) return; this.age += dt; const s = this.bridge.state, M = this.motion; this.ease(); M.update(dt, s); this.sky.space.quaternion.copy(M.space); this.sky.space.updateMatrixWorld(); this.sky.update(dt, s, M.view, this.camera); if (this.crew.sync(s)) this.shadowT = 9; this.crew.update(dt, s, this.calm ? 0 : M.shake); this.screens.update(dt); this.steer(dt, s); this.lightUp(dt, s); this.controls(dt, s);
     if ((this.rayT += dt) > 0.12) { this.rayT = 0; if (this.near) { const a = this.aim(); this.canvas.style.cursor = a ? 'pointer' : 'grab'; this.hud.hint(a === 'autopilot' ? (s.auto.on ? 'Klick: selbst fliegen' : 'Klick: Autopilot einschalten') : a === 'stage' ? `Klick: ${s.next}` : null, this.px, this.py); } }
     this.camera.updateMatrixWorld(); this.renderer.info.reset(); this.composer.render(dt); const i = this.renderer.info.render; this.hud.update(dt, { calls: i.calls, tris: i.triangles, tier: this.tier + 1 });
   }

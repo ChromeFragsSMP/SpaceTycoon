@@ -1,15 +1,20 @@
 // Bahnkarte: Himmelskörper, Schiffe, Bahnvorhersage und Manöverknoten. Rechnet in Metern, zeichnet in CSS-Pixeln.
+//
+// Drei Zoomstufen: 1 Übersicht (Sonne, Planeten, Route), 2 System (ein Planet mit seinen Monden), 3 Planet (Bahnen, Stationen, Basen).
+// Vier Ebenen auf eigenen Leinwänden: Raster, Objekte, Route, Schilder. Neu gezeichnet wird bei einer Eingabe sofort, sonst zehnmal je Sekunde,
+// und auch dann nur, was sich geändert hat. Zeichen und Schilder kommen aus zeichen.js.
 // Art Rules (style-guide.md): Farben, Radien, Striche und Dauern kommen aus tokens.js. Verläufe nur für Licht, Himmel, Füllstand, nie als Schmuck.
 // Leuchten darf nur, was eingeschaltet ist. Teilchen brauchen eine Ursache, Details eine Funktion. Die Silhouette entscheidet. Symbole: 24er-Raster, 2 px, runde Enden.
-import { P as FARBE, al, schrift, FORM } from '../core/tokens.js';
+import { P as FARBE, ROLLE, KARTE, SCHRIFT, GRAD, al, schrift, FORM } from '../core/tokens.js';
 import { TAU, clamp, wrapPi, mod, fmtDist, fmtDur, hash2 } from '../core/util.js';
 import { BODIES, BODY_LIST, bodyRel, bodyAbs } from '../data/bodies.js';
 import { predict, Orbit } from '../sim/orbit.js';
 import { drawPlanet } from './skygl.js';
+import { placeLabels, zeichen } from './zeichen.js';
 
 const { cos, sin, hypot, atan2, abs, min, max, sqrt, tan, PI } = Math;
-const COL = { bahn: FARBE.creme, plan: FARBE.rot4, p: [FARBE.creme, FARBE.gold3, FARBE.moos4, FARBE.petrol5, FARBE.beere3], ap: FARBE.petrol5, pe: FARBE.gold3 };
-const FONT = (n, b) => schrift(n, { fett: !!b });
+/** Teilstrecken wechseln zwischen Bernstein und Hellpetrol, damit man sieht, wo der Bezugskörper wechselt */
+const STRECKE = ['accent', 'secondary'], EBENEN = ['raster', 'objekte', 'route', 'schilder'];
 
 /** Zeitpunkt, zu dem die Bahn die wahre Anomalie nu nach tMin durchläuft. */
 export function timeAt(o, nu, tMin) {
@@ -21,12 +26,14 @@ const nuOf = (o, t) => { const p = o.at(t); return o.dir * wrapPi(atan2(p.y, p.x
 export class MapView {
   constructor(root, game, mission = null, { onPick = () => {}, onNode = () => {} } = {}) {
     this.g = game; this.m = mission; this.onPick = onPick; this.onNode = onNode; this.root = root;
-    this.cv = root.appendChild(document.createElement('canvas')); this.cv.className = 'karte'; this.c = this.cv.getContext('2d');
+    this.cv = root.appendChild(document.createElement('canvas')); this.cv.className = 'karte'; this.out = this.cv.getContext('2d'); this.ebene = Object.fromEntries(EBENEN.map((k) => { const cv = document.createElement('canvas'); return [k, { cv, c: cv.getContext('2d'), key: null }]; })); this.level = 0; this.wait = 9; this.slots = new Map(); this.placed = []; this.always = false; this.panels = []; this.masks = []; this.measured = -1;
     this.focus = mission ? 'schiff' : 'sonne'; this.ox = 0; this.oy = 0; this.z = 1e-6; this.zt = 1e-6; this.t = 0; this.hits = []; this.sel = null; this.path = []; this.edit = true; this.pad = { l: 0, r: 0, t: 0, b: 0 };
     this.pt = new Map(); this.bind(); this.resize(); this.frameAll();
   }
-  destroy() { this.cv.remove(); }
-  resize() { const d = min(window.devicePixelRatio || 1, 2); this.w = this.root.clientWidth || 1; this.h = this.root.clientHeight || 1; this.d = d; this.cv.width = Math.round(this.w * d); this.cv.height = Math.round(this.h * d); }
+  destroy() { this.cv.remove(); for (const k of EBENEN) this.ebene[k].cv.width = 0; }
+  resize() { this.w = this.root.clientWidth || 1; this.h = this.root.clientHeight || 1; this.scaleTo(min(window.devicePixelRatio || 1, 2)); }
+  /** Bildpunkte je CSS-Pixel festlegen. Alle Ebenen bekommen dieselbe Größe. */
+  scaleTo(d) { this.d = d; for (const cv of [this.cv, ...EBENEN.map((k) => this.ebene[k].cv)]) { cv.width = Math.round(this.w * d); cv.height = Math.round(this.h * d); } for (const k of EBENEN) this.ebene[k].key = null; this.view = null; }
   get ut() { return this.m ? this.m.f.ut : this.g.S.ut; }
   get craft() { return this.m && !this.m.f.over ? this.m.f.craft : null; }
 
@@ -108,91 +115,124 @@ export class MapView {
 
   // ---------- Zeichnen ----------
   frame(dt) {
-    this.t += dt; const c = this.c, k = 1 - Math.exp(-dt * 9), lz = Math.log(this.zt / this.z); this.z = abs(lz) < 1e-3 ? this.zt : this.z * Math.exp(lz * k);
-    const f = this.center(); this.fx = f.x + this.ox; this.fy = f.y + this.oy; this.cx = this.cx0(); this.cy = this.cy0(); this.hits = []; this.labels = []; this.handles = [];
-    c.setTransform(this.d, 0, 0, this.d, 0, 0); c.fillStyle = FARBE.kohle; c.fillRect(0, 0, this.w, this.h); this.backdrop(c);
-    if (this.m) this.refresh();
-    for (const b of BODY_LIST) if (b.par) this.orbitOf(b);
-    this.others(); if (this.craft && !this.craft.landed) this.paths();
-    for (const b of BODY_LIST) this.bodyOf(b);
-    this.surfaceMarks(); this.ghosts(); if (this.craft) this.marks(); this.drawLabels();
+    this.t += dt; this.wait += dt; const lz = Math.log(this.zt / this.z); this.z = abs(lz) < 1e-3 ? this.zt : this.z * Math.exp(lz * (1 - Math.exp(-dt * 9)));
+    const n = this.m?.f.node, view = [this.z, this.ox * this.z, this.oy * this.z, this.pad.l, this.pad.r, this.pad.t, this.pad.b, this.focus, this.sel?.x, this.sel?.body?.id, n?.t, n?.pro, n?.rad, this.craft?.body.id].join(); if (!this.always && view === this.view && this.wait < KARTE.takt) return; this.view = view; this.wait = 0;
+    const f = this.center(); this.fx = f.x + this.ox; this.fy = f.y + this.oy; this.cx = this.cx0(); this.cy = this.cy0(); this.hits = []; this.labels = []; this.handles = []; this.blocks = []; if (this.m) this.refresh(); this.level = this.zoomLevel();
+    this.raster();
+    this.open('objekte'); for (const b of BODY_LIST) if (b.par) this.orbitOf(b); this.others(); for (const b of BODY_LIST) this.bodyOf(b); this.surfaceMarks();
+    this.open('route'); if (this.craft && !this.craft.landed) { this.distance(); this.paths(); this.ghosts(); } if (this.craft) this.marks();
+    this.drawLabels(); this.c = this.out; this.out.setTransform(1, 0, 0, 1, 0, 0); for (const k of EBENEN) this.out.drawImage(this.ebene[k].cv, 0, 0);
   }
-  backdrop(c) {
-    for (let i = 0; i < 150; i++) { const x = mod(hash2(i, 1) * 2600 - this.fx * this.z * 0.0, this.w), y = hash2(i, 2) * this.h, r = hash2(i, 3); c.fillStyle = al(FARBE.see6, 0.12 + r * 0.3); c.fillRect(x, y, r > 0.9 ? 2 : 1, r > 0.9 ? 2 : 1); }
-    // Abstandskreise wie auf Radarpapier
-    const fb = this.focus === 'schiff' ? this.craft?.body ?? BODIES.erde : BODIES[this.focus], p = this.pos(fb), step = 10 ** Math.floor(Math.log10(this.h * 0.7 / this.z)), n = this.h * 0.7 / this.z / step; c.strokeStyle = al(FARBE.petrol4, 0.1); c.lineWidth = FORM.haar;
-    for (let i = 1; i <= 9; i++) if (n < 4 || i % 2 === 0) { this.circle(this.sx(p.x), this.sy(p.y), i * step * this.z); c.stroke(); }
+  /** Eine Ebene leeren und zum Zeichnen öffnen */
+  open(name) { const c = this.c = this.ebene[name].c; c.setTransform(this.d, 0, 0, this.d, 0, 0); c.clearRect(0, 0, this.w, this.h); return c; }
+  /** Welche Stufe gilt? Mit Spielraum, damit an der Grenze nichts flackert. */
+  zoomLevel() {
+    let R = 0, S = 0; for (const b of BODY_LIST) { if (b.star || !b.par.star && !(b.R * this.z > KARTE.ebenen.planet[0])) continue; const s = b.children.length ? max(...b.children.map((k) => k.a)) * this.z : 0, p = this.pos(b), m = max(b.R * this.z, min(s, this.w)), x = this.sx(p.x), y = this.sy(p.y); if (x < -m || y < -m || x > this.w + m || y > this.h + m) continue; R = max(R, b.R * this.z); S = max(S, s); }
+    const k = KARTE.ebenen, now = this.level; return R > k.planet[now === 3 ? 0 : 1] ? 3 : S > k.system[now > 1 ? 0 : 1] ? 2 : 1;
+  }
+  /** Reiseziel der laufenden Mission */
+  get goal() { const t = this.m?.meta.trip; return t ? BODIES[t.to] : null; }
+  /** Was gewählt, angesteuert oder auf der Route ist, bleibt auf jeder Stufe sichtbar. */
+  pinned(b) { return this.sel?.body === b || this.goal === b || (this.plan ?? this.path).some((p) => p.body === b); }
+  /** Bedienflächen über der Karte: Unter ihnen bekommt nichts ein Schild. Höchstens zweimal je Sekunde vermessen. */
+  covers() {
+    if (this.t - this.measured < 0.5 && this.measured >= 0) return this.masks; this.measured = this.t; if (!this.panels.length) return this.masks; const o = this.cv.getBoundingClientRect();
+    return this.masks = this.panels.map((e) => e.getBoundingClientRect()).filter((r) => r.width && r.height).map((r) => ({ id: null, x0: r.left - o.left, y0: r.top - o.top, x1: r.right - o.left, y1: r.bottom - o.top }));
+  }
+  block(id, x, y, r) { this.blocks.push({ id, x0: x - r, y0: y - r, x1: x + r, y1: y + r }); }
+  sign(id, x, y, r, s, pri, { rolle = 'text', system = false, up = false } = {}) { this.labels.push({ id, x, y, r, s: system ? s.toUpperCase() : s, pri, col: ROLLE[rolle], system, up }); }
+
+  /** Grund mit Sternen und Polarnetz. Bleibt liegen, solange sich der Ausschnitt nicht ändert. */
+  raster() {
+    const fb = this.focus === 'schiff' ? this.craft?.body ?? BODIES.erde : BODIES[this.focus], p = this.pos(fb), X = this.sx(p.x), Y = this.sy(p.y), key = [this.z, X.toFixed(1), Y.toFixed(1)].join(); if (this.ebene.raster.key === key) return; this.ebene.raster.key = key; const c = this.open('raster'); c.fillStyle = ROLLE.well; c.fillRect(0, 0, this.w, this.h);
+    for (let i = 0; i < 150; i++) { const r = hash2(i, 3); c.fillStyle = al(FARBE.see6, 0.08 + r * 0.2); c.fillRect(mod(hash2(i, 1) * 2600, this.w), hash2(i, 2) * this.h, r > 0.9 ? 2 : 1, r > 0.9 ? 2 : 1); }
+    // Abstandskreise wie auf Radarpapier, dazu alle 30 Grad ein Strahl
+    const step = 10 ** Math.floor(Math.log10(this.h * 0.7 / this.z)), n = this.h * 0.7 / this.z / step, far = this.w + this.h; c.strokeStyle = al(FARBE.petrol4, 0.1); c.lineWidth = FORM.haar; for (let i = 1; i <= 9; i++) if (n < 4 || i % 2 === 0) { this.circle(X, Y, i * step * this.z); c.stroke(); }
+    c.strokeStyle = al(FARBE.petrol4, 0.06); c.beginPath(); for (let i = 0; i < 12; i++) { const a = i * PI / 6, r = step * this.z * (n < 4 ? 1 : 2); c.moveTo(X + cos(a) * r, Y + sin(a) * r); c.lineTo(X + cos(a) * (r + far), Y + sin(a) * (r + far)); } c.stroke();
   }
   /** Kreis, bei riesigen Radien nur der sichtbare Bogen. */
   circle(x, y, r) {
     const c = this.c; c.beginPath(); if (r < 5000) { c.arc(x, y, r, 0, TAU); return; }
     const a = atan2(this.h / 2 - y, this.w / 2 - x), h = min(PI, (this.w + this.h) / r); for (let i = 0; i <= 80; i++) { const q = a - h + 2 * h * i / 80, X = x + r * cos(q), Y = y + r * sin(q); if (i) c.lineTo(X, Y); else c.moveTo(X, Y); }
   }
-  shown(b) { return !b.par || b.a * this.z > (b.par.star ? 9 : 16); }
+  shown(b) { return !b.par || (b.par.star ? b.a * this.z > 9 : this.level > 1 ? b.a * this.z > 16 : b.a * this.z > 10 && this.pinned(b)); }
   orbitOf(b) {
-    if (!this.shown(b)) return; const c = this.c, p = this.pos(b.par), r = b.a * this.z, sicht = clamp(r / 60, 0.2, 1) * (r > 40000 ? 0.4 : 1), sel = this.sel?.body === b; this.circle(this.sx(p.x), this.sy(p.y), r); c.strokeStyle = sel ? FARBE.creme : b.dot; c.globalAlpha = (sel ? 0.95 : 0.42) * sicht; c.lineWidth = sel ? FORM.strich : FORM.haar; c.stroke(); c.globalAlpha = 1;
-    if (b.soi * this.z > 22) { const q = this.pos(b); this.circle(this.sx(q.x), this.sy(q.y), b.soi * this.z); c.strokeStyle = b.dot; c.globalAlpha = 0.28; c.setLineDash([3, 6]); c.stroke(); c.setLineDash([]); c.globalAlpha = 1; }
+    if (!this.shown(b)) return; const c = this.c, p = this.pos(b.par), r = b.a * this.z, sicht = clamp(r / 60, 0.2, 1) * (r > 40000 ? 0.4 : 1) * (this.level > 1 && b.par.star ? 0.6 : 1), sel = this.sel?.body === b; this.circle(this.sx(p.x), this.sy(p.y), r); c.strokeStyle = sel ? ROLLE.accent : b.dot; c.globalAlpha = (sel ? 0.95 : 0.42) * sicht; c.lineWidth = sel ? FORM.strich : FORM.haar; c.stroke(); c.globalAlpha = 1;
+    if (b.soi * this.z > 22 && (this.level > 1 || sel)) { const q = this.pos(b); this.circle(this.sx(q.x), this.sy(q.y), b.soi * this.z); c.strokeStyle = b.dot; c.globalAlpha = 0.28; c.setLineDash([3, 6]); c.stroke(); c.setLineDash([]); c.globalAlpha = 1; }
   }
   bodyOf(b, t, ghost) {
-    if (!this.shown(b)) return; const c = this.c, p = this.pos(b, t), x = this.sx(p.x), y = this.sy(p.y), r = max(b.R * this.z, b.star ? 7 : b.par?.star ? 4 : 2.8); if (x < -r - 40 || y < -r - 40 || x > this.w + r + 40 || y > this.h + r + 40) return;
+    if (!this.shown(b)) return; const c = this.c, p = this.pos(b, t), x = this.sx(p.x), y = this.sy(p.y), planet = b.par?.star, r = max(b.R * this.z, b.star ? KARTE.stern : planet ? KARTE.planet : KARTE.mond); if (x < -r - 40 || y < -r - 40 || x > this.w + r + 40 || y > this.h + r + 40) return;
     c.globalAlpha = ghost ? 0.4 : 1; if (b.atmo && b.atmo.h * this.z > 1.5) { this.circle(x, y, (b.R + b.atmo.h) * this.z); c.fillStyle = b.atmo.sky[0]; c.globalAlpha = 0.16; c.fill(); c.globalAlpha = ghost ? 0.4 : 1; }
-    if (r > 6 || b.star) drawPlanet(c, b.id, x, y, r, r > 150 ? 640 : r > 60 ? 320 : 128); else { c.fillStyle = b.dot; c.beginPath(); c.arc(x, y, r, 0, TAU); c.fill(); }
-    c.globalAlpha = 1; if (ghost) return; this.hits.push({ x, y, r, body: b, pri: b.par?.star || b.star ? 0 : 3 });
-    if (this.sel?.body === b) { c.strokeStyle = FARBE.creme; c.lineWidth = FORM.strich; const q = r + 7 + sin(this.t * 4) * 1.5; for (let i = 0; i < 4; i++) { c.beginPath(); c.arc(x, y, q, i * PI / 2 + 0.35, (i + 1) * PI / 2 - 0.35); c.stroke(); } }
-    if (r < 340) this.labels.push({ x: x, y: y + r + 13, s: b.name, col: FARBE.see6, size: b.star || b.par.star ? 12 : 11, w: b.par?.star || b.star ? 3 : 1 });
+    if (r > 6 || b.star) drawPlanet(c, b.id, x, y, r); else { c.fillStyle = al(ROLLE.well, 0.85); c.beginPath(); c.arc(x, y, r + FORM.strich, 0, TAU); c.fill(); c.fillStyle = b.dot; c.beginPath(); c.arc(x, y, r, 0, TAU); c.fill(); }
+    // In der Übersicht trägt einen Ring, wer Monde hat: Dahinter steckt ein ganzes System
+    let R = r; if (this.level < 2 && planet && b.children.length) { R += 4; c.strokeStyle = al(ROLLE.secondary, 0.55); c.lineWidth = FORM.haar; c.beginPath(); c.arc(x, y, R, 0, TAU); c.stroke(); } c.globalAlpha = 1; if (ghost) return;
+    this.hits.push({ x, y, r, body: b, pri: planet || b.star ? 0 : 3 }); const sel = this.sel?.body === b, id = 'b' + b.id; if (r < 60) this.block(id, x, y, R + 1);
+    if (sel) { c.strokeStyle = ROLLE.accent; c.lineWidth = FORM.strich; const q = R + 7 + sin(this.t * 4) * 1.5; for (let i = 0; i < 4; i++) { c.beginPath(); c.arc(x, y, q, i * PI / 2 + 0.35, (i + 1) * PI / 2 - 0.35); c.stroke(); } }
+    if (r < 340) this.sign(id, x, y, sel ? R + 9 : R, b.name, sel ? 10 : this.goal === b ? 8.5 : b.star ? 5.5 : planet ? 6 : 5, { system: planet || !!b.star, rolle: planet || b.star ? 'text' : 'label' });
   }
-  /** Linie einer Teilbahn. Merkt sich Stützpunkte zum Anklicken. */
-  conic(p, at, col, dash, width, keep) {
-    const o = p.orb, c = this.c, X = this.sx(at.x), Y = this.sy(at.y); let n0 = nuOf(o, p.t0), n1; const end = p.t1 < Infinity && !(o.a > 0 && p.t1 - p.t0 >= o.T * 0.999) && (p.end !== 'nix' || o.a < 0);
+  /** Stützpunkte einer Teilbahn in Flugrichtung */
+  track(p, at) {
+    const o = p.orb, X = this.sx(at.x), Y = this.sy(at.y); let n0 = nuOf(o, p.t0), n1; const end = p.t1 < Infinity && !(o.a > 0 && p.t1 - p.t0 >= o.T * 0.999) && (p.end !== 'nix' || o.a < 0);
     if (end) { n1 = nuOf(o, p.t1); if (n1 < n0) n1 += TAU; } else n1 = n0 + TAU; if (o.a < 0) { const lim = Math.acos(-1 / o.e) * 0.9995; n0 = clamp(n0, -lim, lim); if (!end) n1 = lim; }
-    const N = 260, pts = []; for (let i = 0; i <= N; i++) { let u = i / N; u = u < 0.5 ? 2 * u * u : 1 - 2 * (1 - u) * (1 - u); const nu = n0 + (n1 - n0) * u, q = o.point(nu); if (!(q.r > 0)) continue; pts.push({ x: X + q.x * this.z, y: Y + q.y * this.z, nu: wrapPi(nu), orb: o }); }
-    c.beginPath(); let on = false; for (const q of pts) { if (abs(q.x) > 3e6 || abs(q.y) > 3e6) { on = false; continue; } if (on) c.lineTo(q.x, q.y); else { c.moveTo(q.x, q.y); on = true; } }
-    c.strokeStyle = al(FARBE.see1, 0.55); c.lineWidth = width + 2.5; c.setLineDash([]); c.stroke(); c.strokeStyle = col; c.lineWidth = width; c.setLineDash(dash); c.lineDashOffset = -this.t * 14; c.stroke(); c.setLineDash([]); if (keep) this.line = pts; return pts;
+    const N = 260, pts = []; for (let i = 0; i <= N; i++) { let u = i / N; u = u < 0.5 ? 2 * u * u : 1 - 2 * (1 - u) * (1 - u); const nu = n0 + (n1 - n0) * u, q = o.point(nu); if (q.r > 0) pts.push({ x: X + q.x * this.z, y: Y + q.y * this.z, nu: wrapPi(nu), orb: o }); } return pts;
+  }
+  /** Linie mit dunklem Saum. dash lässt die Striche in Flugrichtung wandern, arrows setzt Richtungspfeile. */
+  strang(pts, rolle, { dash = [], width = FORM.strich, alpha = 1, arrows = false } = {}) {
+    const c = this.c; c.beginPath(); let on = false; for (const q of pts) { if (abs(q.x) > 3e6 || abs(q.y) > 3e6) { on = false; continue; } if (on) c.lineTo(q.x, q.y); else { c.moveTo(q.x, q.y); on = true; } }
+    c.lineCap = 'butt'; c.lineJoin = 'round'; c.strokeStyle = al(ROLLE.well, 0.6 * alpha); c.lineWidth = width + FORM.saum; c.setLineDash([]); c.stroke(); c.strokeStyle = al(ROLLE[rolle], alpha); c.lineWidth = width; c.setLineDash(dash); c.lineDashOffset = -this.t * KARTE.lauf; c.stroke(); c.setLineDash([]); if (!arrows) return;
+    let run = KARTE.pfeile / 2; for (let i = 1; i < pts.length; i++) { const a = pts[i - 1], b = pts[i], l = hypot(b.x - a.x, b.y - a.y); if (!(l < 4000)) continue; while (run < l) { const x = a.x + (b.x - a.x) * run / l, y = a.y + (b.y - a.y) * run / l; if (x > 0 && y > 0 && x < this.w && y < this.h) zeichen(c, 'pfeil', x, y, { rolle, size: KARTE.klein, turn: atan2(b.y - a.y, b.x - a.x) }); run += KARTE.pfeile; } run -= l; }
   }
   /** Verlauf der eigenen Bahn und des geplanten Manövers. */
   paths() {
     this.line = []; const f = this.m.f, all = [[this.path, false], [this.plan ?? [], true]];
     for (const [list, plan] of all) list.forEach((p, i) => {
-      if (!plan && this.plan && i > 0) return; const at = this.pos(p.body, i || plan ? p.t0 : this.ut); this.conic(p, at, plan ? (i ? COL.p[(i + 1) % 5] : COL.plan) : COL.p[i % 5], plan || i ? [8, 6] : [], plan ? 2.2 : i ? 1.8 : 2.2, !plan && !i); this.apsides(p, at, plan || i > 0, plan ? COL.plan : COL.p[i % 5]);
-      if (p.end === 'boden') { const q = p.orb.at(p.t1); this.cross(this.sx(at.x + q.x), this.sy(at.y + q.y), FARBE.rot4); }
-      if (p.end === 'ein' || p.end === 'aus') { const q = p.orb.at(p.t1), x = this.sx(at.x + q.x), y = this.sy(at.y + q.y); this.dot(x, y, 3.5, COL.p[(i + 1) % 5]); this.labels.push({ x, y: y - 9, s: `${p.end === 'ein' ? 'Ankunft ' + p.next.name : 'Verlässt ' + p.body.name} in ${fmtDur(p.t1 - f.ut)}`, col: COL.p[(i + 1) % 5], size: 11, w: 5 }); }
+      if (!plan && this.plan && i > 0) return; const at = this.pos(p.body, i || plan ? p.t0 : this.ut), own = !plan && !i, rolle = own ? 'text' : STRECKE[(plan ? i : i - 1) % 2], pts = this.track(p, at); this.strang(pts, rolle, { dash: own ? [] : KARTE.route, arrows: true, alpha: own && this.plan ? 0.7 : 1 }); if (own) this.line = pts; this.apsides(p, at, !own, rolle, `${plan ? 'p' : 'b'}${i}`);
+      if (p.end === 'boden') { const q = p.orb.at(p.t1), x = this.sx(at.x + q.x), y = this.sy(at.y + q.y); if (hypot(q.x, q.y) * this.z > 12) { zeichen(this.c, 'gefahr', x, y, { rolle: 'danger' }); this.block('g' + i, x, y, 10); this.sign('g' + i, x, y, 11, `Aufschlag in ${fmtDur(p.t1 - f.ut)}`, 9, { rolle: 'dangerText' }); } }
+      if (p.end === 'ein' || p.end === 'aus') { const q = p.orb.at(p.t1), x = this.sx(at.x + q.x), y = this.sy(at.y + q.y), next = STRECKE[(plan ? i + 1 : i) % 2]; zeichen(this.c, 'wegpunkt', x, y, { rolle: next, size: KARTE.klein }); this.block('w' + i, x, y, 8); this.sign('w' + i, x, y, 8, `${p.end === 'ein' ? 'Ankunft ' + p.next.name : 'Verlässt ' + p.body.name} in ${fmtDur(p.t1 - f.ut)}`, 9, { rolle: next, up: true }); }
     });
   }
-  apsides(p, at, later, col) {
-    const o = p.orb, b = p.body, t = p.t0, put = (nu, s, c) => { const when = timeAt(o, nu, t), q = o.point(nu); if (!(when >= t - 1 && when <= p.t1 + 1) || q.r < b.R * 0.98 || q.r > (b.soi ?? 1e15) || !Number.isFinite(q.r)) return; const x = this.sx(at.x + q.x), y = this.sy(at.y + q.y); if (this.z * q.r < 24) return; this.dot(x, y, 3.2, c); this.labels.push({ x, y: y - 9, s: `${b === this.craft.body ? '' : b.name + ', '}${s} ${fmtDist(q.r - b.R)}`, col: c, size: 11, w: b === this.craft.body ? (later ? 3.5 : 4) : 5.5 }); };
-    if (o.e > 0.0015) { put(0, 'Tiefpunkt', later ? col : COL.pe); if (o.a > 0) put(PI, 'Scheitel', later ? col : COL.ap); }
+  apsides(p, at, later, rolle, id) {
+    const o = p.orb, b = p.body, t = p.t0, put = (nu, s, sym) => { const when = timeAt(o, nu, t), q = o.point(nu); if (!(when >= t - 1 && when <= p.t1 + 1) || q.r < b.R * 0.98 || q.r > (b.soi ?? 1e15) || !Number.isFinite(q.r) || this.z * q.r < 24) return; const x = this.sx(at.x + q.x), y = this.sy(at.y + q.y), k = later ? rolle : 'secondary', own = b === this.craft.body; zeichen(this.c, sym, x, y, { rolle: k, size: KARTE.klein }); this.block(id + sym, x, y, 7); this.sign(id + sym, x, y, 7, `${own ? '' : b.name + ', '}${s} ${fmtDist(q.r - b.R)}`, own ? (later ? 3.5 : 4) : 7, { rolle: k, up: true }); };
+    if (o.e > 0.0015) { put(0, 'Tiefpunkt', 'tiefpunkt'); if (o.a > 0) put(PI, 'Scheitel', 'scheitel'); }
+  }
+  /** Luftlinie zum Reiseziel, ganz zurückhaltend, mit Entfernung und Ankunft */
+  distance() {
+    const g = this.goal, k = this.craft; if (!g || g === k.body) return; const a = this.pos(k.body), b = this.pos(g), dx = b.x - a.x - k.x, dy = b.y - a.y - k.y, x = this.sx(a.x + k.x), y = this.sy(a.y + k.y), X = this.sx(b.x), Y = this.sy(b.y), l = hypot(X - x, Y - y); if (l < 90) return; const c = this.c, t = (this.plan ?? this.path).find((p) => p.end === 'ein' && p.next === g)?.t1;
+    c.strokeStyle = al(ROLLE.secondary, 0.4); c.lineWidth = FORM.haar; c.setLineDash(KARTE.fern); c.beginPath(); c.moveTo(x, y); c.lineTo(X, Y); c.stroke(); c.setLineDash([]); this.sign('ziel', (x + X) / 2, (y + Y) / 2, 1, `${fmtDist(max(0, hypot(dx, dy) - g.R))}${t ? `, ${fmtDur(t - this.ut)}` : ''}`, 2.5, { rolle: 'label' });
   }
   /** Zielkörper am künftigen Begegnungsort. */
-  ghosts() { const list = [...(this.plan ?? this.path)]; list.forEach((p, i) => { if ((i || this.plan) && p.body !== this.craft.body && p.body.par && !this.anc(p.body)) this.bodyOf(p.body, p.t0, true); });
+  ghosts() {
+    const list = this.plan ?? this.path; list.forEach((p, i) => { if ((i || this.plan) && p.body !== this.craft.body && p.body.par && !this.anc(p.body)) this.bodyOf(p.body, p.t0, true); });
     const n = this.near, c = this.c; if (!n || n.body.a * this.z < 16) return; const at = this.pos(n.p.body, n.p.t0), s = n.p.orb.at(n.t), q = this.pos(n.body, n.t), x = this.sx(at.x + s.x), y = this.sy(at.y + s.y), X = this.sx(q.x), Y = this.sy(q.y);
-    this.bodyOf(n.body, n.t, true); c.strokeStyle = al(FARBE.beere3, 0.75); c.lineWidth = FORM.haar; c.setLineDash([2, 4]); c.beginPath(); c.moveTo(x, y); c.lineTo(X, Y); c.stroke(); c.setLineDash([]); this.dot(x, y, 3, FARBE.beere3); this.labels.push({ x: X, y: Y - 14, s: `${n.body.name}, Abstand ${fmtDist(max(0, n.d - n.body.R))}`, col: FARBE.beere3, size: 11, w: 6 });
+    this.bodyOf(n.body, n.t, true); c.strokeStyle = al(ROLLE.secondary, 0.75); c.lineWidth = FORM.haar; c.setLineDash(KARTE.fern); c.beginPath(); c.moveTo(x, y); c.lineTo(X, Y); c.stroke(); c.setLineDash([]); zeichen(c, 'wegpunkt', x, y, { size: KARTE.klein }); this.block('nah', x, y, 8); this.sign('nah', x, y, 8, `${n.body.name}, Abstand ${fmtDist(max(0, n.d - n.body.R))}`, 8, { rolle: 'label', up: true });
   }
   anc(b) { for (let k = this.craft?.body; k; k = k.par) if (k === b) return true; return false; }
-  dot(x, y, r, col) { const c = this.c; c.fillStyle = FARBE.kohle; c.beginPath(); c.arc(x, y, r + 1.6, 0, TAU); c.fill(); c.fillStyle = col; c.beginPath(); c.arc(x, y, r, 0, TAU); c.fill(); }
-  cross(x, y, col) { const c = this.c; c.strokeStyle = col; c.lineWidth = FORM.strich; c.beginPath(); c.moveTo(x - 5, y - 5); c.lineTo(x + 5, y + 5); c.moveTo(x + 5, y - 5); c.lineTo(x - 5, y + 5); c.stroke(); }
-  ship(x, y, a, col, r = 7) { const c = this.c; c.save(); c.translate(x, y); c.rotate(a); c.beginPath(); c.moveTo(r * 1.3, 0); c.lineTo(-r * 0.8, r * 0.75); c.lineTo(-r * 0.4, 0); c.lineTo(-r * 0.8, -r * 0.75); c.closePath(); c.strokeStyle = FARBE.kohle; c.lineWidth = FORM.saum; c.stroke(); c.fillStyle = col; c.fill(); c.restore(); }
+  dot(x, y, r, col) { const c = this.c; c.fillStyle = ROLLE.well; c.beginPath(); c.arc(x, y, r + 1.6, 0, TAU); c.fill(); c.fillStyle = col; c.beginPath(); c.arc(x, y, r, 0, TAU); c.fill(); }
   /** Andere Schiffe, Stationen und Satelliten. */
   others() {
-    const S = this.g.S, c = this.c, t = this.ut, ring = (b, r, a) => { const p = this.pos(b); if (r * this.z < 7) return; this.circle(this.sx(p.x), this.sy(p.y), r * this.z); c.strokeStyle = al(FARBE.petrol5, a); c.lineWidth = FORM.haar; c.stroke(); };
-    for (const s of S.stations) { const b = BODIES[s.body]; if (!this.shown(b) || s.a * this.z < 9) continue; ring(b, s.a, 0.25); const p = this.pos(b), th = s.ph + t * sqrt(b.mu / s.a ** 3), x = this.sx(p.x + s.a * cos(th)), y = this.sy(p.y + s.a * sin(th)); c.fillStyle = FARBE.petrol5; c.fillRect(x - 5, y - 1.4, 10, 2.8); c.fillRect(x - 1.4, y - 5, 2.8, 10); this.hits.push({ x, y, r: 6, station: s, pri: -2 }); this.labels.push({ x, y: y - 9, s: s.name, col: FARBE.petrol5, size: 10.5, w: 2 }); }
-    S.sats.forEach((s, i) => { const b = BODIES[s.body], a = b.R + b.lowOrbit * (1 + 0.12 * (i % 5)) + 9e3 * (i % 7); if (!this.shown(b) || a * this.z < 12) return; const p = this.pos(b), th = i * 2.4 + t * sqrt(b.mu / a ** 3), x = this.sx(p.x + a * cos(th)), y = this.sy(p.y + a * sin(th)); c.fillStyle = FARBE.petrol4; c.fillRect(x - 1.8, y - 1.8, 3.6, 3.6); this.hits.push({ x, y, r: 3, sat: s, pri: 4 }); });
-    for (const s of S.ships) { const b = BODIES[s.body]; if (!this.shown(b)) continue; const p = this.pos(b); let x = s.s[0], y = s.s[1], a; if (s.landed) { a = atan2(y, x); } else { const o = this.shipOrbit(s, b), q = o.at(t); x = q.x; y = q.y; a = atan2(q.vy, q.vx); if (hypot(x, y) * this.z > 10) this.conic({ orb: o, t0: t, t1: Infinity, end: 'nix' }, p, al(FARBE.petrol5, 0.5), [], 1.2); } const X = this.sx(p.x + x), Y = this.sy(p.y + y); if (hypot(x, y) * this.z < 7) continue; this.ship(X, Y, a, FARBE.petrol5, 6); this.hits.push({ x: X, y: Y, r: 7, ship: s, pri: -3 }); this.labels.push({ x: X, y: Y - 11, s: s.name, col: FARBE.petrol5, size: 10.5, w: 2.5 }); }
+    const S = this.g.S, c = this.c, t = this.ut, fine = this.level > 2, picked = (o) => this.sel?.station === o || this.sel?.ship === o || this.sel?.sat === o; if (this.level > 1) {
+      for (const s of S.stations) { const b = BODIES[s.body], mine = this.m?.meta.trip?.station === s.id; if (!this.shown(b) || s.a * this.z < 20) continue; const p = this.pos(b), th = s.ph + t * sqrt(b.mu / s.a ** 3), x = this.sx(p.x + s.a * cos(th)), y = this.sy(p.y + s.a * sin(th)); this.circle(this.sx(p.x), this.sy(p.y), s.a * this.z); c.strokeStyle = al(ROLLE.secondary, 0.25); c.lineWidth = FORM.haar; c.stroke(); zeichen(c, 'station', x, y, { rolle: picked(s) || mine ? 'accent' : 'secondary' }); this.block(s.id, x, y, 10); this.hits.push({ x, y, r: 8, station: s, pri: -2 }); if (fine || picked(s) || mine) this.sign(s.id, x, y, 10, s.name, picked(s) ? 10 : mine ? 8 : 3, { rolle: picked(s) || mine ? 'accent' : 'label', up: true }); }
+      S.sats.forEach((s, i) => { const b = BODIES[s.body], a = b.R + b.lowOrbit * (1 + 0.12 * (i % 5)) + 9e3 * (i % 7); if (!this.shown(b) || a * this.z < 24) return; const p = this.pos(b), th = i * 2.4 + t * sqrt(b.mu / a ** 3), x = this.sx(p.x + a * cos(th)), y = this.sy(p.y + a * sin(th)); zeichen(c, 'satellit', x, y, { size: KARTE.klein, rolle: picked(s) ? 'accent' : 'secondary' }); this.block('s' + i, x, y, 6); this.hits.push({ x, y, r: 5, sat: s, pri: 4 }); if (picked(s)) this.sign('s' + i, x, y, 7, s.name, 10, { rolle: 'accent', up: true }); });
+    }
+    for (const s of S.ships) { const b = BODIES[s.body]; if (!this.shown(b) || this.level < 2 && !b.star && !picked(s)) continue; const p = this.pos(b); let x = s.s[0], y = s.s[1], a; if (s.landed) { a = atan2(y, x); } else { const o = this.shipOrbit(s, b), q = o.at(t); x = q.x; y = q.y; a = atan2(q.vy, q.vx); if (hypot(x, y) * this.z > 10) this.strang(this.track({ orb: o, t0: t, t1: Infinity, end: 'nix' }, p), 'secondary', { width: FORM.haar, alpha: 0.5 }); } if (hypot(x, y) * this.z < 12) continue; const X = this.sx(p.x + x), Y = this.sy(p.y + y), rolle = picked(s) ? 'accent' : 'secondary'; zeichen(c, 'schiff', X, Y, { size: KARTE.klein, turn: a, rolle }); this.block('v' + s.id, X, Y, 8); this.hits.push({ x: X, y: Y, r: 7, ship: s, pri: -3 }); this.sign('v' + s.id, X, Y, 9, s.name, picked(s) ? 10 : 3.2, { rolle: picked(s) ? 'accent' : 'label', up: true }); }
   }
   shipOrbit(s, b) { this.so ??= new WeakMap(); let e = this.so.get(s); if (!e || e.k !== s.ut) { e = { k: s.ut, o: new Orbit(b.mu, s.s[0], s.s[1], s.s[2], s.s[3], s.ut) }; this.so.set(s, e); } return e.o; }
   surfaceMarks() {
-    const S = this.g.S, c = this.c; for (const b of S.bases) { const k = BODIES[b.body]; if (!this.shown(k) || k.R * this.z < 7) continue; const p = this.pos(k), x = this.sx(p.x + k.R * cos(b.th)), y = this.sy(p.y + k.R * sin(b.th)); c.save(); c.translate(x, y); c.rotate(b.th + PI / 2); c.fillStyle = FARBE.kohle; c.beginPath(); c.arc(0, -1, 8, PI, 0); c.lineTo(8, 1.5); c.lineTo(-8, 1.5); c.fill(); c.fillStyle = FARBE.moos4; c.beginPath(); c.arc(0, -1, 6, PI, 0); c.fill(); c.restore(); this.hits.push({ x, y, r: 7, base: b, pri: -3 }); this.labels.push({ x, y: y - 11, s: b.name, col: FARBE.moos4, size: 10.5, w: 2.5 }); }
-    if (BODIES.erde.R * this.z > 30) { const k = BODIES.erde, p = this.pos(k), x = this.sx(p.x), y = this.sy(p.y - k.R); this.dot(x, y, 3, FARBE.rot3); this.labels.push({ x, y: y - 8, s: 'Startplatz', col: FARBE.rot4, size: 10.5, w: 1 }); }
+    const S = this.g.S, c = this.c, up = 4; for (const b of S.bases) { const k = BODIES[b.body], mine = this.m?.meta.trip?.base === b.id, sel = this.sel?.base === b; if (!this.shown(k) || k.R * this.z < 12) continue; const p = this.pos(k), R = k.R * this.z + up, x = this.sx(p.x) + R * cos(b.th), y = this.sy(p.y) + R * sin(b.th), rolle = sel || mine ? 'accent' : 'success'; zeichen(c, 'basis', x, y, { rolle, turn: b.th + PI / 2 }); this.block('h' + b.id, x, y, 9); this.hits.push({ x, y, r: 8, base: b, pri: -3 }); if (this.level > 2 || sel || mine) this.sign('h' + b.id, x, y, 10, b.name, sel ? 10 : mine ? 8 : 3.4, { rolle, up: sin(b.th) < 0 }); }
+    const k = BODIES.erde; if (this.level > 2 && k.R * this.z > 30) { const p = this.pos(k), x = this.sx(p.x), y = this.sy(p.y - k.R); zeichen(c, 'startplatz', x, y, { size: KARTE.klein }); this.block('start', x, y, 6); this.sign('start', x, y, 7, 'Startplatz', 3.3, { rolle: 'label', up: true }); }
   }
   marks() {
-    const c = this.craft, f = this.m.f, p = this.pos(c.body), x = this.sx(p.x + c.x), y = this.sy(p.y + c.y); this.ship(x, y, c.dir, FARBE.rot3, 8.5); c.landed ? null : 0; this.hits.push({ x, y, r: 8, self: true, pri: -4 });
-    const n = f.node; if (!n || c.landed || n.t < f.ut) return; const s = c.orbit(f.ut).at(n.t), X = this.sx(p.x + s.x), Y = this.sy(p.y + s.y), v = hypot(s.vx, s.vy), ux = s.vx / v, uy = s.vy / v; let rx = -uy, ry = ux; if (rx * s.x + ry * s.y < 0) { rx = -rx; ry = -ry; }
-    const g = this.c, L = 44, arm = (dx, dy, col, k, sg) => { const ex = X + dx * L, ey = Y + dy * L; g.strokeStyle = col; g.lineWidth = FORM.strich; g.beginPath(); g.moveTo(X + dx * 11, Y + dy * 11); g.lineTo(ex, ey); g.stroke(); this.dot(ex, ey, 6.5, col); g.strokeStyle = FARBE.kohle; g.lineWidth = FORM.strich; g.beginPath(); g.moveTo(ex - 3, ey); g.lineTo(ex + 3, ey); if (sg > 0) { g.moveTo(ex, ey - 3); g.lineTo(ex, ey + 3); } g.stroke(); this.handles.push({ x: ex, y: ey, k, ux: dx, uy: dy, s: sg }); };
-    if (!f.auto) { arm(ux, uy, FARBE.moos4, 'pro', 1); arm(-ux, -uy, FARBE.moos4, 'pro', -1); arm(rx, ry, FARBE.petrol5, 'rad', 1); arm(-rx, -ry, FARBE.petrol5, 'rad', -1); }
-    this.dot(X, Y, 7.5, COL.plan); this.dot(X, Y, 2.2, FARBE.creme); this.handles.push({ x: X, y: Y, k: 't' }); this.hits.push({ x: X, y: Y, r: 8, node: true, pri: -6 });
+    const c = this.craft, f = this.m.f, p = this.pos(c.body), x = this.sx(p.x + c.x), y = this.sy(p.y + c.y), n = f.node; const own = () => { zeichen(this.c, 'schiff', x, y, { rolle: 'accent', turn: c.dir }); this.block('ich', x, y, 10); this.hits.push({ x, y, r: 8, self: true, pri: -4 }); };
+    if (!n || c.landed || n.t < f.ut) { own(); return; } const s = c.orbit(f.ut).at(n.t), X = this.sx(p.x + s.x), Y = this.sy(p.y + s.y), v = hypot(s.vx, s.vy), ux = s.vx / v, uy = s.vy / v; let rx = -uy, ry = ux; if (rx * s.x + ry * s.y < 0) { rx = -rx; ry = -ry; }
+    const g = this.c, L = 44, arm = (dx, dy, col, k, sg) => { const ex = X + dx * L, ey = Y + dy * L; g.strokeStyle = al(ROLLE.well, 0.85); g.lineWidth = FORM.strich + FORM.saum; g.beginPath(); g.moveTo(X + dx * 12, Y + dy * 12); g.lineTo(ex, ey); g.stroke(); g.strokeStyle = col; g.lineWidth = FORM.strich; g.stroke(); this.dot(ex, ey, 6.5, col); g.strokeStyle = ROLLE.well; g.beginPath(); g.moveTo(ex - 3, ey); g.lineTo(ex + 3, ey); if (sg > 0) { g.moveTo(ex, ey - 3); g.lineTo(ex, ey + 3); } g.stroke(); this.block('griff' + k + sg, ex, ey, 9); this.handles.push({ x: ex, y: ey, k, ux: dx, uy: dy, s: sg }); };
+    if (!f.auto) { arm(ux, uy, ROLLE.success, 'pro', 1); arm(-ux, -uy, ROLLE.success, 'pro', -1); arm(rx, ry, ROLLE.secondary, 'rad', 1); arm(-rx, -ry, ROLLE.secondary, 'rad', -1); }
+    own(); zeichen(g, 'wegpunkt', X, Y, { rolle: 'accent' }); g.fillStyle = ROLLE.text; g.beginPath(); g.arc(X, Y, 2.2, 0, TAU); g.fill(); this.block('knoten', X, Y, 11); this.handles.push({ x: X, y: Y, k: 't' }); this.hits.push({ x: X, y: Y, r: 8, node: true, pri: -6 });
   }
-  /** Beschriftungen nach Wichtigkeit, ohne Überlappung. */
+  /** Beschriftungen nach Wichtigkeit, ohne Überlappung. Systeme in gesperrten Versalien, Einzelheiten in normaler Schrift. */
   drawLabels() {
-    const c = this.c, used = []; c.textAlign = 'center'; c.textBaseline = 'middle'; this.labels.sort((a, b) => b.w - a.w);
-    for (const l of this.labels) { c.font = FONT(l.size); const w = c.measureText(l.s).width / 2 + 4; let y = l.y, ok = false; if (l.x < -w || l.x > this.w + w || y < -10 || y > this.h + 10) continue; for (const dy of [0, -13, 13, 26]) { y = l.y + dy; if (!used.some((u) => abs(u.x - l.x) < u.w + w && abs(u.y - y) < 13)) { ok = true; break; } } if (!ok) continue; used.push({ x: l.x, y, w }); c.lineWidth = FORM.saum; c.strokeStyle = al(FARBE.kohle, 0.85); c.lineJoin = 'round'; c.strokeText(l.s, l.x, y); c.fillStyle = l.col; c.fillText(l.s, l.x, y); }
+    const e = this.ebene.schilder, m = e.c, style = (c, l) => { c.font = schrift(GRAD.klein, { fett: l.system }); if ('letterSpacing' in c) c.letterSpacing = l.system ? `${GRAD.klein * SCHRIFT.sperrung}px` : '0px'; };
+    this.widths ??= new Map(); const list = this.labels.filter((l) => l.x > -80 && l.y > -40 && l.x < this.w + 80 && l.y < this.h + 40); for (const l of list) { const k = l.s + (l.system ? '#' : ''); let w = this.widths.get(k); if (w === undefined) { style(m, l); w = Math.ceil(m.measureText(l.s).width) + 6; if (document.fonts?.check(m.font) !== false) { if (this.widths.size > 400) this.widths.clear(); this.widths.set(k, w); } } l.w = w; }
+    this.placed = placeLabels(list, [...this.blocks, ...this.covers()], this.w, this.h, this.slots); const key = this.placed.map((q) => `${q.label.s}${q.label.col}${q.x.toFixed(1)},${q.y.toFixed(1)}`).join('|'); if (key === e.key) return; e.key = key; const c = this.open('schilder'); c.textAlign = 'center'; c.textBaseline = 'middle'; c.lineJoin = 'round';
+    for (const { label: l, x, y } of this.placed) { style(c, l); c.lineWidth = FORM.saum; c.strokeStyle = al(ROLLE.well, 0.85); c.strokeText(l.s, x, y); c.fillStyle = l.col; c.fillText(l.s, x, y); }
   }
 }

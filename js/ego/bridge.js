@@ -56,8 +56,8 @@ export class Bridge {
   constructor(room) {
     this.room = room; this.state = makeState();
     // Die Bahnkarte des Spiels zeichnet in eine Leinwand, die nie in der Seite hängt. So zeigt das Armaturenbrett dieselbe Karte.
-    const frame = { clientWidth: CHART.w, clientHeight: CHART.h, appendChild: (c) => c }; this.chart = new MapView(frame, room.g, room.m); this.chart.edit = false;
-    this.chart.d = CHART.px / CHART.w; this.chart.cv.width = CHART.px; this.chart.cv.height = Math.round(CHART.h * this.chart.d); this.read(); this.plot(0); this.chart.z = this.chart.zt;
+    const frame = { clientWidth: CHART.w, clientHeight: CHART.h, appendChild: (c) => c }; this.chart = new MapView(frame, room.g, room.m); this.chart.edit = false; this.chart.always = true; // das Armaturenbrett zeichnet auf dieselbe Leinwand weiter
+    this.chart.scaleTo(CHART.px / CHART.w); this.read(); this.plot(0); this.chart.z = this.chart.zt;
   }
 
   /** Flugzustand abschreiben. Läuft jedes Bild und legt keine Objekte an. */
