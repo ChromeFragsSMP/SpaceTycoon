@@ -62,9 +62,9 @@ export class Hud {
   toggleMeter() { this.meter.hidden = !this.meter.hidden; }
   set(e, text) { if (this.last[e] !== text) { this.last[e] = text; this[e].textContent = text; } }
   hint(text, x, y) { this.tip.hidden = !text; if (text) { if (this.tip.textContent !== text) this.tip.textContent = text; this.tip.style.transform = `translate(${Math.round(x + 16)}px,${Math.round(y + 14)}px)`; } }
-  /** Bilder zählen jedes Mal, Texte nur sechsmal je Sekunde anfassen */
+  /** Bilder zählen jedes Mal und nach echter Uhr, denn dt ist im Spiel begrenzt. Texte nur sechsmal je Sekunde anfassen. */
   update(dt, info) {
-    this.frames++; this.span += dt; if ((this.t += dt) < 0.16) return; this.t = 0; const s = this.b.state; this.set('mode', s.auto.status); this.set('modeSub', STATUS_TEXT[s.auto.status]); if (this.last.st !== s.auto.status) { this.last.st = s.auto.status; this.dot.style.background = STATUS_COL[s.auto.status]; this.auto.classList.toggle('an', s.auto.on); }
+    const now = performance.now(); this.frames++; this.span += (now - (this.prev ?? now)) / 1000; this.prev = now; if ((this.t += dt) < 0.16) return; this.t = 0; const s = this.b.state; this.set('mode', s.auto.status); this.set('modeSub', STATUS_TEXT[s.auto.status]); if (this.last.st !== s.auto.status) { this.last.st = s.auto.status; this.dot.style.background = STATUS_COL[s.auto.status]; this.auto.classList.toggle('an', s.auto.on); }
     this.set('vSpeed', fmtSpeed(s.speed)); this.set('vAlt', fmtDist(s.alt < 2e4 ? s.agl : s.alt)); this.set('vThr', fmt0(s.throttle * 100) + ' %'); this.set('vFuel', fmt0(s.fuel * 100) + ' %'); const n = s.route.count ? s.route.points[0] : null; this.set('vNext', n ? `${n.name}, ${eta(n.t, s.ut)}` : '–');
     this.set('goalSub', s.target.body ? (Number.isFinite(s.target.eta) ? `Ankunft in ${eta(s.target.eta, s.ut)}` : `Entfernung ${fmtDist(s.target.dist)}`) : 'Kein Reiseziel'); this.set('goal', s.target.name || s.body.name); this.set('line', s.note); this.set('stepText', s.next);
     if (!this.meter.hidden && this.span > 0.45) { this.meter.textContent = `${fmt0(this.frames / this.span)} Bilder/s, ${fmt0(info.calls)} Aufrufe, ${fmt0(info.tris / 1000)} Tsd. Dreiecke, Stufe ${info.tier}`; } if (this.span > 0.5) { this.frames = 0; this.span = 0; }
