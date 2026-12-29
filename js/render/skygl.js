@@ -108,7 +108,7 @@ void main(){
 const hex = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16) / 255);
 
 /** Merkmale je Himmelskörper: Krater, Risse, Bänder, Wolken | Dunst, Eiskappe (sin der Breite, >1.5 = roter Fleck), Verzerrung, Hügelabstand oder Bandwirbel */
-const FEAT = {
+export const FEAT = {
   merkur: [[0.95, 0, 0, 0], [0, 1.2, 1.5, 1]], venus: [[0, 0, 0, 0], [0.92, 1.2, 1.2, 1]], erde: [[0, 0, 0, 0.42], [0, 0.86, 2.6, 1]], mond: [[0.9, 0, 0, 0], [0, 1.2, 1.8, 1]],
   mars: [[0.35, 0, 0, 0], [0, 0.88, 1.8, 1]], phobos: [[1, 0.2, 0, 0], [0, 1.2, 1, 0.12]], deimos: [[0.5, 0, 0, 0], [0, 1.2, 1, 0.1]], ceres: [[0.9, 0, 0, 0], [0, 1.2, 1.4, 0.5]],
   jupiter: [[0, 0, 3.4, 0], [0, 2, 0, 0.5]], io: [[0.25, 0, 0, 0], [0, 1.2, 2.2, 1]], europa: [[0, 0.75, 0, 0], [0, 1.2, 1.6, 1]], ganymed: [[0.4, 0.3, 0, 0], [0, 0.9, 2, 1]], kallisto: [[1, 0, 0, 0], [0, 1.2, 1.5, 1]],

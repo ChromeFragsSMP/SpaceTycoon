@@ -50,7 +50,19 @@ Auf dem Telefon liegen alle Funktionen als Knöpfe auf dem Bildschirm.
 | Landebeine, Fallschirm, Messen | L, P, T |
 | Aussteigen, umgekipptes Schiff aufrichten | F, H |
 | Karte, Bordrechner | M, K |
+| Cockpit betreten und verlassen | Tabulator |
 | Zeitraffer langsamer, schneller, anhalten | Komma, Punkt, 0 |
+
+| Im Cockpit | Taste |
+| --- | --- |
+| Autopilot an und aus | A oder Klick auf die Karte |
+| Drehen, Schub | Pfeiltasten |
+| Zünden und Stufe trennen | Leertaste oder roter Knopf |
+| Umsehen, heranholen | Maus ziehen, Mausrad |
+| Maus einfangen | Doppelklick |
+| Bildrate anzeigen | F2 oder `?debug` in der Adresse |
+
+Das Cockpit braucht einen Computer, WebGL 2 und mindestens eine Person an Bord.
 
 | Zu Fuß | Taste |
 | --- | --- |
@@ -96,6 +108,7 @@ prüft Bahnmechanik, Autopilot und Spielregeln: Unter anderem fliegt KONRAD dabe
 | `js/game` | Geld, Forschung, Aufträge, Basen, Außeneinsätze, Spielstand |
 | `js/render` | Himmel, Gelände, Raketen, Karte, Gebäude, Figuren |
 | `js/ui` | Räume und Bedienung |
+| `js/ego` | Cockpit in 3D, eigene Ebene über der 2D-Ansicht |
 | `tests` | automatische Prüfungen |
 
 ### Optik
@@ -104,4 +117,21 @@ prüft Bahnmechanik, Autopilot und Spielregeln: Unter anderem fliegt KONRAD dabe
 - `js/render/film.js`: Bloom, Lichtstrahlen, nasse Flächen und Farbgebung über dem fertigen Bild.
 - Einstellung „Grafik“: *schön* zeigt alles, *mittel* lässt Lichtstrahlen und Nässe weg, *sparsam* zeichnet ohne Filmdurchgang. Wird das Bild zäh, schaltet das Spiel selbst zurück. Ohne WebGL läuft es mit einfacher Zeichnung.
 
-Reines JavaScript ohne Abhängigkeiten. Alle Zeichnungen und Töne entstehen zur Laufzeit im Browser. Die Schriften [B612](https://github.com/polarsys/b612) und [Michroma](https://github.com/googlefonts/Michroma-font) stehen unter der SIL Open Font License.
+### Cockpit
+
+Das Cockpit rechnet nichts selbst. `bridge.js` liest in jedem Bild den Zustand des laufenden Flugs, und Knöpfe im Cockpit rufen dieselben Funktionen wie die 2D-Konsole. Es gibt nur einen Takt: `App.tick` in `js/main.js`.
+
+| Datei | Aufgabe |
+| --- | --- |
+| `bridge.js` | Datenbrücke und Umschalter |
+| `cockpit-scene.js` | Raum, Licht, Kamera, Nachbearbeitung, Auf- und Abbau |
+| `starfield.js` | Sterne, Nebel, Sonne, Planeten, Lufthülle |
+| `autopilot.js` | Lage der Kanzel, Kamerabewegung, Düsenschein, Staub |
+| `crew.js` | Besatzung und ihre Beschäftigungen |
+| `hud-display.js` | Bildschirme im Armaturenbrett und DOM-HUD |
+| `textures.js` | gezeichnete Werkstoffe |
+| `pace.js` | wann eine Qualitätsstufe wegfällt |
+
+`js/ego/vendor/three.js` ist ein gekürztes Bündel von Three.js 0.188 (MIT) und wird erst beim ersten Betreten geladen. Welche Teile darin stecken, steht in `eintrag.txt`. Neu bauen: die Datei als `eintrag.js` neben ein installiertes `three` legen und `npx esbuild eintrag.js --bundle --minify --format=esm --outfile=three.js` ausführen.
+
+Reines JavaScript ohne Bauschritt. Einzige fremde Bibliothek ist Three.js für das Cockpit. Alle Zeichnungen und Töne entstehen zur Laufzeit im Browser. Die Schriften [B612](https://github.com/polarsys/b612) und [Michroma](https://github.com/googlefonts/Michroma-font) stehen unter der SIL Open Font License.

@@ -18,6 +18,7 @@ import { climb, needs } from '../game/reach.js';
 import { recovered, lostShip, crewSwap, askName, travelPick, tripCheck, placeName, ownPlaces } from './endings.js';
 import { clamp, wrapPi, fmt0, fmt1, fmtDist, fmtSpeed, fmtDur, fmtClock } from '../core/util.js';
 import { sfx, ambience } from '../core/audio.js';
+import { EgoMode } from '../ego/bridge.js';
 
 const { abs, min, max, hypot, atan2, sqrt } = Math;
 const warpText = (w) => '×' + fmt0(w < 10 ? Math.round(w * 10) / 10 : w);
@@ -45,7 +46,7 @@ export class FlightRoom {
     this.eName = h('b', this.f.craft.name); this.ePlace = h('small', ''); this.eClock = h('span.mono', '00:00:00'); this.eWarp = h('b', '×1');
     this.bSlow = btn('', () => this.warpStep(-1), { ic: 'minus', cls: 'glas', tip: 'Zeit langsamer (,)', label: 'Zeit langsamer' }); this.bFast = btn('', () => this.warpStep(1), { ic: 'plus', cls: 'glas', tip: 'Zeit schneller (.)', label: 'Zeit schneller' });
     this.bMap = btn('Karte', () => this.toggleMap(), { ic: 'karte', cls: 'glas karteknopf', tip: 'Zwischen Fenster und Karte wechseln (M)' });
-    this.top = h('header.fleiste', B('menue', 'Menü (Esc)', () => this.menu()), h('div.fort', this.eName, this.ePlace), h('div.fuhr', { data: { tip: 'Flugdauer' } }, icon('uhr', 16), this.eClock), h('div.fwarp', { role: 'group', 'aria-label': 'Zeitraffer' }, this.bSlow, this.eWarp, this.bFast), h('div.luft'), this.bMap);
+    this.top = h('header.fleiste', B('menue', 'Menü (Esc)', () => this.menu()), h('div.fort', this.eName, this.ePlace), h('div.fuhr', { data: { tip: 'Flugdauer' } }, icon('uhr', 16), this.eClock), h('div.fwarp', { role: 'group', 'aria-label': 'Zeitraffer' }, this.bSlow, this.eWarp, this.bFast), h('div.luft'), (this.ego = new EgoMode(this)).button, this.bMap);
     // Konsole
     const R = (id, label, tip) => { const v = h('b', '–'); this['r' + id] = v; return h('div', { data: tip ? { tip } : {} }, h('small', label), v); };
     this.meters = h('div.messwerte', R('Alt', 'Höhe'), R('Speed', 'Tempo'), R('Vv', 'Steigt'), R('Ap', 'Scheitel', 'Höchster Punkt der Bahn'), R('Pe', 'Tiefpunkt', 'Niedrigster Punkt der Bahn. Liegt er in der Luft oder im Boden, bleibt es kein Umlauf.'), R('Dv', 'Reserve Δv', 'So viel Geschwindigkeitsänderung steckt noch in den Tanks.'));
@@ -79,8 +80,8 @@ export class FlightRoom {
     const c = this.f.craft, p = this.programs().find((x) => x.main), v = abs(c.vv) < 1 ? '' : `, wir ${c.vv > 0 ? 'steigen' : 'sinken'} mit ${fmtSpeed(abs(c.vv))}`;
     dialog({ title: 'Wieder an Bord', ic: 'pause', body: h('div.sprech', face(64, 'normal', true), h('p', `Ich habe die Uhr angehalten, das Triebwerk ist aus. Höhe ${this.rAlt.textContent}${v}.${p ? ' Soll ich übernehmen?' : ''}`)), actions: p ? [{ t: p.t, ic: p.ic, cls: 'haupt', fn: p.fn }, { t: 'Selbst fliegen', ic: 'hand', cls: 'hell' }] : [{ t: 'Weiterfliegen', ic: 'play', cls: 'haupt' }] });
   }
-  destroy() { this.dead = true; this.g.save(); this.g.live = null; for (const o of this.off) o(); this.view?.destroy(); this.map?.destroy(); ambience({}); }
-  resize() { this.view?.resize(); this.map?.resize(); this.phone = matchMedia('(max-width: 900px) and (orientation: portrait)').matches; this.place(); }
+  destroy() { this.dead = true; this.g.save(); this.g.live = null; for (const o of this.off) o(); this.ego.destroy(); this.view?.destroy(); this.map?.destroy(); ambience({}); }
+  resize() { this.view?.resize(); this.map?.resize(); this.ego.resize(); this.phone = matchMedia('(max-width: 900px) and (orientation: portrait)').matches; this.place(); }
   /** Bildmitte und Kartenrand an die Konsole anpassen */
   place() { const H = this.el.clientHeight || 1, W = this.el.clientWidth || 1, low = (this.m.walk ? this.feet : this.desk).offsetHeight + 22 + (this.phone ? 60 + (this.comp.classList.contains('zu') ? 0 : this.kBody.offsetHeight) : 0), side = this.phone ? 0 : W > 900 ? 300 : 230; if (this.view) { this.eye = clamp((54 + H - low) / 2 / H, 0.17, 0.5); if (!this.placed) this.view.anchor.y = this.eye; this.placed = true; this.view.anchor.x = side ? 0.5 - side / W * 0.32 : 0.5; } if (this.map) Object.assign(this.map.pad, { l: 0, r: side, t: 54, b: low }); }
 
@@ -152,7 +153,7 @@ export class FlightRoom {
   legs() { const c = this.f.craft; c.legsOut = !c.legsOut; sfx('bein'); this.sig.a = null; }
   warpStep(d) { const f = this.f; if (f.auto) { this.busy(); return; } const l = f.warps(), cur = l.reduce((b, w, i) => (abs(w - f.warp) < abs(l[b] - f.warp) ? i : b), 0), n = clamp(cur + d, 0, l.length - 1); if (l[n] > 4 && f.thrusting) return; sfx('tipp'); f.setWarp(l[n]); if (l[n] > f.maxWarp() * 1.01 && !f.phys) f.setWarp(l.filter((w) => w <= f.maxWarp()).at(-1) ?? 1); }
   toggleMap(on = !this.onMap) {
-    if (this.done && on) return; if (on && !this.map) { this.chart.hidden = false; this.map = new MapView(this.chart, this.g, this.m, { onPick: (p) => this.picked(p), onNode: () => { this.sig.k = null; } }); this.place(); this.map.frameAll(); this.map.z = this.map.zt; }
+    if (this.done && on) return; if (on) this.ego.leave(); if (on && !this.map) { this.chart.hidden = false; this.map = new MapView(this.chart, this.g, this.m, { onPick: (p) => this.picked(p), onNode: () => { this.sig.k = null; } }); this.place(); this.map.frameAll(); this.map.z = this.map.zt; }
     this.onMap = on; this.chart.hidden = !on; this.scene.hidden = on; this.chartNav.hidden = !on; this.chartCard.hidden = true; this.bMap.querySelector('span').textContent = on ? 'Fenster' : 'Karte'; this.bMap.classList.toggle('an', on); if (on) this.map.resize(); else this.view.resize(); sfx('auf'); if (on) this.app.konrad.say('Ein Tipp auf die eigene Bahn setzt dort ein Manöver. Die Griffe daran machen die Bahn größer, kleiner oder schiefer. Ein Tipp auf einen Himmelskörper zeigt, was dort los ist.', { key: 'g-karte' });
   }
   mode() { const w = !!this.m.walk; this.desk.hidden = w; this.feet.hidden = !w; this.el.classList.toggle('eva', w); this.sig = {}; this.touch.x = 0; this.touch.jet = false; if (w && this.onMap) this.toggleMap(false); if (w) this.fold(true); else if (!this.phone) this.fold(false); if (this.view) this.view.zoom = 1; this.place(); }
@@ -269,6 +270,7 @@ export class FlightRoom {
 
   // ---------- Tasten ----------
   key(e, down) {
+    if (this.ego.key(e, down)) return;
     const k = e.key.toLowerCase(), code = e.code; if ((k === ' ' || k === 'enter') && e.target.closest?.('button')) return; // per Tabulator angewählter Knopf
     if (['arrowleft', 'arrowright', 'arrowup', 'arrowdown', ' '].includes(k)) e.preventDefault(); if (down) this.held.add(code); else this.held.delete(code); if (!down || e.repeat) return; const f = this.f;
     if (k === 'escape') { this.menu(); return; } if (k === 'm') { this.toggleMap(); return; } if (k === 'k') { this.fold(); return; } if (this.done) return; if (k === ',' || k === '-') { this.warpStep(-1); return; } if (k === '.' || k === '+') { this.warpStep(1); return; }
@@ -287,7 +289,7 @@ export class FlightRoom {
       else if (!f.over) { const turn = clamp(x + this.touch.turn, -1, 1); if (turn && f.auto) this.busy(); f.ctl.turn = f.auto ? 0 : turn; const t = (H.has('KeyW') || H.has('ArrowUp') || H.has('ShiftLeft') ? 1 : 0) - (H.has('KeyS') || H.has('ArrowDown') || H.has('ControlLeft') ? 1 : 0); if (t && !this.count) { if (f.auto) this.busy(); else this.throttle(f.ctl.throttle + t * dt * 0.75); } }
       f.update(dt);
     }
-    if (this.dead) return; if (this.onMap) this.map.frame(dt); else { this.view.anchor.y += (this.eye - this.view.anchor.y) * (1 - Math.exp(-dt * 7)); this.view.frame(dt); }
+    if (this.dead) return; if (this.ego.on) this.ego.frame(dt); else if (this.onMap) this.map.frame(dt); else { this.view.anchor.y += (this.eye - this.view.anchor.y) * (1 - Math.exp(-dt * 7)); this.view.frame(dt); }
     this.instrument(); if ((this.hud += dt) > 0.09) { this.hud = 0; this.refresh(); } this.sound();
   }
   countdown(dt) {
@@ -314,7 +316,7 @@ export class FlightRoom {
     set(this.rAlt, fmtDist(max(0, low ? agl : c.alt))); set(this.rSpeed, fmtSpeed(c.landed ? 0 : c.speed)); const vv = c.landed ? 0 : c.vv; set(this.rVv.previousSibling, vv < -0.5 ? 'Sinkt' : 'Steigt'); set(this.rVv, fmtSpeed(abs(vv))); this.rVv.classList.toggle('rot', vv < -13 && agl < 900 && !c.landed);
     const esc = o && (o.e >= 1 || o.ap > (b.soi || 1e18)); set(this.rAp, o ? (esc ? 'offen' : fmtDist(low ? max(agl, o.ap - c.alt + agl) : o.ap)) : '–'); set(this.rPe, o ? (o.pe < 0 ? 'im Boden' : fmtDist(o.pe)) : '–'); this.rPe.classList.toggle('gut', !!o && m.stable()); set(this.rDv, this.dv ? fmt0(this.dv.dv) + ' m/s' : '–');
     for (const x of this.modes) x.classList.toggle('an', f.ctl.sas === x.dataset.sas); this.el.classList.toggle('auto', !!f.auto);
-    this.drawTanks(); this.drawActions(); this.drawComputer(); this.drawLamps(c, b, agl); if (m.walk) this.drawFeet();
+    this.drawTanks(); this.drawActions(); this.drawComputer(); this.drawLamps(c, b, agl); this.ego.check(); if (m.walk) this.drawFeet();
   }
   drawTanks() {
     const c = this.f.craft, pl = c.plan(), fuel = c.segs.filter((s) => s.parts.some((p) => p.d.fuel)).sort((a, b) => a.depth - b.depth || a.i - b.i), sig = fuel.map((s) => s.i + ':' + s.depth).join() + c.live.length; const name = { zuenden: 'Zünden', trennen: 'Trennen', schirme: 'Schirm' }[pl?.type] ?? 'Fertig', sure = this.t - (this.asked ?? -9) < 4; if (this.stageTxt.textContent !== (sure ? 'Wirklich?' : name)) this.stageTxt.textContent = sure ? 'Wirklich?' : name; this.stageBtn.classList.toggle('leer', !pl); this.stageBtn.classList.toggle('dran', !!pl && !this.f.auto && (this.m.onPad || !this.f.thrusting && !c.landed && this.f.phys));

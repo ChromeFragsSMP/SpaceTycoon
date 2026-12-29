@@ -7,6 +7,7 @@ import { tuning } from '../render/film.js';
 
 const KEYS = [
   ['Im Flug', [['A D', 'Rakete drehen'], ['W S', 'Schub mehr oder weniger'], ['E Q', 'Schub voll oder aus'], ['Leertaste', 'zünden, trennen, Schirm'], ['1 2', 'Nase in Flugrichtung, Gegenrichtung'], ['3 4', 'Lage halten, senkrecht'], ['M', 'Karte'], [', .', 'Zeit langsamer, schneller'], ['T', 'Messen'], ['L P', 'Landebeine, Fallschirm'], ['F', 'Aussteigen'], ['K', 'KONRAD ein- und ausklappen']]],
+  ['Im Cockpit', [['Tab', 'hinein und hinaus'], ['A', 'Autopilot'], ['Pfeile', 'drehen und Schub'], ['Leertaste', 'zünden, trennen, Schirm'], ['Maus', 'umsehen, Rad holt heran'], ['Doppelklick', 'Maus einfangen'], ['F2', 'Bildrate anzeigen']]],
   ['Zu Fuß', [['A D', 'laufen'], ['Leertaste', 'springen, gehalten: Düsen'], ['E', 'aufheben'], ['F', 'einsteigen'], ['G', 'Flagge hissen'], ['R', 'Rover auf- und absteigen'], ['B', 'Beutel ins Schiff leeren']]],
   ['Montagehalle', [['Strg Z', 'rückgängig'], ['Strg Y', 'wiederholen'], ['Entf', 'Teil entfernen'], ['X', 'Spiegeln an und aus']]],
 ];
