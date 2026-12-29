@@ -174,7 +174,7 @@ export class SkyGL {
     gl.uniform3fv(u.uSkyA, hex(a ? a.sky[0] : '#000000')); gl.uniform3fv(u.uSkyB, hex(a ? a.sky[1] : '#000000')); gl.uniform3fv(u.uHaze, hex(a ? a.haze : '#000000')); gl.uniform3fv(u.uCloud, hex(a?.clouds ?? '#ffffff'));
     gl.uniform1f(u.uAtm, a ? a.h / b.R : 0); gl.uniform1f(u.uNight, b.id === 'erde' ? 1 : 0);
   }
-  size(w, h) { if (this.cv.width !== w || this.cv.height !== h) { this.cv.width = w; this.cv.height = h; } this.gl.viewport(0, 0, w, h); }
+  size(w, h) { this.gl.useProgram(this.p); if (this.film?.on) { this.film.target(w, h); return; } this.gl.bindFramebuffer(this.gl.FRAMEBUFFER, null); if (this.cv.width !== w || this.cv.height !== h) { this.cv.width = w; this.cv.height = h; } this.gl.viewport(0, 0, w, h); }
 
   /**
    * Blick aus Höhe h (m über Grund) am Winkel th. sun = Sonnenstand über dem Horizont in rad (lokal, 0 = rechts am Horizont).
@@ -193,6 +193,7 @@ export class SkyGL {
     const far = Math.min(15e3, b.R * 0.1), k = far / b.R; gl.uniform3f(u.uHillD, k, k * 0.45, k * 0.16);
     // Sonne auf den Schirm werfen
     const pt = dip - Math.atan(yh * hgt / F), cp = Math.cos(pt), sp = Math.sin(pt), Y = s * 0.8 / l, Z = 0.72 / l, zc = Z * cp - Y * sp, yc = Y * cp + Z * sp;
+    this.sunAt = { x: 0.5 + c * 0.85 / l / zc * F / w, y: 0.5 + yc / zc * F / hgt, on: zc > 0.05 && s > -0.3 ? 1 : 0 };
     gl.uniform3f(u.uSunPx, c * 0.85 / l / zc * F, yc / zc * F, zc > 0.05 && s > -0.3 ? hgt * 0.034 * sunSize(b) : 0);
     gl.uniform1f(u.uSunOn, b.id === 'venus' || b.id === 'titan' ? 1 - clamp(dens * 1.4, 0, 1) : 1);
     if (near) { this.bodyTex(near.id); gl.uniform4f(u.uBody, near.x, near.y, near.r * BODY_PAD, near.a ?? 1); } else gl.uniform4f(u.uBody, 0, 0, 0, 0);

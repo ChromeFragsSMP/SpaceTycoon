@@ -3,6 +3,7 @@ import { h, btn, dialog, toast, tabs, fill } from './dom.js';
 import { exportText, importText, save, storable, newState } from '../game/state.js';
 import { setVolume, sfx } from '../core/audio.js';
 import { fmt0 } from '../core/util.js';
+import { tuning } from '../render/film.js';
 
 const KEYS = [
   ['Im Flug', [['A D', 'Rakete drehen'], ['W S', 'Schub mehr oder weniger'], ['E Q', 'Schub voll oder aus'], ['Leertaste', 'zünden, trennen, Schirm'], ['1 2', 'Nase in Flugrichtung, Gegenrichtung'], ['3 4', 'Lage halten, senkrecht'], ['M', 'Karte'], [', .', 'Zeit langsamer, schneller'], ['T', 'Messen'], ['L P', 'Landebeine, Fallschirm'], ['F', 'Aussteigen'], ['K', 'KONRAD ein- und ausklappen']]],
@@ -14,7 +15,7 @@ export function settings(app) {
   const S = app.g?.S ?? app.saved, set = S?.set ?? newState().set, keep = () => { if (app.g) app.g.save(); else if (S) save(S); };
   const slide = (k, label) => { const out = h('b', fmt0(set[k] * 100)), i = h('input.schieber', { type: 'range', min: 0, max: 100, step: 5, 'aria-label': label, oninput: () => { set[k] = i.value / 100; out.textContent = i.value; i.style.setProperty('--k', i.value + '%'); setVolume(set); }, onchange: () => { sfx('klick'); keep(); } }); i.value = Math.round(set[k] * 100); i.style.setProperty('--k', i.value + '%'); return h('label.einstellung', h('span', label), i, out); };
   const flip = (k, label, note) => { const b = h('button.schalter', { type: 'button', role: 'switch', 'aria-checked': String(!!set[k]), 'aria-label': label, onclick: () => { set[k] = !set[k]; b.setAttribute('aria-checked', String(set[k])); sfx('klick'); keep(); } }, h('i')); return h('label.einstellung.breit', h('span', label, h('small', note)), b); };
-  const pickOne = (k, label, list) => { const row = h('div.wahlreihe'), draw = () => fill(row, list.map(([v, t]) => h('button', { type: 'button', class: set[k] === v ? 'an' : '', 'aria-pressed': String(set[k] === v), onclick: () => { set[k] = v; sfx('tipp'); keep(); draw(); if (app.name === 'flug') toast('Gilt ab dem nächsten Flug.'); } }, t))); draw(); return h('div.einstellung', h('span', label), row); };
+  const pickOne = (k, label, list) => { const row = h('div.wahlreihe'), draw = () => fill(row, list.map(([v, t]) => h('button', { type: 'button', class: set[k] === v ? 'an' : '', 'aria-pressed': String(set[k] === v), onclick: () => { set[k] = v; tuning.cap = 3; sfx('tipp'); keep(); draw(); toast(app.name === 'flug' ? 'Gilt ab dem nächsten Flug.' : 'Gilt ab dem nächsten Raum.'); } }, t))); draw(); return h('div.einstellung', h('span', label), row); };
 
   const game = () => h('div.spalte', slide('ton', 'Geräusche'), slide('musik', 'Musik'), pickOne('grafik', 'Grafik', [['hoch', 'schön'], ['mittel', 'mittel'], ['niedrig', 'sparsam']]), flip('hilfe', 'Hinweise von KONRAD', 'Erklärt Neues beim ersten Mal'), flip('ruhig', 'Ruhige Kamera', 'Kein Wackeln beim Start'),
     app.g ? [h('hr'), h('div.zeile', btn('Zum Titelbild', () => { d.close(); app.leave(); }, { ic: 'zurueck', cls: 'klein hell' }), h('span.matt', app.g.live ? 'Der Flug wartet so lange.' : 'Der Spielstand wird gesichert.'))] : null);

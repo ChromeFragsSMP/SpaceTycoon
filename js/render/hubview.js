@@ -7,6 +7,8 @@ import { sunAngle } from './scene.js';
 import * as P from './spaceport.js';
 import { drawRows, rect, disc, ORANGE, CREAM, INK } from './rocketart.js';
 import { drawIndoor } from './people.js';
+import { light, lampAngle, pattern } from './material.js';
+import { Film, LEVEL, veil } from './film.js';
 
 // Reihe 0 steht hinten, Reihe 1 vorn. x = Mitte, w = Breite, h = Höhe für die Beschilderung
 export const HOUSES = [
@@ -18,11 +20,11 @@ const X0 = -112, X1 = 136;
 export class HubView {
   constructor(el, app) {
     this.el = el; this.app = app; this.a = el.appendChild(document.createElement('canvas')); this.b = el.appendChild(document.createElement('canvas')); for (const c of [this.a, this.b]) c.className = 'vollbild';
-    this.sky = makeSky(this.a); this.c = this.b.getContext('2d'); this.t = Math.random() * 100; this.n = 0; this.cam = -8; this.vx = 0; this.hover = null; this.rows = null; this.resize();
+    this.sky = makeSky(this.a); this.a = this.sky.cv; this.c = this.b.getContext('2d'); const q = app.g.S.set.grafik; this.plain = q === 'niedrig'; this.film = this.sky.film = new Film(this.sky.gl, this.a, this.b, LEVEL[q] ?? 3); this.front = document.createElement('canvas'); this.lawn = document.createElement('canvas'); this.t = Math.random() * 100; this.n = 0; this.cam = -8; this.vx = 0; this.hover = null; this.rows = null; this.resize();
   }
   destroy() { this.sky.dead = true; this.sky.gl?.getExtension('WEBGL_lose_context')?.loseContext(); }
   resize() {
-    const d = Math.min(devicePixelRatio || 1, 2), W = this.w = this.el.clientWidth || 1, H = this.h = this.el.clientHeight || 1; this.d = d; this.b.width = W * d; this.b.height = H * d; this.a.width = Math.max(2, W * 0.7); this.a.height = Math.max(2, H * 0.7); this.n = 0;
+    const d = Math.min(devicePixelRatio || 1, 2), W = this.w = this.el.clientWidth || 1, H = this.h = this.el.clientHeight || 1; this.d = d; this.b.width = W * d; this.b.height = H * d; this.sw = Math.max(2, Math.round(W * 0.7)); this.sh = Math.max(2, Math.round(H * 0.7)); this.n = 0; this.seen = null;
     const tall = H > W * 1.05; this.tall = tall; this.s = tall ? clamp(H * 0.0072, 4.2, 8) : clamp(Math.max(W / (X1 - X0), H * 0.0066), 4, 11); this.y0 = H * (tall ? 0.575 : 0.69); this.y1 = H * (tall ? 0.725 : 0.885); this.hor = H * (tall ? 0.5 : 0.605);
     this.wide = W / this.s >= X1 - X0 - 1; this.pan(0);
   }
@@ -35,15 +37,30 @@ export class HubView {
 
   frame(dt, rows) {
     this.t += dt; if (Math.abs(this.vx) > 4) { this.pan(this.vx * dt); this.vx *= Math.exp(-dt * 4); }
-    const c = this.c, W = this.w, H = this.h, S = this.app.g.S, t = this.t, E = BODIES.erde, sun = sunAngle(E, LAUNCH_THETA, S.ut), el = Math.sin(sun), day = smooth(-0.18, 0.2, el), night = 1 - day, O = { t, night };
-    if (this.n++ % 4 === 0 || this.app.clock) this.sky.draw({ body: E, th: LAUNCH_THETA + this.cam * 2e-6, h: 12, sun, yh: this.hor / H - 0.5, time: t, w: this.a.width, hgt: this.a.height, dens: min1((density(E, 12) / 1) ** 0.42), hill: '#5d9a52', hills: 330, near: { id: 'mond', x: this.a.width * 0.27, y: this.a.height * 0.31, r: this.a.height * 0.028, a: 0.9 } });
-    c.setTransform(this.d, 0, 0, this.d, 0, 0); c.clearRect(0, 0, W, H); this.land(c, W, H, O);
-    for (const b of HOUSES) if (!b.row) this.house(c, b, O, rows);
+    const c = this.c, W = this.w, H = this.h, S = this.app.g.S, t = this.t, E = BODIES.erde, sun = sunAngle(E, LAUNCH_THETA, S.ut), el = Math.sin(sun), day = smooth(-0.18, 0.2, el), night = 1 - day, up = lampAngle(sun, true), O = { t, night, film: this.film.level > 2, lamps: [], lit: this.plain ? undefined : (f) => light(up, 0, day, f) };
+    if (this.n++ % 4 === 0 || this.app.clock) this.sky.draw({ body: E, th: LAUNCH_THETA + this.cam * 2e-6, h: 12, sun, yh: this.hor / H - 0.5, time: t, w: this.sw, hgt: this.sh, dens: min1((density(E, 12) / 1) ** 0.42), hill: '#5d9a52', hills: 330, near: { id: 'mond', x: this.sw * 0.27, y: this.sh * 0.31, r: this.sh * 0.028, a: 0.9 } });
+    c.setTransform(this.d, 0, 0, this.d, 0, 0); c.clearRect(0, 0, W, H); for (const b of HOUSES) if (!b.row) this.house(c, b, O, rows); this.wear(c, up, 0);
+    c.save(); c.globalCompositeOperation = 'destination-over'; c.drawImage(this.meadow(up), 0, 0, W, H); c.restore(); // Wiese darunter, sie ändert sich nur beim Schwenken
     this.street(c, this.y0 + (this.y1 - this.y0) * 0.3, 5.2, O, 1); this.trees(c, 0, O); this.folk(c, this.y0 + (this.y1 - this.y0) * 0.4, O, S);
-    for (const b of HOUSES) if (b.row) this.house(c, b, O, rows);
+    // Die vordere Reihe entsteht auf eigener Folie, damit Wetterspuren nur auf den Häusern landen
+    const near = [], top = Math.max(0, Math.floor(this.y1 - 27 * this.s * 1.12)), hh = Math.min(H, Math.ceil(this.y1 + 3 * this.s)) - top;
+    if (this.plain) for (const b of HOUSES) { if (b.row) this.house(c, b, O, rows); } else { const f = this.front, fw = Math.round(W * this.d), fh = Math.round(hh * this.d), x = f.getContext('2d'); if (f.width !== fw || f.height !== fh) { f.width = fw; f.height = fh; } x.setTransform(1, 0, 0, 1, 0, 0); x.clearRect(0, 0, fw, fh); x.setTransform(this.d, 0, 0, this.d, 0, -top * this.d); for (const b of HOUSES) if (b.row) this.house(x, b, { ...O, lamps: near }, rows); this.wear(x, up, 1); c.drawImage(f, 0, top, W, fh / this.d); }
     this.trees(c, 1, O); this.street(c, this.y1 + (H - this.y1) * 0.55, 7.5, O, -1); this.birds(c, day);
-    if (night > 0.02) { c.save(); c.globalCompositeOperation = 'source-atop'; c.fillStyle = `rgba(9,14,34,${(night * 0.56).toFixed(3)})`; c.fillRect(0, 0, W, H); c.restore(); this.lights(c, night); }
+    if (night > 0.02) { c.save(); c.globalCompositeOperation = 'source-atop'; c.fillStyle = `rgba(9,14,34,${(night * 0.56).toFixed(3)})`; c.fillRect(0, 0, W, H); c.restore(); this.lights(c, night); const d = this.d; P.glimmen(c, O.lamps, night, 0, (x, y) => HOUSES.some((b) => { const p = this.at(b.x, 1); return b.row && Math.abs(x / d - p.x) < b.w * p.s * 0.5 && y / d > p.y - b.h * p.s; })); P.glimmen(c, near, night, top * d); }
     const dusk = Math.exp(-Math.abs(el) * 6); if (dusk > 0.05) { c.save(); c.globalCompositeOperation = 'source-atop'; c.fillStyle = `rgba(200,96,44,${dusk * 0.17})`; c.fillRect(0, 0, W, H); c.restore(); }
+    if (this.film.on) { this.film.draw(dt, this.look(day, night, dusk)); if (this.film.watch(dt)) this.n = 0; }
+  }
+  /** Schmutz, Kratzer und Relief auf allem, was schon gezeichnet ist */
+  wear(c, sun, r) { const p = this.at(0, r), m = this.plain ? null : pattern(c, 0, sun, p.x, p.y, 15 * p.s); if (!m) return; c.save(); c.globalCompositeOperation = 'source-atop'; c.globalAlpha = 0.42; c.fillStyle = m; c.fillRect(0, 0, this.w, this.h); c.restore(); }
+  meadow(sun) {
+    const L = this.lawn, k = `${this.cam.toFixed(2)}|${Math.round(Math.cos(sun) * 2)}`; if (this.seen === k && L.width === this.b.width && L.height === this.b.height) return L; this.seen = k; L.width = this.b.width; L.height = this.b.height; const c = L.getContext('2d'); c.scale(this.d, this.d); this.land(c, this.w, this.h);
+    const m = this.plain ? null : pattern(c, 1, sun, this.at(0, 1).x, this.y1, 40 * this.s); if (m) { c.globalAlpha = 0.16; c.fillStyle = m; c.fillRect(0, this.hor + 2, this.w, this.h); } return L;
+  }
+  /** Angaben für den Filmdurchgang: nasse Straßen, Scheinwerfer an der Rampe, Fensterschein */
+  look(day, night, dusk) {
+    const W = this.w, H = this.h, s = this.s, over = [[9, 14, 34, night * 0.56], [200, 96, 44, dusk > 0.05 ? dusk * 0.17 : 0]], col = veil('#6f777a', ...over), wet = [[this.y0 + (this.y1 - this.y0) * 0.3, 5.2 * s * 0.95 * 0.42, this.y0], [this.y1 + (H - this.y1) * 0.55, 7.5 * s * 1.15 * 0.42, this.y1]].map(([y, h, m]) => ({ top: 1 - (y + 2) / H, bottom: 1 - (y + h) / H, mirror: 1 - (y + m) / 2 / H, k: 1, x0: (W / 2 - this.cam * s) * this.d, scale: s * this.d, depth: h / s * 1.7, stretch: 3.4, col })), lights = [];
+    if (night > 0.3) for (const [x, dir] of [[9, -1]]) { const p = this.at(x, 0); if (p.x > -60 && p.x < W + 200) { const l = Math.hypot(1, 0.2); lights.push({ x: p.x / W, y: 1 - (p.y - 13.5 * p.s) / H, r: 34 * p.s / H, k: 0.7 * night, col: [1, 0.93, 0.76], dir: [dir / l, -0.2 / l], cos: [0.82, 0.97] }); } }
+    const s0 = this.sky.sunAt; return { day, air: day, sun: s0 && { ...s0, on: s0.on * Math.min(1, day * 1.4) }, sunCol: dusk > 0.35 ? [1, 0.66, 0.36] : [1, 0.92, 0.74], lights, wet, bloom: 0.6, con: 0.6 + night * 0.15 };
   }
   land(c, W, H) {
     const s = this.s, g = c.createLinearGradient(0, this.hor, 0, H); g.addColorStop(0, '#6da24f'); g.addColorStop(0.28, '#5f964a'); g.addColorStop(1, '#3f7440'); c.fillStyle = g; c.fillRect(0, this.hor + 2, W, H); 
@@ -53,8 +70,8 @@ export class HubView {
   }
   house(c, b, O, rows) {
     const p = this.at(b.x, b.row), S = this.app.g.S; if (p.x < -b.w * p.s || p.x > this.w + b.w * p.s) return; c.save(); c.translate(p.x, p.y); c.fillStyle = 'rgba(12,30,24,.25)'; c.beginPath(); c.ellipse(b.w * p.s * 0.06, 2, b.w * p.s * 0.56, p.s * 1.7, 0, 0, TAU); c.fill(); c.scale(p.s, p.s); if (this.hover === b.id) { c.shadowColor = 'rgba(255,246,200,.75)'; c.shadowBlur = 22 * this.d; }
-    if (b.draw === 'hall') P.hall(c, { ...O, open: this.hover === 'halle' ? 0.95 : 0.62, inside: (q) => { if (!rows?.length) return; q.save(); q.translate(-1, 0); q.scale(CELL, CELL); q.translate(-this.mid(rows), 0); drawRows(q, rows, p.s * CELL * this.d); q.restore(); } });
-    else if (b.draw === 'pad') { const o = this.ext(rows), k0 = clamp(33 / (o.h + 8), 1, 2.3); c.save(); c.scale(0.62, 1); P.pad(c, O); c.restore(); c.save(); c.scale(k0, k0); P.tower(c, o.h, o.l, this.hover === 'flug' ? 0.3 : 1, O); if (rows?.length) { c.save(); c.scale(CELL, CELL); drawRows(c, rows, p.s * k0 * CELL * this.d); c.restore(); c.save(); c.globalAlpha = 0.5; for (let i = 0; i < 4; i++) { const k = (O.t * 0.22 + i / 4) % 1; c.globalAlpha = 0.45 * (1 - k); disc(c, o.r + 0.6 + k * 5, -o.h * 0.35 - k * 1.2, 0.35 + k * 1.3, '#f4f8fa'); } c.restore(); } c.restore(); c.save(); c.translate(19, 0); P.floodlight(c, O, -1); c.restore(); c.save(); c.translate(28, 0); P.sphereTank(c, '#1f7a73', 'O2'); c.restore(); }
+    if (b.draw === 'hall') P.hall(c, { ...O, open: this.hover === 'halle' ? 0.95 : 0.62, inside: (q) => { if (!rows?.length) return; q.save(); q.translate(-1, 0); q.scale(CELL, CELL); q.translate(-this.mid(rows), 0); drawRows(q, rows, p.s * CELL * this.d, O.lit); q.restore(); } });
+    else if (b.draw === 'pad') { const o = this.ext(rows), k0 = clamp(33 / (o.h + 8), 1, 2.3); c.save(); c.scale(0.62, 1); P.pad(c, O); c.restore(); c.save(); c.scale(k0, k0); P.tower(c, o.h, o.l, this.hover === 'flug' ? 0.3 : 1, O); if (rows?.length) { c.save(); c.scale(CELL, CELL); drawRows(c, rows, p.s * k0 * CELL * this.d, O.lit); c.restore(); c.save(); c.globalAlpha = 0.5; for (let i = 0; i < 4; i++) { const k = (O.t * 0.22 + i / 4) % 1; c.globalAlpha = 0.45 * (1 - k); disc(c, o.r + 0.6 + k * 5, -o.h * 0.35 - k * 1.2, 0.35 + k * 1.3, '#f4f8fa'); } c.restore(); } c.restore(); c.save(); c.translate(19, 0); P.floodlight(c, O, -1); c.restore(); c.save(); c.translate(28, 0); P.sphereTank(c, '#1f7a73', 'O2'); c.restore(); }
     else P[b.draw](c, { ...O, sandbox: S.sandbox }); c.restore();
     if (b.draw === 'control') { c.save(); c.translate(p.x + 31 * p.s, p.y); c.scale(p.s, p.s); P.flag(c, 9, O.t, 1); c.scale(1.6, 1.6); c.restore(); } if (b.draw === 'lab' && S) { c.save(); c.translate(p.x - 30 * p.s, p.y); c.scale(p.s, p.s); P.waterTower(c, O); c.restore(); }
   }
@@ -69,6 +86,6 @@ export class HubView {
   folk(c, y, O, S) { const l = S.crew.filter((p) => p.at === 'erde').slice(0, 7); l.forEach((p, i) => { const span = 60 + 20 * i, k = this.t * (1.1 + 0.13 * i) + i * 37, u = (k % (span * 2)), x = (u < span ? u : span * 2 - u) - span / 2 + (i - 3) * 22, q = this.at(x, 0); c.save(); c.translate(q.x, y + (i % 3) * 4); c.scale(this.s * 1.9, this.s * 1.9); drawIndoor(c, p, { pose: 'geht', t: O.t + i, face: u < span ? 1 : -1 }); c.restore(); }); }
   trees(c, row, O) { const n = row ? 13 : 20; for (let i = 0; i < n; i++) { const q = hash2(i, 20 + row), x = X0 - 8 + (X1 - X0 + 16) * (i + 0.5 + (q - 0.5) * 0.7) / n, p = this.at(x, row); if (HOUSES.some((b) => b.row === row && Math.abs(b.x - x) < b.w * 0.56 + 3) || p.x < -50 || p.x > this.w + 50) continue; c.save(); c.translate(p.x, p.y + 3 + q * 8 * (row ? -1 : 1)); c.scale(p.s, p.s); if (i % 3) P.tree(c, 7 + q * 5, i, O.t); else P.fir(c, 8 + q * 5, i); c.restore(); } }
   birds(c, day) { if (day < 0.4) return; c.strokeStyle = 'rgba(30,48,58,.75)'; c.lineWidth = 1.6; c.lineCap = 'round'; for (let i = 0; i < 6; i++) { const x = ((this.t * (22 + i) + i * 60) % (this.w + 400)) - 200 + (i % 3) * 18, y = this.h * 0.17 + Math.sin(this.t * 0.7 + i) * 9 + (i % 3) * 13, f = Math.sin(this.t * 9 + i * 2) * 3.4; c.beginPath(); c.moveTo(x - 7, y - f); c.quadraticCurveTo(x - 3, y - 2, x, y); c.quadraticCurveTo(x + 3, y - 2, x + 7, y - f); c.stroke(); } }
-  lights(c, night) { c.save(); c.globalCompositeOperation = 'lighter'; for (const b of HOUSES) { const p = this.at(b.x, b.row), r = b.w * p.s * 0.75, y = p.y - b.h * p.s * 0.28, g = c.createRadialGradient(p.x, y, 0, p.x, y, r); g.addColorStop(0, `rgba(255,214,140,${0.3 * night})`); g.addColorStop(1, 'rgba(255,190,110,0)'); c.fillStyle = g; c.fillRect(p.x - r, y - r, r * 2, r * 2); } c.restore(); }
+  lights(c, night) { c.save(); c.globalCompositeOperation = 'lighter'; for (const b of HOUSES) { const p = this.at(b.x, b.row), r = b.w * p.s * 0.75, y = p.y - b.h * p.s * 0.28, g = c.createRadialGradient(p.x, y, 0, p.x, y, r); g.addColorStop(0, `rgba(255,214,140,${(this.film.on ? 0.17 : 0.3) * night})`); g.addColorStop(1, 'rgba(255,190,110,0)'); c.fillStyle = g; c.fillRect(p.x - r, y - r, r * 2, r * 2); } c.restore(); }
 }
 const min1 = (x) => Math.min(1, x);

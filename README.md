@@ -98,4 +98,10 @@ prüft Bahnmechanik, Autopilot und Spielregeln: Unter anderem fliegt KONRAD dabe
 | `js/ui` | Räume und Bedienung |
 | `tests` | automatische Prüfungen |
 
+### Optik
+
+- `js/render/material.js`: Aus jeder Bauteilzeichnung entstehen Karten für Farbe, Wölbung, Metall und Rauheit. Ein Shader legt Kratzer, Schmutz und Abplatzer darauf und beleuchtet sie nach Sonnenstand. Das Ergebnis wird gemerkt und nur bei neuem Lichteinfall neu gerechnet.
+- `js/render/film.js`: Bloom, Lichtstrahlen, nasse Flächen und Farbgebung über dem fertigen Bild.
+- Einstellung „Grafik“: *schön* zeigt alles, *mittel* lässt Lichtstrahlen und Nässe weg, *sparsam* zeichnet ohne Filmdurchgang. Wird das Bild zäh, schaltet das Spiel selbst zurück. Ohne WebGL läuft es mit einfacher Zeichnung.
+
 Reines JavaScript ohne Abhängigkeiten. Alle Zeichnungen und Töne entstehen zur Laufzeit im Browser. Die Schriften [B612](https://github.com/polarsys/b612) und [Michroma](https://github.com/googlefonts/Michroma-font) stehen unter der SIL Open Font License.

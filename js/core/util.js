@@ -104,7 +104,7 @@ export class Emitter {
   on(type, fn) {
     if (!this.map.has(type)) this.map.set(type, new Set());
     this.map.get(type).add(fn);
-    return () => this.map.get(type).delete(fn);
+    return () => this.map.get(type)?.delete(fn);
   }
   emit(type, data) {
     for (const fn of this.map.get(type) ?? []) fn(data);

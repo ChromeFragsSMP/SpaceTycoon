@@ -6,6 +6,8 @@ import { drawPlanet } from './skygl.js';
 import { drawRows } from './rocketart.js';
 import { biomeOf, iceOf, at, why, report } from '../game/base.js';
 import { PARTS } from '../data/parts.js';
+import { light, pattern } from './material.js';
+import { Film, LEVEL } from './film.js';
 import { clamp, lerp, hash2, noise1, wrapPi, TAU } from '../core/util.js';
 
 const SKY = 23, DEEP = GAP + GRID_Y * CH + 5, HALF = (GRID_X + 0.5) * CW + 2, FONT = (n) => `700 ${n}px B612, sans-serif`;
@@ -13,9 +15,12 @@ const SKY = 23, DEEP = GAP + GRID_Y * CH + 5, HALF = (GRID_X + 0.5) * CW + 2, FO
 export class BaseView {
   constructor(root, game, base) {
     this.root = root; this.g = game; this.b = base; this.cv = root.appendChild(document.createElement('canvas')); this.cv.className = 'gelaende'; this.c = this.cv.getContext('2d');
+    // Der Filmdurchgang bekommt eine eigene Leinwand, geklickt wird weiter auf die Zeichnung
+    const q = game.S.set.grafik, f = this.fv = document.createElement('canvas'); f.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;pointer-events:none'; let gl = null; if (LEVEL[q] !== 0) try { gl = f.getContext('webgl', { alpha: false, antialias: false, depth: false, powerPreference: 'high-performance' }); } catch { /* dann ohne */ }
+    root.insertBefore(f, this.cv); this.plain = q === 'niedrig'; this.film = new Film(gl, f, this.cv, Math.min(2, LEVEL[q] ?? 2)); f.style.display = this.film.on ? '' : 'none';
     this.t = 0; this.cx = 0; this.pick = null; this.sel = null; this.hover = null; this.dust = Array.from({ length: 70 }, (_, i) => ({ x: hash2(i, 1), y: hash2(i, 2), v: 0.4 + hash2(i, 3) })); this.resize();
   }
-  destroy() { this.cv.remove(); }
+  destroy() { this.cv.remove(); this.fv.remove(); this.film.gl?.getExtension('WEBGL_lose_context')?.loseContext(); }
   setBase(b) { this.b = b; this.sel = null; this.resize(); }
   resize() {
     const d = Math.min(devicePixelRatio || 1, 2); this.w = this.root.clientWidth || 1; this.h = this.root.clientHeight || 1; this.d = d; this.cv.width = Math.round(this.w * d); this.cv.height = Math.round(this.h * d); this.fit();
@@ -60,6 +65,7 @@ export class BaseView {
     for (let k = 0; k < 7; k++) { const d0 = GAP + 3 + k * 6.5 + hash2(k, seed) * 2; c.fillStyle = k % 2 ? 'rgba(0,0,0,.075)' : 'rgba(255,255,255,.045)'; c.beginPath(); for (let x = 0; x <= W; x += 8) { const y = y0 + (d0 + noise1(seed + k, (x - mx) / S / 21 + 300, 4096) * 1.6) * S; if (x) c.lineTo(x, y); else c.moveTo(x, y); } for (let x = W; x >= 0; x -= 8) c.lineTo(x, y0 + (d0 + 2.6 + noise1(seed + k + 40, (x - mx) / S / 17 + 300, 4096) * 1.3) * S); c.fill(); }
     const ice = iceOf(this.b), stone = (x, y, r, f) => { c.fillStyle = f; c.beginPath(); for (let i = 0; i < 8; i++) { const a = i / 8 * TAU, q = r * (0.72 + 0.4 * hash2(i + x * 3, y * 7)); if (i) c.lineTo(x + Math.cos(a) * q, y + Math.sin(a) * q * 0.7); else c.moveTo(x + q, y); } c.closePath(); c.fill(); };
     for (let i = 0; i < 90; i++) { const x = hash2(i, seed) * W, d = 1.6 + hash2(i, seed + 1) * DEEP, r = (0.25 + hash2(i, seed + 2) ** 3 * 1.5) * S, icy = hash2(i, seed + 3) < ice * 0.3; stone(x, y0 + d * S, icy ? r * 1.7 : r, icy ? 'rgba(178,222,240,.72)' : hash2(i, 9) > 0.5 ? 'rgba(0,0,0,.2)' : 'rgba(255,255,255,.085)'); }
+    const m = this.plain ? null : pattern(c, 1, 2.3, 0, y0, 34 * S); if (m) { c.globalAlpha = 0.34; c.fillStyle = m; c.fillRect(0, y0, W, H - y0); c.globalAlpha = 1; }
     c.fillStyle = col[0]; c.beginPath(); c.moveTo(0, y0 + 0.75 * S); for (let x = 0; x <= W; x += 6) c.lineTo(x, y0 - (noise1(seed + 60, (x - mx) / S / 5 + 200, 4096) * 0.16) * S); for (let x = W; x >= 0; x -= 6) c.lineTo(x, y0 + (0.72 + noise1(seed + 61, (x - mx) / S / 3 + 200, 4096) * 0.35) * S); c.fill();
     for (let i = 0; i < 26; i++) { const x = hash2(i, seed + 20) * W; stone(x, y0 - 0.08 * S, (0.16 + hash2(i, seed + 21) ** 3 * 0.8) * S, shade(col[i % 2], i % 3 ? 0.86 : 1.12)); }
   }
@@ -68,9 +74,10 @@ export class BaseView {
     this.t += dt; if (this.count !== this.size()) this.grown(); if (!this.back) this.paint(); const c = this.c, b = this.b, S = this.g.S, s = this.s, B = BODIES[b.body], col = biomeOf(b).col, r = report(S, b);
     c.setTransform(this.d, 0, 0, this.d, 0, 0); c.drawImage(this.back, this.X(0) - this.bw / 2, 0, this.bw, this.h);
     c.save(); c.translate(this.X(0), this.y0); c.scale(s, s);
-    const e = S.ships.length ? this.extent(1) : null; for (const o of S.ships) { const side = this.parked(o); if (side) { const rows = o.parts.filter((q) => PARTS[q[0]]), lo = Math.min(...rows.map((q) => q[2])); c.save(); c.translate(side > 0 ? e.r - 6 : e.l + 6, 0); c.scale(0.9, 0.9); drawRows(c, rows.map((q) => [q[0], q[1], q[2] - lo, !!q[3]]), s * this.d * 0.9); c.restore(); break; } }
+    const e = S.ships.length ? this.extent(1) : null; for (const o of S.ships) { const side = this.parked(o); if (side) { const rows = o.parts.filter((q) => PARTS[q[0]]), lo = Math.min(...rows.map((q) => q[2])); c.save(); c.translate(side > 0 ? e.r - 6 : e.l + 6, 0); c.scale(0.9, 0.9); drawRows(c, rows.map((q) => [q[0], q[1], q[2] - lo, !!q[3]]), s * this.d * 0.9, (f) => light(2.3, 0, B.atmo ? 1 : 0, f)); c.restore(); break; } }
     drawBase(c, b, { t: this.t, S, sun: b.storm > 0 ? 0.15 : 0.85, rock: col[1], dust: col[0], power: r.power }); this.marks(c, r); c.restore();
     if (b.storm > 0) { c.fillStyle = B.id === 'titan' ? 'rgba(196,120,40,.34)' : 'rgba(201,132,84,.36)'; c.fillRect(0, 0, this.w, this.y0); c.strokeStyle = 'rgba(255,226,190,.4)'; c.lineWidth = 1.6; c.beginPath(); for (const q of this.dust) { q.x += dt * q.v * 0.7; if (q.x > 1.1) q.x -= 1.2; const x = q.x * this.w, y = q.y * this.y0; c.moveTo(x, y); c.lineTo(x - 26 * q.v, y + 2); } c.stroke(); }
+    if (this.film.on) { const warm = b.body === 'mars' || b.body === 'titan'; this.film.draw(dt, { day: B.atmo && !b.storm ? 1 : 0.55, air: 0, con: 0.55, bloom: 0.5, shade: warm ? [0.1, -0.05, 0.12] : [-0.4, 0.05, 0.5], lite: [0.55, 0.22, -0.4] }); this.film.watch(dt); } if (!this.film.on && this.fv.style.display !== 'none') this.fv.style.display = 'none';
   }
 
   /** Baufelder, Auswahl, Störungen. Zeichnet in Metern. */

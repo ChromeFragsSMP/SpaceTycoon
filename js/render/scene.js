@@ -6,11 +6,13 @@ import { unpackCraft } from '../game/state.js';
 import { rocksNear, findNear } from '../game/rocks.js';
 import { makeSky } from './skygl.js';
 import { Particles } from './particles.js';
-import { drawPart, legArt, shroud, tint, disc, roverArt, CREAM, ORANGE } from './rocketart.js';
+import { drawPart, legArt, shroud, budget, tint, disc, roverArt, CREAM, ORANGE } from './rocketart.js';
 import { drawSuit, JOB, jobOf } from './people.js';
 import { drawSample, drawFind } from './itemart.js';
 import { drawBase, drawStation, drawSat, CW } from './baseart.js';
 import * as P from './spaceport.js';
+import { light, lampAngle, pattern } from './material.js';
+import { Film, LEVEL, tuning, veil } from './film.js';
 
 const { cos, sin, abs, min, max, hypot, atan2, sqrt, PI } = Math;
 const mix = (a, b, k) => { const p = (h, i) => parseInt(h.slice(i, i + 2), 16); return '#' + [1, 3, 5].map((i) => Math.round(lerp(p(a, i), p(b, i), k)).toString(16).padStart(2, '0')).join(''); };
@@ -52,12 +54,12 @@ export function plume(c, x, y, w, k, p, fx, t, seed = 0) {
 function shapeBeam(c, x, y, w, L, f) { const g = c.createLinearGradient(0, y, 0, y + L); g.addColorStop(0, `rgba(${f.c},.9)`); g.addColorStop(0.3, `rgba(${f.b},.6)`); g.addColorStop(1, `rgba(${f.a},0)`); c.fillStyle = g; c.fillRect(x - w, y, w * 2, L); }
 
 /** Fahrzeug ohne Flammen, ctx auf Zellen skaliert mit Ursprung im Schwerpunkt. */
-export function drawCraftBody(c, v, s, comp = true) {
+export function drawCraftBody(c, v, s, comp = true, lit = undefined) {
   const live = v.live;
   for (const p of live) if (p.d.leg) { c.save(); c.translate(p.flip ? p.x + p.d.w : p.x, -(p.y + p.d.h)); if (p.flip) c.scale(-1, 1); legArt(c, p.d, p.dep, comp ? p.comp ?? 0 : 0); c.restore(); }
-  for (const p of live) if (p.d.side && !p.d.leg) drawPart(c, p.d, p.x, p.y, p.flip, s);
-  for (const p of live) if (!p.d.side) { if (p.d.chute && p.chute >= 2 && p.chute < 4) { c.save(); c.globalAlpha = 0.55; drawPart(c, p.d, p.x, p.y, p.flip, s); c.restore(); continue; } drawPart(c, p.d, p.x, p.y, p.flip, s, p.d.load && !p.load ? 'leer' : ''); }
-  for (const p of live) if (p.d.eng && !p.d.eng.solid && !p.on && v.blocked(p)) shroud(c, p.x, p.y, p.d.w, p.d.h - 0.35);
+  for (const p of live) if (p.d.side && !p.d.leg) drawPart(c, p.d, p.x, p.y, p.flip, s, '', lit);
+  for (const p of live) if (!p.d.side) { if (p.d.chute && p.chute >= 2 && p.chute < 4) { c.save(); c.globalAlpha = 0.55; drawPart(c, p.d, p.x, p.y, p.flip, s, '', lit); c.restore(); continue; } drawPart(c, p.d, p.x, p.y, p.flip, s, p.d.load && !p.load ? 'leer' : '', lit); }
+  for (const p of live) if (p.d.eng && !p.d.eng.solid && !p.on && v.blocked(p)) shroud(c, p.x, p.y, p.d.w, p.d.h - 0.35, s, lit);
 }
 
 export class FlightView {
@@ -65,10 +67,10 @@ export class FlightView {
     this.g = game; this.m = mission; this.root = root;
     this.skyCv = root.appendChild(document.createElement('canvas')); this.cv = root.appendChild(document.createElement('canvas'));
     for (const c of [this.skyCv, this.cv]) c.className = 'vollbild';
-    this.sky = makeSky(this.skyCv); this.c = this.cv.getContext('2d');
+    this.sky = makeSky(this.skyCv); this.skyCv = this.sky.cv; this.c = this.cv.getContext('2d'); this.film = this.sky.film = new Film(this.sky.gl, this.skyCv, this.cv, LEVEL[game.S.set.grafik] ?? 3);
     this.fx = new Particles(game.S.set.grafik === 'niedrig' ? 170 : 430);
     this.view = { x: 0, y: 0, z: 8, ax: 0, ay: 0, ux: 0, uy: -1, ex: 1, ey: 0, th: 0, w: 1, h: 1 };
-    this.zoom = 1; this.shake = 0; this.t = 0; this.anchor = { x: 0.5, y: 0.5 }; this.fo = null; this.skyScale = { hoch: 0.72, mittel: 0.5, niedrig: 0.34 }[game.S.set.grafik] ?? 0.6; this.skyN = 0; this.slow = 0;
+    this.plain = game.S.set.grafik === 'niedrig'; this.zoom = 1; this.shake = 0; this.t = 0; this.anchor = { x: 0.5, y: 0.5 }; this.fo = null; this.skyScale = { hoch: 0.72, mittel: 0.5, niedrig: 0.34 }[game.S.set.grafik] ?? 0.6; this.skyN = 0; this.slow = 0;
     this.tc = new Map(); this.tcKey = ''; this.ships = new Map(); this.em = 0; this.dark = 0; this.flash = 0; this.arm = mission.f.craft.landed && mission.f.craft.body.id === 'erde' ? 1 : 0; this.gone = null;
     this.wire(); this.resize();
   }
@@ -124,17 +126,17 @@ export class FlightView {
     // Wackeln durch Schub und Einschläge
     const th = f.thrusting && !w && !f.over ? min(1, (c.tF ?? 0) / c.mass / 30) * (0.25 + 0.75 * airGlow(b, alt)) : 0; this.shake = max(0, this.shake - dt * 1.3); const sh = (this.shake ** 1.4 * 10 + th * 1.5) * this.dpr * (this.g.S.set.ruhig ? 0 : 1);
     V.ax = V.w * this.anchor.x + (Math.random() - 0.5) * sh; V.ay = V.h * this.anchor.y + (Math.random() - 0.5) * sh;
-    this.drawSky(b, alt, agl, dt); this.world(dt);
+    budget(this.slow > 8 ? 2 : 7); this.drawSky(b, alt, agl, dt); this.world(dt); if (this.film.on) this.film.draw(dt, this.look(b)); budget(Infinity);
   }
 
   drawSky(b, alt, agl, dt) {
     const V = this.view, sun = sunAngle(b, V.th, this.m.f.ut); this.sun = sun; const el = sin(sun), day = smooth(-0.18, 0.2, el), air = airGlow(b, alt); this.air = air; this.day = day;
-    this.night = 1 - day; this.dark = (1 - day) * (0.47 + 0.1 * air); this.dusk = Math.exp(-abs(el) * 6) * air;
+    this.sunLit = lampAngle(sun, b.terr && alt < 4000 || air > 0.3); this.night = 1 - day; this.dark = (1 - day) * (0.47 + 0.1 * air); this.dusk = Math.exp(-abs(el) * 6) * air;
     // Horizont knapp über der Geländekante halten, in der Höhe ins untere Bilddrittel
     const line = (V.ay + agl * V.z) / V.h, yh = clamp(line - 0.5 - 0.055, -0.05, V.h > V.w ? 0.12 : 0.23); this.yh = this.yh === undefined ? yh : lerp(this.yh, yh, 1 - Math.exp(-dt * 5));
-    this.skyN++; const every = this.warp > 60 ? 1 : air > 0.5 && agl < 60 ? 3 : 2; if (this.skyN % every && !this.fresh) return; this.fresh = false;
+    this.skyN++; const every = this.warp > 60 ? 1 : air > 0.5 && agl < 60 ? 3 : 2; if (this.skyN % every && !this.fresh && !(this.film.on && !this.film.sky)) return; this.fresh = false;
     // Wird das Bild zäh, rechnet der Himmel gröber
-    if (dt > 0.034 && dt < 0.2) this.slow++; else this.slow = max(0, this.slow - 0.35); if (this.slow > 26 && this.skyScale > 0.24) { this.skyScale *= 0.78; this.slow = 0; }
+    if (dt > 0.034 && dt < 0.3) this.slow += min(4, dt / 0.034); else this.slow = max(0, this.slow - 0.35); if (this.slow > 26 && tuning.auto) { this.slow = 0; if (this.skyScale > 0.42 && !(this.film.on && dt > 0.045)) this.skyScale *= 0.78; else if (!this.film.lower() && this.skyScale > 0.24) this.skyScale *= 0.78; else this.fresh = true; }
     const s = this.skyScale, zm = b.zones ? zoneMix(b, V.th) : null, hill = zm ? mix(zm[1].col[1], zm[0].col[1], zm[2]) : b.col[1], sea = b.liquid && gHeight(b, V.th) < 0;
     this.sky.draw({ body: b, th: V.th, h: max(alt - (b.terr ? min(this.gh, alt) : 0) * (alt < 4000 ? 1 : 0), 6), sun, yh: this.yh, time: this.t, w: max(2, Math.round(V.w * s)), hgt: max(2, Math.round(V.h * s)), dens: air, hill, hills: b.terr && !sea ? min(700, b.terr.L[1] * 0.9 + 80) : 0, near: this.neighbor(b, s) });
   }
@@ -159,7 +161,8 @@ export class FlightView {
   world(dt) {
     const c = this.c, V = this.view, f = this.m.f, cr = f.craft, b = cr.body, S = this.g.S; c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, V.w, V.h);
     const low = b.terr && (V.rc - b.R - b.maxTerr) * V.z < V.h; this.emit(dt); this.fx.update(min(dt * (this.warp > 1 ? min(this.warp, 3) : 1), 0.12), { g: b.mu / V.rc ** 2, body: b });
-    const O = { t: this.t, night: this.night }; this.O = O;
+    const wear = (q, x, y, w, h, k = 1) => { const m = this.plain ? null : pattern(q, 0, this.sunLit, 0, 0, 14); if (!m) return; q.save(); q.globalAlpha = k; q.globalCompositeOperation = 'source-atop'; q.fillStyle = m; q.fillRect(x, y, w, h); q.restore(); };
+    const O = { t: this.t, night: this.night, film: this.film.level > 2, wear, lamps: this.lamps = [] }; this.O = O;
     if (low) { this.behind(b, O); this.ground(b); this.onGround(b, O, S); }
     this.fx.draw(c, V, false, false);
     this.orbitThings(cr, b, S, dt);
@@ -171,7 +174,8 @@ export class FlightView {
     // Nacht und Dämmerung legen sich nur auf Gezeichnetes, der Himmel dahinter bleibt
     if (this.dark > 0.02) { c.save(); c.globalCompositeOperation = 'source-atop'; c.fillStyle = `rgba(9,14,32,${this.dark.toFixed(3)})`; c.fillRect(0, 0, V.w, V.h); c.restore(); }
     if (this.dusk > 0.04) { c.save(); c.globalCompositeOperation = 'source-atop'; c.fillStyle = `rgba(190,90,45,${(this.dusk * 0.2).toFixed(3)})`; c.fillRect(0, 0, V.w, V.h); c.restore(); }
-    if (low && this.night > 0.3) this.lights(b);
+    if (low && this.night > 0.3) { this.lights(b); if (this.lamps?.length) { const v = this.m.f.craft, X = this.X(v.x, v.y), Y = this.Y(v.x, v.y), R = max(v.box.y1 - v.box.y0, 4) * CELL * V.z * 0.5, cs = cos(v.dir - V.th), sn = sin(v.dir - V.th); P.glimmen(c, this.lamps, this.night, 0, (x, y) => { const p = x - X, q = y - Y; return Math.abs(p * cs + q * sn) < R * 0.35 && Math.abs(q * cs - p * sn) < R * 1.1; }); } }
+    this.lamps = null;
     for (const v of [...f.debris.filter((d) => d.live.some((p) => p.fire > 0 || (p.on && p.d.eng?.solid && p.fuel > 0))), ...glowing]) this.flames(v, v === cr && f.phys && !cr.landed ? f.acc : 0);
     if (!f.over) this.plasma(cr);
     this.fx.draw(c, V, false, true); this.fx.draw(c, V, true, true);
@@ -201,7 +205,27 @@ export class FlightView {
       if (k1 - k0 < 420) for (let k = k0; k <= k1; k++) for (let j = 0; j < 3; j++) { const q = hash2(k, j * 7 + 11); if (q > 0.42) continue; const s = (k + hash2(k, j + 40)) * cell, th = s / b.R, h = this.height(Math.round(s / ds), ds), r = b.R + h - 1.7 - hash2(k, j + 70) * 17, X = this.X(r * cos(th), r * sin(th)), Y = this.Y(r * cos(th), r * sin(th)), R = (0.22 + q * 1.5) * V.z; if (R < 1.4 || Y > V.h + R) continue; c.fillStyle = tint(soil[2], q < 0.12 ? 0.3 : -0.35); c.beginPath(); c.ellipse(X, Y, R * 1.35, R * 0.8, q * 2.4 - 0.5, 0, TAU); c.fill(); }
       c.restore();
     }
+    this.relief(b, pts, path, close);
     const lw = clamp(0.62 * V.z, 2.2 * this.dpr, 15 * this.dpr); c.lineJoin = 'round'; path(0); c.save(); path(0); close(); c.clip(); path(0); c.strokeStyle = col[1]; c.lineWidth = lw * 2; c.stroke(); path(0); c.strokeStyle = col[0]; c.lineWidth = lw * 0.8; c.stroke(); c.restore();
+  }
+
+  /** Körniger Boden: ein Relief, das dem Sonnenstand folgt, fest mit dem Gelände verbunden */
+  relief(b, pts, path, close) {
+    const c = this.c, V = this.view, zz = V.z / this.dpr, a = this.plain ? 0 : smooth(0.8, 3, zz); if (a <= 0.02) return; const T = 2 ** Math.round(Math.log2(560 * this.dpr / V.z)), q = T * V.z, s = ((V.th * b.R) % T + T) % T, m = pattern(c, 1, this.sunLit, V.ax - s * V.z, V.ay + ((V.rc - b.R) * V.z) % q, q); if (!m) return;
+    c.save(); path(0); close(); c.globalAlpha = a * 0.36; c.fillStyle = m; c.fill(); c.restore();
+  }
+  /** Angaben für den Filmdurchgang: Sonne, Lampen, Triebwerksschein, nasse Flächen, Stimmung */
+  look(b) {
+    const V = this.view, f = this.m.f, cr = f.craft, u = (x) => x / V.w, w = (y) => 1 - y / V.h, lights = [], wet = [], P0 = (th, r) => { const x = r * cos(th), y = r * sin(th); return [this.X(x, y), this.Y(x, y)]; };
+    const haze = b.atmo ? this.air : 0, over = [[9, 14, 32, this.dark], [190, 90, 45, this.dusk > 0.04 ? this.dusk * 0.2 : 0]];
+    if (!f.over && f.thrusting && haze > 0.02) { const on = cr.live.filter((e) => e.on && e.d.eng && cr.hasFuel(e)); if (on.length) { const q = cr.at((cr.box.x0 + cr.box.x1) / 2, cr.box.y0 - 3), k = on.some((e) => e.d.eng.solid) ? 1 : f.ctl.throttle; lights.push({ x: u(this.X(q.x, q.y)), y: w(this.Y(q.x, q.y)), r: min(0.62, (8 + sqrt(on.reduce((a, e) => a + e.d.eng.fv, 0)) / 26) * V.z / V.h), k: k * haze * lerp(0.12, 0.5, this.night) * (0.94 + 0.06 * sin(this.t * 39)), col: ['blau', 'ion'].includes(on[0].d.eng.fx) ? [0.45, 0.66, 1] : [1, 0.62, 0.3] }); } }
+    if (b.id === 'erde' && this.alt < 3000) {
+      const r = b.R + surface(b, LAUNCH_THETA), [x, y] = P0(LAUNCH_THETA, r); if (this.night > 0.3) for (const s of [-28, 30]) { const lx = x + s * V.z, ly = y - 13.5 * V.z; if (lx > -V.w * 0.3 && lx < V.w * 1.3 && ly > -V.h * 0.4 && ly < V.h * 1.2) { const dx = -Math.sign(s), l = hypot(1, 0.24); lights.push({ x: u(lx), y: w(ly), r: 46 * V.z / V.h, k: 0.85 * this.night, col: [1, 0.93, 0.76], dir: [dx / l, -0.24 / l], cos: [0.8, 0.97] }); } }
+      if (y > -20 && y < V.h * 1.1 && V.z > 3 * this.dpr) wet.push({ top: w(y + 0.02 * V.z), bottom: w(y + 1.7 * V.z), mirror: w(y), k: 0.95, x0: x, scale: V.z, depth: 3.4, stretch: 2.6, col: veil('#b9bdb5', ...over) });
+    }
+    if (b.liquid && this.agl < 400) { const y = V.ay + (V.rc - b.R) * V.z; if (y < V.h * 1.05 && y > -V.h && V.z > 0.6) wet.push({ top: w(y + 0.3 * V.z), bottom: w(y + min(26 * V.z, V.h * 0.45)), mirror: w(y), k: 0.9, x0: V.ax - ((V.th * b.R) % 4096) * V.z, scale: V.z * 0.7, depth: min(26, V.h * 0.45 / V.z), stretch: 1, col: veil(mix(b.liquid.col[0], b.liquid.col[1], 0.5), ...over) }); }
+    const s = this.sky.sunAt, warm = b.id === 'mars' || b.id === 'titan' || b.id === 'venus', vac = haze < 0.05;
+    return { day: this.day, air: haze, sun: s && { ...s, on: s.on * (vac ? 1 : lerp(0.9, 1.2, min(1, this.dusk * 2))) }, sunCol: this.dusk > 0.25 ? [1, 0.66, 0.36] : [1, 0.92, 0.74], lights, wet, con: vac ? 0.78 : lerp(0.6, 0.8, this.night), bloom: vac ? 0.7 : 0.6, shade: warm ? [0.1, -0.05, 0.12] : vac ? [-0.35, 0.05, 0.5] : [-0.5, 0.12, 0.5], lite: warm ? [0.7, 0.25, -0.4] : [0.55, 0.22, -0.4] };
   }
 
   /** Was hinter der Geländekante steht: Gebäude, Türme, Bäume in zweiter Reihe. */
@@ -211,6 +235,7 @@ export class FlightView {
     at(52, (c) => P.sphereTank(c, '#1f7a73', 'O2'), 20); at(64, (c) => P.sphereTank(c, ORANGE, 'RP1'), 20); at(-28, (c) => P.floodlight(c, O, 1), 30); at(30, (c) => P.floodlight(c, O, -1), 30);
     const c0 = this.m.f.craft, near = c0.landed && abs(wrapPi(c0.th - LAUNCH_THETA)) * b.R < 6 && !this.m.left; this.arm = clamp(this.arm + (near && !this.m.f.thrusting ? 1 : -1.4) * this.dt * 0.7, 0, 1); this.padH ??= near ? (c0.box.y1 - c0.box.y0) * CELL : 20; this.padW ??= near ? -c0.box.x0 * CELL : 3;
     at(0, (c) => P.tower(c, this.padH, max(2.2, this.padW), this.arm, O), 60);
+    if (this.seen(LAUNCH_THETA, r, 260)) this.place(LAUNCH_THETA, r, (c) => O.wear(c, -262, -70, 560, 72, 0.5)); // Wetter und Rost auf allen Gebäuden
   }
 
   onGround(b, O, S) {
@@ -247,7 +272,7 @@ export class FlightView {
   craft(v, ex) {
     const c = this.c, V = this.view, x = v.x + v.vx * ex, y = v.y + v.vy * ex, X = this.X(x, y), Y = this.Y(x, y), s = V.z * CELL, big = max(v.box.y1 - v.box.y0, 8) * s * 1.5; if (X < -big || X > V.w + big || Y < -big || Y > V.h + big) return;
     if (big < 7 * this.dpr) { disc(c, X, Y, 2.4 * this.dpr, CREAM); return; }
-    c.save(); c.translate(X, Y); c.rotate(wrapPi(v.dir - V.th)); c.scale(s, s); c.translate(-v.ucx / CELL, v.ucy / CELL); drawCraftBody(c, v, s); c.restore();
+    c.save(); c.translate(X, Y); c.rotate(wrapPi(v.dir - V.th)); c.scale(s, s); c.translate(-v.ucx / CELL, v.ucy / CELL); const tilt = wrapPi(v.dir - V.th); drawCraftBody(c, v, s, true, this.plain ? undefined : (flip) => light(this.sunLit, tilt, this.air * this.day, flip)); c.restore();
   }
   flames(v, ex) {
     const c = this.c, V = this.view, f = this.m.f, main = v === f.craft, k = main ? f.ctl.throttle : 0, p = clamp((v.rho ?? density(v.body, v.alt)) / 1.225, 0, 1.4), s = V.z * CELL, on = v.live.filter((e) => e.on && e.d.eng && v.hasFuel(e) && (e.d.eng.solid || k > 0)); if (!on.length) return;

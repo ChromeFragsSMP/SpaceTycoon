@@ -1,7 +1,8 @@
-// Alle Bauteile als flächige Zeichnungen: Plakatstil, Licht von links, keine Bilddateien.
+// Alle Bauteile als Zeichnungen, keine Bilddateien. Aus derselben Zeichnung entstehen auch die Materialkarten für material.js.
 // Gezeichnet wird in Rasterzellen, Ursprung oben links am Bauteil, y nach unten.
 import { PARTS, CELL } from '../data/parts.js';
 import { TAU, clamp, lerp } from '../core/util.js';
+import { materials, relight, studio } from './material.js';
 
 export const INK = '#16292b', CREAM = '#f1ecdd', ORANGE = '#f0472b', TEAL = '#1f7a73', STEEL = '#8d979c', DARK = '#3b454a', GOLD = '#e2a93a', COPPER = '#c07a4a';
 
@@ -11,22 +12,37 @@ export function tint(h, k) {
   const t = k > 0 ? [255, 250, 238] : [16, 26, 38], a = Math.abs(k);
   return '#' + rgb(h).map((v, i) => Math.round(lerp(v, t[i], a)).toString(16).padStart(2, '0')).join('');
 }
-// Rundung in fünf Tonstufen
-const BANDS = [[0, 0.1, -0.12], [0.1, 0.24, 0.2], [0.24, 0.58, 0], [0.58, 0.82, -0.17], [0.82, 1, -0.36]];
+// Rundung: Licht von links, Schatten rechts, ganz außen ein Streif vom Himmel
+const CURVE = [[0, -0.3], [0.07, -0.04], [0.19, 0.24], [0.3, 0.12], [0.5, -0.02], [0.72, -0.2], [0.93, -0.44], [1, -0.32]], ramps = new Map();
+const ramp = (col) => { let r = ramps.get(col); if (!r) { if (ramps.size > 400) ramps.clear(); ramps.set(col, r = CURVE.map(([a, k]) => [a, tint(col, k)])); } return r; };
+// Was gerade gezeichnet wird: 0 fertiges Bild, 1 Farbe ohne Licht, 2 Wölbung, 3 Werkstoff (rot Metall, grün Rauheit, blau Leuchten)
+let MODE = 0;
+const STUFF = { [STEEL]: [1, 0.36], [DARK]: [0.55, 0.52], [GOLD]: [1, 0.27], [COPPER]: [1, 0.34], [CREAM]: [0, 0.4], [ORANGE]: [0, 0.38], [TEAL]: [0, 0.38], '#7fd0d8': [0, 0.09], '#22406b': [0.2, 0.16], '#7fe6f2': [0, 0.3, 1], '#8bd450': [0, 0.3, 0.8], '#59493c': [0, 0.85], '#6b5340': [0, 0.9], '#16292b': [0, 0.45], [tint(COPPER, -0.22)]: [1, 0.36] }, stuff = new Map();
+/** Werkstoff zu einer Farbe: bekannte aus der Tabelle, sonst sind mittelhelle Grautöne Metall und alles übrige Lack. */
+function mat(col) {
+  let v = stuff.get(col); if (v) return v; let m = STUFF[col];
+  if (!m) { const [r, g, b] = rgb(col), hi = Math.max(r, g, b), lo = Math.min(r, g, b), grey = (hi - lo) / (hi || 1) < 0.24; m = grey && hi < 205 ? (hi < 75 ? [0.4, 0.55] : [0.95, 0.4]) : grey ? [0.12, 0.42] : [0, 0.42]; }
+  stuff.set(col, v = `rgb(${Math.round(m[0] * 255)},${Math.round(m[1] * 255)},${Math.round((m[2] ?? 0) * 255)})`); return v;
+}
+/** Farbe für den laufenden Durchgang oder null, wenn dieses Element darin nichts zu suchen hat */
+const ink = (col) => (MODE < 2 ? col : MODE === 2 || !col.startsWith('#') ? null : mat(col));
 
-function poly(c, pts, fill) { c.beginPath(); pts.forEach(([x, y], i) => (i ? c.lineTo(x, y) : c.moveTo(x, y))); c.closePath(); if (fill) { c.fillStyle = fill; c.fill(); } }
+function poly(c, pts, fill) { if (fill && !(fill = ink(fill))) return; c.beginPath(); pts.forEach(([x, y], i) => (i ? c.lineTo(x, y) : c.moveTo(x, y))); c.closePath(); if (fill) { c.fillStyle = fill; c.fill(); } }
 /** Runder Körper zwischen zwei waagerechten Kanten. */
 function round(c, xl0, xr0, y0, xl1, xr1, y1, col) {
-  for (const [a, b, k] of BANDS) poly(c, [[lerp(xl0, xr0, a), y0], [lerp(xl0, xr0, b) + 0.01, y0], [lerp(xl1, xr1, b) + 0.01, y1], [lerp(xl1, xr1, a), y1]], tint(col, k));
+  const shape = (a, b, f) => { c.fillStyle = f; c.beginPath(); c.moveTo(lerp(xl0, xl1, a), lerp(y0, y1, a)); c.lineTo(lerp(xr0, xr1, a), lerp(y0, y1, a)); c.lineTo(lerp(xr0, xr1, b), lerp(y0, y1, b)); c.lineTo(lerp(xl0, xl1, b), lerp(y0, y1, b)); c.fill(); };
+  if (MODE === 1 || MODE === 3) { shape(0, 1, ink(col)); return; }
+  if (MODE === 2) { const n = Math.max(1, Math.ceil(Math.abs(xl1 - xl0) * 7)); for (let i = 0; i < n; i++) { const m = (i + 0.5) / n, g = c.createLinearGradient(lerp(xl0, xl1, m), 0, lerp(xr0, xr1, m), 0); g.addColorStop(0, 'rgb(0,0,255)'); g.addColorStop(1, 'rgb(255,0,255)'); shape(i / n, (i + 1) / n + 0.01, g); } return; }
+  const g = c.createLinearGradient(Math.min(xl0, xl1), 0, Math.max(xr0, xr1), 0); for (const [a, k] of ramp(col)) g.addColorStop(a, k); shape(0, 1, g);
 }
 const cyl = (c, x, y, w, h, col) => round(c, x, x + w, y, x, x + w, y + h, col);
-const rect = (c, x, y, w, h, col) => { c.fillStyle = col; c.fillRect(x, y, w, h); };
-const disc = (c, x, y, r, col) => { c.fillStyle = col; c.beginPath(); c.arc(x, y, r, 0, TAU); c.fill(); };
-function line(c, pts, w, col) { c.strokeStyle = col; c.lineWidth = w; c.lineJoin = c.lineCap = 'round'; c.beginPath(); pts.forEach(([x, y], i) => (i ? c.lineTo(x, y) : c.moveTo(x, y))); c.stroke(); }
-function text(c, s, x, y, size, col, rot = 0) { c.save(); c.translate(x, y); c.rotate(rot); c.fillStyle = col; c.font = `700 ${size}px "Michroma", "B612", sans-serif`; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(s, 0, 0); c.restore(); }
+const rect = (c, x, y, w, h, col) => { if (!(col = ink(col))) return; c.fillStyle = col; c.fillRect(x, y, w, h); };
+const disc = (c, x, y, r, col) => { if (!(col = ink(col))) return; c.fillStyle = col; c.beginPath(); c.arc(x, y, r, 0, TAU); c.fill(); };
+function line(c, pts, w, col) { if (!(col = ink(col))) return; c.strokeStyle = col; c.lineWidth = w; c.lineJoin = c.lineCap = 'round'; c.beginPath(); pts.forEach(([x, y], i) => (i ? c.lineTo(x, y) : c.moveTo(x, y))); c.stroke(); }
+function text(c, s, x, y, size, col, rot = 0) { if (!(col = ink(col))) return; c.save(); c.translate(x, y); c.rotate(rot); c.fillStyle = col; c.font = `700 ${size}px "Michroma", "B612", sans-serif`; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(s, 0, 0); c.restore(); }
 function seam(c, x, y, w, k = 0.07) { rect(c, x, y, w, k, 'rgba(16,30,34,.45)'); }
 function rivets(c, x, y, w, n) { for (let i = 0; i < n; i++) disc(c, x + w * (i + 0.5) / n, y, 0.045, 'rgba(16,30,34,.4)'); }
-function hazard(c, x, y, w, h) { c.save(); c.beginPath(); c.rect(x, y, w, h); c.clip(); rect(c, x, y, w, h, '#f2c23e'); c.fillStyle = '#23302f'; for (let i = -h; i < w + h; i += 0.62) { c.beginPath(); c.moveTo(x + i, y + h); c.lineTo(x + i + 0.31, y + h); c.lineTo(x + i + 0.31 + h, y); c.lineTo(x + i + h, y); c.fill(); } c.restore(); for (const [a, b, k] of BANDS) if (k < 0) rect(c, x + w * a, y, w * (b - a), h, `rgba(16,26,38,${-k * 0.8})`); }
+function hazard(c, x, y, w, h) { c.save(); c.beginPath(); c.rect(x, y, w, h); c.clip(); rect(c, x, y, w, h, '#f2c23e'); if (ink('#23302f')) for (let i = (c.fillStyle = ink('#23302f'), -h); i < w + h; i += 0.62) { c.beginPath(); c.moveTo(x + i, y + h); c.lineTo(x + i + 0.31, y + h); c.lineTo(x + i + 0.31 + h, y); c.lineTo(x + i + h, y); c.fill(); } c.restore(); if (MODE) return; const g = c.createLinearGradient(x, 0, x + w, 0); g.addColorStop(0, 'rgba(16,26,38,.25)'); g.addColorStop(0.2, 'rgba(16,26,38,0)'); g.addColorStop(0.5, 'rgba(16,26,38,.05)'); g.addColorStop(1, 'rgba(16,26,38,.42)'); c.fillStyle = g; c.fillRect(x, y, w, h); }
 function window1(c, x, y, r, face = true) {
   disc(c, x, y, r * 1.34, '#5b666b'); disc(c, x, y, r * 1.12, '#2b3539'); disc(c, x, y, r, '#7fd0d8');
   if (face) { c.save(); c.beginPath(); c.arc(x, y, r, 0, TAU); c.clip(); disc(c, x + r * 0.1, y + r * 0.62, r * 0.66, '#f4f1e6'); disc(c, x + r * 0.1, y + r * 0.6, r * 0.47, '#28444a'); c.restore(); }
@@ -43,7 +59,7 @@ function bell(c, x, y, a, b, h, col, ribs = 4) {
 const spark = (c, x, y, r, col) => { for (let i = 0; i < 12; i++) { const a = i * TAU / 12, q = i % 2 ? r * 0.62 : r; line(c, [[x + r * 0.26 * Math.cos(a), y + r * 0.26 * Math.sin(a)], [x + q * Math.cos(a), y + q * Math.sin(a)]], r * 0.13, i % 2 ? '#f2a93a' : col); } disc(c, x, y, r * 0.16, col); };
 /** Wappen der Agentur: Rakete über einem Halbkreis. */
 export function emblem(c, x, y, r, col = CREAM, bg = ORANGE) {
-  disc(c, x, y, r, bg); c.save(); c.beginPath(); c.arc(x, y, r * 0.86, 0, TAU); c.clip(); c.fillStyle = col; c.beginPath(); c.arc(x, y + r * 1.15, r * 0.95, 0, TAU); c.fill();
+  if (!ink(col)) return; disc(c, x, y, r, bg); c.save(); c.beginPath(); c.arc(x, y, r * 0.86, 0, TAU); c.clip(); c.fillStyle = ink(col); c.beginPath(); c.arc(x, y + r * 1.15, r * 0.95, 0, TAU); c.fill();
   c.beginPath(); c.moveTo(x, y - r * 0.78); c.quadraticCurveTo(x + r * 0.32, y - r * 0.3, x + r * 0.18, y + r * 0.1); c.lineTo(x - r * 0.18, y + r * 0.1); c.quadraticCurveTo(x - r * 0.32, y - r * 0.3, x, y - r * 0.78); c.fill(); c.restore();
 }
 
@@ -145,44 +161,56 @@ export function legArt(c, d, k, comp = 0) {
   const { ext, out } = d.leg, h = d.h, e = clamp(k, 0, 1), q = 1 - (1 - e) ** 2, y1 = lerp(h * 0.96, h + ext - comp / CELL, q), x1 = lerp(0.55, out, q), s = h > 4 ? 1.35 : 1;
   rect(c, 0, h * 0.1, 0.3, h * 0.72, DARK);
   line(c, [[0.25, h * 0.72], [lerp(0.5, out * 0.62, q), lerp(h * 0.75, h + ext * 0.5 - comp / CELL * 0.6, q)]], 0.17 * s, '#7d878b');
-  line(c, [[0.3, h * 0.18], [x1, y1]], 0.36 * s, '#4c5a63'); line(c, [[0.3, h * 0.18], [lerp(0.3, x1, 0.55), lerp(h * 0.18, y1, 0.55)]], 0.5 * s, ORANGE);
-  const pw = lerp(0.35, 0.8, q) * s; c.fillStyle = '#2f3a3e'; c.beginPath(); c.ellipse(x1, y1 - 0.06, pw, 0.17 * s, 0, 0, TAU); c.fill();
+  line(c, [[0.3, h * 0.18], [x1, y1]], 0.36 * s, '#4c5a63'); line(c, [[0.3, h * 0.18], [lerp(0.3, x1, 0.55), lerp(h * 0.18, y1, 0.55)]], 0.5 * s, ORANGE); if (!MODE) { line(c, [[0.22, h * 0.2], [lerp(0.22, x1 - 0.08, 0.54), lerp(h * 0.2, y1, 0.54)]], 0.11 * s, 'rgba(255,236,214,.5)'); line(c, [[0.42, h * 0.2], [lerp(0.42, x1 + 0.1, 0.54), lerp(h * 0.2, y1, 0.54)]], 0.13 * s, 'rgba(40,10,8,.35)'); line(c, [[lerp(0.24, x1, 0.6), lerp(h * 0.18, y1, 0.6)], [x1 - 0.08, y1 - 0.1]], 0.08 * s, 'rgba(210,224,230,.45)'); }
+  const pw = lerp(0.35, 0.8, q) * s; if (!ink('#2f3a3e')) return; c.fillStyle = ink('#2f3a3e'); c.beginPath(); c.ellipse(x1, y1 - 0.06, pw, 0.17 * s, 0, 0, TAU); c.fill();
 }
 
 // ---------- Bilderspeicher ----------
 const cache = new Map(), PAD = 1; // Rand in Zellen
 const STEPS = [5, 10, 20, 40, 80];
-/** Vorgezeichnetes Bauteil. s = Bildpunkte je Zelle, wird auf eine Stufe gerundet. */
-export function sprite(id, s, variant = '') {
+const seedOf = (id) => { let s = 7; for (const k of id) s = (s * 31 + k.charCodeAt(0)) % 211; return s; };
+let left = Infinity, stored = 0;
+/** Wie viele Bauteile dürfen in diesem Bild neu beleuchtet werden? Der Rest zeigt so lange die vorige Beleuchtung. */
+export const budget = (n) => { left = n; };
+/** Dieselbe Zeichnung in einem der vier Durchgänge */
+function plate(d, q, variant, mode) {
+  const c = document.createElement('canvas'); c.width = Math.ceil((d.w + PAD * 2) * q); c.height = Math.ceil((d.h + PAD * 2) * q); const x = c.getContext('2d'); if (mode > 1) { x.fillStyle = mode === 2 ? 'rgb(128,0,0)' : 'rgb(0,115,0)'; x.fillRect(0, 0, c.width, c.height); }
+  x.scale(q, q); x.translate(PAD, PAD); MODE = mode; try { if (d.leg) legArt(x, d, 0); else if (d.hull) hull(x, 0, 0, d.w, d.h); else ART[d.id]?.(x, d.w, d.h, variant === 'leer'); } finally { MODE = 0; } return c;
+}
+function plain(d, q, variant) { // ohne WebGL: fertige Zeichnung mit feiner dunkler Kante
+  const c = plate(d, q, variant, 0); if (q < 10) return c;
+  const o = document.createElement('canvas'); o.width = c.width; o.height = c.height; const y = o.getContext('2d'), w = Math.max(1, q * 0.045); for (const [dx, dy] of [[w, 0], [-w, 0], [0, w], [0, -w]]) y.drawImage(c, dx, dy);
+  y.globalCompositeOperation = 'source-in'; y.fillStyle = 'rgba(18,34,38,.62)'; y.fillRect(0, 0, o.width, o.height); y.globalCompositeOperation = 'source-over'; y.drawImage(c, 0, 0); return o;
+}
+/** Vorgezeichnetes und beleuchtetes Bauteil. s = Bildpunkte je Zelle, wird auf eine Stufe gerundet. L: Licht aus material.js */
+export function sprite(id, s, variant = '', L = studio(false)) {
   let q = STEPS[STEPS.length - 1]; for (const k of STEPS) if (k >= s * 0.95) { q = k; break; }
-  const key = id + q + variant; let v = cache.get(key); if (v) return v;
-  const d = PARTS[id], c = document.createElement('canvas'); c.width = Math.ceil((d.w + PAD * 2) * q); c.height = Math.ceil((d.h + PAD * 2) * q);
-  const x = c.getContext('2d'); x.scale(q, q); x.translate(PAD, PAD);
-  if (d.leg) legArt(x, d, 0); else ART[id]?.(x, d.w, d.h, variant === 'leer');
-  if (q >= 10) { // feine dunkle Kante hält das Bauteil vor hellem Himmel zusammen
-    const o = document.createElement('canvas'); o.width = c.width; o.height = c.height; const y = o.getContext('2d'), w = Math.max(1, q * 0.045);
-    for (const [dx, dy] of [[w, 0], [-w, 0], [0, w], [0, -w]]) y.drawImage(c, dx, dy);
-    y.globalCompositeOperation = 'source-in'; y.fillStyle = 'rgba(18,34,38,.62)'; y.fillRect(0, 0, o.width, o.height); y.globalCompositeOperation = 'source-over'; y.drawImage(c, 0, 0);
-    v = { img: o, q, pad: PAD };
-  } else v = { img: c, q, pad: PAD };
-  cache.set(key, v); if (cache.size > 420) cache.clear(); return v;
+  const d = PARTS[id] ?? HULLS.get(id), key = `${id}|${q}|${variant}`; let e = cache.get(key), img = e?.m.get(L.key); if (img) { e.last = img; return img; }
+  if (left <= 0) { if (e?.last) return e.last; for (const k of STEPS) { const o = cache.get(`${id}|${k}|${variant}`); if (o?.last) return o.last; } }
+  if (!e) { cache.set(key, e = { m: new Map(), last: null, n: Math.ceil((d.w + 2) * q) * Math.ceil((d.h + 2) * q) }); stored += e.n; }
+  if (!materials()) { if (!e.last) e.last = plain(d, q, variant); return e.last; }
+  left--; let old = null; if (e.m.size >= 4) { const k = e.m.keys().next().value; old = e.m.get(k); e.m.delete(k); } else stored += e.n;
+  const w = Math.ceil((d.w + PAD * 2) * q), h = Math.ceil((d.h + PAD * 2) * q); img = relight(key, () => [1, 2, 3].map((k) => plate(d, q, variant, k)), { w, h, q, seed: seedOf(id) }, L, old) ?? plain(d, q, variant); e.m.set(L.key, img); e.last = img;
+  if (stored > 26e6) { stored = 0; for (const [k, o] of cache) if (k !== key) cache.delete(k); else stored += o.n * (o.m.size + 1); } return img;
 }
 
-/** Zeichnet ein Bauteil an Zellkoordinaten (y nach oben), ctx ist auf Zellen skaliert, Ursprung an x0/y0 der Rakete. */
-export function drawPart(c, d, x, y, flip, s, variant = '') {
-  const v = sprite(d.id, s, variant), w = d.w + 2 * v.pad, h = d.h + 2 * v.pad;
-  if (flip) { c.save(); c.translate(x + d.w, -(y + d.h)); c.scale(-1, 1); c.drawImage(v.img, -v.pad, -v.pad, w, h); c.restore(); } else c.drawImage(v.img, x - v.pad, -(y + d.h) - v.pad, w, h);
+/** Zeichnet ein Bauteil an Zellkoordinaten (y nach oben), ctx ist auf Zellen skaliert, Ursprung an x0/y0 der Rakete. lit(flip) liefert das Licht. */
+export function drawPart(c, d, x, y, flip, s, variant = '', lit = studio) {
+  const v = sprite(d.id, s, variant, lit(!!flip)), w = d.w + 2 * PAD, h = d.h + 2 * PAD;
+  if (flip) { c.save(); c.translate(x + d.w, -(y + d.h)); c.scale(-1, 1); c.drawImage(v, -PAD, -PAD, w, h); c.restore(); } else c.drawImage(v, x - PAD, -(y + d.h) - PAD, w, h);
 }
 
-/** Verkleidung um ein Triebwerk, unter dem noch etwas hängt. */
-export function shroud(c, x, y, w, h) { cyl(c, x, -(y + h), w, h, '#dcd8ca'); for (let i = 0; i < 3; i++) seam(c, x, -(y + h) + h * (i + 0.5) / 3, w, 0.05); for (let i = 0; i < w; i++) rect(c, x + i + 0.42, -(y + h) + 0.14, 0.16, 0.3, 'rgba(16,30,34,.45)'); }
+/** Verkleidung um ein Triebwerk, unter dem noch etwas hängt. Je Größe ein eigenes, ebenso beleuchtetes Teil. */
+const HULLS = new Map();
+function hull(c, x, y, w, h) { cyl(c, x, y, w, h, '#dcd8ca'); for (let i = 0; i < 3; i++) seam(c, x, y + h * (i + 0.5) / 3, w, 0.05); for (let i = 0; i < w; i++) rect(c, x + i + 0.42, y + 0.14, 0.16, 0.3, 'rgba(16,30,34,.45)'); }
+export function shroud(c, x, y, w, h, s = 40, lit = studio) { const id = `huelle${w}x${h.toFixed(2)}`; let d = HULLS.get(id); if (!d) HULLS.set(id, d = { id, w, h, hull: true }); drawPart(c, d, x, y, false, s, '', lit); }
 
 /** Ganzes Fahrzeug aus Entwurfszeilen oder Bauteil-Instanzen, auf Zellen skaliert, ohne Flammen. */
-export function drawRows(c, rows, s) {
+export function drawRows(c, rows, s, lit = studio) {
   const list = rows.map((r) => (Array.isArray(r) ? { d: PARTS[r[0]], x: r[1], y: r[2], flip: r[3] } : r)).filter((p) => p.d);
   for (const side of [true, false]) for (const p of list) if (!!p.d.side === side) {
-    drawPart(c, p.d, p.x, p.y, p.flip, s, p.d.load && p.load === null ? 'leer' : '');
-    if (p.d.eng && !p.d.side && list.some((q) => q.y + q.d.h === p.y && q.x < p.x + p.d.w && q.x + q.d.w > p.x && !q.d.side)) shroud(c, p.x, p.y, p.d.w, p.d.h - 0.4);
+    drawPart(c, p.d, p.x, p.y, p.flip, s, p.d.load && p.load === null ? 'leer' : '', lit);
+    if (p.d.eng && !p.d.side && list.some((q) => q.y + q.d.h === p.y && q.x < p.x + p.d.w && q.x + q.d.w > p.x && !q.d.side)) shroud(c, p.x, p.y, p.d.w, p.d.h - 0.4, s, lit);
   }
 }
 /** Kleines Vorschaubild einer Rakete, passend in w x h. */

@@ -14,7 +14,7 @@ export class Title {
       // Kommentieren und Teilen, wenn das Spiel auf claude.ai liegt. Überall sonst bleiben die drei Felder leer.
       h('div.teilen', h('claude-people'), h('claude-comment'), h('claude-share')));
   }
-  shown() { this.view = new TitleView(this.el.firstChild); }
+  shown() { this.view = new TitleView(this.el.firstChild, this.app.saved?.set?.grafik); }
   /** Die Sandbox hat einen eigenen Spielstand, das normale Spiel bleibt unberührt. */
   sandbox() {
     const S = load(true), a = S && achievements(S), text = 'Alles ist erforscht, das Geld geht nie aus. Es zählen nur die Erfolge. Ihr normales Spiel bleibt davon unberührt.';
