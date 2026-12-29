@@ -31,6 +31,7 @@ class App extends Emitter {
     window.addEventListener('resize', () => this.room?.resize?.()); window.addEventListener('blur', () => this.room?.blur?.());
     document.addEventListener('visibilitychange', () => { if (document.hidden) { this.g?.save(); ambience({}); this.room?.blur?.(); } });
     window.addEventListener('pagehide', () => this.g?.save());
+    const kept = this.saved?.set; if (kept) setVolume(kept); // wer die Musik abgestellt hat, will sie auch auf dem Titelbild nicht hören
     this.last = performance.now(); this.go('titel'); requestAnimationFrame(this.tick);
   }
 

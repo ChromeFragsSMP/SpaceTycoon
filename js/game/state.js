@@ -22,7 +22,7 @@ export function newState(seed = (Math.random() * 1e9) | 0) {
     done: {}, awards: {}, contracts: [], offers: [], offerUt: 0,
     news: [], hints: {}, dead: [],
     stats: { starts: 0, landungen: 0, verloren: 0, verdient: 0, ausgegeben: 0, fp: 0, proben: 0, hoch: 0, schnell: 0, fern: 0 },
-    set: { ton: 0.7, musik: 0.5, hilfe: true, grafik: 'hoch' },
+    set: { ton: 0.7, musik: 0.5, stueck: true, hilfe: true, grafik: 'hoch' },
   };
 }
 

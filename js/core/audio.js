@@ -1,20 +1,20 @@
-// Alle Klänge entstehen im Browser, es gibt keine Audiodateien.
+// Alle Geräusche entstehen im Browser. Die Musik ist ein Stück aus musik/, auf Wunsch oder ohne Datei wird auch sie erzeugt.
 import { clamp } from './util.js';
 
-let ac = null, out, fxBus, musBus, noiseBuf, eng = null, wind = null, vol = { ton: 0.7, musik: 0.5 }, mood = 'zentrum', nextNote = 0, chord = 0, step = 0;
+let ac = null, out, fxBus, musBus, noiseBuf, eng = null, wind = null, vol = { ton: 0.7, musik: 0.5, stueck: true }, mood = 'zentrum', nextNote = 0, chord = 0, step = 0;
 
 /** Darf erst nach einer Berührung oder einem Tastendruck laufen. */
 export function wake() {
-  if (ac) { if (ac.state === 'suspended') ac.resume(); return; }
+  if (ac) { if (ac.state === 'suspended') ac.resume(); cue(); return; }
   const C = window.AudioContext ?? window.webkitAudioContext; if (!C) return;
   try { ac = new C(); } catch { return; }
   const comp = ac.createDynamicsCompressor(); comp.threshold.value = -16; comp.ratio.value = 5; comp.connect(ac.destination);
   out = gain(1, comp); fxBus = gain(vol.ton, out); musBus = gain(vol.musik * 0.5, out);
   noiseBuf = ac.createBuffer(1, ac.sampleRate * 2, ac.sampleRate); const d = noiseBuf.getChannelData(0); let b = 0; for (let i = 0; i < d.length; i++) { const w = Math.random() * 2 - 1; b = b * 0.94 + w * 0.06; d[i] = w * 0.45 + b * 2.6; }
-  nextNote = ac.currentTime + 0.4;
+  nextNote = ac.currentTime + 0.4; cue();
 }
 const gain = (v, to) => { const g = ac.createGain(); g.gain.value = v; g.connect(to); return g; };
-export function setVolume(v) { vol = { ...vol, ...v }; if (!ac) return; fxBus.gain.setTargetAtTime(vol.ton, ac.currentTime, 0.05); musBus.gain.setTargetAtTime(vol.musik * 0.5, ac.currentTime, 0.1); }
+export function setVolume(v) { vol = { ...vol, ...v }; if (!ac) return; fxBus.gain.setTargetAtTime(vol.ton, ac.currentTime, 0.05); musBus.gain.setTargetAtTime(vol.musik * 0.5, ac.currentTime, 0.1); cue(); }
 export const setMood = (m) => { mood = m; };
 
 function tone(f, t, len, { type = 'sine', v = 0.2, a = 0.005, to, bus = fxBus, q } = {}) {
@@ -68,10 +68,23 @@ export function ambience({ thrust = 0, air = 1, rush = 0, jet = 0 } = {}) {
   wind.g.gain.setTargetAtTime(clamp(rush, 0, 1) * 0.42, t, 0.15); wind.l.frequency.setTargetAtTime(260 + rush * 1500, t, 0.2);
 }
 
+// ---------- Musik: das Stück aus der Datei ----------
+const LEVEL = 0.8; let piece = null, broken = false;
+const wanted = () => vol.stueck && !broken && vol.musik >= 0.01;
+/** Stück starten oder anhalten, je nach Einstellung. Geladen wird erst, wenn es gebraucht wird, und zwar fortlaufend beim Abspielen. */
+function cue() {
+  if (!ac) return; if (!wanted() || document.hidden) { piece?.pause(); return; }
+  if (!piece) {
+    piece = new Audio(new URL('../../musik/interstellar.mp3', import.meta.url).href); piece.loop = true; piece.addEventListener('error', () => { broken = true; }); // dann übernehmen die erzeugten Akkorde
+    ac.createMediaElementSource(piece).connect(gain(LEVEL, musBus)); document.addEventListener('visibilitychange', cue);
+  }
+  if (piece.paused) piece.play().catch(() => {}); // Verweigert der Browser den Start, versucht es die nächste Berührung erneut
+}
+
 // ---------- Musik: ruhige Akkorde, zufällig umspielt ----------
 const SETS = { zentrum: { ch: [[0, 4, 7, 11], [-3, 0, 4, 7], [5, 9, 12, 16], [-5, -1, 2, 5]], root: 196, bpm: 72, soft: 1500 }, weltall: { ch: [[0, 7, 14, 16], [-4, 3, 10, 12], [-7, 0, 7, 9], [-2, 5, 12, 14]], root: 146.8, bpm: 42, soft: 900 }, halle: { ch: [[0, 3, 7, 10], [5, 8, 12, 15], [-2, 2, 5, 9], [-4, 0, 3, 7]], root: 174.6, bpm: 84, soft: 1300 } };
 export function tickMusic() {
-  if (!ac || ac.state !== 'running' || vol.musik < 0.01) return; if (nextNote < ac.currentTime - 1) nextNote = ac.currentTime + 0.1;
+  if (!ac || ac.state !== 'running' || vol.musik < 0.01 || wanted()) return; if (nextNote < ac.currentTime - 1) nextNote = ac.currentTime + 0.1;
   while (nextNote < ac.currentTime + 0.3) {
     const m = SETS[mood] ?? SETS.zentrum, beat = 60 / m.bpm, c = m.ch[chord % m.ch.length], hz = (n) => m.root * 2 ** (n / 12);
     if (step % 8 === 0) { chord++; const c2 = m.ch[chord % m.ch.length]; for (const n of c2) tone(hz(n), nextNote, beat * 8.5, { type: 'triangle', v: 0.05, a: beat * 1.6, bus: musBus, q: m.soft }); tone(hz(c2[0]) / 2, nextNote, beat * 7, { type: 'sine', v: 0.16, a: 0.08, bus: musBus }); }

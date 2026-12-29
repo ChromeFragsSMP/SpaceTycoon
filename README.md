@@ -134,4 +134,4 @@ Das Cockpit rechnet nichts selbst. `bridge.js` liest in jedem Bild den Zustand d
 
 `js/ego/vendor/three.js` ist ein gekürztes Bündel von Three.js 0.188 (MIT) und wird erst beim ersten Betreten geladen. Welche Teile darin stecken, steht in `eintrag.txt`. Neu bauen: die Datei als `eintrag.js` neben ein installiertes `three` legen und `npx esbuild eintrag.js --bundle --minify --format=esm --outfile=three.js` ausführen.
 
-Reines JavaScript ohne Bauschritt. Einzige fremde Bibliothek ist Three.js für das Cockpit. Alle Zeichnungen und Töne entstehen zur Laufzeit im Browser. Die Schriften [B612](https://github.com/polarsys/b612) und [Michroma](https://github.com/googlefonts/Michroma-font) stehen unter der SIL Open Font License.
+Reines JavaScript ohne Bauschritt. Einzige fremde Bibliothek ist Three.js für das Cockpit. Alle Zeichnungen und Geräusche entstehen zur Laufzeit im Browser. Die Musik „Interstellar“ von QuentinGaming liegt in `musik/`, in den Einstellungen lässt sie sich gegen erzeugte Klänge tauschen. Die Schriften [B612](https://github.com/polarsys/b612) und [Michroma](https://github.com/googlefonts/Michroma-font) stehen unter der SIL Open Font License.
