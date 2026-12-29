@@ -1,11 +1,13 @@
 // Eigener Symbolsatz, 24er-Raster. Linien in Textfarbe; .v = gefüllt.
+// Art Rules (style-guide.md): Farben, Radien, Striche und Dauern kommen aus tokens.js. Verläufe nur für Licht, Himmel, Füllstand, nie als Schmuck.
+// Leuchten darf nur, was eingeschaltet ist. Teilchen brauchen eine Ursache, Details eine Funktion. Die Silhouette entscheidet. Symbole: 24er-Raster, 2 px, runde Enden.
 const I = {
   // Forschung und Aufträge
   stufen: '<path d="M8 21v-5h8v5M8 13V9l4-6 4 6v4z"/><path d="M6 14.5h12" stroke-dasharray="2 2"/>',
   kamera: '<rect x="3" y="7" width="18" height="12" rx="2"/><circle cx="12" cy="13" r="3.6"/><path d="M8 7l1.4-2.5h5.2L16 7"/>',
   satellit: '<rect x="9.3" y="8.5" width="5.4" height="7" rx="1"/><path d="M9.3 12H7.5M14.7 12h1.8M1.5 9.5h6v5h-6zM16.5 9.5h6v5h-6zM4.5 9.5v5M19.5 9.5v5M12 8.5V6M9.5 4.5a3.5 3.5 0 0 0 5 0"/>',
   triebwerk: '<path d="M9 3h6v5l3.5 9h-13L9 8z"/><path d="M8 8h8M9.5 20.5h5M11 17v3.5M13 17v3.5"/>',
-  tank: '<rect x="6.5" y="4" width="11" height="16" rx="3"/><path d="M6.5 9h11M6.5 15h11"/>',
+  tank: '<rect x="6.5" y="4" width="11" height="16" rx="2"/><path d="M6.5 9h11M6.5 15h11"/>',
   bein: '<path d="M12 3v7M12 10L5 20M12 10l7 10M3 20h4.5M16.500 20H21M8.300 15.300h7.400"/>',
   flamme: '<path d="M12 3c1 4 6 6 6 11a6 6 0 0 1-12 0c0-3 2-4 2.500-6.500C10 8.500 11.500 6 12 3z"/><path d="M12 13c.500 2 2 2.500 2 4a2 2 0 0 1-4 0c0-1.500 1.500-2 2-4z"/>',
   stein: '<path d="M4 16l3-8 6-3 6 4 1.500 7-4 4H8z"/><path d="M7 8l5 4 7-3M12 12l-1 8"/>',

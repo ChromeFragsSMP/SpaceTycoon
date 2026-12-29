@@ -1,4 +1,7 @@
 // Flugansicht: Himmel als Shader, davor Geländeschnitt, Bauwerke, Fahrzeuge, Flammen und Rauch als 2D-Zeichnung.
+// Art Rules (style-guide.md): Farben, Radien, Striche und Dauern kommen aus tokens.js. Verläufe nur für Licht, Himmel, Füllstand, nie als Schmuck.
+// Leuchten darf nur, was eingeschaltet ist. Teilchen brauchen eine Ursache, Details eine Funktion. Die Silhouette entscheidet. Symbole: 24er-Raster, 2 px, runde Enden.
+import { P as FARBE, al, mix } from '../core/tokens.js';
 import { TAU, clamp, lerp, smooth, wrapPi, hash2 } from '../core/util.js';
 import { SITES, LAUNCH_THETA, surface, terrain, zoneMix, biomeAt, density, bodyAbs, isWater, slope } from '../data/bodies.js';
 import { CELL } from '../data/parts.js';
@@ -15,7 +18,6 @@ import { light, lampAngle, pattern } from './material.js';
 import { Film, LEVEL, tuning, veil } from './film.js';
 
 const { cos, sin, abs, min, max, hypot, atan2, sqrt, PI } = Math;
-const mix = (a, b, k) => { const p = (h, i) => parseInt(h.slice(i, i + 2), 16); return '#' + [1, 3, 5].map((i) => Math.round(lerp(p(a, i), p(b, i), k)).toString(16).padStart(2, '0')).join(''); };
 
 /** Sonnenstand am Ort: 0 = rechts am Horizont, PI/2 = im Zenit. Die Nacht ist verkürzt, damit man nicht wochenlang im Dunkeln steht. */
 export function sunAngle(b, th, ut) {
@@ -30,11 +32,11 @@ export const airGlow = (b, alt) => { if (!b.atmo || alt >= b.atmo.h) return 0; r
 // Düsen je Triebwerk: [Mitte in Zellen, Mundbreite]
 const NOZ = { foehn: [[2, 3]], zephir: [[1, 1.7]], mistral: [[2, 3.5]], bora: [[1.05, 1.8], [2.95, 1.8]], orkan: [[1.05, 1.9], [3, 1.7], [4.95, 1.9]], passat: [[3, 5.4]], polarlicht: [[2, 3.3]], irrlicht: [[2, 3.4]], boeller: [[1, 1.6]], kanone: [[2, 3.2]] };
 const FX = {
-  kerosin: { a: '255,122,38', b: '255,190,74', c: '255,247,222', len: 6.6, smoke: 0.8, col: '#d9d5cb' },
-  fest: { a: '255,150,60', b: '255,214,120', c: '255,252,236', len: 7.6, smoke: 1.35, col: '#e6e3da' },
-  blau: { a: '92,150,255', b: '170,208,255', c: '250,252,255', len: 4.6, smoke: 0.12, col: '#d8dee0' },
-  gruen: { a: '70,220,170', b: '160,250,214', c: '244,255,250', len: 4.8, smoke: 0, col: '#d8dee0' },
-  ion: { a: '60,190,255', b: '130,232,255', c: '235,253,255', len: 5, smoke: 0, col: '#d8dee0' },
+  kerosin: { a: FARBE.gold3, b: FARBE.gold4, c: FARBE.gold5, len: 6.6, smoke: 0.8, col: FARBE.fels5 },
+  fest: { a: FARBE.rot4, b: FARBE.gold3, c: FARBE.gold5, len: 7.6, smoke: 1.35, col: FARBE.papier },
+  blau: { a: FARBE.see4, b: FARBE.see5, c: FARBE.creme, len: 4.6, smoke: 0.12, col: FARBE.stahl5 },
+  gruen: { a: FARBE.petrol4, b: FARBE.petrol5, c: FARBE.creme, len: 4.8, smoke: 0, col: FARBE.stahl5 },
+  ion: { a: FARBE.see5, b: FARBE.see6, c: FARBE.creme, len: 5, smoke: 0, col: FARBE.stahl5 },
 };
 
 /** Flamme in Rasterzellen, y nach unten ab Düsenmund. */
@@ -43,15 +45,15 @@ export function plume(c, x, y, w, k, p, fx, t, seed = 0) {
   const shape = (ws, we, len, g0, g1) => { const g = c.createLinearGradient(0, y, 0, y + len); g.addColorStop(0, g0); g.addColorStop(1, g1); c.fillStyle = g; c.beginPath(); c.moveTo(x - ws / 2, y); c.bezierCurveTo(x - ws / 2 - we * 0.32, y + len * 0.25, x - we / 2, y + len * 0.62, x - we * 0.1, y + len); c.quadraticCurveTo(x, y + len * 1.04, x + we * 0.1, y + len); c.bezierCurveTo(x + we / 2, y + len * 0.62, x + ws / 2 + we * 0.32, y + len * 0.25, x + ws / 2, y); c.fill(); };
   if (fx === 'ion') { for (let i = -3; i <= 3; i++) shapeBeam(c, x + i * w * 0.13, y, w * 0.05, L * (1 - abs(i) * 0.06), f); return; }
   if (vac > 0.02) { // Im Vakuum quillt der Strahl weit auf und verliert sich
-    const fan = (we, len, col, a) => { const g = c.createLinearGradient(0, y, 0, y + len); g.addColorStop(0, `rgba(${col},${a})`); g.addColorStop(0.22, `rgba(${col},${a * 0.42})`); g.addColorStop(0.6, `rgba(${col},${a * 0.1})`); g.addColorStop(1, `rgba(${col},0)`); c.fillStyle = g; c.beginPath(); c.moveTo(x - w * 0.47, y); c.bezierCurveTo(x - w * 0.62, y + len * 0.08, x - we * 0.42, y + len * 0.3, x - we / 2, y + len); c.lineTo(x + we / 2, y + len); c.bezierCurveTo(x + we * 0.42, y + len * 0.3, x + w * 0.62, y + len * 0.08, x + w * 0.47, y); c.fill(); };
+    const fan = (we, len, col, a) => { const g = c.createLinearGradient(0, y, 0, y + len); g.addColorStop(0, al(col, a)); g.addColorStop(0.22, al(col, a * 0.42)); g.addColorStop(0.6, al(col, a * 0.1)); g.addColorStop(1, al(col, 0)); c.fillStyle = g; c.beginPath(); c.moveTo(x - w * 0.47, y); c.bezierCurveTo(x - w * 0.62, y + len * 0.08, x - we * 0.42, y + len * 0.3, x - we / 2, y + len); c.lineTo(x + we / 2, y + len); c.bezierCurveTo(x + we * 0.42, y + len * 0.3, x + w * 0.62, y + len * 0.08, x + w * 0.47, y); c.fill(); };
     c.save(); c.globalCompositeOperation = 'lighter'; const q = vac * (0.45 + 0.55 * k); for (let i = 0; i < 7; i++) { const u = i / 6; fan(w * lerp(0.7, lerp(1.5, 5.6, vac), u ** 1.35), L * lerp(1.05, 1.9, u), u < 0.25 ? f.c : u < 0.6 ? f.b : f.a, lerp(0.3, 0.13, u) * q); } c.restore();
   }
-  if (vac < 0.98) { c.globalAlpha = 1 - vac * 0.85; shape(w * 0.98, w * 1.3, L, `rgba(${f.a},.95)`, `rgba(${f.a},0)`); shape(w * 0.86, w * 0.94, L * 0.7, `rgba(${f.b},1)`, `rgba(${f.b},.1)`); c.globalAlpha = 1; }
-  c.save(); c.globalCompositeOperation = 'lighter'; shape(w * 0.62, w * lerp(0.4, 0.7, vac), L * lerp(0.44, 0.34, vac), `rgba(${f.c},.95)`, `rgba(${f.c},0)`);
-  if (vac < 0.7 && fx !== 'fest') for (let i = 0; i < 4; i++) { const q = y + w * (0.62 + i * 0.86) * fl, r = w * (0.2 - i * 0.034); c.fillStyle = `rgba(${f.c},${0.5 * (1 - vac) * k})`; c.beginPath(); c.moveTo(x, q - r * 1.5); c.lineTo(x + r, q); c.lineTo(x, q + r * 1.5); c.lineTo(x - r, q); c.fill(); }
+  if (vac < 0.98) { c.globalAlpha = 1 - vac * 0.85; shape(w * 0.98, w * 1.3, L, al(f.a, .95), al(f.a, 0)); shape(w * 0.86, w * 0.94, L * 0.7, al(f.b, 1), al(f.b, .1)); c.globalAlpha = 1; }
+  c.save(); c.globalCompositeOperation = 'lighter'; shape(w * 0.62, w * lerp(0.4, 0.7, vac), L * lerp(0.44, 0.34, vac), al(f.c, .95), al(f.c, 0));
+  if (vac < 0.7 && fx !== 'fest') for (let i = 0; i < 4; i++) { const q = y + w * (0.62 + i * 0.86) * fl, r = w * (0.2 - i * 0.034); c.fillStyle = al(f.c, 0.5 * (1 - vac) * k); c.beginPath(); c.moveTo(x, q - r * 1.5); c.lineTo(x + r, q); c.lineTo(x, q + r * 1.5); c.lineTo(x - r, q); c.fill(); }
   c.restore();
 }
-function shapeBeam(c, x, y, w, L, f) { const g = c.createLinearGradient(0, y, 0, y + L); g.addColorStop(0, `rgba(${f.c},.9)`); g.addColorStop(0.3, `rgba(${f.b},.6)`); g.addColorStop(1, `rgba(${f.a},0)`); c.fillStyle = g; c.fillRect(x - w, y, w * 2, L); }
+function shapeBeam(c, x, y, w, L, f) { const g = c.createLinearGradient(0, y, 0, y + L); g.addColorStop(0, al(f.c, .9)); g.addColorStop(0.3, al(f.b, .6)); g.addColorStop(1, al(f.a, 0)); c.fillStyle = g; c.fillRect(x - w, y, w * 2, L); }
 
 /** Fahrzeug ohne Flammen, ctx auf Zellen skaliert mit Ursprung im Schwerpunkt. */
 export function drawCraftBody(c, v, s, comp = true, lit = undefined) {
@@ -84,12 +86,12 @@ export class FlightView {
       f.on('explosion', (e) => {
         const c = f.craft, near = hypot(e.x - c.x, e.y - c.y) < 4000; if (!near) return; const n = min(16, 5 + e.size * 3 + e.fuel / 700), sz = e.size * (1 + min(2.4, e.fuel / 2600)), rho = density(c.body, c.alt), vx = e.vx * 0.55, vy = e.vy * 0.55;
         for (let i = 0; i < n; i++) S({ k: 'fire', x: e.x + R() * sz, y: e.y + R() * sz, vx: vx + R() * 13, vy: vy + R() * 13, life: 0.5 + Math.random() * 0.7, r0: sz * 0.4, r1: sz * (1 + Math.random()), drag: 1.8, front: true, light: true, a: 0.95, fade: 0.5 });
-        if (rho > 0.01) for (let i = 0; i < n * 0.7; i++) S({ k: 'puff', col: i % 3 ? '#5a5552' : '#8a8580', x: e.x + R() * sz, y: e.y + R() * sz, vx: vx * 0.5 + R() * 9, vy: vy * 0.5 + R() * 9, life: 1.6 + Math.random() * 1.8, r0: sz * 0.5, r1: sz * 2.6, drag: 1.5, a: 0.85, g: -0.12 });
-        for (let i = 0; i < 7; i++) S({ k: 'chunk', col: [CREAM, ORANGE, '#59656a', '#8d979c'][i % 4], x: e.x, y: e.y, vx: vx + R() * 24, vy: vy + R() * 24, life: 2.5 + Math.random() * 2, r0: 0.16 + Math.random() * 0.3, r1: 0.2, g: 1, drag: rho * 0.25, vr: R() * 9, hit: 1, front: true, fade: 0.3 });
-        for (let i = 0; i < 12; i++) S({ k: 'spark', col: '#ffd98a', x: e.x, y: e.y, vx: vx + R() * 46, vy: vy + R() * 46, life: 0.35 + Math.random() * 0.6, r0: 0.09, r1: 0.03, g: 1, front: true, light: true });
-        S({ k: 'ring', col: '#fff3d0', x: e.x, y: e.y, vx, vy, life: 0.4, r0: sz * 0.5, r1: sz * 4.5, front: true, light: true, a: 0.7 }); this.shake = min(1.4, this.shake + 0.25 + sz * 0.07); this.flash = min(0.7, this.flash + sz * 0.05);
+        if (rho > 0.01) for (let i = 0; i < n * 0.7; i++) S({ k: 'puff', col: i % 3 ? FARBE.stahl2 : FARBE.stahl3, x: e.x + R() * sz, y: e.y + R() * sz, vx: vx * 0.5 + R() * 9, vy: vy * 0.5 + R() * 9, life: 1.6 + Math.random() * 1.8, r0: sz * 0.5, r1: sz * 2.6, drag: 1.5, a: 0.85, g: -0.12 });
+        for (let i = 0; i < 7; i++) S({ k: 'chunk', col: [CREAM, ORANGE, FARBE.schiefer, FARBE.fels4][i % 4], x: e.x, y: e.y, vx: vx + R() * 24, vy: vy + R() * 24, life: 2.5 + Math.random() * 2, r0: 0.16 + Math.random() * 0.3, r1: 0.2, g: 1, drag: rho * 0.25, vr: R() * 9, hit: 1, front: true, fade: 0.3 });
+        for (let i = 0; i < 12; i++) S({ k: 'spark', col: FARBE.gold4, x: e.x, y: e.y, vx: vx + R() * 46, vy: vy + R() * 46, life: 0.35 + Math.random() * 0.6, r0: 0.09, r1: 0.03, g: 1, front: true, light: true });
+        S({ k: 'ring', col: FARBE.gold5, x: e.x, y: e.y, vx, vy, life: 0.4, r0: sz * 0.5, r1: sz * 4.5, front: true, light: true, a: 0.7 }); this.shake = min(1.4, this.shake + 0.25 + sz * 0.07); this.flash = min(0.7, this.flash + sz * 0.05);
       }),
-      f.on('trennung', ({ out }) => { const c = f.craft; for (const d of out) { const q = d.at((d.box.x0 + d.box.x1) / 2, d.box.y1); for (let i = 0; i < 12; i++) S({ k: 'puff', col: '#dfe2dc', x: q.x + R() * 1.4, y: q.y + R() * 1.4, vx: c.vx + R() * 7, vy: c.vy + R() * 7, life: 0.5 + Math.random() * 0.5, r0: 0.25, r1: 1.3, drag: 1.2, a: 0.8, front: true }); } this.shake = min(1, this.shake + 0.22); }),
+      f.on('trennung', ({ out }) => { const c = f.craft; for (const d of out) { const q = d.at((d.box.x0 + d.box.x1) / 2, d.box.y1); for (let i = 0; i < 12; i++) S({ k: 'puff', col: FARBE.stahl5, x: q.x + R() * 1.4, y: q.y + R() * 1.4, vx: c.vx + R() * 7, vy: c.vy + R() * 7, life: 0.5 + Math.random() * 0.5, r0: 0.25, r1: 1.3, drag: 1.2, a: 0.8, front: true }); } this.shake = min(1, this.shake + 0.22); }),
       f.on('stoss', ({ v }) => { if (v > 0.6) this.dust(min(26, 5 + v * 4), min(9, 2 + v), f.craft); this.shake = min(1, this.shake + v * 0.035); }),
       f.on('soi', () => { this.fx.clear(); this.fo = null; }),
       f.on('schirm', ({ voll }) => { this.shake = min(1, this.shake + (voll ? 0.5 : 0.25)); }),
@@ -99,7 +101,7 @@ export class FlightView {
   }
   /** Staub oder Gischt am Boden unter dem Fahrzeug. */
   dust(n, v, c, spread = 1) {
-    const b = c.body, th = c.th, wet = isWater(b, th), R = b.R + surface(b, th), col = wet ? '#e8f4f8' : (biomeAt(b, th)?.col[0] ?? '#cccccc'), rho = density(b, 0), ex = -sin(th), ey = cos(th), ux = cos(th), uy = sin(th), w = (c.box ? (c.box.x1 - c.box.x0) * 0.2 : 1) * spread;
+    const b = c.body, th = c.th, wet = isWater(b, th), R = b.R + surface(b, th), col = wet ? FARBE.creme : (biomeAt(b, th)?.col[0] ?? FARBE.fels5), rho = density(b, 0), ex = -sin(th), ey = cos(th), ux = cos(th), uy = sin(th), w = (c.box ? (c.box.x1 - c.box.x0) * 0.2 : 1) * spread;
     for (let i = 0; i < n; i++) { const s = Math.random() * 2 - 1, k = 0.4 + Math.random(), up = rho > 0.02 ? 0.3 : 0.55; this.fx.add({ k: 'puff', col, x: R * ux + ex * s * w, y: R * uy + ey * s * w, vx: (ex * Math.sign(s) * k + ux * up * k) * v, vy: (ey * Math.sign(s) * k + uy * up * k) * v, life: rho > 0.02 ? 1.2 + Math.random() * 1.6 : 0.9 + Math.random() * 1.5, r0: 0.35, r1: rho > 0.02 ? 2.6 : 1.1, drag: rho > 0.02 ? 1.4 : 0, g: rho > 0.02 ? 0.05 : 1, a: 0.75, hit: rho > 0.02 ? 0 : 2, front: Math.random() < 0.4 }); }
   }
 
@@ -161,7 +163,7 @@ export class FlightView {
   world(dt) {
     const c = this.c, V = this.view, f = this.m.f, cr = f.craft, b = cr.body, S = this.g.S; c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, V.w, V.h);
     const low = b.terr && (V.rc - b.R - b.maxTerr) * V.z < V.h; this.emit(dt); this.fx.update(min(dt * (this.warp > 1 ? min(this.warp, 3) : 1), 0.12), { g: b.mu / V.rc ** 2, body: b });
-    const wear = (q, x, y, w, h, k = 1) => { const m = this.plain ? null : pattern(q, 0, this.sunLit, 0, 0, 14); if (!m) return; q.save(); q.globalAlpha = k; q.globalCompositeOperation = 'source-atop'; q.fillStyle = m; q.fillRect(x, y, w, h); q.restore(); };
+    const wear = (q, x, y, w, h, k = 1) => { const m = this.plain ? null : pattern(q, 0, this.sunLit, 0, 0, 14); if (!m) return; q.save(); q.globalAlpha = k * 0.3; q.globalCompositeOperation = 'source-atop'; q.fillStyle = m; q.fillRect(x, y, w, h); q.restore(); };
     const O = { t: this.t, night: this.night, film: this.film.level > 2, wear, lamps: this.lamps = [] }; this.O = O;
     if (low) { this.behind(b, O); this.ground(b); this.onGround(b, O, S); }
     this.fx.draw(c, V, false, false);
@@ -172,14 +174,14 @@ export class FlightView {
     if (this.m.walk) this.people(b);
     this.fx.draw(c, V, true, false);
     // Nacht und Dämmerung legen sich nur auf Gezeichnetes, der Himmel dahinter bleibt
-    if (this.dark > 0.02) { c.save(); c.globalCompositeOperation = 'source-atop'; c.fillStyle = `rgba(9,14,32,${this.dark.toFixed(3)})`; c.fillRect(0, 0, V.w, V.h); c.restore(); }
-    if (this.dusk > 0.04) { c.save(); c.globalCompositeOperation = 'source-atop'; c.fillStyle = `rgba(190,90,45,${(this.dusk * 0.2).toFixed(3)})`; c.fillRect(0, 0, V.w, V.h); c.restore(); }
+    if (this.dark > 0.02) { c.save(); c.globalCompositeOperation = 'source-atop'; c.fillStyle = al(FARBE.see1, this.dark); c.fillRect(0, 0, V.w, V.h); c.restore(); }
+    if (this.dusk > 0.04) { c.save(); c.globalCompositeOperation = 'source-atop'; c.fillStyle = al(FARBE.rost3, this.dusk * 0.2); c.fillRect(0, 0, V.w, V.h); c.restore(); }
     if (low && this.night > 0.3) { this.lights(b); if (this.lamps?.length) { const v = this.m.f.craft, X = this.X(v.x, v.y), Y = this.Y(v.x, v.y), R = max(v.box.y1 - v.box.y0, 4) * CELL * V.z * 0.5, cs = cos(v.dir - V.th), sn = sin(v.dir - V.th); P.glimmen(c, this.lamps, this.night, 0, (x, y) => { const p = x - X, q = y - Y; return Math.abs(p * cs + q * sn) < R * 0.35 && Math.abs(q * cs - p * sn) < R * 1.1; }); } }
     this.lamps = null;
     for (const v of [...f.debris.filter((d) => d.live.some((p) => p.fire > 0 || (p.on && p.d.eng?.solid && p.fuel > 0))), ...glowing]) this.flames(v, v === cr && f.phys && !cr.landed ? f.acc : 0);
     if (!f.over) this.plasma(cr);
     this.fx.draw(c, V, false, true); this.fx.draw(c, V, true, true);
-    if (this.flash > 0.01) { c.fillStyle = `rgba(255,240,205,${this.flash})`; c.fillRect(0, 0, V.w, V.h); this.flash = max(0, this.flash - dt * 1.6); }
+    if (this.flash > 0.01) { c.fillStyle = al(FARBE.gold5, this.flash); c.fillRect(0, 0, V.w, V.h); this.flash = max(0, this.flash - dt * 1.6); }
   }
 
   // ---------- Boden ----------
@@ -192,15 +194,15 @@ export class FlightView {
     if (water) { // Meer: Fläche vom Wasserspiegel bis tief hinunter, der Meeresboden kommt davor
       const L = b.liquid.col, y0 = V.ay - (b.R - V.rc) * V.z, g = c.createLinearGradient(0, y0, 0, y0 + 260 * V.z ** 0.5); g.addColorStop(0, L[0]); g.addColorStop(0.25, L[1]); g.addColorStop(1, L[2]); c.fillStyle = g; c.beginPath(); let on = false;
       for (const [x, , d, h] of pts) { const wv = h < 0 ? sin(d * b.R * 0.5 + this.t * 1.4) * 0.16 + sin(d * b.R * 0.21 - this.t) * 0.2 : 0, yy = V.ay - ((b.R + wv) * cos(d) - V.rc) * V.z; if (!on) { c.moveTo(x, yy); on = true; } else c.lineTo(x, yy); } c.lineTo(V.w + 80, V.h + 80); c.lineTo(-80, V.h + 80); c.fill();
-      c.strokeStyle = 'rgba(255,255,255,.55)'; c.lineWidth = max(1, 0.14 * V.z); c.beginPath(); on = false; for (const [x, , d, h] of pts) { if (h >= 0) { on = false; continue; } const wv = sin(d * b.R * 0.5 + this.t * 1.4) * 0.16 + sin(d * b.R * 0.21 - this.t) * 0.2, yy = V.ay - ((b.R + wv) * cos(d) - V.rc) * V.z; if (on) c.lineTo(x, yy); else { c.moveTo(x, yy); on = true; } } c.stroke();
+      c.strokeStyle = al(FARBE.creme, 0.55); c.lineWidth = max(1, 0.14 * V.z); c.beginPath(); on = false; for (const [x, , d, h] of pts) { if (h >= 0) { on = false; continue; } const wv = sin(d * b.R * 0.5 + this.t * 1.4) * 0.16 + sin(d * b.R * 0.21 - this.t) * 0.2, yy = V.ay - ((b.R + wv) * cos(d) - V.rc) * V.z; if (on) c.lineTo(x, yy); else { c.moveTo(x, yy); on = true; } } c.stroke();
     }
     const path = (dy, wob = 0) => { c.beginPath(); pts.forEach(([x, y, d], i) => { const q = y + dy * V.z * (wob ? 1 + wob * (hash2(Math.round(d * b.R / 37 + V.th * b.R / 37), 7) - 0.5) : 1); if (i) c.lineTo(x, q); else c.moveTo(x, q); }); };
     const close = () => { if (full) c.closePath(); else if (cyc < 9000) { c.lineTo(V.ax, cyc); } else { c.lineTo(V.w + 80, V.h + 80); c.lineTo(-80, V.h + 80); } };
-    const bio0 = biomeAt(b, V.th), soil = bio0?.plants === 'gras' || bio0?.plants === 'tanne' ? ['#96724c', '#6f5036', '#3f2d20'] : col;
+    const bio0 = biomeAt(b, V.th), soil = bio0?.plants === 'gras' || bio0?.plants === 'tanne' ? [FARBE.sand2, FARBE.haut2, FARBE.haut1] : col;
     const top = tint(soil[1], soil === col ? -0.16 : 0.06), g = c.createLinearGradient(0, lo, 0, max(lo + 90, min(V.h + 40, lo + 46 * V.z))); g.addColorStop(0, top); g.addColorStop(0.35, mix(soil[1], soil[2], 0.45)); g.addColorStop(1, tint(soil[2], -0.12)); path(0); close(); c.fillStyle = g; c.fill();
     if (V.z > 0.9 * this.dpr) { // Schichten im Boden und eingeschlossene Steine
       c.save(); path(0); close(); c.clip(); c.lineJoin = 'round';
-      for (const [dep, k, al] of [[2.6, 1.1, 0.35], [6.5, 1.6, 0.3], [13, 2.4, 0.26], [24, 3, 0.22]]) { path(dep); c.strokeStyle = tint(soil[2], dep > 10 ? 0.14 : -0.3); c.globalAlpha = al; c.lineWidth = k * V.z; c.stroke(); }
+      for (const [dep, k, deck] of [[2.6, 1.1, 0.35], [6.5, 1.6, 0.3], [13, 2.4, 0.26], [24, 3, 0.22]]) { path(dep); c.strokeStyle = tint(soil[2], dep > 10 ? 0.14 : -0.3); c.globalAlpha = deck; c.lineWidth = k * V.z; c.stroke(); }
       c.globalAlpha = 1; const cell = 5, k0 = Math.floor((s0 - V.w * 0.6 / V.z) / cell), k1 = Math.ceil((s0 + V.w * 0.6 / V.z) / cell);
       if (k1 - k0 < 420) for (let k = k0; k <= k1; k++) for (let j = 0; j < 3; j++) { const q = hash2(k, j * 7 + 11); if (q > 0.42) continue; const s = (k + hash2(k, j + 40)) * cell, th = s / b.R, h = this.height(Math.round(s / ds), ds), r = b.R + h - 1.7 - hash2(k, j + 70) * 17, X = this.X(r * cos(th), r * sin(th)), Y = this.Y(r * cos(th), r * sin(th)), R = (0.22 + q * 1.5) * V.z; if (R < 1.4 || Y > V.h + R) continue; c.fillStyle = tint(soil[2], q < 0.12 ? 0.3 : -0.35); c.beginPath(); c.ellipse(X, Y, R * 1.35, R * 0.8, q * 2.4 - 0.5, 0, TAU); c.fill(); }
       c.restore();
@@ -212,27 +214,27 @@ export class FlightView {
   /** Körniger Boden: ein Relief, das dem Sonnenstand folgt, fest mit dem Gelände verbunden */
   relief(b, pts, path, close) {
     const c = this.c, V = this.view, zz = V.z / this.dpr, a = this.plain ? 0 : smooth(0.8, 3, zz); if (a <= 0.02) return; const T = 2 ** Math.round(Math.log2(560 * this.dpr / V.z)), q = T * V.z, s = ((V.th * b.R) % T + T) % T, m = pattern(c, 1, this.sunLit, V.ax - s * V.z, V.ay + ((V.rc - b.R) * V.z) % q, q); if (!m) return;
-    c.save(); path(0); close(); c.globalAlpha = a * 0.36; c.fillStyle = m; c.fill(); c.restore();
+    c.save(); path(0); close(); c.globalAlpha = a * 0.2; c.fillStyle = m; c.fill(); c.restore();
   }
   /** Angaben für den Filmdurchgang: Sonne, Lampen, Triebwerksschein, nasse Flächen, Stimmung */
   look(b) {
     const V = this.view, f = this.m.f, cr = f.craft, u = (x) => x / V.w, w = (y) => 1 - y / V.h, lights = [], wet = [], P0 = (th, r) => { const x = r * cos(th), y = r * sin(th); return [this.X(x, y), this.Y(x, y)]; };
-    const haze = b.atmo ? this.air : 0, over = [[9, 14, 32, this.dark], [190, 90, 45, this.dusk > 0.04 ? this.dusk * 0.2 : 0]];
+    const haze = b.atmo ? this.air : 0, over = [[FARBE.see1, this.dark], [FARBE.rost4, this.dusk > 0.04 ? this.dusk * 0.2 : 0]];
     if (!f.over && f.thrusting && haze > 0.02) { const on = cr.live.filter((e) => e.on && e.d.eng && cr.hasFuel(e)); if (on.length) { const q = cr.at((cr.box.x0 + cr.box.x1) / 2, cr.box.y0 - 3), k = on.some((e) => e.d.eng.solid) ? 1 : f.ctl.throttle; lights.push({ x: u(this.X(q.x, q.y)), y: w(this.Y(q.x, q.y)), r: min(0.62, (8 + sqrt(on.reduce((a, e) => a + e.d.eng.fv, 0)) / 26) * V.z / V.h), k: k * haze * lerp(0.12, 0.5, this.night) * (0.94 + 0.06 * sin(this.t * 39)), col: ['blau', 'ion'].includes(on[0].d.eng.fx) ? [0.45, 0.66, 1] : [1, 0.62, 0.3] }); } }
     if (b.id === 'erde' && this.alt < 3000) {
       const r = b.R + surface(b, LAUNCH_THETA), [x, y] = P0(LAUNCH_THETA, r); if (this.night > 0.3) for (const s of [-28, 30]) { const lx = x + s * V.z, ly = y - 13.5 * V.z; if (lx > -V.w * 0.3 && lx < V.w * 1.3 && ly > -V.h * 0.4 && ly < V.h * 1.2) { const dx = -Math.sign(s), l = hypot(1, 0.24); lights.push({ x: u(lx), y: w(ly), r: 46 * V.z / V.h, k: 0.85 * this.night, col: [1, 0.93, 0.76], dir: [dx / l, -0.24 / l], cos: [0.8, 0.97] }); } }
-      if (y > -20 && y < V.h * 1.1 && V.z > 3 * this.dpr) wet.push({ top: w(y + 0.02 * V.z), bottom: w(y + 1.7 * V.z), mirror: w(y), k: 0.95, x0: x, scale: V.z, depth: 3.4, stretch: 2.6, col: veil('#b9bdb5', ...over) });
+      if (y > -20 && y < V.h * 1.1 && V.z > 3 * this.dpr) wet.push({ top: w(y + 0.02 * V.z), bottom: w(y + 1.7 * V.z), mirror: w(y), k: 0.95, x0: x, scale: V.z, depth: 3.4, stretch: 2.6, col: veil(FARBE.stahl4, ...over) });
     }
     if (b.liquid && this.agl < 400) { const y = V.ay + (V.rc - b.R) * V.z; if (y < V.h * 1.05 && y > -V.h && V.z > 0.6) wet.push({ top: w(y + 0.3 * V.z), bottom: w(y + min(26 * V.z, V.h * 0.45)), mirror: w(y), k: 0.9, x0: V.ax - ((V.th * b.R) % 4096) * V.z, scale: V.z * 0.7, depth: min(26, V.h * 0.45 / V.z), stretch: 1, col: veil(mix(b.liquid.col[0], b.liquid.col[1], 0.5), ...over) }); }
-    const s = this.sky.sunAt, warm = b.id === 'mars' || b.id === 'titan' || b.id === 'venus', vac = haze < 0.05;
-    return { day: this.day, air: haze, sun: s && { ...s, on: s.on * (vac ? 1 : lerp(0.9, 1.2, min(1, this.dusk * 2))) }, sunCol: this.dusk > 0.25 ? [1, 0.66, 0.36] : [1, 0.92, 0.74], lights, wet, con: vac ? 0.78 : lerp(0.6, 0.8, this.night), bloom: vac ? 0.7 : 0.6, shade: warm ? [0.1, -0.05, 0.12] : vac ? [-0.35, 0.05, 0.5] : [-0.5, 0.12, 0.5], lite: warm ? [0.7, 0.25, -0.4] : [0.55, 0.22, -0.4] };
+    const s = this.sky.sunAt, vac = haze < 0.05;
+    return { day: this.day, air: haze, sun: s && { ...s, on: s.on * (vac ? 1 : lerp(0.9, 1.2, min(1, this.dusk * 2))) }, sunCol: this.dusk > 0.25 ? [1, 0.66, 0.36] : [1, 0.92, 0.74], lights, wet, con: vac ? 0.78 : lerp(0.6, 0.8, this.night) };
   }
 
   /** Was hinter der Geländekante steht: Gebäude, Türme, Bäume in zweiter Reihe. */
   behind(b, O) {
     if (b.id !== 'erde') return; const r = b.R + surface(b, LAUNCH_THETA), at = (x, fn, m = 60) => { const th = LAUNCH_THETA + x / b.R; if (this.seen(th, r, m)) this.place(th, r, fn); };
     at(-168, (c) => P.hall(c, { ...O, open: 0.12 }), 70); at(-96, (c) => P.waterTower(c, O), 40); at(152, (c) => P.control(c, O), 60); at(212, (c) => P.lab(c, O), 50); at(262, (c) => P.museum(c, O), 50); at(-232, (c) => P.quarters(c, O), 50);
-    at(52, (c) => P.sphereTank(c, '#1f7a73', 'O2'), 20); at(64, (c) => P.sphereTank(c, ORANGE, 'RP1'), 20); at(-28, (c) => P.floodlight(c, O, 1), 30); at(30, (c) => P.floodlight(c, O, -1), 30);
+    at(52, (c) => P.sphereTank(c, FARBE.petrol3, 'O2'), 20); at(64, (c) => P.sphereTank(c, ORANGE, 'RP1'), 20); at(-28, (c) => P.floodlight(c, O, 1), 30); at(30, (c) => P.floodlight(c, O, -1), 30);
     const c0 = this.m.f.craft, near = c0.landed && abs(wrapPi(c0.th - LAUNCH_THETA)) * b.R < 6 && !this.m.left; this.arm = clamp(this.arm + (near && !this.m.f.thrusting ? 1 : -1.4) * this.dt * 0.7, 0, 1); this.padH ??= near ? (c0.box.y1 - c0.box.y0) * CELL : 20; this.padW ??= near ? -c0.box.x0 * CELL : 3;
     at(0, (c) => P.tower(c, this.padH, max(2.2, this.padW), this.arm, O), 60);
     if (this.seen(LAUNCH_THETA, r, 260)) this.place(LAUNCH_THETA, r, (c) => O.wear(c, -262, -70, 560, 72, 0.5)); // Wetter und Rost auf allen Gebäuden
@@ -261,11 +263,11 @@ export class FlightView {
   }
   /** Lichter bei Nacht: Flutlicht auf der Rampe, Fenster leuchten schon im Gebäude selbst. */
   lights(b) {
-    const c = this.c, glow = (th, r, R, col, a, flat = 1) => { const x = r * cos(th), y = r * sin(th), X = this.X(x, y), Y = this.Y(x, y), q = R * this.view.z; if (X < -q || X > this.view.w + q || Y < -q || Y > this.view.h + q) return; for (const [op, m] of [['source-atop', 1], ['lighter', 0.3 * this.air]]) { if (m < 0.02) continue; c.globalCompositeOperation = op; const g = c.createRadialGradient(X, Y, 0, X, Y, q); g.addColorStop(0, `rgba(${col},${a * m})`); g.addColorStop(0.35, `rgba(${col},${a * m * 0.5})`); g.addColorStop(1, `rgba(${col},0)`); c.fillStyle = g; c.save(); c.translate(X, Y); c.scale(1, flat); c.translate(-X, -Y); c.fillRect(X - q, Y - q, q * 2, q * 2); c.restore(); } };
+    const c = this.c, glow = (th, r, R, col, a, flat = 1) => { const x = r * cos(th), y = r * sin(th), X = this.X(x, y), Y = this.Y(x, y), q = R * this.view.z; if (X < -q || X > this.view.w + q || Y < -q || Y > this.view.h + q) return; for (const [op, m] of [['source-atop', 1], ['lighter', 0.3 * this.air]]) { if (m < 0.02) continue; c.globalCompositeOperation = op; const g = c.createRadialGradient(X, Y, 0, X, Y, q); g.addColorStop(0, al(col, a * m)); g.addColorStop(0.35, al(col, a * m * 0.5)); g.addColorStop(1, al(col, 0)); c.fillStyle = g; c.save(); c.translate(X, Y); c.scale(1, flat); c.translate(-X, -Y); c.fillRect(X - q, Y - q, q * 2, q * 2); c.restore(); } };
     c.save(); const k = this.night;
-    if (b.id === 'erde') { const r = b.R + 12; glow(LAUNCH_THETA, r + 9, 34, '255,236,190', 0.34 * k); for (const [x, h] of [[-168, 16], [152, 8], [212, 8], [262, 8], [-232, 6]]) glow(LAUNCH_THETA + x / b.R, r + h, 26, '255,214,140', 0.2 * k); }
-    for (const x of this.g.S.bases) if (x.body === b.id) { const r = b.R + surface(b, x.th); glow(x.th, r + 3, 30, '255,226,170', 0.34 * k); for (const key of Object.keys(x.grid)) { const [gx, gy] = key.split(',').map(Number); if (gy > 0) glow(x.th + gx * CW * 0.8 / b.R, r - gy * 6.4 + 2, 9, '255,220,165', 0.22 * k); } }
-    const w = this.m.walk; if (w) { const r = b.R + surface(b, w.th) + w.h + 1; glow(w.th + w.face * 2.6 / b.R, r - 0.95, 6.5, '226,236,255', 0.66 * k, 0.24); } c.restore();
+    if (b.id === 'erde') { const r = b.R + 12; glow(LAUNCH_THETA, r + 9, 34, FARBE.gold5, 0.34 * k); for (const [x, h] of [[-168, 16], [152, 8], [212, 8], [262, 8], [-232, 6]]) glow(LAUNCH_THETA + x / b.R, r + h, 26, FARBE.gold4, 0.2 * k); }
+    for (const x of this.g.S.bases) if (x.body === b.id) { const r = b.R + surface(b, x.th); glow(x.th, r + 3, 30, FARBE.gold5, 0.34 * k); for (const key of Object.keys(x.grid)) { const [gx, gy] = key.split(',').map(Number); if (gy > 0) glow(x.th + gx * CW * 0.8 / b.R, r - gy * 6.4 + 2, 9, FARBE.gold4, 0.22 * k); } }
+    const w = this.m.walk; if (w) { const r = b.R + surface(b, w.th) + w.h + 1; glow(w.th + w.face * 2.6 / b.R, r - 0.95, 6.5, FARBE.creme, 0.66 * k, 0.24); } c.restore();
   }
 
   // ---------- Fahrzeuge ----------
@@ -278,7 +280,7 @@ export class FlightView {
     const c = this.c, V = this.view, f = this.m.f, main = v === f.craft, k = main ? f.ctl.throttle : 0, p = clamp((v.rho ?? density(v.body, v.alt)) / 1.225, 0, 1.4), s = V.z * CELL, on = v.live.filter((e) => e.on && e.d.eng && v.hasFuel(e) && (e.d.eng.solid || k > 0)); if (!on.length) return;
     if (main && !f.phys && !f.thrusting) return;
     const x = v.x + v.vx * ex, y = v.y + v.vy * ex; c.save(); c.translate(this.X(x, y), this.Y(x, y)); c.rotate(wrapPi(v.dir - V.th));
-    if (this.night > 0.15 || !v.body.atmo) { const R = min(90, 14 + sqrt(on.reduce((a, e) => a + e.d.eng.fv, 0)) / 14) * V.z, yy = (v.ucy - v.box.y0 * CELL + 3) * V.z, g = c.createRadialGradient(0, yy, 0, 0, yy, R), q = 0.42 * max(0.25, this.night) * (0.92 + 0.08 * sin(this.t * 47)); g.addColorStop(0, `rgba(255,205,130,${q})`); g.addColorStop(0.4, `rgba(255,160,80,${q * 0.32})`); g.addColorStop(1, 'rgba(255,140,60,0)'); c.globalCompositeOperation = 'lighter'; c.fillStyle = g; c.fillRect(-R, yy - R, R * 2, R * 2); c.globalCompositeOperation = 'source-over'; }
+    if (this.night > 0.15 || !v.body.atmo) { const R = min(90, 14 + sqrt(on.reduce((a, e) => a + e.d.eng.fv, 0)) / 14) * V.z, yy = (v.ucy - v.box.y0 * CELL + 3) * V.z, g = c.createRadialGradient(0, yy, 0, 0, yy, R), q = 0.42 * max(0.25, this.night) * (0.92 + 0.08 * sin(this.t * 47)); g.addColorStop(0, al(FARBE.gold4, q)); g.addColorStop(0.4, al(FARBE.gold3, q * 0.32)); g.addColorStop(1, al(FARBE.rot4, 0)); c.globalCompositeOperation = 'lighter'; c.fillStyle = g; c.fillRect(-R, yy - R, R * 2, R * 2); c.globalCompositeOperation = 'source-over'; }
     c.scale(s, s); c.translate(-v.ucx / CELL, v.ucy / CELL);
     for (const e of on) { const kk = e.d.eng.solid ? 1 : k, gim = main && !e.d.eng.solid ? clamp((f.ctl.acc ?? 0) * 0.09, -0.12, 0.12) : 0; for (const [nx, w] of NOZ[e.d.id] ?? [[e.d.w / 2, e.d.w * 0.8]]) { c.save(); c.translate(e.x + nx, -e.y - 0.1); c.rotate(gim); plume(c, 0, 0, w, kk, p, e.d.eng.fx, this.t, e.x + nx); c.restore(); } }
     c.restore();
@@ -297,13 +299,13 @@ export class FlightView {
     const len = (v.box.y1 - v.box.y0) * CELL, rel = v.dir - V.th - a, cr = cos(rel), sr = sin(rel), mid = (v.box.y0 + v.box.y1) / 2 * CELL - v.ucy, w = (v.box.x1 - v.box.x0) * CELL * 0.62 + 0.6 + sr * sr * len * 0.4;
     const off = mid * cr + abs(cr) * len / 2 + abs(sr) * w * 0.4, lat = mid * sr + sr * cr * abs(cr) * len / 2; c.save(); c.translate(V.ax, V.ay); c.rotate(a); c.scale(V.z, V.z); c.translate(lat, 0); c.globalCompositeOperation = 'lighter';
     // Weiche Ellipse mit verschobenem Brennpunkt: vorn hell, nach hinten auslaufend
-    const blob = (y, rx, ry, fo, stops) => { c.save(); c.translate(0, y); c.scale(rx, ry); const g = c.createRadialGradient(0, -fo, 0, 0, 0, 1); for (const [p, col, al] of stops) g.addColorStop(p, `rgba(${col},${al * k})`); c.fillStyle = g; c.beginPath(); c.arc(0, 0, 1, 0, TAU); c.fill(); c.restore(); };
+    const blob = (y, rx, ry, fo, stops) => { c.save(); c.translate(0, y); c.scale(rx, ry); const g = c.createRadialGradient(0, -fo, 0, 0, 0, 1); for (const [p, col, q] of stops) g.addColorStop(p, al(col, q * k)); c.fillStyle = g; c.beginPath(); c.arc(0, 0, 1, 0, TAU); c.fill(); c.restore(); };
     const fl = 1 + 0.04 * sin(this.t * 43) + 0.03 * sin(this.t * 71), T0 = (len * 1.2 + w * 1.6) * (0.9 + 1.5 * k) * fl, lead = w * 0.9 + 0.3, fo = (L) => clamp(1 - lead / L, 0.5, 0.97);
-    blob(T0 * fo(T0) - off - lead * 0.4, w * 2.3, T0, fo(T0), [[0, '255,150,70', 0.5], [0.25, '255,96,52', 0.32], [0.6, '214,52,60', 0.13], [1, '160,30,70', 0]]);
-    blob(T0 * 0.6 * fo(T0 * 0.6) - off - lead * 0.25, w * 1.5, T0 * 0.6, fo(T0 * 0.6), [[0, '255,214,140', 0.6], [0.4, '255,140,60', 0.28], [1, '255,90,50', 0]]);
-    blob(w * 0.1 - off, w * 1.3, w * 0.6 + 0.35, 0.45, [[0, '255,252,238', 1], [0.35, '255,226,160', 0.7], [1, '255,140,60', 0]]);
-    c.lineCap = 'round'; for (let i = 0; i < 7; i++) { const u = hash2(i, Math.floor(this.t * 24)) * 2 - 1, L = len * (0.8 + 2.6 * hash2(i, Math.floor(this.t * 24) + 9)); c.strokeStyle = `rgba(255,${170 + 60 * hash2(i, 4)},130,${0.26 * k})`; c.lineWidth = 0.05 + 0.09 * hash2(i, 5); c.beginPath(); c.moveTo(u * w, -off * 0.3); c.lineTo(u * w * 1.15, -off * 0.3 + L); c.stroke(); }
-    c.restore(); if (Math.random() < k * 0.8) { const s = Math.random() * 2 - 1; this.fx.add({ k: 'spark', col: '#ffb46a', x: v.x - vy * s * w, y: v.y + vx * s * w, vx: v.vx * 0.86 + s * -vy * 9, vy: v.vy * 0.86 + s * vx * 9, life: 0.4, r0: 0.08, r1: 0.02, len: 0.012, light: true, front: true }); }
+    blob(T0 * fo(T0) - off - lead * 0.4, w * 2.3, T0, fo(T0), [[0, FARBE.gold3, 0.5], [0.25, FARBE.rot4, 0.32], [0.6, FARBE.rot3, 0.13], [1, FARBE.rot2, 0]]);
+    blob(T0 * 0.6 * fo(T0 * 0.6) - off - lead * 0.25, w * 1.5, T0 * 0.6, fo(T0 * 0.6), [[0, FARBE.gold4, 0.6], [0.4, FARBE.rot4, 0.28], [1, FARBE.rot3, 0]]);
+    blob(w * 0.1 - off, w * 1.3, w * 0.6 + 0.35, 0.45, [[0, FARBE.creme, 1], [0.35, FARBE.gold4, 0.7], [1, FARBE.rot4, 0]]);
+    c.lineCap = 'round'; for (let i = 0; i < 7; i++) { const u = hash2(i, Math.floor(this.t * 24)) * 2 - 1, L = len * (0.8 + 2.6 * hash2(i, Math.floor(this.t * 24) + 9)); c.strokeStyle = al(hash2(i, 4) < 0.5 ? FARBE.gold3 : FARBE.gold4, 0.26 * k); c.lineWidth = 0.05 + 0.09 * hash2(i, 5); c.beginPath(); c.moveTo(u * w, -off * 0.3); c.lineTo(u * w * 1.15, -off * 0.3 + L); c.stroke(); }
+    c.restore(); if (Math.random() < k * 0.8) { const s = Math.random() * 2 - 1; this.fx.add({ k: 'spark', col: FARBE.rost5, x: v.x - vy * s * w, y: v.y + vx * s * w, vx: v.vx * 0.86 + s * -vy * 9, vy: v.vy * 0.86 + s * vx * 9, life: 0.4, r0: 0.08, r1: 0.02, len: 0.012, light: true, front: true }); }
   }
 
   orbitThings(cr, b, S, dt) {
@@ -317,7 +319,7 @@ export class FlightView {
     const w = this.m.walk, ro = this.m.rover, p = this.g.person(w.who), col = JOB[jobOf(p)], r = b.R + surface(b, w.th);
     if (ro) { this.place(ro.th, b.R + surface(b, ro.th) + ro.h + 0.42, (c) => { c.rotate(-ro.rot + 0); c.scale(0.5, 0.5); roverArt(c, ro.spin, (q) => { q.save(); q.translate(0.05, -0.5); q.scale(1.75, 1.75); drawSuit(q, { sit: true, col, t: this.t }); q.restore(); }, ro.squash); }); return; }
     this.place(w.th, r + w.h, (c) => drawSuit(c, { step: w.step, ground: w.ground, face: w.face, act: w.act > 0 ? w.act : 0, jet: w.jetOn ? 1 : 0, vy: w.vy, col, t: this.t }), w.ground ? w.tilt * 0.35 : 0);
-    if (w.ground && abs(w.vx) > 1.2 && Math.random() < 0.3) { const rr = r; this.fx.add({ k: 'puff', col: this.gcol?.[0] ?? '#ccc', x: rr * cos(w.th), y: rr * sin(w.th), vx: V0(w, -0.4)[0], vy: V0(w, -0.4)[1], life: 0.7, r0: 0.08, r1: 0.34, g: b.atmo ? 0 : 0.6, a: 0.6 }); }
+    if (w.ground && abs(w.vx) > 1.2 && Math.random() < 0.3) { const rr = r; this.fx.add({ k: 'puff', col: this.gcol?.[0] ?? FARBE.fels5, x: rr * cos(w.th), y: rr * sin(w.th), vx: V0(w, -0.4)[0], vy: V0(w, -0.4)[1], life: 0.7, r0: 0.08, r1: 0.34, g: b.atmo ? 0 : 0.6, a: 0.6 }); }
   }
 
   // ---------- Teilchen aus Triebwerken ----------
@@ -331,11 +333,11 @@ export class FlightView {
           const fx = FX[e.d.eng.fx] ?? FX.kerosin, kk = e.d.eng.solid ? 1 : k, q = v.at(e.x + e.d.w / 2, e.y), w = e.d.w * CELL, dn = b.terr ? hypot(q.x, q.y) - b.R - surface(b, atan2(q.y, q.x)) : 1e9;
           if (fx.smoke && air > 0.03) { const rate = 26 * fx.smoke * (0.4 + 0.6 * kk) * min(1, 0.4 + v.speed / 60); let n = rate * dt + Math.random() - 0.5; n = max(0, Math.round(n)); for (let i = 0; i < min(5, n); i++) { const s = Math.random(), back = -(v.speed * dt * s), j = (Math.random() - 0.5) * w * 0.4, ox = -nx * w * 3.4 - ny * j, oy = -ny * w * 3.4 + nx * j; this.fx.add({ k: 'puff', col: fx.col, x: q.x + ox + (v.speed > 1 ? v.vx / v.speed * back : 0), y: q.y + oy + (v.speed > 1 ? v.vy / v.speed * back : 0), vx: v.vx * 0.06 - nx * 14 + (Math.random() - 0.5) * 5, vy: v.vy * 0.06 - ny * 14 + (Math.random() - 0.5) * 5, life: (e.d.eng.solid ? 3.4 : 1.9) * (0.7 + Math.random() * 0.6), r0: w * 0.6, r1: w * (e.d.eng.solid ? 3.8 : 3.1), drag: 1.3, a: 0.62 * air ** 0.5 * min(1, fx.smoke + 0.3), g: -0.03, wind: 0.6, hit: v.agl < 70 ? 2 : 0 }); } }
           // Strahl trifft Boden: Rauch und Staub rollen zur Seite weg
-          const reach = w * 7; if (dn < reach && dn > -2) { const th = atan2(q.y, q.x), up = nx * cos(th) + ny * sin(th); if (up > 0.6) { const s = (1 - dn / reach) * kk, wet = isWater(b, th), pad = b.id === 'erde' && abs(wrapPi(th - LAUNCH_THETA)) * b.R < 30, col = wet ? '#e8f4f8' : pad ? '#e4e2da' : this.gcol?.[0] ?? '#ccc'; let n = Math.round(46 * s * dt * (0.5 + w * 0.4) + Math.random() * 0.8); for (let i = 0; i < min(6, n); i++) { const sd = Math.random() < 0.5 ? -1 : 1, sp = (8 + Math.random() * 20) * (0.5 + s), R = b.R + surface(b, th) + 0.3, ex = -sin(th), ey = cos(th), ux = cos(th), uy = sin(th), lift = air > 0.05 ? 0.16 + Math.random() * 0.3 : 0.1 + Math.random() * 0.3; this.fx.add({ k: 'puff', col, x: R * ux + ex * sd * w * 0.5, y: R * uy + ey * sd * w * 0.5, vx: (ex * sd + ux * lift) * sp, vy: (ey * sd + uy * lift) * sp, life: air > 0.05 ? 1.5 + Math.random() * 1.8 : 0.8 + Math.random() * 1.3, r0: w * 0.3, r1: air > 0.05 ? w * 1.7 : w * 0.7, drag: air > 0.05 ? 1.1 : 0, g: air > 0.05 ? -0.03 : 0.9, hit: air > 0.05 ? 0 : 2, a: 0.7 * min(1, 0.35 + s), front: Math.random() < 0.35 }); } } }
+          const reach = w * 7; if (dn < reach && dn > -2) { const th = atan2(q.y, q.x), up = nx * cos(th) + ny * sin(th); if (up > 0.6) { const s = (1 - dn / reach) * kk, wet = isWater(b, th), pad = b.id === 'erde' && abs(wrapPi(th - LAUNCH_THETA)) * b.R < 30, col = wet ? FARBE.creme : pad ? FARBE.papier : this.gcol?.[0] ?? FARBE.fels5; let n = Math.round(46 * s * dt * (0.5 + w * 0.4) + Math.random() * 0.8); for (let i = 0; i < min(6, n); i++) { const sd = Math.random() < 0.5 ? -1 : 1, sp = (8 + Math.random() * 20) * (0.5 + s), R = b.R + surface(b, th) + 0.3, ex = -sin(th), ey = cos(th), ux = cos(th), uy = sin(th), lift = air > 0.05 ? 0.16 + Math.random() * 0.3 : 0.1 + Math.random() * 0.3; this.fx.add({ k: 'puff', col, x: R * ux + ex * sd * w * 0.5, y: R * uy + ey * sd * w * 0.5, vx: (ex * sd + ux * lift) * sp, vy: (ey * sd + uy * lift) * sp, life: air > 0.05 ? 1.5 + Math.random() * 1.8 : 0.8 + Math.random() * 1.3, r0: w * 0.3, r1: air > 0.05 ? w * 1.7 : w * 0.7, drag: air > 0.05 ? 1.1 : 0, g: air > 0.05 ? -0.03 : 0.9, hit: air > 0.05 ? 0 : 2, a: 0.7 * min(1, 0.35 + s), front: Math.random() < 0.35 }); } } }
         }
       }
       // Steuerdüsen im Vakuum
-      if (main && rho < 0.02 && !v.landed && abs(f.ctl.acc) > 0.12 && this.warp < 5 && Math.random() < dt * 34) { const s = Math.sign(f.ctl.acc), q = v.at(s > 0 ? v.box.x0 : v.box.x1, v.box.y1 - 2), nx = cos(v.dir), ny = sin(v.dir); this.fx.add({ k: 'puff', col: '#f4f8fa', x: q.x, y: q.y, vx: v.vx + ny * s * 7, vy: v.vy - nx * s * 7, life: 0.3, r0: 0.09, r1: 0.55, a: 0.7, front: true }); }
+      if (main && rho < 0.02 && !v.landed && abs(f.ctl.acc) > 0.12 && this.warp < 5 && Math.random() < dt * 34) { const s = Math.sign(f.ctl.acc), q = v.at(s > 0 ? v.box.x0 : v.box.x1, v.box.y1 - 2), nx = cos(v.dir), ny = sin(v.dir); this.fx.add({ k: 'puff', col: FARBE.creme, x: q.x, y: q.y, vx: v.vx + ny * s * 7, vy: v.vy - nx * s * 7, life: 0.3, r0: 0.09, r1: 0.55, a: 0.7, front: true }); }
     }
   }
 }
@@ -343,6 +345,6 @@ const V0 = (w, k) => [-sin(w.th) * w.vx * k, cos(w.th) * w.vx * k];
 const gHeight = (b, th) => terrain(b, th);
 
 function canopy(c, R, L, t, plain) {
-  const n = 7, H = R * 0.72; c.lineCap = 'round'; c.strokeStyle = 'rgba(22,41,43,.6)'; c.lineWidth = 0.07; for (let i = 0; i <= n; i++) { const x = lerp(-R, R, i / n); c.beginPath(); c.moveTo(0, 0); c.lineTo(x, -L + sin(t * 3 + i) * 0.12); c.stroke(); }
-  for (let i = 0; i < n; i++) { const a = lerp(-1, 1, i / n), b = lerp(-1, 1, (i + 1) / n), ta = a * abs(a) ** 0.12, tb = b * abs(b) ** 0.12; c.fillStyle = tint(i % 2 ? CREAM : plain ? '#2aa79b' : ORANGE, i > n * 0.55 ? -0.14 : i < 2 ? 0.1 : 0); c.beginPath(); c.moveTo(ta * R, -L); c.bezierCurveTo(ta * R, -L - H * 0.75, ta * R * 0.6, -L - H, 0, -L - H); c.bezierCurveTo(tb * R * 0.6, -L - H, tb * R, -L - H * 0.75, tb * R, -L); c.quadraticCurveTo((ta + tb) / 2 * R, -L - R * 0.12, ta * R, -L); c.fill(); }
+  const n = 7, H = R * 0.72; c.lineCap = 'round'; c.strokeStyle = al(FARBE.stahl1, 0.6); c.lineWidth = 0.07; for (let i = 0; i <= n; i++) { const x = lerp(-R, R, i / n); c.beginPath(); c.moveTo(0, 0); c.lineTo(x, -L + sin(t * 3 + i) * 0.12); c.stroke(); }
+  for (let i = 0; i < n; i++) { const a = lerp(-1, 1, i / n), b = lerp(-1, 1, (i + 1) / n), ta = a * abs(a) ** 0.12, tb = b * abs(b) ** 0.12; c.fillStyle = tint(i % 2 ? CREAM : plain ? FARBE.petrol4 : ORANGE, i > n * 0.55 ? -0.14 : i < 2 ? 0.1 : 0); c.beginPath(); c.moveTo(ta * R, -L); c.bezierCurveTo(ta * R, -L - H * 0.75, ta * R * 0.6, -L - H, 0, -L - H); c.bezierCurveTo(tb * R * 0.6, -L - H, tb * R, -L - H * 0.75, tb * R, -L); c.quadraticCurveTo((ta + tb) / 2 * R, -L - R * 0.12, ta * R, -L); c.fill(); }
 }

@@ -1,0 +1,15 @@
+/* Art Rules (style-guide.md): Farben, Radien, Striche und Dauern kommen aus tokens.css. Verläufe nur für Licht, Himmel, Füllstand, nie als Schmuck.
+   Leuchten darf nur, was eingeschaltet ist. Teilchen brauchen eine Ursache, Details eine Funktion. Die Silhouette entscheidet. Symbole: 24er-Raster, 2 px, runde Enden. */
+/* Zustände. Gilt für alles, was man drücken kann, und steht darum als letztes Stylesheet. Siehe style-guide.md, Abschnitt Rückmeldung. */
+:root { --hauch: var(--creme-10); } :is(.fenster, .blase, .kartenblatt, .griffleiste, .vitrine, .hell, .schild, .kleiste, .fach, .technik.bereit) { --hauch: var(--kohle-20); }
+:is(button, .knopf, select, .dauerauftrag) { transition: background-color var(--z-schnell) ease-out, color var(--z-schnell) ease-out, box-shadow var(--z-schnell) ease-out, opacity var(--z-schnell) ease-out; }
+/* Überfahren: ein Hauch über der eigenen Farbe */
+@media (hover: hover) { :is(button, .knopf, .dauerauftrag):hover:not(.aus, .zu.teil, :disabled, [aria-disabled="true"]) { background-image: linear-gradient(var(--hauch), var(--hauch)); } }
+/* Gedrückt: Die Taste geht um ihre Unterkante nach unten */
+:is(.knopf, .stufe, .dreh, .sprung, .schild):is(:active, .gedrueckt):not(.aus, :disabled) { translate: 0 var(--strich); box-shadow: var(--taste-tief); }
+/* Gewählt: dunkler Grund mit Bernsteinring, auf Papier wie auf Petrol */
+:is(button, .posten, .mensch, .modul, .teil):is(.an, .inhand, .gewaehlt, [aria-pressed="true"]):not(.schalter) { background-color: var(--background); color: var(--text); box-shadow: var(--wahl); } :is(.an, .inhand):is(.mensch, .modul, .teil, .posten) :is(small, em) { color: var(--sheet); }
+/* Gesperrt */
+:is(button, .knopf):is(:disabled, .aus, [aria-disabled="true"]) { opacity: .45; cursor: not-allowed; }
+/* Beschriftung von Anzeigen: Versalien, gesperrt */
+:is(.messwerte small, .werte small, .egoleiste small, .egoziel small, .egomodus small, .fass span, .epoche, .stufen th, .spruenge small, .programm small, .marke1, .zahlenwand small) { font: 400 var(--g-klein)/1.3 var(--text-schrift); text-transform: uppercase; letter-spacing: var(--sperrung); color: var(--label); }

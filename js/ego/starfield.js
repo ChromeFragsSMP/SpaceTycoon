@@ -1,9 +1,12 @@
-// Alles vor dem Fenster: Sterne in drei Tiefen, Nebel und Milchstraße, Sonne mit Lichthof und Linsenspiegelungen,
+// Alles vor dem Fenster: Sterne in drei Tiefen, Nebel und Milchstraße, Sonne mit Lichthof,
 // der Himmelskörper, bei dem man ist, und ferne Planeten.
 //
 // Die Gruppe `space` steht in den Achsen des Spiels: x und y sind die Bahnebene, z ragt heraus. Gedreht wird nur diese
 // Gruppe, das Cockpit bleibt stehen. Der nahe Himmelskörper wird je Bildpunkt berechnet (Strahl gegen Kugel), darum stimmt
 // der Horizont vom Boden bis in den fernen Weltraum ohne Kanten.
+// Art Rules (style-guide.md): Farben, Radien, Striche und Dauern kommen aus tokens.js. Verläufe nur für Licht, Himmel, Füllstand, nie als Schmuck.
+// Leuchten darf nur, was eingeschaltet ist. Teilchen brauchen eine Ursache, Details eine Funktion. Die Silhouette entscheidet. Symbole: 24er-Raster, 2 px, runde Enden.
+import { P, al, glsl } from '../core/tokens.js';
 import {
   AddEquation, AdditiveBlending, BackSide, BufferAttribute, BufferGeometry, CanvasTexture, ClampToEdgeWrapping, Color, CustomBlending, DataTexture, DoubleSide, DstAlphaFactor, Group, LinearFilter, LinearMipmapLinearFilter, Mesh, MeshBasicMaterial,
   OrthographicCamera, PlaneGeometry, Points, PointsMaterial, RepeatWrapping, RingGeometry, Scene, ShaderMaterial, SphereGeometry, Sprite, SpriteMaterial, SRGBColorSpace, Vector3, Vector4, WebGLRenderTarget, OneFactor, ZeroFactor,
@@ -35,13 +38,13 @@ void main(){vec3 d=dirOf(vUv);
  float band=exp(-g*g*13.),core=exp(-g*g*70.);
  float dust=smoothstep(.44,.66,fbm(q*3.1+vec3(7.)))*exp(-g*g*42.);
  float stars=fbm(d*7.+w*1.4);float bulge=pow(max(dot(d,normalize(vec3(-.42,.62,.53))),0.),9.);
- vec3 c=vec3(.0022,.0032,.0075)+vec3(.010,.014,.030)*fbm(d*1.3);
- c+=band*(vec3(.030,.042,.082)*(.3+1.1*stars)+vec3(.060,.040,.030)*core*stars);
- c+=bulge*band*vec3(.24,.15,.085)*(.4+stars);
+ vec3 c=${glsl(P.see1, 1, true)}+${glsl(P.see2, 0.9, true)}*fbm(d*1.3);
+ c+=band*(${glsl(P.see5, 0.099, true)}*(.3+1.1*stars)+${glsl(P.haut5, 0.066, true)}*core*stars);
+ c+=bulge*band*${glsl(P.rost5, 0.3, true)}*(.4+stars);
  c*=1.25;float n1=pow(smoothstep(.46,.86,fbm(q*2.1+vec3(1.,9.,4.))),1.5);float f1=pow(1.-abs(fbm(q*4.6+2.)*2.-1.),4.);
  float n2=pow(smoothstep(.48,.88,fbm(q*1.8+vec3(19.,3.,8.))),1.6);float n3=pow(smoothstep(.52,.86,fbm(q*2.7+vec3(5.,29.,13.))),1.8);
- c+=n1*(.30+1.5*f1)*vec3(.045,.185,.215);c+=n2*(.35+1.1*f1)*vec3(.205,.052,.150);c+=n3*(.4+f1)*vec3(.260,.120,.035);
- c+=pow(max(dot(d,normalize(vec3(.72,.35,-.28))),0.),42.)*(.25+f1*1.8)*vec3(.22,.10,.30);
+ c+=n1*(.30+1.5*f1)*${glsl(P.petrol4, 0.42, true)};c+=n2*(.25+.7*f1)*${glsl(P.rost3, 0.5, true)};c+=n3*(.4+f1)*${glsl(P.gold2, 0.52, true)};
+ c+=pow(max(dot(d,normalize(vec3(.72,.35,-.28))),0.),42.)*(.25+f1*1.8)*${glsl(P.see4, 0.45, true)};
  c*=1.-dust*.88;gl_FragColor=vec4(sqrt(clamp(c,0.,1.)),1.);}`;
 
 /** Planetenoberfläche als Weltkarte: Farbe in RGB, Wolkendichte in A. Dieselben Zonen und Merkmale wie in der 2D-Ansicht. */
@@ -53,11 +56,11 @@ vec3 dent(vec3 c,vec3 p,float a){vec2 k=crater(p);c=mix(c,c*(.6+.25*k.y),(1.-smo
 void main(){vec3 q=dirOf(vUv);float lat=q.z,psi=atan(q.y,q.x);float big=fbm(q*2.6+3.);float wob=(big-.5)*uFeat2.z*smoothstep(0.,.22,abs(lat));
  vec4 z=texture2D(uZone,vec2(fract((psi+wob)/6.2831853+.5),.5));vec3 col=z.rgb;bool wet=z.a<.75;float t=fbm(q*9.+11.),fine=fbm(q*46.+5.),mid=fbm(q*20.+31.);float tone=(t-.5)*1.5+(mid-.5)*.8+(fine-.5)*.7;
  if(uFeat.z>0.){float w=fbm(vec3(q.xy*2.2,lat*7.))-.5;w+=(fbm(vec3(q.xy*7.,lat*26.)+w*3.)-.5)*.35;float y=lat*uFeat.z+w*uFeat2.w;float k=clamp(.5+.3*sin(y*6.28)+.2*sin(y*15.1+1.3)+(t-.5)*.35,0.,1.);
-  col=k<.5?mix(uC2*1.1,uC1,k*2.):mix(uC1,uC0,k*2.-1.);if(uFeat2.y>1.5){vec3 s=q-normalize(vec3(.75,.55,-.36));s.z*=2.1;float e=length(s);col=mix(col,vec3(.79,.36,.24),1.-smoothstep(.13,.21,e));col=mix(col,vec3(.94,.62,.45),(1.-smoothstep(.04,.11,e))*.7);}
+  col=k<.5?mix(uC2*1.1,uC1,k*2.):mix(uC1,uC0,k*2.-1.);if(uFeat2.y>1.5){vec3 s=q-normalize(vec3(.75,.55,-.36));s.z*=2.1;float e=length(s);col=mix(col,${glsl(P.rost3, 1.21)},1.-smoothstep(.13,.21,e));col=mix(col,${glsl(P.rost4, 1.2)},(1.-smoothstep(.04,.11,e))*.7);}
  }else if(wet){col=z.rgb*(.72+.4*fbm(q*5.));}
  else{col*=1.+tone*.75;col=mix(col,mix(col,vec3(1.),.25),clamp(tone,0.,1.));if(uFeat.x>0.){col=dent(col,q*5.,uFeat.x);col=dent(col,q*17.+9.,uFeat.x*.8);col=dent(col,q*44.+4.,uFeat.x*.55);}}
  if(uFeat.y>0.){float r=abs(fbm(q*4.+21.)-.5)*2.,r2=abs(fbm(q*9.+41.)-.5)*2.;col=mix(col,uC2,clamp((1.-smoothstep(.012,.05,r))+.7*(1.-smoothstep(.01,.06,r2)),0.,1.)*uFeat.y);}
- if(uFeat2.y<1.5){float e=abs(lat)+(t-.5)*.16;col=mix(col,vec3(.93,.96,1.),smoothstep(uFeat2.y-.02,uFeat2.y+.02,e));}
+ if(uFeat2.y<1.5){float e=abs(lat)+(t-.5)*.16;col=mix(col,${glsl(P.stahl5, 1.11)},smoothstep(uFeat2.y-.02,uFeat2.y+.02,e));}
  if(uFeat2.x>0.){float w=fbm(vec3(q.xy*1.7,lat*4.2));float k=clamp(.5+(w-.5)*1.7+.18*sin(lat*11.+w*6.),0.,1.);vec3 h=k<.5?mix(uC1*.8,uC1,k*2.):mix(uC1,uC0,k*2.-1.);col=mix(col,h,uFeat2.x);}
  float cloud=0.;if(uFeat.w>0.){vec3 s=q+.24*(vec3(fbm(q*2.3+71.),fbm(q*2.3+83.),fbm(q*2.3+97.))-.5);float a=fbm(s*vec3(3.4,3.4,6.)+61.),b=fbm(s*13.+31.);cloud=smoothstep(.47,.70,a*.72+b*.28+(uFeat.w-.5)*.22);cloud*=.55+.45*smoothstep(.3,.7,b);}
  gl_FragColor=vec4(clamp(col,0.,1.),1.-cloud);}`;
@@ -83,12 +86,12 @@ void main(){vec3 D=normalize(vDir),up=normalize(uO);float b=dot(uO,D),disc=b*b-u
   if(d2>0.){float a0=fbm(n*5200.),a1=fbm(n*5200.+st*.45);al*=1.+(a0-.5)*.6*d2;rel+=(a0-a1)*2.2*d2;}
   float d3=(1.-smoothstep(.0002,.003,t))*uDetail;if(d3>0.){float a0=fbm(n*41000.),a1=fbm(n*41000.+st*.45);al*=1.+(a0-.5)*.5*d3;rel+=(a0-a1)*1.8*d3;}
   if(uCrat>0.){float k=(1.-smoothstep(.08,.6,t))*uDetail;if(k>0.)rel+=slope(n,st,230.,9.*k);k=(1.-smoothstep(.02,.12,t))*uDetail;if(k>0.)rel+=slope(n,st,1100.,10.*k);k=(1.-smoothstep(.002,.022,t))*uDetail;if(k>0.)rel+=slope(n,st,4300.,10.*k);}
-  float lit=smoothstep(-.10,.06,nd)*max(nd*.92+.08,0.);vec3 warm=mix(vec3(1.,.42,.16),vec3(1.,.96,.90),smoothstep(-.02,.32,nd));if(uAtm<=0.){lit=max(nd,0.);warm=vec3(1.,.97,.92);}lit*=clamp(1.+rel,.12,2.2);
-  float sea=uWet*step(s.r*1.25,s.b)*(1.-dry),wet=sea*(1.-cl);vec3 base=al*mix(1.,.42,sea);col=base*(lit*warm*1.5+(uAtm>0.?vec3(.006,.008,.012):vec3(.080,.094,.125)*(1.+rel*.5))*(1.-smoothstep(-.05,.15,nd)));
+  float lit=smoothstep(-.10,.06,nd)*max(nd*.92+.08,0.);vec3 warm=mix(${glsl(P.rost4, 1.64, true)},${glsl(P.creme, 1.07, true)},smoothstep(-.02,.32,nd));if(uAtm<=0.){lit=max(nd,0.);warm=${glsl(P.creme, 1.08, true)};}lit*=clamp(1.+rel,.12,2.2);
+  float sea=uWet*step(s.r*1.25,s.b)*(1.-dry),wet=sea*(1.-cl);vec3 base=al*mix(1.,.42,sea);col=base*(lit*warm*1.5+(uAtm>0.?${glsl(P.stahl2, 0.106, true)}:${glsl(P.see6, 0.13, true)}*(1.+rel*.5))*(1.-smoothstep(-.05,.15,nd)));
   if(wet>0.){vec3 hv=normalize(uSun-D);float sp=pow(max(dot(n,hv),0.),220.)*1.6+pow(max(dot(n,hv),0.),26.)*.16;col+=warm*sp*wet*smoothstep(-.02,.1,nd);}
-  if(uCloudy>0.){vec4 sh=globe(uSurf,normalize(n+uSun*.006));col*=1.-(1.-sh.a)*.45*uCloudy*smoothstep(0.,.3,nd);float c2=smoothstep(.12,.86,cl+(fbm(n*62.)-.5)*.75*step(.02,cl)+(fbm(n*340.)-.5)*.35*step(.02,cl)*d1);col=mix(col,vec3(.70,.74,.80)*lit*warm*1.15,clamp(c2,0.,1.)*mix(1.,.0,uDens*smoothstep(.0,.6,uDens)));}
-  if(uNight>0.&&nd<.1&&uWet*step(s.r*1.25,s.b)<.5){float w=smoothstep(.52,.70,fbm(n*17.))*smoothstep(.62,.80,vn(n*230.));w+=smoothstep(.60,.78,fbm(n*17.))*.10;col+=vec3(1.,.55,.18)*w*1.2*(1.-smoothstep(-.10,.06,nd))*(1.-cl);}
-  if(uAtm>0.){float mu=max(0.,-dot(n,D)),rim=pow(1.-mu,6.),lum=smoothstep(-.22,.25,nd);float f=1.-exp(-t*uDens*7.);vec3 hz=mix(uHaze*uHaze,uSkyA*uSkyA*1.4,.45)*mix(vec3(1.,.42,.18),vec3(1.),smoothstep(-.12,.22,nd));col=mix(col,hz*mix(.015,1.,lum),clamp(max(f,rim*.72),0.,1.));}
+  if(uCloudy>0.){vec4 sh=globe(uSurf,normalize(n+uSun*.006));col*=1.-(1.-sh.a)*.45*uCloudy*smoothstep(0.,.3,nd);float c2=smoothstep(.12,.86,cl+(fbm(n*62.)-.5)*.75*step(.02,cl)+(fbm(n*340.)-.5)*.35*step(.02,cl)*d1);col=mix(col,${glsl(P.stahl5, 1.03, true)}*lit*warm*1.15,clamp(c2,0.,1.)*mix(1.,.0,uDens*smoothstep(.0,.6,uDens)));}
+  if(uNight>0.&&nd<.1&&uWet*step(s.r*1.25,s.b)<.5){float w=smoothstep(.52,.70,fbm(n*17.))*smoothstep(.62,.80,vn(n*230.));w+=smoothstep(.60,.78,fbm(n*17.))*.10;col+=${glsl(P.gold3, 1.1, true)}*w*1.2*(1.-smoothstep(-.10,.06,nd))*(1.-cl);}
+  if(uAtm>0.){float mu=max(0.,-dot(n,D)),rim=pow(1.-mu,6.),lum=smoothstep(-.22,.25,nd);float f=1.-exp(-t*uDens*7.);vec3 hz=mix(uHaze*uHaze,uSkyA*uSkyA*1.4,.45)*mix(${glsl(P.rost4, 1.64, true)},vec3(1.),smoothstep(-.12,.22,nd));col=mix(col,hz*mix(.015,1.,lum),clamp(max(f,rim*.72),0.,1.));}
   ground=col;col=vec3(0.);
  }
  if(gnd<1.){
@@ -96,12 +99,12 @@ void main(){vec3 D=normalize(vDir),up=normalize(uO);float b=dot(uO,D),disc=b*b-u
   if(uAtm>0.){
    float el=max(sqrt(max(0.,uC+1.-b*b))-1.,0.);if(b>0.)el=uEye-1.;vec3 tp=normalize(uO+D*max(0.,-b));float nd=dot(tp,uSun),dl=smoothstep(-.24,.22,nd);
    // Leuchtender Saum: unten weißlich, darüber blau, am Rand der Nacht rot. Nachts bleibt ein grüner Hauch.
-   float g=exp(-el/(uAtm*.075)),g2=exp(-el/(uAtm*.24));vec3 gc=mix(uSkyA*uSkyA*1.7,uHaze*uHaze*1.5,g)*mix(vec3(1.5,.42,.12),vec3(1.),smoothstep(-.10,.20,nd));col+=gc*(g*.62+g2*.5)*dl*(b<0.?1.:.0)*(1.-uDens);
-   float ag=exp(-(el-uAtm*.55)*(el-uAtm*.55)/(uAtm*uAtm*.01));col+=vec3(.06,.22,.12)*ag*.16*(1.-dl)*(b<0.?1.:0.);
+   float g=exp(-el/(uAtm*.075)),g2=exp(-el/(uAtm*.24));vec3 gc=mix(uSkyA*uSkyA*1.7,uHaze*uHaze*1.5,g)*mix(${glsl(P.rost4, 2.2, true)},vec3(1.),smoothstep(-.10,.20,nd));col+=gc*(g*.62+g2*.5)*dl*(b<0.?1.:.0)*(1.-uDens);
+   float ag=exp(-(el-uAtm*.55)*(el-uAtm*.55)/(uAtm*uAtm*.01));col+=${glsl(P.petrol5, 0.32, true)}*ag*.16*(1.-dl)*(b<0.?1.:0.);
    // In der Lufthülle: Himmel mit Dämmerung und Wolken
    if(uDens>.002){float h=clamp(sinE,0.,1.);vec3 sk=mix(uSkyB*uSkyB,uSkyA*uSkyA,pow(h,.5));float toSun=max(0.,dot(normalize(D-up*sinE+1e-4),normalize(uSun-up*sunUp+1e-4)));
-    float dk=exp(-abs(sunUp)*6.)*(1.-h*.7)*(.35+.65*toSun);vec3 dusk=mix(vec3(1.05,.36,.10),vec3(.30,.16,.34),smoothstep(.05,.6,h));sk=mix(sk,dusk,clamp(dk,0.,1.)*.9);sk=mix(vec3(dot(sk,vec3(.3,.59,.11))),sk,1.35)*mix(.006,.62,day);sk+=vec3(.9,.75,.5)*pow(max(dot(D,uSun),0.),24.)*.35*day;
-    if(uCloudy>0.&&sinE>.015){vec2 p=(D-up*sinE).xy/(sinE+.1);float z=(D-up*sinE).z/(sinE+.1);vec3 cq=vec3(p*1.5+uTime*.004,z*1.5);float k=smoothstep(.50,.72,fbm(cq+3.)*.72+.28*fbm(cq*3.7));sk=mix(sk,mix(vec3(.012,.016,.026),mix(vec3(.60,.63,.68),dusk,clamp(dk,0.,1.)*.6),day),k*.85*smoothstep(.015,.16,sinE)*smoothstep(.35,.95,uDens));}
+    float dk=exp(-abs(sunUp)*6.)*(1.-h*.7)*(.35+.65*toSun);vec3 dusk=mix(${glsl(P.rost4, 1.7, true)},${glsl(P.see4, 0.9, true)},smoothstep(.05,.6,h));sk=mix(sk,dusk,clamp(dk,0.,1.)*.9);sk=mix(vec3(dot(sk,vec3(.3,.59,.11))),sk,1.35)*mix(.006,.62,day);sk+=${glsl(P.sand5, 1.03, true)}*pow(max(dot(D,uSun),0.),24.)*.35*day;
+    if(uCloudy>0.&&sinE>.015){vec2 p=(D-up*sinE).xy/(sinE+.1);float z=(D-up*sinE).z/(sinE+.1);vec3 cq=vec3(p*1.5+uTime*.004,z*1.5);float k=smoothstep(.50,.72,fbm(cq+3.)*.72+.28*fbm(cq*3.7));sk=mix(sk,mix(${glsl(P.see5, 0.034, true)},mix(${glsl(P.stahl5, 0.87, true)},dusk,clamp(dk,0.,1.)*.6),day),k*.85*smoothstep(.015,.16,sinE)*smoothstep(.35,.95,uDens));}
     col=mix(col,sk,clamp(uDens*1.05,0.,1.)*mix(.55,1.,day));}
   }
  }
@@ -112,21 +115,21 @@ void main(){vec3 D=normalize(vDir),up=normalize(uO);float b=dot(uO,D),disc=b*b-u
    float a=clamp((top-e)/pix+.5,0.,1.)*(1.-cover);if(a<=0.)continue;
    // Hangneigung aus Rauschen in Bogenmaß: waagerecht und senkrecht gleich fein, darum keine Schlieren
    float F=46.-9.*fi;vec3 c=vec3(r*F,e*F*1.5+fi*9.+uHillR);float h0=fbm(c),hx=fbm(c+vec3(-r.y,r.x,0.)*.35),hy=fbm(c+vec3(0.,0.,.35));vec3 N=normalize(up*.62-f*.72+tg*(h0-hx)*2.8+up*(h0-hy)*2.2);float nl=max(dot(N,uSun),0.)*smoothstep(-.06,.05,sunUp);
-   vec3 hc=land*(.82+.36*h0)*(nl*mix(vec3(1.,.5,.22),vec3(1.,.96,.91),uAtm>0.?smoothstep(0.,.32,sunUp):1.)*1.5+(uAtm>0.?vec3(.40,.46,.55)*mix(.012,1.,day):vec3(.080,.094,.125)));
+   vec3 hc=land*(.82+.36*h0)*(nl*mix(${glsl(P.rost5, 1.15, true)},${glsl(P.creme, 1.07, true)},uAtm>0.?smoothstep(0.,.32,sunUp):1.)*1.5+(uAtm>0.?${glsl(P.see6, 0.61, true)}*mix(.012,1.,day):${glsl(P.see6, 0.13, true)}));
    vec3 fog=mix(uHaze*uHaze,uSkyB*uSkyB,.6)*mix(.008,.55,day);if(uAtm>0.)hc=mix(hc,fog,clamp(.12+.20*fi,0.,.85)*uDens);sum+=hc*a;cover+=a;if(cover>.99)break;}
   col=col*(1.-cover)+sum;}
  col=mix(col,ground,gnd);
- if(uPlasma>0.){float k=fbm(vec3(D.xy*5.,D.z*5.-uTime*3.));col+=vec3(1.9,.62,.18)*uPlasma*(.25+k*k*1.8);}
+ if(uPlasma>0.){float k=fbm(vec3(D.xy*5.,D.z*5.-uTime*3.));col+=${glsl(P.rost4, 3.0, true)}*uPlasma*(.25+k*k*1.8);}
  gl_FragColor=vec4(col,(1.-gnd)*(1.-cover));}`; // Alpha ist die Himmelsmaske: Sterne und Sonne leuchten nur, wo sie 1 ist
 
 /** Ferne Planeten: Textur, Tag und Nacht, leuchtender Rand */
 const PLANET_VS = 'varying vec3 vN,vW,vL;void main(){vL=normalize(position);vN=normalize(mat3(modelMatrix)*normal);vec4 w=modelMatrix*vec4(position,1.);vW=w.xyz;gl_Position=projectionMatrix*viewMatrix*w;}';
 const PLANET = `varying vec3 vN,vW,vL;uniform sampler2D uSurf;uniform vec3 uSun,uRim,uCam;uniform float uCloudy,uVeil,uAir;
 void main(){vec3 n=normalize(vL);vec2 u=vec2(atan(n.y,n.x)/6.2831853+.5,asin(clamp(n.z,-1.,1.))/3.14159265+.5);vec2 a=dFdx(u),b=dFdy(u);a.x=fract(a.x+.5)-.5;b.x=fract(b.x+.5)-.5;vec4 s=textureGrad(uSurf,u,a,b);
- vec3 N=normalize(vN),V=normalize(uCam-vW);float nd=dot(N,uSun);vec3 c=s.rgb*s.rgb;c=mix(c,vec3(.72,.76,.82),(1.-s.a)*uCloudy);c*=max(smoothstep(-.06,.08,nd)*nd,0.)*1.7+.02;
+ vec3 N=normalize(vN),V=normalize(uCam-vW);float nd=dot(N,uSun);vec3 c=s.rgb*s.rgb;c=mix(c,${glsl(P.stahl5, 1.05, true)},(1.-s.a)*uCloudy);c*=max(smoothstep(-.06,.08,nd)*nd,0.)*1.7+.02;
  float rim=pow(1.-max(dot(N,V),0.),3.2);c+=uRim*uRim*rim*(.12+1.5*smoothstep(-.25,.5,nd))*uAir;gl_FragColor=vec4(c,uVeil);}`;
 
-const STAR_COLORS = [['#9db8ff', 0.16], ['#c4d4ff', 0.24], ['#f4f6ff', 0.26], ['#fff1dc', 0.16], ['#ffd2a1', 0.12], ['#ffae74', 0.06]];
+const STAR_COLORS = [[P.see5, 0.16], [P.see6, 0.24], [P.creme, 0.26], [P.creme, 0.16], [P.haut5, 0.12], [P.rost5, 0.06]];
 /** Additiv, aber nur auf freiem Himmel: Die Kuppel legt im Alpha ab, wo Boden und Berge sind. */
 const SKY_ONLY = { transparent: true, depthWrite: false, blending: CustomBlending, blendEquation: AddEquation, blendSrc: DstAlphaFactor, blendDst: OneFactor, blendSrcAlpha: ZeroFactor, blendDstAlpha: OneFactor };
 /** Ändert eine Zeile in einem Shader von Three.js. Fehlt sie nach einem Versionswechsel, soll das auffallen statt still zu verpuffen. */
@@ -136,17 +139,17 @@ const hex = (h, out) => { out.set(parseInt(h.slice(1, 3), 16) / 255, parseInt(h.
 const dot = (size, stops) => { const c = document.createElement('canvas'); c.width = c.height = size; const x = c.getContext('2d'), g = x.createRadialGradient(size / 2, size / 2, 0, size / 2, size / 2, size / 2); for (const [p, a] of stops) g.addColorStop(p, a); x.fillStyle = g; x.fillRect(0, 0, size, size); return c; };
 
 export class Starfield {
-  constructor(renderer, bin, { rich = true } = {}) {
-    this.renderer = renderer; this.bin = bin; this.rich = rich; this.space = new Group(); this.time = { value: 0 }; this.layers = []; this.maps = new Map(); this.color = new Color(); this.v = new Vector3(); this.q = { x: 0, y: 0 }; this.sun = new Vector3(0, 0, 1); this.mainId = null; this.slots = []; this.drift = new Vector3(); this.plasma = 0; this.glare = 0;
+  constructor(renderer, bin, { rich = true, anisotropy = 4 } = {}) {
+    this.renderer = renderer; this.anisotropy = anisotropy; this.bin = bin; this.rich = rich; this.space = new Group(); this.time = { value: 0 }; this.layers = []; this.maps = new Map(); this.color = new Color(); this.v = new Vector3(); this.q = { x: 0, y: 0 }; this.sun = new Vector3(0, 0, 1); this.mainId = null; this.slots = []; this.drift = new Vector3(); this.plasma = 0;
     this.block = { value: new Vector4(0, -1, 0, 2) }; // Richtung zum nahen Körper und Kosinus seines Sehwinkels: Dahinter leuchtet kein Stern
   }
-  tex(canvas) { const t = this.bin.add(new CanvasTexture(canvas)); t.colorSpace = SRGBColorSpace; return t; }
+  tex(canvas) { const t = this.bin.add(new CanvasTexture(canvas)); t.colorSpace = SRGBColorSpace; t.anisotropy = this.anisotropy; return t; }
 
   build() { this.buildStars(); this.buildBaker(); this.nebula = this.bake(NEBULA, { uSeed: { value: 4 } }, this.rich ? 2048 : 1024, false); this.buildDome(); this.buildSun(); this.buildPlanets(); return this.space; }
 
   // ---------- Sterne ----------
   buildStars() {
-    const soft = this.tex(dot(64, [[0, 'rgba(255,255,255,1)'], [0.16, 'rgba(255,255,255,.85)'], [0.4, 'rgba(255,255,255,.22)'], [1, 'rgba(255,255,255,0)']])), k = this.rich ? 1 : 0.55, pole = new Vector3(0.46, -0.38, 0.8).normalize(), d = new Vector3(), col = new Color(), r = rng(2024);
+    const soft = this.tex(dot(64, [[0, al(P.creme, 1)], [0.16, al(P.creme, 0.85)], [0.4, al(P.creme, 0.22)], [1, al(P.creme, 0)]])), k = this.rich ? 1 : 0.55, pole = new Vector3(0.46, -0.38, 0.8).normalize(), d = new Vector3(), col = new Color(), r = rng(2024);
     // Je weiter vorn eine Schicht liegt, desto weniger, größer und beweglicher sind ihre Sterne
     for (const [n, radius, size, bright, move] of [[11000, 1300, 4.2, 1.2, 0.02], [3000, 1050, 5.4, 2.2, 0.05], [460, 860, 8.6, 5, 0.11]]) {
       const count = Math.round(n * k), pos = new Float32Array(count * 3), rgb = new Float32Array(count * 3), fx = new Float32Array(count * 2);
@@ -167,7 +170,7 @@ export class Starfield {
   // ---------- Texturen rechnen ----------
   buildBaker() { this.bakeScene = new Scene(); this.bakeCam = new OrthographicCamera(-1, 1, 1, -1, 0, 1); this.quad = new Mesh(this.bin.add(new PlaneGeometry(2, 2)), null); this.quad.frustumCulled = false; this.bakeScene.add(this.quad); }
   bake(fragmentShader, uniforms, w, mips) {
-    const rt = this.bin.add(new WebGLRenderTarget(w, w / 2, { depthBuffer: false, generateMipmaps: mips, minFilter: mips ? LinearMipmapLinearFilter : LinearFilter, magFilter: LinearFilter, wrapS: RepeatWrapping, wrapT: ClampToEdgeWrapping, anisotropy: 4 }));
+    const rt = this.bin.add(new WebGLRenderTarget(w, w / 2, { depthBuffer: false, generateMipmaps: mips, minFilter: mips ? LinearMipmapLinearFilter : LinearFilter, magFilter: LinearFilter, wrapS: RepeatWrapping, wrapT: ClampToEdgeWrapping, anisotropy: this.anisotropy }));
     const m = new ShaderMaterial({ vertexShader: FULL, fragmentShader, uniforms, depthTest: false, depthWrite: false }), old = this.renderer.getRenderTarget(); this.quad.material = m; this.renderer.setRenderTarget(rt); this.renderer.render(this.bakeScene, this.bakeCam); this.renderer.setRenderTarget(old); m.dispose(); return rt;
   }
   /** Weltkarte eines Himmelskörpers. Höchstens vier bleiben auf der Grafikkarte. */
@@ -188,25 +191,21 @@ export class Starfield {
     const m = this.bin.add(new ShaderMaterial({ vertexShader: DOME_VS, fragmentShader: DOME, uniforms: this.u, side: BackSide, depthWrite: false })), dome = new Mesh(this.bin.add(new SphereGeometry(R_DOME, 24, 16)), m); dome.frustumCulled = false; dome.renderOrder = 5; this.space.add(dome); // nach dem Cockpit, damit verdeckte Bildpunkte nichts kosten
   }
   setMain(b) {
-    this.mainId = b.id; const u = this.u, a = b.atmo; u.uSurf.value = this.surface(b, this.rich ? 2048 : 1024); hex(a ? a.sky[0] : '#000000', u.uSkyA.value); hex(a ? a.sky[1] : '#000000', u.uSkyB.value); hex(a ? a.haze : '#000000', u.uHaze.value); u.uAtm.value = a ? a.h / b.R : 0; u.uCloudy.value = FEAT[b.id][0][3] ? 1 : 0; u.uNight.value = b.id === 'erde' ? 1 : 0; u.uWet.value = b.liquid ? 1 : 0; u.uDetail.value = b.terr ? 1 : 0; u.uCrat.value = FEAT[b.id][0][0];
+    this.mainId = b.id; const u = this.u, a = b.atmo; u.uSurf.value = this.surface(b, this.rich ? 2048 : 1024); hex(a ? a.sky[0] : P.see1, u.uSkyA.value); hex(a ? a.sky[1] : P.see1, u.uSkyB.value); hex(a ? a.haze : P.see1, u.uHaze.value); u.uAtm.value = a ? a.h / b.R : 0; u.uCloudy.value = FEAT[b.id][0][3] ? 1 : 0; u.uNight.value = b.id === 'erde' ? 1 : 0; u.uWet.value = b.liquid ? 1 : 0; u.uDetail.value = b.terr ? 1 : 0; u.uCrat.value = FEAT[b.id][0][0];
   }
 
   // ---------- Sonne ----------
   buildSun() {
     const spr = (canvas, size, color, o = {}) => { const s = new Sprite(this.bin.add(new SpriteMaterial({ map: this.tex(canvas), color, transparent: true, depthWrite: false, blending: AdditiveBlending, ...o }))); s.scale.setScalar(size); s.renderOrder = 7; return s; };
-    const disc = dot(128, [[0, '#ffffff'], [0.42, '#ffffff'], [0.5, 'rgba(255,240,205,.55)'], [0.75, 'rgba(255,214,150,.12)'], [1, 'rgba(255,190,110,0)']]), halo = dot(256, [[0, 'rgba(255,236,200,.75)'], [0.08, 'rgba(255,214,150,.34)'], [0.3, 'rgba(255,170,90,.10)'], [1, 'rgba(255,140,60,0)']]);
-    const ray = document.createElement('canvas'); ray.width = ray.height = 256; const x = ray.getContext('2d'); x.translate(128, 128); for (let i = 0; i < 12; i++) { x.rotate(TAU / 12); const g = x.createLinearGradient(0, 0, i % 3 ? 70 : 126, 0); g.addColorStop(0, 'rgba(255,240,215,.5)'); g.addColorStop(1, 'rgba(255,220,170,0)'); x.fillStyle = g; x.beginPath(); x.moveTo(0, -2.2); x.lineTo(126, 0); x.lineTo(0, 2.2); x.fill(); }
-    this.sunSprites = [spr(disc, 62, new Color(7, 6.2, 5)), spr(halo, 620, new Color(0.75, 0.62, 0.48)), spr(ray, 330, new Color(0.8, 0.72, 0.6))]; for (const s of this.sunSprites) { Object.assign(s.material, SKY_ONLY); s.material.onBeforeCompile = skyOnly; this.space.add(s); }
-    // Spiegelungen in der Scheibe: hängen an der Kamera und wandern gegen die Sonne
-    const ring = dot(128, [[0, 'rgba(255,255,255,.10)'], [0.72, 'rgba(255,255,255,.16)'], [0.86, 'rgba(255,255,255,.55)'], [0.94, 'rgba(255,255,255,0)'], [1, 'rgba(255,255,255,0)']]), blob = dot(128, [[0, 'rgba(255,255,255,.5)'], [0.7, 'rgba(255,255,255,.3)'], [0.85, 'rgba(255,255,255,0)'], [1, 'rgba(255,255,255,0)']]);
-    this.ghosts = [[-0.35, 0.05, '#66c8d8', blob], [-0.62, 0.11, '#4f8f86', ring], [-0.95, 0.035, '#ffb066', blob], [-1.35, 0.17, '#5a6fb0', ring]].map(([k, size, col, cv]) => { const s = spr(cv, size, new Color(col), { depthTest: false, opacity: 0 }); s.renderOrder = 20; return { s, k }; }); this.ghostGroup = new Group(); for (const g of this.ghosts) this.ghostGroup.add(g.s);
+    const disc = dot(128, [[0, P.creme], [0.42, P.creme], [0.5, al(P.gold5, 0.55)], [0.75, al(P.gold4, 0.12)], [1, al(P.gold3, 0)]]), halo = dot(256, [[0, al(P.gold5, 0.75)], [0.08, al(P.gold4, 0.34)], [0.3, al(P.gold3, 0.1)], [1, al(P.rot4, 0)]]);
+    this.sunSprites = [spr(disc, 62, new Color(P.gold5).multiplyScalar(7)), spr(halo, 620, new Color(P.gold4).multiplyScalar(0.75))]; for (const s of this.sunSprites) { Object.assign(s.material, SKY_ONLY); s.material.onBeforeCompile = skyOnly; this.space.add(s); }
   }
 
   // ---------- Ferne Planeten ----------
   buildPlanets() {
-    const geo = this.bin.add(new SphereGeometry(1, 48, 32)), ringGeo = this.bin.add(new RingGeometry(1.25, 2.25, 72, 1)), c = document.createElement('canvas'); c.width = 256; c.height = 4; const x = c.getContext('2d'); for (let i = 0; i < 256; i++) { const k = i / 256, a = k > 0.55 && k < 0.61 ? 0.04 : (0.35 + 0.6 * hash2(i >> 2, 3)) * smooth(0, 0.08, k) * smooth(1, 0.94, k); x.fillStyle = `rgba(236,214,170,${a})`; x.fillRect(i, 0, 1, 4); } const uv = ringGeo.attributes.uv, p = ringGeo.attributes.position; for (let i = 0; i < p.count; i++) uv.setXY(i, Math.hypot(p.getX(i), p.getY(i)) - 1.25, 0.5); const rt = this.tex(c);
+    const geo = this.bin.add(new SphereGeometry(1, 48, 32)), ringGeo = this.bin.add(new RingGeometry(1.25, 2.25, 72, 1)), c = document.createElement('canvas'); c.width = 256; c.height = 4; const x = c.getContext('2d'); for (let i = 0; i < 256; i++) { const k = i / 256, a = k > 0.55 && k < 0.61 ? 0.04 : (0.35 + 0.6 * hash2(i >> 2, 3)) * smooth(0, 0.08, k) * smooth(1, 0.94, k); x.fillStyle = al(P.sand5, a); x.fillRect(i, 0, 1, 4); } const uv = ringGeo.attributes.uv, p = ringGeo.attributes.position; for (let i = 0; i < p.count; i++) uv.setXY(i, Math.hypot(p.getX(i), p.getY(i)) - 1.25, 0.5); const rt = this.tex(c);
     for (let i = 0; i < FAR_PLANETS; i++) {
-      const u = { uSurf: { value: null }, uSun: { value: new Vector3() }, uRim: { value: new Vector3() }, uCam: { value: new Vector3() }, uCloudy: { value: 0 }, uVeil: { value: 1 }, uAir: { value: 1 } }, mesh = new Mesh(geo, this.bin.add(new ShaderMaterial({ vertexShader: PLANET_VS, fragmentShader: PLANET, uniforms: u, transparent: true }))), ring = new Mesh(ringGeo, this.bin.add(new MeshBasicMaterial({ map: rt, transparent: true, side: DoubleSide, depthWrite: false, color: new Color(0.7, 0.68, 0.62) }))); ring.rotation.set(1.15, 0.35, 0); mesh.add(ring); mesh.visible = false; mesh.renderOrder = 8; ring.renderOrder = 9; this.space.add(mesh); this.slots.push({ mesh, ring, u, id: null });
+      const u = { uSurf: { value: null }, uSun: { value: new Vector3() }, uRim: { value: new Vector3() }, uCam: { value: new Vector3() }, uCloudy: { value: 0 }, uVeil: { value: 1 }, uAir: { value: 1 } }, mesh = new Mesh(geo, this.bin.add(new ShaderMaterial({ vertexShader: PLANET_VS, fragmentShader: PLANET, uniforms: u, transparent: true }))), ring = new Mesh(ringGeo, this.bin.add(new MeshBasicMaterial({ map: rt, transparent: true, side: DoubleSide, depthWrite: false, color: P.sand4 }))); ring.rotation.set(1.15, 0.35, 0); mesh.add(ring); mesh.visible = false; mesh.renderOrder = 8; ring.renderOrder = 9; this.space.add(mesh); this.slots.push({ mesh, ring, u, id: null });
     }
   }
   /** Die zwei auffälligsten Nachbarn: das Reiseziel zuerst, dann was am größten erscheint */
@@ -227,12 +226,8 @@ export class Starfield {
     this.plasma += (smooth(0.35, 0.95, s.hot) - this.plasma) * Math.min(1, dt * 3); u.uPlasma.value = this.plasma * 0.8; const veil = s.air * lerp(0.35, 1, day); u.uSpace.value = 1 - veil; const seen = Math.asin(clamp(1 / eye, 0, 1)); this.block.value.set(-view.up.x, -view.up.y, 0, Math.cos(seen));
     for (const y of this.layers) { y.m.opacity = clamp(1 - veil * 1.15, 0, 1); y.p.visible = y.m.opacity > 0.01; y.p.position.copy(view.drift).multiplyScalar(-y.move * 60); }
     // Sonne: verschwindet hinter dem Horizont, wird in der Luft rötlich
-    const dip = Math.acos(clamp(1 / eye, 0, 1)), alt = Math.asin(clamp(sunUp, -1, 1)) + dip, open = smooth(-0.02, 0.025, alt) * (b.id === 'venus' || b.id === 'titan' ? 1 - s.air * 0.96 : 1), size = clamp((7.48e9 / l) ** 0.6, 0.3, 1.7); this.sunOpen = open; this.sunWarm = s.air * smooth(0.5, 0, Math.max(0, sunUp)); for (let i = 0; i < 3; i++) { const q = this.sunSprites[i]; q.position.copy(this.sun).multiplyScalar(1000); q.visible = open > 0.01; q.material.opacity = open; q.scale.setScalar([62, 620, 330][i] * (i ? 0.6 + 0.4 * size : size)); }
+    const dip = Math.acos(clamp(1 / eye, 0, 1)), alt = Math.asin(clamp(sunUp, -1, 1)) + dip, open = smooth(-0.02, 0.025, alt) * (b.id === 'venus' || b.id === 'titan' ? 1 - s.air * 0.96 : 1), size = clamp((7.48e9 / l) ** 0.6, 0.3, 1.7); this.sunOpen = open; this.sunWarm = s.air * smooth(0.5, 0, Math.max(0, sunUp)); for (let i = 0; i < 2; i++) { const q = this.sunSprites[i]; q.position.copy(this.sun).multiplyScalar(1000); q.visible = open > 0.01; q.material.opacity = open; q.scale.setScalar([62, 620][i] * (i ? 0.6 + 0.4 * size : size)); }
     for (const e of this.slots) { if (!e.id) continue; const k = BODIES[e.id]; bodyAbs(k, s.ut, this.q); const dx = this.q.x - s.abs.x, dy = this.q.y - s.abs.y, d = Math.hypot(dx, dy), a = apparent(k.R, d); e.mesh.visible = a > 0; if (!a) continue; const z = (hash2(k.a % 1e5, 3) - 0.5) * 0.34 * Math.min(1, d / (k.R * 12)); this.v.set(dx / d, dy / d, z).normalize(); const low = this.v.x * -view.up.x + this.v.y * -view.up.y > Math.cos(seen); e.mesh.visible = !low; e.mesh.position.copy(this.v).multiplyScalar(R_PLANET); e.mesh.scale.setScalar(Math.tan(a) * R_PLANET); const free = u.uHills.value / 0.075, rise = Math.asin(clamp(this.v.x * view.up.x + this.v.y * view.up.y, -1, 1)) + dip - a; e.u.uVeil.value = (1 - veil * 0.72) * lerp(1, smooth(0.05, 0.15, rise), free); // hinter Bergen verschwinden sie
       bodyAbs(k, s.ut, this.q); const m = Math.hypot(this.q.x, this.q.y) || 1; e.u.uSun.value.set(-this.q.x / m, -this.q.y / m, SUN_TILT).normalize().transformDirection(this.space.matrixWorld); }
-  }
-  /** Linsenspiegelungen: gegenüber der Sonne, solange sie im Bild und nicht verdeckt ist */
-  flare(camera, sunView, blocked, dt) {
-    const front = sunView.z < -0.2, x = front ? sunView.x / -sunView.z : 9, y = front ? sunView.y / -sunView.z : 9, want = front && !blocked ? this.sunOpen * smooth(1.5, 0.35, Math.hypot(x, y)) : 0; this.glare += (want - this.glare) * Math.min(1, dt * 9); for (const g of this.ghosts) { g.s.position.set(x * g.k, y * g.k, -1); g.s.material.opacity = this.glare * 0.32; g.s.visible = this.glare > 0.01; }
   }
 }

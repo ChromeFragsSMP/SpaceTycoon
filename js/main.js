@@ -25,7 +25,7 @@ class App extends Emitter {
   constructor(root) { super(); this.root = root; this.g = null; this.room = null; this.konrad = new Konrad(this); this.clock = 0; this.barEl = null; this.shownMoney = null; this.faults = 0; this.since = 0; }
 
   async start() {
-    try { await Promise.race([Promise.all(['16px Michroma', '15px B612', '700 15px B612', '15px "B612 Mono"'].map((f) => document.fonts.load(f))), new Promise((r) => setTimeout(r, 2500))]); } catch { /* Systemschrift genügt */ }
+    try { await Promise.race([Promise.all(['16px Michroma', '15px B612', '700 15px B612'].map((f) => document.fonts.load(f))), new Promise((r) => setTimeout(r, 2500))]); } catch { /* Systemschrift genügt */ }
     initTips(); for (const ev of ['pointerdown', 'keydown', 'touchend']) window.addEventListener(ev, wake, { passive: true });
     window.addEventListener('keydown', (e) => this.key(e, true)); window.addEventListener('keyup', (e) => this.key(e, false));
     window.addEventListener('resize', () => this.room?.resize?.()); window.addEventListener('blur', () => this.room?.blur?.());

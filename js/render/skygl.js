@@ -1,5 +1,8 @@
 // Himmel, Horizont und Planetenkugeln als Shader. Ein Programm für alles: Blick vom Boden, aus der Umlaufbahn
 // und als Kugel für Karte und Menüs. Ohne WebGL springt eine schlichte 2D-Fassung ein.
+// Art Rules (style-guide.md): Farben, Radien, Striche und Dauern kommen aus tokens.js. Verläufe nur für Licht, Himmel, Füllstand, nie als Schmuck.
+// Leuchten darf nur, was eingeschaltet ist. Teilchen brauchen eine Ursache, Details eine Funktion. Die Silhouette entscheidet. Symbole: 24er-Raster, 2 px, runde Enden.
+import { P, al, glsl } from '../core/tokens.js';
 import { BODIES, zoneMix, thOf } from '../data/bodies.js';
 import { TAU, clamp, lerp, smooth } from '../core/util.js';
 
@@ -30,7 +33,7 @@ vec3 surf(vec3 n,float psi,float px,out float wet){
   float w=(fbm(vec3(q.xy*2.2,lat*7.),px*7.)-.5);float y=lat*uFeat.z+w*uFeat2.w;
   float b=.5+.5*sin(y*6.28)*.6+.4*sin(y*15.1+1.3)*.5;float k=step4(clamp(b+(t-.5)*.35,0.,1.),5.);
   col=k<.5?mix(uC2*1.15,uC1,k*2.):mix(uC1,uC0,k*2.-1.);wet=0.;
-  if(uFeat2.y>1.5){vec3 s=q-normalize(vec3(.75,.55,-.36));s.z*=2.1;float e=length(s);col=mix(col,vec3(.79,.36,.24),1.-smoothstep(.16,.2,e));col=mix(col,vec3(.94,.62,.45),(1.-smoothstep(.07,.1,e))*.7);}
+  if(uFeat2.y>1.5){vec3 s=q-normalize(vec3(.75,.55,-.36));s.z*=2.1;float e=length(s);col=mix(col,${glsl(P.rost3, 1.21)},1.-smoothstep(.16,.2,e));col=mix(col,${glsl(P.rost4, 1.2)},(1.-smoothstep(.07,.1,e))*.7);}
  }else{
   vec3 lo=col*.66,hi=mix(col,vec3(1.),.24);
   col=tone<.5?mix(lo,col,tone*2.):mix(col,hi,tone*2.-1.);
@@ -41,7 +44,7 @@ vec3 surf(vec3 n,float psi,float px,out float wet){
    float a2=(1.-smoothstep(.3,1.,px*22.))*uFeat.x;if(a2>.01){c=crater(q*22.+9.);col=mix(col,col*.7,(1.-smoothstep(.7,.8,c.x))*a2);col=mix(col,mix(col,vec3(1.),.28),smoothstep(.72,.84,c.x)*(1.-smoothstep(.96,1.1,c.x))*a2);}
   }
   if(uFeat.y>0.){float r=abs(fbm(q*4.+21.,px*4.)-.5)*2.;float r2=abs(fbm(q*9.+41.,px*9.)-.5)*2.;float l=(1.-smoothstep(.012,.035+px*6.,r))+.7*(1.-smoothstep(.01,.04+px*12.,r2));col=mix(col,uC2,clamp(l,0.,1.)*uFeat.y);}
-  float ice=uFeat2.y;if(ice<1.5){float e=abs(lat)+(t-.5)*.16;col=mix(col,vec3(.96,.98,1.),smoothstep(ice-.01,ice+.015,e));if(e>ice)wet=0.;}
+  float ice=uFeat2.y;if(ice<1.5){float e=abs(lat)+(t-.5)*.16;col=mix(col,${glsl(P.stahl5, 1.13)},smoothstep(ice-.01,ice+.015,e));if(e>ice)wet=0.;}
  }
  if(uFeat2.x>0.){float w=fbm(vec3(q.xy*1.7,lat*4.2)+vec3(uTime*.01,0.,0.),px*4.);float k=step4(clamp(.5+(w-.5)*1.7+.18*sin(lat*11.+w*6.),0.,1.),4.);vec3 h=k<.5?mix(uC1*.8,uC1,k*2.):mix(uC1,uC0,k*2.-1.);col=mix(col,h,uFeat2.x);wet=0.;}
  if(uFeat.w>0.){float a=fbm(q*vec3(3.4,3.4,6.)+vec3(uTime*.004,uTime*.002,0.)+61.,px*5.);float b=fbm(q*14.+31.,px*14.);float k=smoothstep(.53,.565,a*.78+b*.22+(uFeat.w-.5)*.25);col=mix(col,uCloud,k*.93);if(k>.3)wet=0.;}
@@ -59,36 +62,36 @@ void main(){
   float px=t/uF/max(.12,-dot(n,dir));float psi=uTh+atan(n.x,n.y);float wet;
   col=surf(n,psi,px,wet);
   vec3 L=uSun;float nd=dot(n,L);float lit=step4(clamp(nd*1.25+.16,0.,1.),5.);
-  vec3 nc=mix(vec3(.07,.1,.19),uHaze*.2,.35);
-  vec3 lc=uAtm>0.?mix(vec3(1.,.72,.5),vec3(1.),smoothstep(0.,.35,nd)):vec3(1.);if(uDet>0.){float f=smoothstep(-.08,.22,sunUp);lit=max(lit,f*.86);lc=mix(lc,vec3(1.),f*.8);}
+  vec3 nc=mix(${glsl(P.see2, 0.82)},uHaze*.2,.35);
+  vec3 lc=uAtm>0.?mix(${glsl(P.rost5, 1.08)},vec3(1.),smoothstep(0.,.35,nd)):vec3(1.);if(uDet>0.){float f=smoothstep(-.08,.22,sunUp);lit=max(lit,f*.86);lc=mix(lc,vec3(1.),f*.8);}
   vec3 base=col;col=base*mix(nc,lc,lit);
-  if(wet>.5){vec3 hv=normalize(L-dir);col+=vec3(1.,.93,.78)*pow(max(dot(n,hv),0.),90.)*.7*step(0.,nd);}
-  if(uNight>.5&&nd<.05&&wet<.5){float cs=cos(uTh),sn=sin(uTh);vec3 q=vec3(n.x*cs+n.y*sn,-n.x*sn+n.y*cs,n.z);float w=smoothstep(.58,.7,fbm(q*16.,px*16.))*smoothstep(.6,.75,vn(q*160.));col+=vec3(1.,.72,.32)*w*.8*(1.-smoothstep(-.12,.05,nd))*(1.-smoothstep(.002,.02,px));}
+  if(wet>.5){vec3 hv=normalize(L-dir);col+=${glsl(P.gold5, 1)}*pow(max(dot(n,hv),0.),90.)*.7*step(0.,nd);}
+  if(uNight>.5&&nd<.05&&wet<.5){float cs=cos(uTh),sn=sin(uTh);vec3 q=vec3(n.x*cs+n.y*sn,-n.x*sn+n.y*cs,n.z);float w=smoothstep(.58,.7,fbm(q*16.,px*16.))*smoothstep(.6,.75,vn(q*160.));col+=${glsl(P.gold3, 1.05)}*w*.8*(1.-smoothstep(-.12,.05,nd))*(1.-smoothstep(.002,.02,px));}
   if(uAtm>0.){float f=1.-exp(-t*uDens*uFar);float rim=pow(1.-max(0.,-dot(n,dir)),3.);float lum=smoothstep(-.2,.25,nd);col=mix(col,uHaze*mix(.12,1.,lum),clamp(max(f,rim*.75*(1.-uDens*.92)),0.,1.));}
   if(uDisc>.5){edge=smoothstep(0.,1.,sqrt(D)*uF/2.2/ max(.0001,1.));float r=sqrt(max(0.,1.-D/ (uEye*uEye-uC)));col*=1.;}
  }
  if(!hit){
   float lum=0.;
   // Sterne
-  if(uDisc<.5){vec3 g=dir*180.;vec3 c=floor(g);float r=h3(c);if(r>.972){vec3 o=vec3(h3(c+3.),h3(c+5.),h3(c+9.));float d=length(fract(g)-.2-.6*o);float m=(r-.972)/.028;m*=m;float tw=.8+.2*sin(uTime*2.+r*900.);col+=mix(vec3(.75,.85,1.),vec3(1.,.9,.75),o.x)*(1.-smoothstep(.04,.16+.2*m,d))*(.4+.8*m)*tw;}
-  float mw=smoothstep(.5,.0,abs(dot(dir,normalize(vec3(.5,.72,.2)))));col+=vec3(.10,.13,.19)*mw*mw*step4(fbm(dir*4.,.001),5.)*.75;}
+  if(uDisc<.5){vec3 g=dir*180.;vec3 c=floor(g);float r=h3(c);if(r>.972){vec3 o=vec3(h3(c+3.),h3(c+5.),h3(c+9.));float d=length(fract(g)-.2-.6*o);float m=(r-.972)/.028;m*=m;float tw=.8+.2*sin(uTime*2.+r*900.);col+=mix(${glsl(P.see6)},${glsl(P.gold5)},o.x)*(1.-smoothstep(.04,.16+.2*m,d))*(.4+.8*m)*tw;}
+  float mw=smoothstep(.5,.0,abs(dot(dir,normalize(vec3(.5,.72,.2)))));col+=${glsl(P.see3, 0.45)}*mw*mw*step4(fbm(dir*4.,.001),5.)*.75;}
   float el=max(0.,(b<0.?sqrt(max(0.,uC+1.-b*b))-1.:uEye-1.+max(0.,dir.y)*.6));
   if(uAtm>0.){
    // Atmosphärensaum am Rand der Kugel
    vec3 tp=normalize(vec3(0.,uEye,0.)+dir*max(0.,-b));float nd=dot(tp,uSun);float g=exp(-el/(uAtm*.22));float dl=smoothstep(-.22,.2,nd);
-   vec3 gc=mix(mix(uSkyA,uHaze,.45),uHaze,g)*mix(vec3(1.,.55,.32),vec3(1.),smoothstep(-.12,.2,nd));
+   vec3 gc=mix(mix(uSkyA,uHaze,.45),uHaze,g)*mix(${glsl(P.rost4, 1.2)},vec3(1.),smoothstep(-.12,.2,nd));
    float ga=g*dl;if(uDisc>.5)ga*=b<0.?.85:0.;
    if(uDisc>.5){col=gc*ga;al=ga;}
    else{
     float up=clamp(sin(clamp(asin(clamp(dir.y,-1.,1.))+uDip,0.,1.57)),0.,1.);vec3 sk=mix(uSkyB,uSkyA,pow(up,.55));
-    vec3 dusk=mix(mix(vec3(.96,.45,.2),vec3(.97,.70,.45),smoothstep(0.,.18,up)),mix(uSkyA,vec3(.42,.32,.52),.6),smoothstep(.12,.6,up));float dk=exp(-abs(sunUp)*5.5)*(1.-up*.6)*(.45+.55*max(0.,dot(normalize(vec3(dir.x,0.,dir.z)),normalize(vec3(uSun.x,.0001,uSun.z)))));
-    sk=mix(sk,dusk,clamp(dk*1.15,0.,1.)*.92);vec3 nightc=vec3(.035,.055,.11)+uSkyA*.05;sk=mix(nightc,sk,day);
+    vec3 dusk=mix(mix(${glsl(P.rost4)},${glsl(P.rost5)},smoothstep(0.,.18,up)),mix(uSkyA,${glsl(P.see4)},.6),smoothstep(.12,.6,up));float dk=exp(-abs(sunUp)*5.5)*(1.-up*.6)*(.45+.55*max(0.,dot(normalize(vec3(dir.x,0.,dir.z)),normalize(vec3(uSun.x,.0001,uSun.z)))));
+    sk=mix(sk,dusk,clamp(dk*1.15,0.,1.)*.92);vec3 nightc=${glsl(P.see2, 0.5)}+uSkyA*.05;sk=mix(nightc,sk,day);
     float a=clamp(uDens*1.02,0.,1.);col=mix(col,sk,a*mix(.72,1.,day));col=mix(col,gc,ga*(1.-a)*.95);
-    if(uFeat.w>0.&&uCl>0.&&dir.y>0.){vec2 cp2=dir.xz/(dir.y+.12);vec3 cq=vec3(cp2*1.3+vec2(uTh*220.+uTime*.004,0.),uSeed);float k=smoothstep(.52,.58,fbm(cq,.01)*.8+.2*fbm(cq*4.,.02));col=mix(col,mix(uCloud*vec3(.075,.095,.15),mix(uCloud,dusk,clamp(dk,0.,1.)*.6),day),k*.8*uCl*smoothstep(.0,.1,dir.y));}
+    if(uFeat.w>0.&&uCl>0.&&dir.y>0.){vec2 cp2=dir.xz/(dir.y+.12);vec3 cq=vec3(cp2*1.3+vec2(uTh*220.+uTime*.004,0.),uSeed);float k=smoothstep(.52,.58,fbm(cq,.01)*.8+.2*fbm(cq*4.,.02));col=mix(col,mix(uCloud*${glsl(P.see5, 0.147)},mix(uCloud,dusk,clamp(dk,0.,1.)*.6),day),k*.8*uCl*smoothstep(.0,.1,dir.y));}
    }
   }else if(uDisc>.5)al=0.;
-  if(uDisc<.5&&uSunPx.z>0.){float q=length(s*uF-uSunPx.xy)/uSunPx.z;float air=uDens;vec3 w=mix(vec3(1.,.97,.9),vec3(1.,.96,.84),air);
-  float gl=exp(-max(0.,q-1.)*1.1)*.4+exp(-q*.28)*.2+exp(-q*.07)*.1*air;col=col+(vec3(1.)-col*.6)*mix(vec3(1.,.96,.88),vec3(1.,.86,.62),air)*gl*step(-.3,sunUp);col=mix(col,w,(1.-smoothstep(.94,1.03,q))*uSunOn);}
+  if(uDisc<.5&&uSunPx.z>0.){float q=length(s*uF-uSunPx.xy)/uSunPx.z;float air=uDens;vec3 w=mix(${glsl(P.creme, 1.03)},${glsl(P.gold5, 1)},air);
+  float gl=exp(-max(0.,q-1.)*1.1)*.4+exp(-q*.28)*.2+exp(-q*.07)*.1*air;col=col+(vec3(1.)-col*.6)*mix(${glsl(P.creme, 1.03)},${glsl(P.gold4, 1)},air)*gl*step(-.3,sunUp);col=mix(col,w,(1.-smoothstep(.94,1.03,q))*uSunOn);}
   // Ein großer Nachbar am Himmel: der Mond über der Erde, Jupiter über Io
   if(uDisc<.5&&uBody.z>0.){vec2 q=(s*uF-uBody.xy)/uBody.z;if(max(abs(q.x),abs(q.y))<1.){vec4 t=texture2D(uBodyT,q*vec2(.5,-.5)+.5);float veil=uDens*mix(.25,.86,day);col=mix(col,col*(1.-t.a)+t.rgb,(1.-veil)*uBody.w);}}
  }
@@ -99,8 +102,8 @@ void main(){
     float n0=fbm(vec3(ph*1.6,fi*7.,uSeed),.12),n1=fbm(vec3(ph*1.6+.09,fi*7.,uSeed),.12);float am=uHills*(1.-.3*fi);
    float hh=am*(.12+1.05*n0);float top=(hh-(uEye-1.))/d-d*.5;
    if(e<top){vec3 hc=mix(uHill*.62,mix(uHill,vec3(1.),.06),fi*.5);float dn=(top-e)*d/am;float sl=(n0-n1)*9.*sign(uSun.x+.0001);
-    float r=clamp(.5+sl*(1.-dn*.6)+(fbm(vec3(ph*5.,dn*6.+ph*1.5,fi+uSeed),.05)-.5)*1.5-dn*.22,0.,1.);r=step4(r,3.);hc*=.7+.5*r;hc*=mix(vec3(.10,.13,.22),vec3(1.),smoothstep(-.1,.25,sunUp));
-    float f=uAtm>0.?clamp(.62-.22*fi+1.-exp(-d*uDens*uFar),0.,.9):0.;vec3 fog=mix(vec3(.05,.07,.13),mix(uSkyB,uHaze,.35),day);fog=mix(fog,vec3(.86,.5,.32),exp(-abs(sunUp)*7.)*.55);col=mix(hc,fog,f);}}
+    float r=clamp(.5+sl*(1.-dn*.6)+(fbm(vec3(ph*5.,dn*6.+ph*1.5,fi+uSeed),.05)-.5)*1.5-dn*.22,0.,1.);r=step4(r,3.);hc*=.7+.5*r;hc*=mix(${glsl(P.see2, 0.99)},vec3(1.),smoothstep(-.1,.25,sunUp));
+    float f=uAtm>0.?clamp(.62-.22*fi+1.-exp(-d*uDens*uFar),0.,.9):0.;vec3 fog=mix(${glsl(P.see2, 0.6)},mix(uSkyB,uHaze,.35),day);fog=mix(fog,${glsl(P.rost4)},exp(-abs(sunUp)*7.)*.55);col=mix(hc,fog,f);}}
  }
  if(uDisc>.5){if(hit){al=1.;}gl_FragColor=vec4(col*al,al);}else gl_FragColor=vec4(col,1.);
 }`;
@@ -171,7 +174,7 @@ export class SkyGL {
     const gl = this.gl, u = this.u, [f1, f2] = FEAT[b.id], a = b.atmo;
     this.zone(b); gl.uniform4fv(u.uFeat, f1); gl.uniform4fv(u.uFeat2, f2); gl.uniform1f(u.uSeed, seedOf(b.id)); gl.uniform1f(u.uTime, time);
     gl.uniform3fv(u.uC0, hex(b.col[0])); gl.uniform3fv(u.uC1, hex(b.col[1])); gl.uniform3fv(u.uC2, hex(b.col[2]));
-    gl.uniform3fv(u.uSkyA, hex(a ? a.sky[0] : '#000000')); gl.uniform3fv(u.uSkyB, hex(a ? a.sky[1] : '#000000')); gl.uniform3fv(u.uHaze, hex(a ? a.haze : '#000000')); gl.uniform3fv(u.uCloud, hex(a?.clouds ?? '#ffffff'));
+    gl.uniform3fv(u.uSkyA, hex(a ? a.sky[0] : P.see1)); gl.uniform3fv(u.uSkyB, hex(a ? a.sky[1] : P.see1)); gl.uniform3fv(u.uHaze, hex(a ? a.haze : P.see1)); gl.uniform3fv(u.uCloud, hex(a?.clouds ?? P.creme));
     gl.uniform1f(u.uAtm, a ? a.h / b.R : 0); gl.uniform1f(u.uNight, b.id === 'erde' ? 1 : 0);
   }
   size(w, h) { this.gl.useProgram(this.p); if (this.film?.on) { this.film.target(w, h); return; } this.gl.bindFramebuffer(this.gl.FRAMEBUFFER, null); if (this.cv.width !== w || this.cv.height !== h) { this.cv.width = w; this.cv.height = h; } this.gl.viewport(0, 0, w, h); }
@@ -180,7 +183,7 @@ export class SkyGL {
    * Blick aus Höhe h (m über Grund) am Winkel th. sun = Sonnenstand über dem Horizont in rad (lokal, 0 = rechts am Horizont).
    * yh = Lage des Horizonts unter der Bildmitte als Anteil der Bildhöhe.
    */
-  draw({ body: b, th, h, sun, yh, time, w, hgt, dens, hill = '#667766', hills = 0, near = null }) {
+  draw({ body: b, th, h, sun, yh, time, w, hgt, dens, hill = P.fels3, hills = 0, near = null }) {
     if (this.dead) return;
     const gl = this.gl, u = this.u, F = hgt * 0.86, H = Math.max(h, 9) / b.R, eye = 1 + H, dip = Math.acos(1 / eye);
     this.size(w, hgt); this.common(b, time);
@@ -216,13 +219,13 @@ export class SkyFlat {
   draw({ body: b, h, sun, yh, w, hgt, dens }) {
     const c = this.cv, x = this.ctx; if (c.width !== w || c.height !== hgt) { c.width = w; c.height = hgt; }
     const day = smooth(-0.18, 0.2, Math.sin(sun)), y = hgt * (0.5 + yh), eye = 1 + Math.max(h, 9) / b.R, rho = Math.asin(1 / eye);
-    x.fillStyle = '#05070c'; x.fillRect(0, 0, w, hgt); x.fillStyle = '#dfe8f0';
+    x.fillStyle = P.see1; x.fillRect(0, 0, w, hgt); x.fillStyle = P.see6;
     for (let i = 0; i < 160; i++) { const a = (i * 7919) % 997 / 997, d = (i * 104729) % 991 / 991; x.globalAlpha = 0.3 + 0.7 * ((i * 31) % 17) / 17; x.fillRect(a * w, d * hgt, 1.4, 1.4); }
     x.globalAlpha = 1;
     if (b.atmo && dens > 0) { const g = x.createLinearGradient(0, 0, 0, y); g.addColorStop(0, b.atmo.sky[0]); g.addColorStop(1, b.atmo.sky[1]); x.globalAlpha = clamp(dens, 0, 1) * (0.15 + 0.85 * day); x.fillStyle = g; x.fillRect(0, 0, w, hgt); x.globalAlpha = 1; }
     const R = Math.min(1e6, hgt * 0.86 * Math.tan(rho) + 40); x.fillStyle = b.col[1]; x.beginPath(); x.arc(w / 2, y + R, R, 0, TAU); x.fill();
     if (b.atmo) { x.strokeStyle = b.atmo.haze; x.globalAlpha = 0.6 * day; x.lineWidth = 6; x.stroke(); x.globalAlpha = 1; }
-    x.fillStyle = `rgba(6,10,22,${0.8 * (1 - day)})`; x.fillRect(0, y - 2, w, hgt);
+    x.fillStyle = al(P.see1, 0.8 * (1 - day)); x.fillRect(0, y - 2, w, hgt);
   }
 }
 
@@ -245,14 +248,14 @@ export function drawPlanet(ctx, id, x, y, r, size = 0) {
   const b = BODIES[id]; if (r < 0.7) { ctx.fillStyle = b.dot; ctx.beginPath(); ctx.arc(x, y, Math.max(0.7, r), 0, TAU); ctx.fill(); return; }
   const want = size || (r > 170 ? 768 : r > 80 ? 384 : r > 26 ? 192 : 64), img = planet(id, want), k = b.atmo && !b.gas ? 1 / 0.93 : 1 / 0.985, q = r * k;
   if (b.rings) ring(ctx, x, y, r, false);
-  if (b.star) { const g = ctx.createRadialGradient(x, y, r * 0.8, x, y, r * 2.6); g.addColorStop(0, 'rgba(255,214,120,.55)'); g.addColorStop(1, 'rgba(255,170,60,0)'); ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y, r * 2.6, 0, TAU); ctx.fill(); }
-  if (b.star) { const g = ctx.createRadialGradient(x, y, 0, x, y, r); g.addColorStop(0, '#fffbe8'); g.addColorStop(0.7, '#ffe08a'); g.addColorStop(1, '#ffc04a'); ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y, r, 0, TAU); ctx.fill(); return; }
+  if (b.star) { const g = ctx.createRadialGradient(x, y, r * 0.8, x, y, r * 2.6); g.addColorStop(0, al(P.gold4, 0.55)); g.addColorStop(1, al(P.gold3, 0)); ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y, r * 2.6, 0, TAU); ctx.fill(); }
+  if (b.star) { const g = ctx.createRadialGradient(x, y, 0, x, y, r); g.addColorStop(0, P.creme); g.addColorStop(0.7, P.gold4); g.addColorStop(1, P.gold3); ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y, r, 0, TAU); ctx.fill(); return; }
   ctx.drawImage(img, x - q, y - q, q * 2, q * 2);
   if (b.rings) ring(ctx, x, y, r, true);
 }
 function ring(ctx, x, y, r, front) {
   ctx.save(); ctx.translate(x, y); ctx.rotate(-0.32); ctx.scale(1, 0.3);
-  for (const [a, w, c] of [[1.42, 0.2, 'rgba(196,170,120,.75)'], [1.68, 0.24, 'rgba(236,214,166,.9)'], [1.95, 0.12, 'rgba(180,156,112,.8)'], [2.14, 0.13, 'rgba(222,200,154,.75)']]) { ctx.strokeStyle = c; ctx.lineWidth = r * w; ctx.beginPath(); ctx.arc(0, 0, r * a, front ? 0 : Math.PI, front ? Math.PI : TAU); ctx.stroke(); }
+  for (const [a, w, c] of [[1.42, 0.2, al(P.haut4, 0.75)], [1.68, 0.24, al(P.sand5, 0.9)], [1.95, 0.12, al(P.sand3, 0.8)], [2.14, 0.13, al(P.sand4, 0.75)]]) { ctx.strokeStyle = c; ctx.lineWidth = r * w; ctx.beginPath(); ctx.arc(0, 0, r * a, front ? 0 : Math.PI, front ? Math.PI : TAU); ctx.stroke(); }
   ctx.restore();
 }
 export const makeSky = (canvas) => { try { return new SkyGL(canvas); } catch (e) { console.warn(e.message); const c = canvas.cloneNode(); canvas.replaceWith(c); return new SkyFlat(c); } };

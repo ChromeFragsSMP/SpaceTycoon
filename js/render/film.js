@@ -1,5 +1,8 @@
 // Filmdurchgang: setzt Himmel und Zeichnung zusammen und legt Bloom, Lichtstrahlen, nasse Flächen und Farbgebung darüber.
 // Alles Teure läuft in einem Viertel der Auflösung. Wird das Bild zäh, schaltet lower() Stufe um Stufe ab, am Ende ganz.
+// Art Rules (style-guide.md): Farben, Radien, Striche und Dauern kommen aus tokens.js. Verläufe nur für Licht, Himmel, Füllstand, nie als Schmuck.
+// Leuchten darf nur, was eingeschaltet ist. Teilchen brauchen eine Ursache, Details eine Funktion. Die Silhouette entscheidet. Symbole: 24er-Raster, 2 px, runde Enden.
+import { FILM, grading, rgb } from '../core/tokens.js';
 const VS = 'attribute vec2 a;varying vec2 v;void main(){v=a*.5+.5;gl_Position=vec4(a,0.,1.);}';
 const HEAD = `precision highp float;varying vec2 v;uniform sampler2D uSky,uScene;
 float h2(vec2 p){vec3 q=fract(vec3(p.xyx)*.1031);q+=dot(q,q.yzx+33.33);return fract((q.x+q.y)*q.z);}
@@ -28,7 +31,8 @@ void main(){vec3 o=vec3(0.);float j=fract(52.9829*fract(dot(gl_FragCoord.xy,vec2
   float fog=.62+.76*vn(v*vec2(uAsp,1.)*7.+vec2(uTime*.05,-uTime*.02))*vn(v*vec2(uAsp,1.)*2.6-uTime*.03);
   o+=uC[i]*uP[i].w*c*t*fog*(1.-r)*(1.-r)/(.35+r*1.6);}
  gl_FragColor=vec4(o,1.);}`;
-const MAIN = `${HEAD}uniform sampler2D uBloom,uRay;uniform vec2 uRes,uRPx;uniform float uTime,uBl,uRy,uDay,uGrain,uCon;uniform vec3 uShade,uLite;uniform vec4 uW[2],uWo[2];uniform vec3 uWc[2];
+const MAIN = `${HEAD}uniform sampler2D uBloom,uRay;uniform vec2 uRes,uRPx;uniform float uTime,uBl,uRy,uDay,uCon;uniform vec4 uW[2],uWo[2];uniform vec3 uWc[2];
+${grading}
 void main(){vec4 s=sc(v);vec3 c=texture2D(uSky,v).rgb*(1.-s.a)+s.rgb;
  // Nasse Flächen: Pfützen spiegeln klar, der feuchte Rest nur verwaschen. Erkannt wird der Belag an seiner Farbe.
  for(int i=0;i<2;i++){vec4 W=uW[i];if(W.z<=0.||v.y>W.x||v.y<W.y)continue;float k=(W.x-v.y)/(W.x-W.y);float tol=mix(.55,1.,uDay);float hit=1.-smoothstep(.17*tol,.33*tol,distance(c,uWc[i]));if(hit<=0.)continue;
@@ -38,10 +42,9 @@ void main(){vec4 s=sc(v);vec3 c=texture2D(uSky,v).rgb*(1.-s.a)+s.rgb;
   vec3 wet=c*mix(.84,.52,pud);c=mix(c,wet+mix(mud,clear,pud)*fr,hit);}
  vec3 b=texture2D(uBloom,v).rgb,r=vec3(0.);if(uRy>0.)r=(texture2D(uRay,v+uRPx).rgb+texture2D(uRay,v-uRPx).rgb+texture2D(uRay,v+vec2(uRPx.x,-uRPx.y)).rgb+texture2D(uRay,v+vec2(-uRPx.x,uRPx.y)).rgb)*.25*uRy;
  c=c*c;c+=b*b*uBl+b*uBl*.12+(r*r*.6+r*.22)*(1.-s.a*.955)+c*r*4.2*s.a;
- // Farbgebung: weiche Filmkurve, kühle Schatten, warme Lichter, Randabdunklung, feines Korn
+ // Farbgebung: weiche Filmkurve, dann der gemeinsame Schritt aus tokens.js
  c=max(c,0.);vec3 f=(c*(2.05*c+.2))/(c*(1.86*c+.62)+.12);c=mix(c/(1.+max(c-.8,0.)*.7),f,uCon);c=sqrt(clamp(c,0.,1.));
- float l=dot(c,vec3(.3,.59,.11));c=mix(vec3(l),c,1.07);c+=uShade*(1.-smoothstep(0.,.55,l))*.055+uLite*smoothstep(.4,1.,l)*.05;
- vec2 q=(v-.5)*vec2(1.,.86);c*=1.-smoothstep(.12,.62,dot(q,q)*1.35)*.34;c+=(h2(gl_FragCoord.xy+fract(uTime)*61.)-.5)*uGrain;gl_FragColor=vec4(c,1.);}`;
+ gl_FragColor=vec4(grading(c,v),1.);}`;
 
 /** auto: bei zu langen Bildzeiten selbst drosseln. cap: So viel hat das Gerät bisher verkraftet, gilt für alle Räume bis zur nächsten Wahl der Grafik. */
 export const tuning = { auto: true, cap: 3 };
@@ -93,10 +96,10 @@ export class Film {
       ry = this.buf('ray', w * 0.8, h * 0.8); u = this.pass('rays', ry.f, ry.w, ry.h, T); gl.uniform1f(u.uAsp, W / H); gl.uniform1f(u.uAir, o.air); gl.uniform1f(u.uTime, this.t); gl.uniform3f(u.uSun, sun.x, sun.y, sun.on && o.air > 0.05 ? sun.on : 0); gl.uniform3fv(u.uSunC, o.sunCol ?? [1, 0.9, 0.7]);
       const p = new Float32Array(12), d = new Float32Array(12), c = new Float32Array(9); L.forEach((x, i) => { p.set([x.x, x.y, x.r, x.k], i * 4); d.set(x.dir ? [x.dir[0], x.dir[1], x.cos[0], x.cos[1]] : [0, 0, -2, 0], i * 4); c.set(x.col, i * 3); }); gl.uniform4fv(u.uP, p); gl.uniform4fv(u.uD, d); gl.uniform3fv(u.uC, c); go();
     }
-    u = this.pass('main', null, W, H, { ...T, uBloom: c0.t, uRay: (ry ?? c0).t }); gl.uniform2f(u.uRes, W, H); gl.uniform2f(u.uRPx, ry ? 1.5 / ry.w : 0, ry ? 1.5 / ry.h : 0); gl.uniform1f(u.uTime, this.t); gl.uniform1f(u.uBl, o.bloom ?? 0.62); gl.uniform1f(u.uRy, rays ? 1 : 0); gl.uniform1f(u.uDay, o.day); gl.uniform1f(u.uGrain, 0.022); gl.uniform1f(u.uCon, o.con ?? 0.62);
-    gl.uniform3fv(u.uShade, o.shade ?? [-0.5, 0.15, 0.55]); gl.uniform3fv(u.uLite, o.lite ?? [0.6, 0.2, -0.45]); const a = new Float32Array(8), b = new Float32Array(8), c = new Float32Array(6);
+    u = this.pass('main', null, W, H, { ...T, uBloom: c0.t, uRay: (ry ?? c0).t }); gl.uniform2f(u.uRes, W, H); gl.uniform2f(u.uRPx, ry ? 1.5 / ry.w : 0, ry ? 1.5 / ry.h : 0); gl.uniform1f(u.uTime, this.t); gl.uniform1f(u.uBl, o.bloom ?? FILM.bloom); gl.uniform1f(u.uRy, rays ? 1 : 0); gl.uniform1f(u.uDay, o.day); gl.uniform1f(u.uCon, o.con ?? 0.62);
+    const a = new Float32Array(8), b = new Float32Array(8), c = new Float32Array(6);
     if (this.level > 2) (o.wet ?? []).slice(0, 2).forEach((x, i) => { a.set([x.top, x.bottom, x.k, x.mirror], i * 4); b.set([x.x0, x.scale, x.depth, x.stretch ?? 1], i * 4); c.set(x.col, i * 3); }); gl.uniform4fv(u.uW, a); gl.uniform4fv(u.uWo, b); gl.uniform3fv(u.uWc, c); go(); gl.activeTexture(gl.TEXTURE0);
   }
 }
 /** Farbe eines Belags, nachdem Nacht und Dämmerung darüberliegen */
-export const veil = (hex, ...over) => { let c = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16)); for (const [r, g, b, a] of over) c = c.map((x, i) => x * (1 - a) + [r, g, b][i] * a); return c.map((x) => x / 255); };
+export const veil = (hex, ...over) => { let c = rgb(hex); for (const [col, a] of over) { const o = rgb(col); c = c.map((x, i) => x * (1 - a) + o[i] * a); } return c; };

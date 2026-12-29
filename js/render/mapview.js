@@ -1,12 +1,15 @@
 // Bahnkarte: Himmelskörper, Schiffe, Bahnvorhersage und Manöverknoten. Rechnet in Metern, zeichnet in CSS-Pixeln.
+// Art Rules (style-guide.md): Farben, Radien, Striche und Dauern kommen aus tokens.js. Verläufe nur für Licht, Himmel, Füllstand, nie als Schmuck.
+// Leuchten darf nur, was eingeschaltet ist. Teilchen brauchen eine Ursache, Details eine Funktion. Die Silhouette entscheidet. Symbole: 24er-Raster, 2 px, runde Enden.
+import { P as FARBE, al, schrift, FORM } from '../core/tokens.js';
 import { TAU, clamp, wrapPi, mod, fmtDist, fmtDur, hash2 } from '../core/util.js';
 import { BODIES, BODY_LIST, bodyRel, bodyAbs } from '../data/bodies.js';
 import { predict, Orbit } from '../sim/orbit.js';
 import { drawPlanet } from './skygl.js';
 
 const { cos, sin, hypot, atan2, abs, min, max, sqrt, tan, PI } = Math;
-const COL = { bahn: '#f4f1e6', plan: '#ff7a52', p: ['#f4f1e6', '#f6c445', '#8bd450', '#7fd0d8', '#e59ad0'], ap: '#7fd0d8', pe: '#f6c445' };
-const FONT = (n, b) => `${b ? '700 ' : ''}${n}px B612, sans-serif`;
+const COL = { bahn: FARBE.creme, plan: FARBE.rot4, p: [FARBE.creme, FARBE.gold3, FARBE.moos4, FARBE.petrol5, FARBE.beere3], ap: FARBE.petrol5, pe: FARBE.gold3 };
+const FONT = (n, b) => schrift(n, { fett: !!b });
 
 /** Zeitpunkt, zu dem die Bahn die wahre Anomalie nu nach tMin durchläuft. */
 export function timeAt(o, nu, tMin) {
@@ -107,7 +110,7 @@ export class MapView {
   frame(dt) {
     this.t += dt; const c = this.c, k = 1 - Math.exp(-dt * 9), lz = Math.log(this.zt / this.z); this.z = abs(lz) < 1e-3 ? this.zt : this.z * Math.exp(lz * k);
     const f = this.center(); this.fx = f.x + this.ox; this.fy = f.y + this.oy; this.cx = this.cx0(); this.cy = this.cy0(); this.hits = []; this.labels = []; this.handles = [];
-    c.setTransform(this.d, 0, 0, this.d, 0, 0); c.fillStyle = '#0a1a1c'; c.fillRect(0, 0, this.w, this.h); this.backdrop(c);
+    c.setTransform(this.d, 0, 0, this.d, 0, 0); c.fillStyle = FARBE.kohle; c.fillRect(0, 0, this.w, this.h); this.backdrop(c);
     if (this.m) this.refresh();
     for (const b of BODY_LIST) if (b.par) this.orbitOf(b);
     this.others(); if (this.craft && !this.craft.landed) this.paths();
@@ -115,9 +118,9 @@ export class MapView {
     this.surfaceMarks(); this.ghosts(); if (this.craft) this.marks(); this.drawLabels();
   }
   backdrop(c) {
-    for (let i = 0; i < 150; i++) { const x = mod(hash2(i, 1) * 2600 - this.fx * this.z * 0.0, this.w), y = hash2(i, 2) * this.h, r = hash2(i, 3); c.fillStyle = `rgba(214,236,232,${0.12 + r * 0.3})`; c.fillRect(x, y, r > 0.9 ? 2 : 1, r > 0.9 ? 2 : 1); }
+    for (let i = 0; i < 150; i++) { const x = mod(hash2(i, 1) * 2600 - this.fx * this.z * 0.0, this.w), y = hash2(i, 2) * this.h, r = hash2(i, 3); c.fillStyle = al(FARBE.see6, 0.12 + r * 0.3); c.fillRect(x, y, r > 0.9 ? 2 : 1, r > 0.9 ? 2 : 1); }
     // Abstandskreise wie auf Radarpapier
-    const fb = this.focus === 'schiff' ? this.craft?.body ?? BODIES.erde : BODIES[this.focus], p = this.pos(fb), step = 10 ** Math.floor(Math.log10(this.h * 0.7 / this.z)), n = this.h * 0.7 / this.z / step; c.strokeStyle = 'rgba(86,175,165,.1)'; c.lineWidth = 1;
+    const fb = this.focus === 'schiff' ? this.craft?.body ?? BODIES.erde : BODIES[this.focus], p = this.pos(fb), step = 10 ** Math.floor(Math.log10(this.h * 0.7 / this.z)), n = this.h * 0.7 / this.z / step; c.strokeStyle = al(FARBE.petrol4, 0.1); c.lineWidth = FORM.haar;
     for (let i = 1; i <= 9; i++) if (n < 4 || i % 2 === 0) { this.circle(this.sx(p.x), this.sy(p.y), i * step * this.z); c.stroke(); }
   }
   /** Kreis, bei riesigen Radien nur der sichtbare Bogen. */
@@ -127,7 +130,7 @@ export class MapView {
   }
   shown(b) { return !b.par || b.a * this.z > (b.par.star ? 9 : 16); }
   orbitOf(b) {
-    if (!this.shown(b)) return; const c = this.c, p = this.pos(b.par), r = b.a * this.z, al = clamp(r / 60, 0.2, 1) * (r > 40000 ? 0.4 : 1), sel = this.sel?.body === b; this.circle(this.sx(p.x), this.sy(p.y), r); c.strokeStyle = sel ? '#ffffff' : b.dot; c.globalAlpha = (sel ? 0.95 : 0.42) * al; c.lineWidth = sel ? 1.8 : 1.2; c.stroke(); c.globalAlpha = 1;
+    if (!this.shown(b)) return; const c = this.c, p = this.pos(b.par), r = b.a * this.z, sicht = clamp(r / 60, 0.2, 1) * (r > 40000 ? 0.4 : 1), sel = this.sel?.body === b; this.circle(this.sx(p.x), this.sy(p.y), r); c.strokeStyle = sel ? FARBE.creme : b.dot; c.globalAlpha = (sel ? 0.95 : 0.42) * sicht; c.lineWidth = sel ? FORM.strich : FORM.haar; c.stroke(); c.globalAlpha = 1;
     if (b.soi * this.z > 22) { const q = this.pos(b); this.circle(this.sx(q.x), this.sy(q.y), b.soi * this.z); c.strokeStyle = b.dot; c.globalAlpha = 0.28; c.setLineDash([3, 6]); c.stroke(); c.setLineDash([]); c.globalAlpha = 1; }
   }
   bodyOf(b, t, ghost) {
@@ -135,8 +138,8 @@ export class MapView {
     c.globalAlpha = ghost ? 0.4 : 1; if (b.atmo && b.atmo.h * this.z > 1.5) { this.circle(x, y, (b.R + b.atmo.h) * this.z); c.fillStyle = b.atmo.sky[0]; c.globalAlpha = 0.16; c.fill(); c.globalAlpha = ghost ? 0.4 : 1; }
     if (r > 6 || b.star) drawPlanet(c, b.id, x, y, r, r > 150 ? 640 : r > 60 ? 320 : 128); else { c.fillStyle = b.dot; c.beginPath(); c.arc(x, y, r, 0, TAU); c.fill(); }
     c.globalAlpha = 1; if (ghost) return; this.hits.push({ x, y, r, body: b, pri: b.par?.star || b.star ? 0 : 3 });
-    if (this.sel?.body === b) { c.strokeStyle = '#ffffff'; c.lineWidth = 1.5; const q = r + 7 + sin(this.t * 4) * 1.5; for (let i = 0; i < 4; i++) { c.beginPath(); c.arc(x, y, q, i * PI / 2 + 0.35, (i + 1) * PI / 2 - 0.35); c.stroke(); } }
-    if (r < 340) this.labels.push({ x: x, y: y + r + 13, s: b.name, col: '#dcefe9', size: b.star || b.par.star ? 12 : 11, w: b.par?.star || b.star ? 3 : 1 });
+    if (this.sel?.body === b) { c.strokeStyle = FARBE.creme; c.lineWidth = FORM.strich; const q = r + 7 + sin(this.t * 4) * 1.5; for (let i = 0; i < 4; i++) { c.beginPath(); c.arc(x, y, q, i * PI / 2 + 0.35, (i + 1) * PI / 2 - 0.35); c.stroke(); } }
+    if (r < 340) this.labels.push({ x: x, y: y + r + 13, s: b.name, col: FARBE.see6, size: b.star || b.par.star ? 12 : 11, w: b.par?.star || b.star ? 3 : 1 });
   }
   /** Linie einer Teilbahn. Merkt sich Stützpunkte zum Anklicken. */
   conic(p, at, col, dash, width, keep) {
@@ -144,14 +147,14 @@ export class MapView {
     if (end) { n1 = nuOf(o, p.t1); if (n1 < n0) n1 += TAU; } else n1 = n0 + TAU; if (o.a < 0) { const lim = Math.acos(-1 / o.e) * 0.9995; n0 = clamp(n0, -lim, lim); if (!end) n1 = lim; }
     const N = 260, pts = []; for (let i = 0; i <= N; i++) { let u = i / N; u = u < 0.5 ? 2 * u * u : 1 - 2 * (1 - u) * (1 - u); const nu = n0 + (n1 - n0) * u, q = o.point(nu); if (!(q.r > 0)) continue; pts.push({ x: X + q.x * this.z, y: Y + q.y * this.z, nu: wrapPi(nu), orb: o }); }
     c.beginPath(); let on = false; for (const q of pts) { if (abs(q.x) > 3e6 || abs(q.y) > 3e6) { on = false; continue; } if (on) c.lineTo(q.x, q.y); else { c.moveTo(q.x, q.y); on = true; } }
-    c.strokeStyle = 'rgba(6,16,18,.55)'; c.lineWidth = width + 2.5; c.setLineDash([]); c.stroke(); c.strokeStyle = col; c.lineWidth = width; c.setLineDash(dash); c.lineDashOffset = -this.t * 14; c.stroke(); c.setLineDash([]); if (keep) this.line = pts; return pts;
+    c.strokeStyle = al(FARBE.see1, 0.55); c.lineWidth = width + 2.5; c.setLineDash([]); c.stroke(); c.strokeStyle = col; c.lineWidth = width; c.setLineDash(dash); c.lineDashOffset = -this.t * 14; c.stroke(); c.setLineDash([]); if (keep) this.line = pts; return pts;
   }
   /** Verlauf der eigenen Bahn und des geplanten Manövers. */
   paths() {
     this.line = []; const f = this.m.f, all = [[this.path, false], [this.plan ?? [], true]];
     for (const [list, plan] of all) list.forEach((p, i) => {
       if (!plan && this.plan && i > 0) return; const at = this.pos(p.body, i || plan ? p.t0 : this.ut); this.conic(p, at, plan ? (i ? COL.p[(i + 1) % 5] : COL.plan) : COL.p[i % 5], plan || i ? [8, 6] : [], plan ? 2.2 : i ? 1.8 : 2.2, !plan && !i); this.apsides(p, at, plan || i > 0, plan ? COL.plan : COL.p[i % 5]);
-      if (p.end === 'boden') { const q = p.orb.at(p.t1); this.cross(this.sx(at.x + q.x), this.sy(at.y + q.y), '#ff5a3c'); }
+      if (p.end === 'boden') { const q = p.orb.at(p.t1); this.cross(this.sx(at.x + q.x), this.sy(at.y + q.y), FARBE.rot4); }
       if (p.end === 'ein' || p.end === 'aus') { const q = p.orb.at(p.t1), x = this.sx(at.x + q.x), y = this.sy(at.y + q.y); this.dot(x, y, 3.5, COL.p[(i + 1) % 5]); this.labels.push({ x, y: y - 9, s: `${p.end === 'ein' ? 'Ankunft ' + p.next.name : 'Verlässt ' + p.body.name} in ${fmtDur(p.t1 - f.ut)}`, col: COL.p[(i + 1) % 5], size: 11, w: 5 }); }
     });
   }
@@ -162,34 +165,34 @@ export class MapView {
   /** Zielkörper am künftigen Begegnungsort. */
   ghosts() { const list = [...(this.plan ?? this.path)]; list.forEach((p, i) => { if ((i || this.plan) && p.body !== this.craft.body && p.body.par && !this.anc(p.body)) this.bodyOf(p.body, p.t0, true); });
     const n = this.near, c = this.c; if (!n || n.body.a * this.z < 16) return; const at = this.pos(n.p.body, n.p.t0), s = n.p.orb.at(n.t), q = this.pos(n.body, n.t), x = this.sx(at.x + s.x), y = this.sy(at.y + s.y), X = this.sx(q.x), Y = this.sy(q.y);
-    this.bodyOf(n.body, n.t, true); c.strokeStyle = 'rgba(229,154,208,.75)'; c.lineWidth = 1.4; c.setLineDash([2, 4]); c.beginPath(); c.moveTo(x, y); c.lineTo(X, Y); c.stroke(); c.setLineDash([]); this.dot(x, y, 3, '#e59ad0'); this.labels.push({ x: X, y: Y - 14, s: `${n.body.name}, Abstand ${fmtDist(max(0, n.d - n.body.R))}`, col: '#e59ad0', size: 11, w: 6 });
+    this.bodyOf(n.body, n.t, true); c.strokeStyle = al(FARBE.beere3, 0.75); c.lineWidth = FORM.haar; c.setLineDash([2, 4]); c.beginPath(); c.moveTo(x, y); c.lineTo(X, Y); c.stroke(); c.setLineDash([]); this.dot(x, y, 3, FARBE.beere3); this.labels.push({ x: X, y: Y - 14, s: `${n.body.name}, Abstand ${fmtDist(max(0, n.d - n.body.R))}`, col: FARBE.beere3, size: 11, w: 6 });
   }
   anc(b) { for (let k = this.craft?.body; k; k = k.par) if (k === b) return true; return false; }
-  dot(x, y, r, col) { const c = this.c; c.fillStyle = '#0a1a1c'; c.beginPath(); c.arc(x, y, r + 1.6, 0, TAU); c.fill(); c.fillStyle = col; c.beginPath(); c.arc(x, y, r, 0, TAU); c.fill(); }
-  cross(x, y, col) { const c = this.c; c.strokeStyle = col; c.lineWidth = 2.4; c.beginPath(); c.moveTo(x - 5, y - 5); c.lineTo(x + 5, y + 5); c.moveTo(x + 5, y - 5); c.lineTo(x - 5, y + 5); c.stroke(); }
-  ship(x, y, a, col, r = 7) { const c = this.c; c.save(); c.translate(x, y); c.rotate(a); c.beginPath(); c.moveTo(r * 1.3, 0); c.lineTo(-r * 0.8, r * 0.75); c.lineTo(-r * 0.4, 0); c.lineTo(-r * 0.8, -r * 0.75); c.closePath(); c.strokeStyle = '#0a1a1c'; c.lineWidth = 3; c.stroke(); c.fillStyle = col; c.fill(); c.restore(); }
+  dot(x, y, r, col) { const c = this.c; c.fillStyle = FARBE.kohle; c.beginPath(); c.arc(x, y, r + 1.6, 0, TAU); c.fill(); c.fillStyle = col; c.beginPath(); c.arc(x, y, r, 0, TAU); c.fill(); }
+  cross(x, y, col) { const c = this.c; c.strokeStyle = col; c.lineWidth = FORM.strich; c.beginPath(); c.moveTo(x - 5, y - 5); c.lineTo(x + 5, y + 5); c.moveTo(x + 5, y - 5); c.lineTo(x - 5, y + 5); c.stroke(); }
+  ship(x, y, a, col, r = 7) { const c = this.c; c.save(); c.translate(x, y); c.rotate(a); c.beginPath(); c.moveTo(r * 1.3, 0); c.lineTo(-r * 0.8, r * 0.75); c.lineTo(-r * 0.4, 0); c.lineTo(-r * 0.8, -r * 0.75); c.closePath(); c.strokeStyle = FARBE.kohle; c.lineWidth = FORM.saum; c.stroke(); c.fillStyle = col; c.fill(); c.restore(); }
   /** Andere Schiffe, Stationen und Satelliten. */
   others() {
-    const S = this.g.S, c = this.c, t = this.ut, ring = (b, r, a) => { const p = this.pos(b); if (r * this.z < 7) return; this.circle(this.sx(p.x), this.sy(p.y), r * this.z); c.strokeStyle = `rgba(159,215,208,${a})`; c.lineWidth = 1; c.stroke(); };
-    for (const s of S.stations) { const b = BODIES[s.body]; if (!this.shown(b) || s.a * this.z < 9) continue; ring(b, s.a, 0.25); const p = this.pos(b), th = s.ph + t * sqrt(b.mu / s.a ** 3), x = this.sx(p.x + s.a * cos(th)), y = this.sy(p.y + s.a * sin(th)); c.fillStyle = '#9fd7d0'; c.fillRect(x - 5, y - 1.4, 10, 2.8); c.fillRect(x - 1.4, y - 5, 2.8, 10); this.hits.push({ x, y, r: 6, station: s, pri: -2 }); this.labels.push({ x, y: y - 9, s: s.name, col: '#9fd7d0', size: 10.5, w: 2 }); }
-    S.sats.forEach((s, i) => { const b = BODIES[s.body], a = b.R + b.lowOrbit * (1 + 0.12 * (i % 5)) + 9e3 * (i % 7); if (!this.shown(b) || a * this.z < 12) return; const p = this.pos(b), th = i * 2.4 + t * sqrt(b.mu / a ** 3), x = this.sx(p.x + a * cos(th)), y = this.sy(p.y + a * sin(th)); c.fillStyle = '#6fa8a0'; c.fillRect(x - 1.8, y - 1.8, 3.6, 3.6); this.hits.push({ x, y, r: 3, sat: s, pri: 4 }); });
-    for (const s of S.ships) { const b = BODIES[s.body]; if (!this.shown(b)) continue; const p = this.pos(b); let x = s.s[0], y = s.s[1], a; if (s.landed) { a = atan2(y, x); } else { const o = this.shipOrbit(s, b), q = o.at(t); x = q.x; y = q.y; a = atan2(q.vy, q.vx); if (hypot(x, y) * this.z > 10) this.conic({ orb: o, t0: t, t1: Infinity, end: 'nix' }, p, 'rgba(159,215,208,.5)', [], 1.2); } const X = this.sx(p.x + x), Y = this.sy(p.y + y); if (hypot(x, y) * this.z < 7) continue; this.ship(X, Y, a, '#9fd7d0', 6); this.hits.push({ x: X, y: Y, r: 7, ship: s, pri: -3 }); this.labels.push({ x: X, y: Y - 11, s: s.name, col: '#9fd7d0', size: 10.5, w: 2.5 }); }
+    const S = this.g.S, c = this.c, t = this.ut, ring = (b, r, a) => { const p = this.pos(b); if (r * this.z < 7) return; this.circle(this.sx(p.x), this.sy(p.y), r * this.z); c.strokeStyle = al(FARBE.petrol5, a); c.lineWidth = FORM.haar; c.stroke(); };
+    for (const s of S.stations) { const b = BODIES[s.body]; if (!this.shown(b) || s.a * this.z < 9) continue; ring(b, s.a, 0.25); const p = this.pos(b), th = s.ph + t * sqrt(b.mu / s.a ** 3), x = this.sx(p.x + s.a * cos(th)), y = this.sy(p.y + s.a * sin(th)); c.fillStyle = FARBE.petrol5; c.fillRect(x - 5, y - 1.4, 10, 2.8); c.fillRect(x - 1.4, y - 5, 2.8, 10); this.hits.push({ x, y, r: 6, station: s, pri: -2 }); this.labels.push({ x, y: y - 9, s: s.name, col: FARBE.petrol5, size: 10.5, w: 2 }); }
+    S.sats.forEach((s, i) => { const b = BODIES[s.body], a = b.R + b.lowOrbit * (1 + 0.12 * (i % 5)) + 9e3 * (i % 7); if (!this.shown(b) || a * this.z < 12) return; const p = this.pos(b), th = i * 2.4 + t * sqrt(b.mu / a ** 3), x = this.sx(p.x + a * cos(th)), y = this.sy(p.y + a * sin(th)); c.fillStyle = FARBE.petrol4; c.fillRect(x - 1.8, y - 1.8, 3.6, 3.6); this.hits.push({ x, y, r: 3, sat: s, pri: 4 }); });
+    for (const s of S.ships) { const b = BODIES[s.body]; if (!this.shown(b)) continue; const p = this.pos(b); let x = s.s[0], y = s.s[1], a; if (s.landed) { a = atan2(y, x); } else { const o = this.shipOrbit(s, b), q = o.at(t); x = q.x; y = q.y; a = atan2(q.vy, q.vx); if (hypot(x, y) * this.z > 10) this.conic({ orb: o, t0: t, t1: Infinity, end: 'nix' }, p, al(FARBE.petrol5, 0.5), [], 1.2); } const X = this.sx(p.x + x), Y = this.sy(p.y + y); if (hypot(x, y) * this.z < 7) continue; this.ship(X, Y, a, FARBE.petrol5, 6); this.hits.push({ x: X, y: Y, r: 7, ship: s, pri: -3 }); this.labels.push({ x: X, y: Y - 11, s: s.name, col: FARBE.petrol5, size: 10.5, w: 2.5 }); }
   }
   shipOrbit(s, b) { this.so ??= new WeakMap(); let e = this.so.get(s); if (!e || e.k !== s.ut) { e = { k: s.ut, o: new Orbit(b.mu, s.s[0], s.s[1], s.s[2], s.s[3], s.ut) }; this.so.set(s, e); } return e.o; }
   surfaceMarks() {
-    const S = this.g.S, c = this.c; for (const b of S.bases) { const k = BODIES[b.body]; if (!this.shown(k) || k.R * this.z < 7) continue; const p = this.pos(k), x = this.sx(p.x + k.R * cos(b.th)), y = this.sy(p.y + k.R * sin(b.th)); c.save(); c.translate(x, y); c.rotate(b.th + PI / 2); c.fillStyle = '#0a1a1c'; c.beginPath(); c.arc(0, -1, 8, PI, 0); c.lineTo(8, 1.5); c.lineTo(-8, 1.5); c.fill(); c.fillStyle = '#8bd450'; c.beginPath(); c.arc(0, -1, 6, PI, 0); c.fill(); c.restore(); this.hits.push({ x, y, r: 7, base: b, pri: -3 }); this.labels.push({ x, y: y - 11, s: b.name, col: '#8bd450', size: 10.5, w: 2.5 }); }
-    if (BODIES.erde.R * this.z > 30) { const k = BODIES.erde, p = this.pos(k), x = this.sx(p.x), y = this.sy(p.y - k.R); this.dot(x, y, 3, '#f0472b'); this.labels.push({ x, y: y - 8, s: 'Startplatz', col: '#ff9d85', size: 10.5, w: 1 }); }
+    const S = this.g.S, c = this.c; for (const b of S.bases) { const k = BODIES[b.body]; if (!this.shown(k) || k.R * this.z < 7) continue; const p = this.pos(k), x = this.sx(p.x + k.R * cos(b.th)), y = this.sy(p.y + k.R * sin(b.th)); c.save(); c.translate(x, y); c.rotate(b.th + PI / 2); c.fillStyle = FARBE.kohle; c.beginPath(); c.arc(0, -1, 8, PI, 0); c.lineTo(8, 1.5); c.lineTo(-8, 1.5); c.fill(); c.fillStyle = FARBE.moos4; c.beginPath(); c.arc(0, -1, 6, PI, 0); c.fill(); c.restore(); this.hits.push({ x, y, r: 7, base: b, pri: -3 }); this.labels.push({ x, y: y - 11, s: b.name, col: FARBE.moos4, size: 10.5, w: 2.5 }); }
+    if (BODIES.erde.R * this.z > 30) { const k = BODIES.erde, p = this.pos(k), x = this.sx(p.x), y = this.sy(p.y - k.R); this.dot(x, y, 3, FARBE.rot3); this.labels.push({ x, y: y - 8, s: 'Startplatz', col: FARBE.rot4, size: 10.5, w: 1 }); }
   }
   marks() {
-    const c = this.craft, f = this.m.f, p = this.pos(c.body), x = this.sx(p.x + c.x), y = this.sy(p.y + c.y); this.ship(x, y, c.dir, '#f0472b', 8.5); c.landed ? null : 0; this.hits.push({ x, y, r: 8, self: true, pri: -4 });
+    const c = this.craft, f = this.m.f, p = this.pos(c.body), x = this.sx(p.x + c.x), y = this.sy(p.y + c.y); this.ship(x, y, c.dir, FARBE.rot3, 8.5); c.landed ? null : 0; this.hits.push({ x, y, r: 8, self: true, pri: -4 });
     const n = f.node; if (!n || c.landed || n.t < f.ut) return; const s = c.orbit(f.ut).at(n.t), X = this.sx(p.x + s.x), Y = this.sy(p.y + s.y), v = hypot(s.vx, s.vy), ux = s.vx / v, uy = s.vy / v; let rx = -uy, ry = ux; if (rx * s.x + ry * s.y < 0) { rx = -rx; ry = -ry; }
-    const g = this.c, L = 44, arm = (dx, dy, col, k, sg) => { const ex = X + dx * L, ey = Y + dy * L; g.strokeStyle = col; g.lineWidth = 2; g.beginPath(); g.moveTo(X + dx * 11, Y + dy * 11); g.lineTo(ex, ey); g.stroke(); this.dot(ex, ey, 6.5, col); g.strokeStyle = '#0a1a1c'; g.lineWidth = 1.8; g.beginPath(); g.moveTo(ex - 3, ey); g.lineTo(ex + 3, ey); if (sg > 0) { g.moveTo(ex, ey - 3); g.lineTo(ex, ey + 3); } g.stroke(); this.handles.push({ x: ex, y: ey, k, ux: dx, uy: dy, s: sg }); };
-    if (!f.auto) { arm(ux, uy, '#8bd450', 'pro', 1); arm(-ux, -uy, '#8bd450', 'pro', -1); arm(rx, ry, '#7fd0d8', 'rad', 1); arm(-rx, -ry, '#7fd0d8', 'rad', -1); }
-    this.dot(X, Y, 7.5, COL.plan); this.dot(X, Y, 2.2, '#fff'); this.handles.push({ x: X, y: Y, k: 't' }); this.hits.push({ x: X, y: Y, r: 8, node: true, pri: -6 });
+    const g = this.c, L = 44, arm = (dx, dy, col, k, sg) => { const ex = X + dx * L, ey = Y + dy * L; g.strokeStyle = col; g.lineWidth = FORM.strich; g.beginPath(); g.moveTo(X + dx * 11, Y + dy * 11); g.lineTo(ex, ey); g.stroke(); this.dot(ex, ey, 6.5, col); g.strokeStyle = FARBE.kohle; g.lineWidth = FORM.strich; g.beginPath(); g.moveTo(ex - 3, ey); g.lineTo(ex + 3, ey); if (sg > 0) { g.moveTo(ex, ey - 3); g.lineTo(ex, ey + 3); } g.stroke(); this.handles.push({ x: ex, y: ey, k, ux: dx, uy: dy, s: sg }); };
+    if (!f.auto) { arm(ux, uy, FARBE.moos4, 'pro', 1); arm(-ux, -uy, FARBE.moos4, 'pro', -1); arm(rx, ry, FARBE.petrol5, 'rad', 1); arm(-rx, -ry, FARBE.petrol5, 'rad', -1); }
+    this.dot(X, Y, 7.5, COL.plan); this.dot(X, Y, 2.2, FARBE.creme); this.handles.push({ x: X, y: Y, k: 't' }); this.hits.push({ x: X, y: Y, r: 8, node: true, pri: -6 });
   }
   /** Beschriftungen nach Wichtigkeit, ohne Überlappung. */
   drawLabels() {
     const c = this.c, used = []; c.textAlign = 'center'; c.textBaseline = 'middle'; this.labels.sort((a, b) => b.w - a.w);
-    for (const l of this.labels) { c.font = FONT(l.size); const w = c.measureText(l.s).width / 2 + 4; let y = l.y, ok = false; if (l.x < -w || l.x > this.w + w || y < -10 || y > this.h + 10) continue; for (const dy of [0, -13, 13, 26]) { y = l.y + dy; if (!used.some((u) => abs(u.x - l.x) < u.w + w && abs(u.y - y) < 13)) { ok = true; break; } } if (!ok) continue; used.push({ x: l.x, y, w }); c.lineWidth = 3.4; c.strokeStyle = 'rgba(8,22,24,.85)'; c.lineJoin = 'round'; c.strokeText(l.s, l.x, y); c.fillStyle = l.col; c.fillText(l.s, l.x, y); }
+    for (const l of this.labels) { c.font = FONT(l.size); const w = c.measureText(l.s).width / 2 + 4; let y = l.y, ok = false; if (l.x < -w || l.x > this.w + w || y < -10 || y > this.h + 10) continue; for (const dy of [0, -13, 13, 26]) { y = l.y + dy; if (!used.some((u) => abs(u.x - l.x) < u.w + w && abs(u.y - y) < 13)) { ok = true; break; } } if (!ok) continue; used.push({ x: l.x, y, w }); c.lineWidth = FORM.saum; c.strokeStyle = al(FARBE.kohle, 0.85); c.lineJoin = 'round'; c.strokeText(l.s, l.x, y); c.fillStyle = l.col; c.fillText(l.s, l.x, y); }
   }
 }

@@ -3,9 +3,14 @@
 // Geflogen wird ausschließlich in der Simulation des Spiels, von Hand oder durch KONRAD. Dieses Modul übersetzt Ort und
 // Nase des Schiffs in eine weiche Kamerafahrt (Slerp mit begrenzter Drehrate) entlang der Route. So bleibt die Ansicht auch
 // im Zeitraffer ruhig, während Karte und Anzeigen stets den echten Stand zeigen.
+// Art Rules (style-guide.md): Farben, Radien, Striche und Dauern kommen aus tokens.js. Verläufe nur für Licht, Himmel, Füllstand, nie als Schmuck.
+// Leuchten darf nur, was eingeschaltet ist. Teilchen brauchen eine Ursache, Details eine Funktion. Die Silhouette entscheidet. Symbole: 24er-Raster, 2 px, runde Enden.
+import { P, al } from '../core/tokens.js';
 import { AdditiveBlending, BoxGeometry, BufferAttribute, BufferGeometry, CanvasTexture, Color, CylinderGeometry, DynamicDrawUsage, Group, Matrix4, Mesh, Points, PointsMaterial, Quaternion, Sprite, SpriteMaterial, SRGBColorSpace, Vector3 } from './vendor/three.js';
 import { clamp, lerp, smooth, wrapPi } from '../core/util.js';
 import { STATUS } from './bridge.js';
+
+const GLOW = new Color(P.see5).multiplyScalar(1.4);
 
 const { cos, sin, abs, min, max, exp, PI } = Math, RAD = PI / 180;
 /** Grenzen gegen Reisekrankheit: höchstens 1 Grad Neigung, höchstens 2 cm Versatz */
@@ -31,9 +36,9 @@ export class Motion {
 
   // ---------- Leitwerk, Düsenschein, Staub ----------
   build() {
-    const c = document.createElement('canvas'); c.width = c.height = 64; const x = c.getContext('2d'), g = x.createRadialGradient(32, 32, 0, 32, 32, 32); g.addColorStop(0, 'rgba(255,255,255,1)'); g.addColorStop(0.25, 'rgba(255,255,255,.55)'); g.addColorStop(1, 'rgba(255,255,255,0)'); x.fillStyle = g; x.fillRect(0, 0, 64, 64); const soft = this.bin.add(new CanvasTexture(c)); soft.colorSpace = SRGBColorSpace; this.soft = soft;
+    const c = document.createElement('canvas'); c.width = c.height = 64; const x = c.getContext('2d'), g = x.createRadialGradient(32, 32, 0, 32, 32, 32); g.addColorStop(0, al(P.creme, 1)); g.addColorStop(0.25, al(P.creme, 0.55)); g.addColorStop(1, al(P.creme, 0)); x.fillStyle = g; x.fillRect(0, 0, 64, 64); const soft = this.bin.add(new CanvasTexture(c)); soft.colorSpace = SRGBColorSpace; this.soft = soft;
     // Düsenschein mit glockenförmigem Verlauf, der am Rand wirklich bei null ankommt
-    const e = document.createElement('canvas'); e.width = e.height = 128; const y = e.getContext('2d'), w = y.createRadialGradient(64, 64, 0, 64, 64, 64); for (let i = 0; i <= 24; i++) { const p = i / 24; w.addColorStop(p, `rgba(255,255,255,${max(0, 0.62 * exp(-p * p * 26) + 0.38 * exp(-p * p * 5) * (1 - p) ** 2).toFixed(4)})`); } y.fillStyle = w; y.fillRect(0, 0, 128, 128); const halo = this.bin.add(new CanvasTexture(e)); halo.colorSpace = SRGBColorSpace;
+    const e = document.createElement('canvas'); e.width = e.height = 128; const y = e.getContext('2d'), w = y.createRadialGradient(64, 64, 0, 64, 64, 64); for (let i = 0; i <= 24; i++) { const p = i / 24; w.addColorStop(p, al(P.creme, max(0, 0.62 * exp(-p * p * 26) + 0.38 * exp(-p * p * 5) * (1 - p) ** 2).toFixed(4))); } y.fillStyle = w; y.fillRect(0, 0, 128, 128); const halo = this.bin.add(new CanvasTexture(e)); halo.colorSpace = SRGBColorSpace;
     this.pods = [-1, 1].map((s) => { const glow = new Sprite(this.bin.add(new SpriteMaterial({ map: halo, color: new Color(), transparent: true, depthWrite: false, blending: AdditiveBlending }))); glow.position.set(s * 1.55, -0.44, -3.32); glow.renderOrder = 9; this.outside.add(glow); return { s, glow }; });
     this.podGeo = this.bin.add(new CylinderGeometry(0.06, 0.12, 0.34, 14)).rotateX(PI / 2);
     // Staubteilchen aus einem festen Vorrat. Sie ziehen vorbei und machen Fahrt sichtbar.
@@ -60,7 +65,7 @@ export class Motion {
     // Ruhiges Atmen der Kamera plus Zittern. Summe der Anteile bleibt unter SWAY.
     w.x = SWAY.move * (0.22 * sin(t * 0.53) + 0.3 * j * sin(t * 31.7) * sin(t * 7.1)); w.y = SWAY.move * (0.34 * sin(t * 0.81 + 1) + 0.6 * j * sin(t * 37.1 + 2) * sin(t * 5.3)); w.pitch = SWAY.angle * (0.2 * sin(t * 0.61) + 0.4 * j * sin(t * 29.3) * sin(t * 6.7)); w.roll = SWAY.angle * (0.22 * sin(t * 0.37 + 2) + 0.25 * j * sin(t * 23.9)); w.yaw = SWAY.angle * (0.2 * sin(t * 0.43 + 4) - clamp(s.turn, -1, 1) * 0.25 * (this.calm ? 0 : 1)); v.drift.set(sin(t * 0.07) + w.x * 8, cos(t * 0.053) * 0.7 + w.y * 8, sin(t * 0.041) * 0.5);
     // Leitwerk glüht mit dem Autopiloten und beim Steuern auf
-    const want = (s.auto.on ? 0.55 : 0.12) + s.thrust * 0.55 + min(turn * 1.2, 0.6); this.glow += (want - this.glow) * min(1, dt * 3.5); for (const p of this.pods) { const side = s.turn * p.s > 0 ? 0.5 : 0, q = (this.glow + side) * (0.92 + 0.08 * sin(t * 43 + p.s)); p.glow.material.color.setRGB(0.32 * q, 0.85 * q, 1.35 * q); p.glow.scale.setScalar(0.34 + 0.4 * min(q, 1.5)); }
+    const want = (s.auto.on ? 0.55 : 0.12) + s.thrust * 0.55 + min(turn * 1.2, 0.6); this.glow += (want - this.glow) * min(1, dt * 3.5); for (const p of this.pods) { const side = s.turn * p.s > 0 ? 0.5 : 0, q = (this.glow + side) * (0.92 + 0.08 * sin(t * 43 + p.s)); p.glow.material.color.copy(GLOW).multiplyScalar(q); p.glow.scale.setScalar(0.34 + 0.4 * min(q, 1.5)); }
     this.moveDust(dt, s);
   }
   moveDust(dt, s) {

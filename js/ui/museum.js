@@ -1,4 +1,5 @@
 // Museum: Vitrinen mit Proben, Fundstücke, Orden und Zahlen.
+import { P } from '../core/tokens.js';
 import { h, icon, fill, tabs, dialog } from './dom.js';
 import { SAMPLES_OF, SAMPLES, FINDS, RARITY } from '../data/samples.js';
 import { BODIES, BODY_LIST, biomeId, thOf } from '../data/bodies.js';
@@ -11,7 +12,7 @@ import { DAY, fmt0, fmt1, fmtDate, fmtDist, fmtMoney, fmtSpeed } from '../core/u
 import { sfx } from '../core/audio.js';
 
 /** Ordenwand, auch im Erfolgsbüro der Sandbox */
-export function awardWall(S) { return h('div.ordenwand', awardsFor(S).map((a, i) => { const t = S.awards[a.id]; return h('div.ordenkarte', { class: t === undefined ? 'fehlt' : '' }, h('span.medaille', { style: { '--band': ['#d93a1f', '#1d6f69', '#c58a12', '#3c6e9c'][i % 4] } }, icon('stern', 24)), h('b', a.name), h('small', a.text), h('small.wann', t === undefined ? 'noch offen' : fmtDate(t))); })); }
+export function awardWall(S) { return h('div.ordenwand', awardsFor(S).map((a, i) => { const t = S.awards[a.id]; return h('div.ordenkarte', { class: t === undefined ? 'fehlt' : '' }, h('span.medaille', { style: { '--band': [P.rot3, P.petrol3, P.gold2, P.see4][i % 4] } }, icon('stern', 24)), h('b', a.name), h('small', a.text), h('small.wann', t === undefined ? 'noch offen' : fmtDate(t))); })); }
 
 export class Museum {
   constructor(app) {

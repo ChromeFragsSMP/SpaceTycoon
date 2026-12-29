@@ -15,4 +15,4 @@ test('Licht folgt Sonne und Neigung und wird je Stufe nur einmal angelegt', () =
   const kipp = light(Math.PI / 2, Math.PI / 2, 1); assert.ok(kipp.l[0] < -0.8, 'nach rechts gekippt trifft das Licht von oben die linke Seite'); assert.ok(light(0, 0, 1).l[0] > 0 && light(0, 0, 1, true).l[0] < 0, 'gespiegelte Teile bekommen gespiegeltes Licht'); assert.notEqual(studio(true), studio(false));
   for (let a = 0; a < 6.3; a += 0.1) assert.ok(Math.sin(lampAngle(a, true)) > 0.2, 'am Boden scheint nichts von unten');
 });
-test('Belagsfarbe unter dem Nachtschleier', () => { assert.deepEqual(veil('#ff0000').map(Math.round), [1, 0, 0]); assert.ok(veil('#ffffff', [0, 0, 0, 0.5]).every((x) => Math.abs(x - 0.5) < 1e-9)); });
+test('Belagsfarbe unter dem Nachtschleier', () => { assert.deepEqual(veil('#ff0000').map(Math.round), [1, 0, 0]); assert.ok(veil('#ffffff', ['#000000', 0.5]).every((x) => Math.abs(x - 0.5) < 1e-9)); });

@@ -1,6 +1,6 @@
 // Quartier: Dienstausweise der Besatzung, Einstellung neuer Leute.
 import { h, btn, icon, fill, toast } from './dom.js';
-import { portrait, JOB, jobOf } from '../render/people.js';
+import { portrait, jobOf } from '../render/people.js';
 import { SKILLS } from '../data/people.js';
 import { BODIES } from '../data/bodies.js';
 import { am } from '../data/sprache.js';
@@ -26,7 +26,7 @@ export class Crew {
     fill(this.head, h('p', `${S.crew.length} ${S.crew.length === 1 ? 'Mensch' : 'Menschen'} mit Helm, davon ${this.g.free.length} startbereit.`), btn(`Einstellen für ${fmtMoney(c)}`, () => { const p = this.g.hire(); if (!p) { sfx('nein'); toast('Das Budget reicht nicht.', 'warn'); return; } sfx('stempel'); toast(`${p.name} hat unterschrieben.`, 'gut', 'stift'); this.g.save(); this.draw(); this.list.lastElementChild?.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); }, { cls: 'haupt', ic: 'plus', off: full || S.money < c }));
     fill(this.list, S.crew.map((p) => {
       const job = jobOf(p), [t, ic, cls] = this.place(p), need = 10 * (p.skill.flug + p.skill.forschung + p.skill.technik - 3) ** 1.4 + 12;
-      return h('article.ausweis', { style: { '--amt': JOB[job] } }, h('header', h('span', 'Agentur für bemannte Zuversicht'), h('span', 'Nr. ' + p.id.slice(1).padStart(3, '0'))), h('div.passbild', portrait(p, 104, { tired: p.at === 'erholung' })),
+      return h('article.ausweis', h('header', h('span', 'Agentur für bemannte Zuversicht'), h('span', 'Nr. ' + p.id.slice(1).padStart(3, '0'))), h('div.passbild', portrait(p, 104, { tired: p.at === 'erholung' })),
         h('div', h('h3', p.name), h('small', TITLE[job]), h('div.koennen', Object.entries(SKILLS).map(([k, s]) => h('div', { data: { tip: s.desc } }, h('span', s.name), h('span.punkte', { 'aria-label': `${p.skill[k]} von 5` }, Array.from({ length: 5 }, (_, i) => h('i', { class: i < p.skill[k] ? 'voll' : '' }))))))),
         h('p.lebenslauf', p.bio), h('footer', h('span.marke', { class: cls }, icon(ic, 15), t), h('small', `${p.trips} ${p.trips === 1 ? 'Reise' : 'Reisen'}`), h('div.balken', { data: { tip: `Erfahrung bis zur nächsten Stufe: ${fmt0(p.xp)} von ${fmt0(need)}` } }, h('i', { style: { width: Math.min(100, p.xp / need * 100) + '%' } }))));
     }));

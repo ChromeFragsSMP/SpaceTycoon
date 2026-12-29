@@ -1,4 +1,6 @@
 // Titelbild: eine Basis auf dem Mond, Erdaufgang, Besuch.
+// Art Rules (style-guide.md): Farben, Radien, Striche und Dauern kommen aus tokens.js. Verläufe nur für Licht, Himmel, Füllstand, nie als Schmuck.
+// Leuchten darf nur, was eingeschaltet ist. Teilchen brauchen eine Ursache, Details eine Funktion. Die Silhouette entscheidet. Symbole: 24er-Raster, 2 px, runde Enden.
 import { BODIES } from '../data/bodies.js';
 import { PRESETS } from '../data/presets.js';
 import { makePerson } from '../data/people.js';
@@ -30,7 +32,7 @@ export class TitleView {
     const path = (dy) => { c.beginPath(); c.moveTo(-10, H + 10); for (let x = -10; x <= W + 10; x += 10) c.lineTo(x, top(x) + dy); c.lineTo(W + 10, H + 10); c.closePath(); };
     const g = c.createLinearGradient(0, gy, 0, H); g.addColorStop(0, tint(col[1], -0.12)); g.addColorStop(0.3, col[2]); g.addColorStop(1, tint(col[2], -0.5)); path(0); c.fillStyle = g; c.fill();
     c.save(); path(0); c.clip(); for (const [d, k] of [[34, -0.32], [78, 0.1], [128, -0.34], [196, 0.06], [280, -0.3]]) { path(d); c.strokeStyle = tint(col[2], k); c.globalAlpha = 0.4; c.lineWidth = 13; c.stroke(); } c.globalAlpha = 1; for (let i = 0; i < 46; i++) { c.fillStyle = tint(col[2], i % 4 ? -0.42 : 0.2); c.beginPath(); c.ellipse(hash2(i, 1) * W, gy + 26 + hash2(i, 2) * (H - gy), 4 + hash2(i, 3) * 10, 3 + hash2(i, 4) * 5, hash2(i, 5) * 2, 0, 7); c.fill(); }
-    const m = pattern(c, 1, sun, 0, gy, s * 34); if (m) { path(0); c.globalAlpha = 0.4; c.fillStyle = m; c.fill(); c.globalAlpha = 1; }
+    const m = pattern(c, 1, sun, 0, gy, s * 34); if (m) { path(0); c.globalAlpha = 0.2; c.fillStyle = m; c.fill(); c.globalAlpha = 1; }
     path(0); c.strokeStyle = col[0]; c.lineWidth = 11; c.stroke(); c.restore();
     for (let i = 0; i < 13; i++) { const x = hash2(i, 8) * W, r = 2.5 + hash2(i, 9) ** 3 * 13; if (Math.abs(x - x0 - s * 20) < s * 28) continue; c.save(); c.translate(x, top(x) + 2); boulder(c, r, i, tint(col[0], 0.06), col[1], tint(col[2], 0.04)); c.restore(); }
     // Basis samt Untergeschoss
@@ -40,6 +42,6 @@ export class TitleView {
     c.save(); c.translate(lx + s * 5.6, gy); c.scale(s, s); flag(c, 2.7, t, 0.12); c.restore();
     c.save(); c.translate(lx + s * 7.2, gy); c.scale(s, s); drawSuit(c, { step: 0, ground: true, face: -1, act: Math.sin(t * 2.2) > 0 ? 0.55 + 0.35 * Math.sin(t * 9) : 0, col: JOB.flug, t }); c.restore();
     if (!tall) { const rx = lx - s * 7 - ((t * 2.2) % 60) * s * 0.9; for (const x of [rx, rx + s * 54]) { if (x < -60 || x > lx - s * 6) continue; c.save(); c.translate(x, top(x) - s * 0.42); c.scale(-s * 0.5, s * 0.5); roverArt(c, t * 5, (q) => { q.save(); q.translate(0.05, -0.5); q.scale(1.75, 1.75); drawSuit(q, { sit: true, col: JOB.technik, t }); q.restore(); }); c.restore(); } }
-    if (this.film.on) { this.film.draw(dt, { day: 1, air: 0, sun: this.sky.sunAt, con: 0.78, bloom: 0.75, shade: [-0.4, 0.05, 0.55], lite: [0.6, 0.22, -0.4] }); if (this.film.watch(dt)) this.n = 0; }
+    if (this.film.on) { this.film.draw(dt, { day: 1, air: 0, sun: this.sky.sunAt, con: 0.78 }); if (this.film.watch(dt)) this.n = 0; }
   }
 }

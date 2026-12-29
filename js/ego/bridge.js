@@ -3,6 +3,9 @@
 // Nur diese Datei kennt beide Seiten. Sie liest den Flug in ein festes Zustandsobjekt (`state`) und reicht Befehle an
 // dieselben Methoden weiter, die auch die 2D-Konsole benutzt. Das Cockpit rechnet nichts Eigenes aus, darum können die
 // beiden Ansichten nicht auseinanderlaufen. Three.js wird erst beim ersten Umschalten geladen.
+// Art Rules (style-guide.md): Farben, Radien, Striche und Dauern kommen aus tokens.js. Verläufe nur für Licht, Himmel, Füllstand, nie als Schmuck.
+// Leuchten darf nur, was eingeschaltet ist. Teilchen brauchen eine Ursache, Details eine Funktion. Die Silhouette entscheidet. Symbole: 24er-Raster, 2 px, runde Enden.
+import { P as FARBE } from '../core/tokens.js';
 import { h, btn, toast } from '../ui/dom.js';
 import { MapView } from '../render/mapview.js';
 import { airGlow } from '../render/scene.js';
@@ -70,7 +73,7 @@ export class Bridge {
   }
   readCrew(c) {
     const s = this.state; let same = s.crew.length === c.crew.length; for (let i = 0; same && i < c.crew.length; i++) same = s.crew[i].id === c.crew[i]; if (same) return;
-    s.crew = c.crew.map((id) => { const p = this.room.g.person(id); return { id, name: p?.name ?? 'Gast', guest: !p, face: p?.face ?? { hair: '#8b5a2b', skin: '#e8b98f', cut: 1, brow: 0, glasses: false, beard: 0 } }; }); s.crewKey = c.crew.join();
+    s.crew = c.crew.map((id) => { const p = this.room.g.person(id); return { id, name: p?.name ?? 'Gast', guest: !p, face: p?.face ?? { hair: FARBE.sand2, skin: FARBE.rost5, cut: 1, brow: 0, glasses: false, beard: 0 } }; }); s.crewKey = c.crew.join();
   }
 
   /** Karte zeichnen und Wegpunkte ablesen. Gedrosselt aufrufen, etwa zehnmal je Sekunde. */

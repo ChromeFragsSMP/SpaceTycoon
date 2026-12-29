@@ -1,4 +1,6 @@
 // Entscheidet, wann das Cockpit eine Qualitätsstufe abgibt. Ohne Three.js, damit es sich ohne Grafikkarte prüfen lässt.
+// Art Rules (style-guide.md): Farben, Radien, Striche und Dauern kommen aus tokens.js. Verläufe nur für Licht, Himmel, Füllstand, nie als Schmuck.
+// Leuchten darf nur, was eingeschaltet ist. Teilchen brauchen eine Ursache, Details eine Funktion. Die Silhouette entscheidet. Symbole: 24er-Raster, 2 px, runde Enden.
 const SLOW = 0.024, PATIENCE = 1.4, SETTLE = 1.5, LAST = 3;
 
 export class Pace {

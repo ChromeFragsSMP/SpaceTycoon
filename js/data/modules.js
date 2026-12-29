@@ -1,5 +1,6 @@
 // Bausteine für Basen. Werte pro Tag, Strom in kW, Massen in Tonnen, Kosten in Mio. €.
 // ort: 'oben' nur auf der Oberfläche, 'unten' nur unter Tage, 'egal' beides.
+import { P } from '../core/tokens.js';
 export const MODULES = {
   zentrale: { name: 'Kommandozentrale', ort: 'oben', mat: 0, cost: 0, days: 0, kw: 12, beds: 2, store: 15, fix: true, desc: 'Herz der Basis: Funk, Luft, Kaffeemaschine. Lässt sich nicht abreißen, der Kaffee wäre schade.' },
   solar: { name: 'Solarfeld', ort: 'oben', mat: 1, cost: 0.8, days: 1, kw: 14, sun: true, desc: 'Strom aus Sonnenlicht. Je weiter draußen, desto symbolischer.' },
@@ -22,11 +23,11 @@ for (const [id, m] of Object.entries(MODULES)) m.id = id;
 export const MODULE_LIST = Object.values(MODULES);
 
 export const RES = {
-  material: { name: 'Baumaterial', col: '#c9c2b2' },
-  vorrat: { name: 'Vorräte', col: '#8bd450' },
-  wasser: { name: 'Wasser', col: '#6fc3e6' },
-  erz: { name: 'Erz', col: '#b5764a' },
-  treibstoff: { name: 'Treibstoff', col: '#f0a03c' },
+  material: { name: 'Baumaterial', col: P.fels5 },
+  vorrat: { name: 'Vorräte', col: P.moos4 },
+  wasser: { name: 'Wasser', col: P.see5 },
+  erz: { name: 'Erz', col: P.haut3 },
+  treibstoff: { name: 'Treibstoff', col: P.gold3 },
 };
 export const GRID_X = 7, GRID_Y = 5; // Spalten -7..7, Ebenen 0 (oben) bis 5
 export const EAT = 0.01; // Vorräte in t je Person und Tag

@@ -1,4 +1,6 @@
 // Kleine Bausteine für die Oberfläche: Elemente, Knöpfe, Fenster, Meldungen.
+// Art Rules (style-guide.md): Farben, Radien, Striche und Dauern kommen aus tokens.js. Verläufe nur für Licht, Himmel, Füllstand, nie als Schmuck.
+// Leuchten darf nur, was eingeschaltet ist. Teilchen brauchen eine Ursache, Details eine Funktion. Die Silhouette entscheidet. Symbole: 24er-Raster, 2 px, runde Enden.
 import { icon } from './icons.js';
 import { sfx } from '../core/audio.js';
 
@@ -20,7 +22,7 @@ export function h(sel, a, ...kids) {
 export function add(e, kids) { for (const k of kids.flat(4)) if (k !== null && k !== undefined && k !== false) e.append(k.nodeType ? k : String(k)); return e; }
 export function fill(e, ...kids) { e.replaceChildren(); return add(e, kids); }
 
-/** Knopf mit Symbol und Klick. cls: haupt | hell | klein | glas | leise */
+/** Knopf mit Symbol und Klick. cls: haupt | gefahr | hell | klein | glas | leise */
 export function btn(text, fn, { ic, cls = '', tip, off = false, size = 18, key, label } = {}) {
   const b = h('button.knopf', { type: 'button', class: cls, 'aria-label': label ?? (text ? null : tip), data: tip ? { tip } : {}, onclick: (e) => { if (b.classList.contains('aus')) { sfx('nein'); return; } sfx('klick'); fn?.(e, b); } }, ic ? icon(ic, size) : null, text ? h('span', text) : null, key ? h('kbd', key) : null);
   if (off) { b.classList.add('aus'); b.setAttribute('aria-disabled', 'true'); } return b;
@@ -43,7 +45,7 @@ export function dialog({ title, ic, body, actions = [], cls = '', closable = tru
 }
 export const closeTop = () => { const d = open.at(-1); if (d?.closable) d.close(); return !!d; };
 export const closeAll = () => { for (const d of [...open]) d.close(); };
-export const confirmBox = (title, text, yes, fn, { cls = 'haupt', no = 'Abbrechen', ic = 'warn' } = {}) => dialog({ title, ic, body: h('p', text), actions: [{ t: yes, fn, cls }, { t: no, cls: 'hell' }] });
+export const confirmBox = (title, text, yes, fn, { cls = 'gefahr', no = 'Abbrechen', ic = 'warn' } = {}) => dialog({ title, ic, body: h('p', text), actions: [{ t: yes, fn, cls }, { t: no, cls: 'hell' }] });
 export function askText(title, label, value, ok, fn, { max = 28 } = {}) {
   const inp = h('input.feld', { type: 'text', value, maxLength: max, 'aria-label': label, onkeydown: (e) => { e.stopPropagation(); if (e.key === 'Enter') { d.close(); fn(inp.value.trim() || value); } } });
   const d = dialog({ title, ic: 'stift', body: h('label.feldzeile', h('span', label), inp), actions: [{ t: ok, cls: 'haupt', fn: () => fn(inp.value.trim() || value) }, { t: 'Abbrechen', cls: 'hell' }] }); setTimeout(() => { inp.focus(); inp.select(); }, 30); return d;

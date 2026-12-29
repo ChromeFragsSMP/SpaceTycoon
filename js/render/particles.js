@@ -1,4 +1,7 @@
 // Rauch, Staub, Funken, Trümmerteile. Orte in Metern relativ zum Himmelskörper, damit die Kamera frei bleibt.
+// Art Rules (style-guide.md): Farben, Radien, Striche und Dauern kommen aus tokens.js. Verläufe nur für Licht, Himmel, Füllstand, nie als Schmuck.
+// Leuchten darf nur, was eingeschaltet ist. Teilchen brauchen eine Ursache, Details eine Funktion. Die Silhouette entscheidet. Symbole: 24er-Raster, 2 px, runde Enden.
+import { P as FARBE } from '../core/tokens.js';
 import { TAU, clamp, lerp } from '../core/util.js';
 import { surface } from '../data/bodies.js';
 import { tint, poly } from './rocketart.js';
@@ -41,7 +44,7 @@ export class Particles {
       if (r < 0.25 || X < -r * 1.4 || X > view.w + r * 1.4 || Y < -r * 1.4 || Y > view.h + r * 1.4) continue;
       c.globalAlpha = clamp(q.a * (k < 0.08 ? k / 0.08 : 1) * (1 - k) ** (q.fade ?? 1), 0, 1);
       if (q.k === 'puff') { if (r < 3) { c.fillStyle = q.col; c.beginPath(); c.arc(X, Y, r, 0, TAU); c.fill(); } else { c.setTransform(Math.cos(q.rot) * r / 44, Math.sin(q.rot) * r / 44, -Math.sin(q.rot) * r / 44, Math.cos(q.rot) * r / 44, X, Y); c.drawImage(puff(q.col, q.v), -48, -48); c.setTransform(1, 0, 0, 1, 0, 0); } }
-      else if (q.k === 'fire') { const f = k * 1.15; c.fillStyle = f < 0.18 ? '#fff8dc' : f < 0.4 ? '#ffd35a' : f < 0.68 ? '#f58a2c' : f < 0.86 ? '#a5421f' : '#4a3a36'; c.beginPath(); c.arc(X, Y, r, 0, TAU); c.fill(); }
+      else if (q.k === 'fire') { const f = k * 1.15; c.fillStyle = f < 0.18 ? FARBE.gold5 : f < 0.4 ? FARBE.gold4 : f < 0.68 ? FARBE.rot4 : f < 0.86 ? FARBE.rost3 : FARBE.sand1; c.beginPath(); c.arc(X, Y, r, 0, TAU); c.fill(); }
       else if (q.k === 'spark') { const s = q.len ?? 0.05, X2 = X - (q.vx * view.ex + q.vy * view.ey) * s * view.z, Y2 = Y + (q.vx * view.ux + q.vy * view.uy) * s * view.z; c.strokeStyle = q.col; c.lineWidth = Math.max(1, r * 2); c.lineCap = 'round'; c.beginPath(); c.moveTo(X, Y); c.lineTo(X2, Y2); c.stroke(); }
       else if (q.k === 'ring') { c.strokeStyle = q.col; c.lineWidth = Math.max(1, r * 0.09 * (1 - k)); c.beginPath(); c.arc(X, Y, r, 0, TAU); c.stroke(); }
       else if (q.k === 'chunk') { c.setTransform(Math.cos(q.rot) * r, Math.sin(q.rot) * r, -Math.sin(q.rot) * r, Math.cos(q.rot) * r, X, Y); poly(c, [[-1, -0.6], [0.7, -0.8], [1, 0.5], [-0.4, 0.8]], q.col); poly(c, [[-1, -0.6], [0.7, -0.8], [0.1, 0]], tint(q.col, 0.25)); c.setTransform(1, 0, 0, 1, 0, 0); }

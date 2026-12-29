@@ -4,7 +4,7 @@ import { STORY, achievements } from '../data/story.js';
 import { awardWall } from './museum.js';
 import { PRESETS } from '../data/presets.js';
 import { MAX_ACTIVE } from '../game/contracts.js';
-import { DAY, fmt0, fmtMoney, fmtDate, hash2 } from '../core/util.js';
+import { DAY, fmt0, fmtMoney, fmtDate } from '../core/util.js';
 import { sfx } from '../core/audio.js';
 
 export class Orders {
@@ -17,16 +17,16 @@ export class Orders {
   passed() { this.dirty = true; }
   frame(dt) { if (this.dirty && (this.lazy = (this.lazy ?? 0) + dt) > 0.7) { this.lazy = 0; this.dirty = false; this.draw(); } }
   draw() { fill(this.body, this.page === 'post' ? this.board() : this.page === 'orden' ? awardWall(this.g.S) : this.story()); }
-  sheet(c, active, i) {
-    const S = this.g.S, left = Math.max(0, Math.ceil((c.due - S.ut) / DAY)), full = S.contracts.length >= MAX_ACTIVE, a = (hash2(c.id.length * 7 + i, +c.id.slice(1)) - 0.5) * 2.4;
-    return h('article.zettel', { class: active ? 'laeuft' : '', style: { '--a': a + 'deg' } }, h('i.nadel'), h('header', h('span.bild', icon(c.icon, 24)), h('div', h('small', c.client), h('h3', c.title))), h('p', c.text), c.goal.n && c.goal.samples && active ? h('div.fortschritt', h('div.balken', h('i', { style: { width: Math.min(100, (c.have ?? 0) / c.goal.n * 100) + '%' } })), h('small', `${c.have ?? 0} von ${c.goal.n}`)) : null,
+  sheet(c, active) {
+    const S = this.g.S, left = Math.max(0, Math.ceil((c.due - S.ut) / DAY)), full = S.contracts.length >= MAX_ACTIVE;
+    return h('article.zettel', { class: active ? 'laeuft' : '' }, h('header', h('span.bild', icon(c.icon, 24)), h('div', h('small', c.client), h('h3', c.title))), h('p', c.text), c.goal.n && c.goal.samples && active ? h('div.fortschritt', h('div.balken', h('i', { style: { width: Math.min(100, (c.have ?? 0) / c.goal.n * 100) + '%' } })), h('small', `${c.have ?? 0} von ${c.goal.n}`)) : null,
       h('div.lohn', h('b', '+' + fmtMoney(c.eur)), h('b', `+${fmt0(c.fp)} FP`), h('span', { class: active && left < 15 ? 'eilig' : '' }, icon('uhr', 15), active ? (left > 1 ? `noch ${fmt0(left)} Tage` : 'letzter Tag') : `${fmt0(left)} Tage Zeit`)),
       h('footer', active ? btn('Zurückgeben', () => confirmBox('Auftrag zurückgeben?', `${c.client} wird enttäuscht sein, aber gefasst.`, 'Zurückgeben', () => { this.g.drop(c.id); sfx('weg'); this.draw(); }, { ic: 'post' }), { cls: 'klein hell' }) : btn('Annehmen', () => { if (this.g.accept(c.id)) { sfx('stempel'); toast(`Angenommen: ${c.title}`, 'gut', 'post'); this.g.save(); this.draw(); } }, { cls: 'klein haupt', ic: 'stift', off: full, tip: full ? 'Mehr als vier Aufträge gleichzeitig nimmt das Büro nicht an.' : undefined })));
   }
   board() {
     const S = this.g.S, wait = Math.max(0, Math.ceil(12 - (S.ut - S.offerUt) / DAY));
-    return [h('section', h('h2', 'Laufend', h('span.marke', `${S.contracts.length} von ${MAX_ACTIVE}`)), S.contracts.length ? h('div.zettelwand', S.contracts.map((c, i) => this.sheet(c, true, i))) : h('p.leer', 'Noch nichts angenommen. Die Kundschaft wartet unten, teils mit Kuchen.')),
-      h('section', h('h2', 'Angebote', h('span.marke', wait ? `neue Post in ${wait} ${wait === 1 ? 'Tag' : 'Tagen'}` : 'neue Post ist da'), btn('Kundschaft anrufen, 0,3 Mio. €', () => { if (this.g.askOffers()) { sfx('papier'); this.draw(); } else sfx('nein'); }, { cls: 'klein glas', ic: 'funk', off: S.money < 0.3, tip: 'Holt sofort vier neue Angebote ein' })), S.offers.length ? h('div.zettelwand', S.offers.map((c, i) => this.sheet(c, false, i + 9))) : h('p.leer', 'Alle Angebote sind vergeben. Neue Post kommt regelmäßig.'))];
+    return [h('section', h('h2', 'Laufend', h('span.marke', `${S.contracts.length} von ${MAX_ACTIVE}`)), S.contracts.length ? h('div.zettelwand', S.contracts.map((c) => this.sheet(c, true))) : h('p.leer', 'Noch nichts angenommen. Die Kundschaft wartet unten, teils mit Kuchen.')),
+      h('section', h('h2', 'Angebote', h('span.marke', wait ? `neue Post in ${wait} ${wait === 1 ? 'Tag' : 'Tagen'}` : 'neue Post ist da'), btn('Kundschaft anrufen, 0,3 Mio. €', () => { if (this.g.askOffers()) { sfx('papier'); this.draw(); } else sfx('nein'); }, { cls: 'klein glas', ic: 'funk', off: S.money < 0.3, tip: 'Holt sofort vier neue Angebote ein' })), S.offers.length ? h('div.zettelwand', S.offers.map((c) => this.sheet(c, false))) : h('p.leer', 'Alle Angebote sind vergeben. Neue Post kommt regelmäßig.'))];
   }
   story() {
     const S = this.g.S, cur = this.g.goal;

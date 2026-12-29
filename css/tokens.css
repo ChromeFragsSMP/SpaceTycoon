@@ -1,0 +1,82 @@
+/* Erzeugt aus js/core/tokens.js durch tools/tokens.mjs. Nicht von Hand ändern. */
+:root {
+  /* Farbtöne der Oberfläche */
+  --kohle: #0e1a19;
+  --schiefer: #4d5f5d;
+  --stein: #b5b19f;
+  --papier: #ece7d8;
+  --creme: #f8f5ea;
+  --petrol1: #0f3432;
+  --petrol2: #17504c;
+  --petrol3: #1e6a64;
+  --petrol5: #7cc7be;
+  --gold3: #f3b73b;
+  --rot2: #8f2612;
+  --rot3: #c5381d;
+  --rot4: #ef8362;
+  --moos2: #365c22;
+  --moos4: #93c85a;
+  /* Rollen */
+  --background: var(--petrol1);
+  --surface: var(--petrol2);
+  --raised: var(--petrol3);
+  --well: var(--kohle);
+  --sheet: var(--papier);
+  --primary: var(--petrol3);
+  --secondary: var(--petrol5);
+  --accent: var(--gold3);
+  --danger: var(--rot3);
+  --success: var(--moos4);
+  --text: var(--creme);
+  --label: var(--petrol5);
+  --line: var(--stein);
+  --ink: var(--kohle);
+  --ink-soft: var(--schiefer);
+  --danger-ink: var(--rot2);
+  --success-ink: var(--moos2);
+  --danger-text: var(--rot4);
+  /* Schleier */
+  --kohle-20: rgba(14,26,25,0.2);
+  --kohle-40: rgba(14,26,25,0.4);
+  --kohle-80: rgba(14,26,25,0.8);
+  --creme-10: rgba(248,245,234,0.1);
+  --creme-20: rgba(248,245,234,0.2);
+  --creme-40: rgba(248,245,234,0.4);
+  --petrol5-40: rgba(124,199,190,0.4);
+  --gold3-40: rgba(243,183,59,0.4);
+  --rot3-80: rgba(197,56,29,0.8);
+  /* Form */
+  --radius: 4px;
+  --rund: 50%;
+  --haar: 1px;
+  --strich: 2px;
+  /* Schrift */
+  --titel: Michroma, "Arial Black", sans-serif;
+  --text-schrift: B612, "Segoe UI", sans-serif;
+  --sperrung: 0.06em;
+  --g-klein: 12px;
+  --g-text: 14px;
+  --g-gross: 16px;
+  --g-titel: 20px;
+  --g-kopf: 28px;
+  --g-plakat: 72px;
+  /* Abstand */
+  --a1: 4px;
+  --a2: 8px;
+  --a3: 12px;
+  --a4: 16px;
+  --a5: 24px;
+  /* Zeit */
+  --z-schnell: 120ms;
+  --z-normal: 240ms;
+  --z-langsam: 1200ms;
+  --z-lesen: 4500ms;
+  /* Tiefe: Mulde, Platte, schwebend. Taste mit Unterkante, Auswahlring */
+  --mulde: inset 1.5px 2.25px 6px rgba(14,26,25,0.6), 0 var(--haar) 0 var(--creme-10);
+  --platte: inset 0 var(--haar) 0 var(--creme-10), 0 0 0 var(--haar) var(--kohle-40), 3px 4.5px 12px rgba(14,26,25,0.35);
+  --schwebt: inset 0 var(--haar) 0 var(--creme-10), 0 0 0 var(--haar) var(--kohle-40), 8px 12px 32px rgba(14,26,25,0.35);
+  --taste: inset 0 var(--haar) 0 var(--creme-20), 0 var(--strich) 0 var(--kohle-40);
+  --taste-tief: inset 0 var(--strich) 0 var(--kohle-20);
+  --fuge: inset 0 0 0 var(--haar) var(--petrol5-40);
+  --wahl: inset 0 0 0 var(--strich) var(--accent);
+}

@@ -1,4 +1,5 @@
 // Besatzung und Kundschaft, alles frei erfunden.
+import { P } from '../core/tokens.js';
 export const SKILLS = {
   flug: { name: 'Flug', desc: 'Dreht schneller und schont den Treibstoff bei Manövern.' },
   forschung: { name: 'Forschung', desc: 'Holt mehr Forschungspunkte aus Proben und Messungen.' },
@@ -24,8 +25,8 @@ const BIO = [
   'Summt bei Gefahr Walzer. Die Kollegen sind inzwischen alarmiert, sobald es im Dreivierteltakt brummt.',
 ];
 
-export const HAIR = ['#2c2320', '#5a3a22', '#8b5a2b', '#c98f3f', '#e3c27a', '#a33b20', '#3a3a42', '#cfcac2'];
-export const SKIN = ['#f3d2b3', '#e8b98f', '#c98d5f', '#a06a42', '#6e4528', '#f7dfc8'];
+export const HAIR = [P.fels1, P.sand1, P.sand2, P.sand3, P.sand4, P.rost3, P.fels2, P.fels5];
+export const SKIN = [P.haut5, P.rost5, P.rost4, P.haut3, P.gold1, P.sand5];
 
 export function makePerson(r, seq, taken = new Set()) {
   let name;
