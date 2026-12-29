@@ -4,6 +4,7 @@ import { obstacle, autopilotStatus, STATUS, makeState } from '../js/ego/bridge.j
 import { SWAY, canopyTilt, rollGoal, attitude } from '../js/ego/autopilot.js';
 import { Mind, NEXT, SEATS } from '../js/ego/crew.js';
 import { Pace } from '../js/ego/pace.js';
+import { patch } from '../js/ego/starfield.js';
 import { Quaternion, Vector3 } from '../js/ego/vendor/three.js';
 
 const RAD = Math.PI / 180, free = { webgl: true, coarse: false, width: 1400, walking: false, over: false, crew: 2 };
@@ -22,7 +23,7 @@ test('Autopilot meldet STANDBY, ENGAGED und DOCKING', () => {
 test('Die Kanzel schaut am Boden zum Horizont und bleibt immer eine saubere Drehung', () => {
   const q = new Quaternion(), ahead = new Vector3(), up = new Vector3(), th = 0.7, radial = new Vector3(Math.cos(th), Math.sin(th), 0);
   attitude(th, 0, canopyTilt(0, 30000), q); ahead.set(0, 0, -1).applyQuaternion(q); up.set(0, 1, 0).applyQuaternion(q);
-  assert.ok(Math.abs(Math.asin(ahead.dot(radial)) / RAD - 10) < 0.01, 'zehn Grad über dem Horizont'); assert.ok(up.dot(radial) > 0.95, 'oben ist oben');
+  assert.ok(Math.abs(Math.asin(ahead.dot(radial)) / RAD - 5) < 0.01, 'fünf Grad über dem Horizont'); assert.ok(up.dot(radial) > 0.95, 'oben ist oben');
   assert.ok(canopyTilt(1e6, 30000) < canopyTilt(0, 30000));
   for (let i = 0; i < 40; i++) { attitude(i * 0.3, i * 0.2, i * 0.04, q); assert.ok(Math.abs(q.length() - 1) < 1e-6); }
   assert.equal(rollGoal(1.57, 0, 9), 0); assert.equal(rollGoal(-1.57, 0, 9), Math.PI); assert.equal(rollGoal(0.1, 0, 9), 9);
@@ -50,4 +51,9 @@ test('Kein zweiter Takt: Im Cockpit ruft niemand requestAnimationFrame', () => {
 
 test('Der Datenvorrat der Brücke ist fest angelegt', () => {
   const s = makeState(); assert.ok(s.route.points.length >= 4); assert.deepEqual(Object.keys(s.route.points[0]).sort(), ['kind', 'name', 't', 'x', 'y']); assert.ok(Array.isArray(s.crew)); assert.equal(s.auto.status, STATUS.frei);
+});
+
+test('Eingriffe in Shader von Three.js finden ihre Zeile', () => {
+  assert.equal(patch('a b c', 'b', 'x'), 'a x c'); assert.throws(() => patch('a', 'b', 'x'), /fehlt/);
+  const src = readFileSync(new URL('../js/ego/vendor/three.js', import.meta.url), 'utf8'); for (const line of ['0.0, 65504.0 )', 'gl_FragColor = texture2D( tDiffuse, vUv );', 'gl_PointSize = size;', '#include <fog_fragment>', '#include <fog_vertex>']) assert.ok(src.includes(line), line);
 });

@@ -11,7 +11,7 @@ const { cos, sin, abs, min, max, exp, PI } = Math, RAD = PI / 180;
 /** Grenzen gegen Reisekrankheit: höchstens 1 Grad Neigung, höchstens 2 cm Versatz */
 export const SWAY = { angle: 0.9 * RAD, move: 0.018 };
 /** Neigung der Kanzel gegen die Nase: am Boden schaut man zum Horizont, in der Umlaufbahn auf den Rand des Planeten. */
-export function canopyTilt(height, safeAlt) { return lerp(80, 29, smooth(250, max(4000, safeAlt * 0.75), height)) * RAD; }
+export function canopyTilt(height, safeAlt) { return lerp(85, 29, smooth(250, max(4000, safeAlt * 0.75), height)) * RAD; }
 /** Bauch oder Rücken zum Planeten? Mit Spielraum, damit die Kanzel nicht hin und her kippt. */
 export function rollGoal(dir, th, now) { const s = sin(dir - th); return s > 0.3 ? 0 : s < -0.3 ? PI : now; }
 
@@ -32,7 +32,9 @@ export class Motion {
   // ---------- Leitwerk, Düsenschein, Staub ----------
   build() {
     const c = document.createElement('canvas'); c.width = c.height = 64; const x = c.getContext('2d'), g = x.createRadialGradient(32, 32, 0, 32, 32, 32); g.addColorStop(0, 'rgba(255,255,255,1)'); g.addColorStop(0.25, 'rgba(255,255,255,.55)'); g.addColorStop(1, 'rgba(255,255,255,0)'); x.fillStyle = g; x.fillRect(0, 0, 64, 64); const soft = this.bin.add(new CanvasTexture(c)); soft.colorSpace = SRGBColorSpace; this.soft = soft;
-    this.pods = [-1, 1].map((s) => { const glow = new Sprite(this.bin.add(new SpriteMaterial({ map: soft, color: new Color(), transparent: true, depthWrite: false, blending: AdditiveBlending }))); glow.position.set(s * 1.55, -0.44, -3.32); glow.renderOrder = 9; this.outside.add(glow); return { s, glow }; });
+    // Düsenschein mit glockenförmigem Verlauf, der am Rand wirklich bei null ankommt
+    const e = document.createElement('canvas'); e.width = e.height = 128; const y = e.getContext('2d'), w = y.createRadialGradient(64, 64, 0, 64, 64, 64); for (let i = 0; i <= 24; i++) { const p = i / 24; w.addColorStop(p, `rgba(255,255,255,${max(0, 0.62 * exp(-p * p * 26) + 0.38 * exp(-p * p * 5) * (1 - p) ** 2).toFixed(4)})`); } y.fillStyle = w; y.fillRect(0, 0, 128, 128); const halo = this.bin.add(new CanvasTexture(e)); halo.colorSpace = SRGBColorSpace;
+    this.pods = [-1, 1].map((s) => { const glow = new Sprite(this.bin.add(new SpriteMaterial({ map: halo, color: new Color(), transparent: true, depthWrite: false, blending: AdditiveBlending }))); glow.position.set(s * 1.55, -0.44, -3.32); glow.renderOrder = 9; this.outside.add(glow); return { s, glow }; });
     this.podGeo = this.bin.add(new CylinderGeometry(0.06, 0.12, 0.34, 14)).rotateX(PI / 2);
     // Staubteilchen aus einem festen Vorrat. Sie ziehen vorbei und machen Fahrt sichtbar.
     this.pos = new Float32Array(POOL * 3); this.rgb = new Float32Array(POOL * 3); for (let i = 0; i < POOL; i++) this.seed(i, true); const geo = this.bin.add(new BufferGeometry()); this.aPos = new BufferAttribute(this.pos, 3).setUsage(DynamicDrawUsage); this.aRgb = new BufferAttribute(this.rgb, 3).setUsage(DynamicDrawUsage); geo.setAttribute('position', this.aPos); geo.setAttribute('color', this.aRgb);
@@ -58,11 +60,12 @@ export class Motion {
     // Ruhiges Atmen der Kamera plus Zittern. Summe der Anteile bleibt unter SWAY.
     w.x = SWAY.move * (0.22 * sin(t * 0.53) + 0.3 * j * sin(t * 31.7) * sin(t * 7.1)); w.y = SWAY.move * (0.34 * sin(t * 0.81 + 1) + 0.6 * j * sin(t * 37.1 + 2) * sin(t * 5.3)); w.pitch = SWAY.angle * (0.2 * sin(t * 0.61) + 0.4 * j * sin(t * 29.3) * sin(t * 6.7)); w.roll = SWAY.angle * (0.22 * sin(t * 0.37 + 2) + 0.25 * j * sin(t * 23.9)); w.yaw = SWAY.angle * (0.2 * sin(t * 0.43 + 4) - clamp(s.turn, -1, 1) * 0.25 * (this.calm ? 0 : 1)); v.drift.set(sin(t * 0.07) + w.x * 8, cos(t * 0.053) * 0.7 + w.y * 8, sin(t * 0.041) * 0.5);
     // Leitwerk glüht mit dem Autopiloten und beim Steuern auf
-    const want = (s.auto.on ? 0.55 : 0.12) + s.thrust * 0.55 + min(turn * 1.2, 0.6); this.glow += (want - this.glow) * min(1, dt * 3.5); for (const p of this.pods) { const side = s.turn * p.s > 0 ? 0.5 : 0, q = (this.glow + side) * (0.92 + 0.08 * sin(t * 43 + p.s)); p.glow.material.color.setRGB(0.5 * q, 1.35 * q, 2.1 * q); p.glow.scale.setScalar(0.22 + 0.42 * q); }
+    const want = (s.auto.on ? 0.55 : 0.12) + s.thrust * 0.55 + min(turn * 1.2, 0.6); this.glow += (want - this.glow) * min(1, dt * 3.5); for (const p of this.pods) { const side = s.turn * p.s > 0 ? 0.5 : 0, q = (this.glow + side) * (0.92 + 0.08 * sin(t * 43 + p.s)); p.glow.material.color.setRGB(0.32 * q, 0.85 * q, 1.35 * q); p.glow.scale.setScalar(0.34 + 0.4 * min(q, 1.5)); }
     this.moveDust(dt, s);
   }
   moveDust(dt, s) {
-    const v = s.landed ? 0 : 0.6 + min(16, s.speed / 260) + s.thrust * 6, show = s.landed ? 0 : 0.045 + 0.3 * s.thrust + 0.12 * s.air; this.dust.visible = show > 0.01; if (!this.dust.visible) return; const p = this.pos, c = this.rgb;
+    const v = s.landed ? 0 : 0.6 + min(16, s.speed / 260) + s.thrust * 6, show = s.landed ? 0 : 0.03 * smooth(300, 3000, s.agl) + 0.10 * s.thrust * smooth(300, 3000, s.agl) + 0.12 * s.air; // dicht über luftlosem Boden sähe Staub aus wie Sterne vor den Bergen
+    this.dust.visible = show > 0.01; if (!this.dust.visible) return; const p = this.pos, c = this.rgb;
     for (let i = 0, k = 0; i < POOL; i++, k += 3) { p[k + 2] += v * dt; if (p[k + 2] > 4) this.seed(i, false); const a = show * smooth(-44, -26, p[k + 2]) * smooth(3, -3, p[k + 2]); c[k] = a * 0.8; c[k + 1] = a * 0.92; c[k + 2] = a; } this.aPos.needsUpdate = this.aRgb.needsUpdate = true;
   }
 }
