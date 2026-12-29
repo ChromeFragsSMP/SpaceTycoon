@@ -162,11 +162,12 @@ export function planSibling(body, orb, ut, target, rp, { aero = false } = {}) {
   const P = body.par, r0 = orb.a, syn = 1 / abs(1 / body.period - 1 / target.period);
   const tH = PI * sqrt(((body.a + target.a) / 2) ** 3 / P.mu), A = {}, B = {}, v0 = sqrt(body.mu / r0);
   const span = min(syn * 1.05, 4 * max(body.period, target.period));
+  // aero: Zur Erde bremst die Luft. Zu schnell darf die Ankunft trotzdem nicht sein, sonst verglüht die Kapsel.
   const cost = (t, tof) => {
     bodyRel(body, t, A); bodyRel(target, t + tof, B);
     const l = lambert(P.mu, A, B, tof, 1);
     const vi = hypot(l.v1x - A.vx, l.v1y - A.vy), va = hypot(l.v2x - B.vx, l.v2y - B.vy);
-    return sqrt(vi * vi + 2 * body.mu / r0) - v0 + (aero ? 0.15 : 1) * captureDv(target, va, rp) + (t - ut) / span * 45;
+    return sqrt(vi * vi + 2 * body.mu / r0) - v0 + (aero ? 0.15 : 1) * captureDv(target, va, rp) + (aero ? max(0, va - 4200) * 1.5 : 0) + (t - ut) / span * 45;
   };
   const b = search2(cost, [ut + orb.T * 0.5, ut + orb.T * 0.5 + span], [tH * 0.5, tH * 1.6], 110, 24);
   if (!b) return null;
@@ -178,24 +179,25 @@ export function planSibling(body, orb, ut, target, rp, { aero = false } = {}) {
   // Eigene Monde sollen nicht im Weg stehen: notfalls ein paar Stunden später starten
   for (let k = 0; k < 9; k++) {
     const e = eject(body, orb, max(ut + 30, b.x - tEsc) + k * 0.2 * DAY, vx, vy);
-    const r = refineEject(body, orb, e, target, rp);
+    const r = refineEject(body, orb, e, target, rp, b.x + b.y * 1.35);
     if (!r) continue;
     const clean = !r.aim?.list?.some((p) => p.body.par === body);
-    if (clean && r.q < 1) return r;
-    if (!best || r.q < best.q) best = r;
+    if (clean && r.q < 1 && !r.late) return r;
+    if (!best || r.c < best.c) best = r;
   }
   return best;
 }
 
-function refineEject(body, orb, e, target, rp) {
+/** tMax: Treffer danach gehören zu einem späteren Umlauf um die Sonne und dauern Jahre zu lange. */
+function refineEject(body, orb, e, target, rp, tMax) {
   let best = null;
   // Mehrere Zündzeitpunkte um den Idealwert, dann jeweils Feinschliff
   for (const f of [0, -0.015, 0.015, -0.035, 0.035, -0.06, 0.06]) {
     const t = e.t + f * orb.T, s = orb.at(t), r = hypot(s.x, s.y), s1 = orb.at(e.t);
     const v = hypot(s1.vx + e.x, s1.vy + e.y) * orb.dir, dv = { x: -s.y / r * v - s.vx, y: s.x / r * v - s.vy };
     const res = refine(body, orb, t, dv, target, rp, { iter: 14, side: target.gas ? 1 : 0 });
-    if (res) { const c = res.q + nodeDv(res.node) / 400; if (!best || c < best.c) best = { ...res, c }; }
-    if (best && best.q < 0.02 && f !== 0) break;
+    if (res) { const late = !(res.aim?.t < tMax), c = res.q + nodeDv(res.node) / 400 + (late ? 5 : 0); if (!best || c < best.c) best = { ...res, c, late }; }
+    if (best && best.q < 0.02 && !best.late && f !== 0) break;
   }
   return best;
 }

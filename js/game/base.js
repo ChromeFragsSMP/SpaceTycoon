@@ -2,7 +2,7 @@
 import { MODULES, GRID_X, GRID_Y, EAT } from '../data/modules.js';
 import { BODIES, biomeId, addSite } from '../data/bodies.js';
 import { SAMPLES_OF } from '../data/samples.js';
-import { DAY, clamp } from '../core/util.js';
+import { DAY, clamp, wrapPi } from '../core/util.js';
 
 export const key = (x, y) => x + ',' + y;
 export const at = (b, x, y) => b.grid[key(x, y)] ?? null;
@@ -25,6 +25,8 @@ export const iceOf = (b) => biomeOf(b).ice ?? 0;
 export const sunOf = (b) => BODIES[b.body].sun ?? 1;
 /** Lagerplatz je Rohstoff in Tonnen. Lieferungen dürfen darüber hinausgehen, die eigene Förderung nicht. */
 export const capacity = (b) => cells(b).reduce((s, c) => s + (c.t <= 0 ? c.d.store ?? 0 : 0), 0);
+/** Freier Landeplatz neben der Basis, für jedes weitere Schiff ein Stück weiter außen */
+export function landingSpot(S, b) { const R = BODIES[b.body].R, k = S.ships.filter((s) => s.landed && s.body === b.body && Math.abs(wrapPi(s.landed.th - b.th)) * R < 420).length; return wrapPi(b.th + (100 + 34 * k) / R); }
 export const beds = (b) => cells(b).reduce((s, c) => s + (c.t <= 0 ? c.d.beds ?? 0 : 0), 0);
 
 /** Darf das Modul an diese Stelle? Liefert null oder den Grund dagegen. */

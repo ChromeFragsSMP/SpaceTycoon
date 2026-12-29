@@ -62,3 +62,4 @@
 }
 /* Telefon im Querformat: das ganze Pult rollt, der Startknopf bleibt stehen */
 @media (max-height: 520px) and (orientation: landscape) { .pult { overflow-y: auto; } .pult > * { flex: none; } .pult .daten { overflow: visible; } .sitze { max-height: none; min-height: 0; overflow: visible; } .startfeld { position: sticky; bottom: 0; z-index: 2; margin-top: auto; padding: 7px 10px calc(9px + var(--u)); } }
+.wahlhinweis { margin: 7px 0 0; font-size: 14px; line-height: 1.4; color: var(--grau); }

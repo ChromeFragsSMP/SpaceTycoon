@@ -62,3 +62,4 @@
 
 /* Probeflug: Abschnitte der Reise */
 .probe { list-style: none; margin: 14px 0 0; padding: 0; display: flex; gap: 8px; } .probe li { flex: 1; padding: 7px 10px 8px; border-radius: 7px; border-bottom: 5px solid #c9c2ae; background: #dcd6c4; color: var(--grau); } .probe .jetzt { color: var(--tinte); font-weight: 700; border-color: #e0a400; animation: probe .7s infinite alternate; } .probe .fertig { color: var(--tinte); border-color: #4f9a24; } @keyframes probe { to { border-color: #f3d98a; } } @media (prefers-reduced-motion: reduce) { .probe .jetzt { animation: none; } }
+.zieltitel { margin: 14px 0 8px; font: 400 14px var(--titel); }

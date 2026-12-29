@@ -11,15 +11,20 @@ import { ascend, goHome, hop } from '../sim/autopilot.js';
 import { G0 } from '../core/util.js';
 import { hits, isWhole } from './assembly.js';
 import { needs, TO_ORBIT } from './reach.js';
-import { leg, trial } from './reise.js';
+import { dropLoad, leg, returns, trial } from './reise.js';
 
 const { log, max, min } = Math, g0 = 9.81;
 const M_TANKS = [['tm2'], ['tm4'], ['tm4', 'tm2'], ['tm8'], ['tm8', 'tm2'], ['tm8', 'tm4'], ['tm8', 'tm8'], ['tm8', 'tm8', 'tm4'], ['tm8', 'tm8', 'tm8']], L_TANKS = [['tl4'], ['tl8'], ['tl8', 'tl4'], ['tl8', 'tl8'], ['tl8', 'tl8', 'tl4'], ['tl8', 'tl8', 'tl8'], ['tl8', 'tl8', 'tl8', 'tl8']];
 const force = (e, p) => max(e.fv * 0.03, e.fv - (e.fv - e.fs) * p), wet = (id) => PARTS[id].m + (PARTS[id].fuel ?? 0) + (PARTS[id].lm ?? 0), sum = (l, f) => l.reduce((s, x) => s + f(x), 0);
 
-/** Kopf der Rakete, von unten nach oben. seats 0 heißt unbemannt, load ist eine Nutzlast. */
+/** Unbemannte Fracht bleibt am Ziel, alles andere soll wieder heimkommen. */
+export const roundTrip = (job) => !job.load || job.seats > 0;
+
+/** Kopf der Rakete, von unten nach oben. seats 0 heißt unbemannt, load ist eine Nutzlast.
+ *  Mit Besatzung sitzt die Fracht unter dem Trennring: Am Ziel wird sie ausgeladen, vor der Erde fällt das leere Modul mit ab. */
 function heads(has, { seats, load, far }) {
-  if (load) return has('fink') && has(load) ? [{ w: 4, list: [load, 'fink', 'nasem'] }] : [];
+  if (load && !has(load)) return []; if (load && !seats) return has('fink') ? [{ w: 4, list: [load, 'fink', 'nasem'] }] : [];
+  if (load) { const [cap, ring, shield, chute] = seats === 3 ? ['adler', 'dl', 'schildl', 'schirmg'] : ['spatz', 'dm', 'schildm', 'schirm']; return has(cap) ? [{ w: 4, list: [load, ring, ...(far && has(shield) ? [shield] : []), cap, chute] }] : []; }
   if (seats === 3) return has('adler') ? [{ w: 6, ring: 'dl', list: [...(far && has('schildl') ? ['schildl'] : []), 'adler', 'schirmg'] }] : [];
   const cap = seats ? 'spatz' : 'fink'; return has(cap) ? [{ w: 4, ring: 'dm', list: [...(far && has('schildm') ? ['schildm'] : []), cap, 'schirm'] }] : [];
 }
@@ -64,16 +69,17 @@ function rowsOf(has, head, stages) {
 /** Auftrag: { to: Körper oder 'raum', land, seats, load }. Liefert nach Preis geordnete Entwürfe, die auf dem Papier genügen.
  *  f: Zuschlag auf den Bedarf, thrust: Zuschlag auf den Schub am Ziel */
 function* sketches(has, job, f = 1, thrust = 1) {
-  const b = BODIES[job.to], erde = job.to === 'erde', space = job.to === 'raum', n = space ? null : needs(job.to), home = !job.load, land = !!job.land && !erde && !space && b.landable, dense = b?.atmo?.rho0 > 0.6, out = [];
+  const b = BODIES[job.to], erde = job.to === 'erde', space = job.to === 'raum', n = space ? null : needs(job.to), home = roundTrip(job), lm = job.load ? PARTS[job.load].lm : 0, land = !!job.land && !erde && !space && b.landable, dense = b?.atmo?.rho0 > 0.6, out = [];
   const arrive = space ? 1150 : n.orbit, climbHome = n && n.back !== null ? n.back - n.land : 0, drop = land ? n.land - n.orbit : 0, back = !home || space ? 0 : erde ? 90 : land ? climbHome : max(300, arrive - TO_ORBIT - 150);
-  const total = (arrive + drop + back) * f, last = erde || space ? 0 : (drop + back) * f, p = land && b.atmo ? pressure(b, density(b, 0)) : 0, gT = b && !space ? b.mu / b.R ** 2 : 0, all = blocks(has), fins = (w) => (w > 4 && has('leitwerk') ? 'leitwerk' : 'flosse'), boosts = [null, 'boeller', ...(has('kanone') ? ['kanone'] : [])];
+  // Ohne die Fracht ist der Heimweg billiger: umgerechnet in das Vermögen, das man mit ihr an Bord bräuchte
+  const lighter = (s) => { if (!lm || !back) return back; const ve = PARTS[s.e].eng.iv * G0, dry = s.m * Math.exp(-s.dv / ve); return ve * log(1 + (dry - lm) / dry * (Math.exp(back / ve) - 1)); }, p = land && b.atmo ? pressure(b, density(b, 0)) : 0, gT = b && !space ? b.mu / b.R ** 2 : 0, all = blocks(has), fins = (w) => (w > 4 && has('leitwerk') ? 'leitwerk' : 'flosse'), boosts = [null, 'boeller', ...(has('kanone') ? ['kanone'] : [])];
   const lifts = (s) => s.twr >= 1.3 && s.twr < 3.4, igniteOk = (s, before) => s.twrV >= (before < 1000 ? 1.1 : before < 1700 ? 0.7 : before < 2300 ? 0.42 : 0.22);
   const done = (stages) => { const c = stages[0].cost; out.push({ stages, cost: c, dv: sum(stages, (s) => s.dv) }); };
   for (const hd of heads(has, { ...job, far: !erde && !space })) {
     const load = { m: sum(hd.list, wet), w: hd.w, cost: sum(hd.list, (id) => PARTS[id].cost) };
     for (const t of all) {
       if (t.w < hd.w) continue; const legs = land ? legFor(has, t.e) : null; if (land && !legs) continue; yield;
-      const top = put(t, load, { ring: !!hd.ring, legs });
+      const top = put(t, load, { ring: !!hd.ring, legs }), ret = lighter(top), total = (arrive + drop + ret) * f, last = erde || space ? 0 : (drop + ret) * f;
       for (const bo of boosts) { if (land || bo === 'kanone' && t.w < 6) break; const s = put(t, load, { ring: !!hd.ring, fins: fins(t.w), boost: bo }); if (lifts(s) && s.dv >= total && !(bo && (PARTS[s.tanks[0]].h < 4))) done([s]); }
       if (space || top.dv < last) continue;
       if (land) { const F = force(PARTS[t.e].eng, p) * thrust, m1 = top.m; if (dense ? F < 1.25 * gT * m1 : F < 1.7 * gT * m1) continue; }
@@ -93,9 +99,9 @@ export function padFlight(rows, name, ut, crew = true) { const c = new Craft(row
 export function* prove(rows, job, ut) {
   const f = padFlight(rows, 'Probe', ut), c = f.craft, near = job.to === 'raum' || job.to === 'erde';
   if (near) {
-    let why = yield* leg(f, job.to === 'raum' ? hop(f) : ascend(f)); const spare = analyze(c).dv; if (!why && job.to === 'erde' && !job.load) why = yield* leg(f, goHome(f)); return { ok: !why && (job.load || !!c.landed), spare, why };
+    let why = yield* leg(f, job.to === 'raum' ? hop(f) : ascend(f)); const spare = analyze(c).dv; if (!why && job.to === 'erde' && returns(c)) { for (const p of c.live.filter((q) => q.load)) dropLoad(c, p); why = yield* leg(f, goHome(f)); } return { ok: !why && (!returns(c) || !!c.landed), spare, why };
   }
-  const r = yield* trial(f, BODIES[job.to], { down: !!job.land }), land = job.land && BODIES[job.to].landable, ok = job.load ? (land ? r.down : r.there) : land ? r.back : r.orbitBack;
+  const oneWay = !returns(c), r = yield* trial(f, BODIES[job.to], { down: !!job.land, base: true }), land = job.land && BODIES[job.to].landable, ok = oneWay ? (land ? r.down : r.there) : land ? r.back : r.orbitBack;
   return { ok, spare: land ? r.spare : r.orbitSpare, why: ok ? null : r.why, r };
 }
 
@@ -108,7 +114,7 @@ export function* design(S, job, ut = S.ut) {
     for (const s of list) { if (ban.has(type(s))) continue; const rows = rowsOf(has, s.head, s.stages), key = rows.map((r) => r.join()).join('|'); if (seen.has(key)) continue; seen.add(key); if (rows.some((a, i) => rows.some((b, j) => j > i && hits(a, b))) || !isWhole(rows)) continue; if (new Vessel(rows).controlled) { pick = rows; kind = type(s); break; } }
     if (!pick) break;
     tried++; const pr = prove(pick, job, ut); let r; for (;;) { r = pr.next(); if (r.done) break; yield { step: 'probe', n: tried, rows: pick }; }
-    if (r.value.ok && !job.load && job.to !== 'raum' && job.to !== 'erde' && r.value.spare < 100) { f *= 1.02; best ??= { rows: pick, cost: designCost(pick), spare: r.value.spare, tried }; if (round > 5) return best; continue; } // etwas Luft soll bleiben
+    if (r.value.ok && roundTrip(job) && job.to !== 'raum' && job.to !== 'erde' && r.value.spare < 100) { f *= 1.02; best ??= { rows: pick, cost: designCost(pick), spare: r.value.spare, tried }; if (round > 5) return best; continue; } // etwas Luft soll bleiben
     if (r.value.ok) return { rows: pick, cost: designCost(pick), spare: r.value.spare, tried };
     why = r.value.why; if (/Schub/.test(why ?? '')) thrust *= 0.8; else if (/verloren|steuerlos|kippte/.test(why ?? '')) ban.add(kind); else f *= /reibstoff|fehlen|fehlt/.test(why ?? '') ? 1.045 : 1.015;
   }

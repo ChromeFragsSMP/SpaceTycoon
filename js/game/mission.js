@@ -1,5 +1,6 @@
 // Eine Mission verbindet die Flugsimulation mit der Agentur: Messungen, Etappen, Fracht, Aussteigen, Bergung.
 import { Emitter, DAY, clamp, wrapPi } from '../core/util.js';
+import { dropLoad, rendezvous, spend } from './reise.js';
 import { BODIES, LAUNCH_THETA, biomeId, surface, isWater } from '../data/bodies.js';
 import { SAMPLES_OF } from '../data/samples.js';
 import { Craft } from '../sim/craft.js';
@@ -25,7 +26,7 @@ export class Mission extends Emitter {
     super();
     const S = game.S;
     this.g = game; this.f = new Flight(craft, S.ut);
-    this.meta = { id: meta.id ?? 'v' + S.seq++, launch: meta.launch ?? S.ut, cost: meta.cost ?? 0, maxAlt: meta.maxAlt ?? 0, maxV: meta.maxV ?? 0, bodies: meta.bodies ?? [], guests: meta.guests ?? [], hand: meta.hand ?? true, space: !!meta.space, orbit: meta.orbit ?? [], landed: meta.landed ?? [], trip: meta.trip ?? null, trap: meta.trap ?? null };
+    this.meta = { id: meta.id ?? 'v' + S.seq++, launch: meta.launch ?? S.ut, cost: meta.cost ?? 0, maxAlt: meta.maxAlt ?? 0, maxV: meta.maxV ?? 0, bodies: meta.bodies ?? [], guests: meta.guests ?? [], hand: meta.hand ?? true, space: !!meta.space, orbit: meta.orbit ?? [], landed: meta.landed ?? [], trip: meta.trip ?? null, trap: meta.trap ?? null }; // trip: laufende Reise, trap: hier käme man nach einer Landung nicht mehr weg
     this.walk = null; this.rover = null; this.t = 0; this.drills = 0; this.docked = null; this.ended = null;
     this.wire();
   }
@@ -196,7 +197,7 @@ export class Mission extends Emitter {
   // ---------- Nutzlast ----------
   loads() { return this.f.craft.live.filter((p) => p.load); }
   hasLoad(kind) { return this.loads().find((p) => p.load === kind) ?? null; }
-  strip(p) { p.load = null; const c = this.f.craft; c.massProps(); c.rail = null; if (c.landed) { c.ucx = c.cx; c.ucy = c.cy; c.placeOnKeep(); } else c.syncCom(); }
+  strip(p) { dropLoad(this.f.craft, p); }
 
   deploySat(name) { const p = this.hasLoad('satellit'); if (!p || !this.stable()) return null; this.strip(p); const s = this.g.addSat(this.f.craft.body, name ?? `Piepser ${this.g.S.sats.length + 1}`); this.emit('ausgesetzt', { p, s }); return s; }
   deployRover() { const p = this.hasLoad('rover'), c = this.f.craft; if (!p || !c.landed) return null; this.strip(p); const r = { id: 'r' + this.g.S.seq++, body: c.body.id, th: wrapPi(c.th + (this.reach() + 5) / c.body.R) }; this.g.S.rovers.push(r); this.emit('rover-da', r); return r; }
@@ -225,13 +226,11 @@ export class Mission extends Emitter {
     for (const p of c.live) if (p.d.fuel && !p.d.eng?.solid) { const n = Math.min(p.d.fuel - p.fuel, (have - used) * 1000); if (n > 0) { p.fuel += n; used += n / 1000; } }
     c.massProps(); c.rail = null; if (c.landed) { c.ucx = c.cx; c.ucy = c.cy; c.placeOnKeep(); } else c.syncCom(); this.emit('getankt', used); return used;
   }
-  stationHere() { const c = this.f.craft; if (!c || c.landed || this.f.phys || !this.stable()) return null; return this.g.S.stations.find((s) => s.body === c.body.id) ?? null; }
+  stationHere() { const c = this.f.craft; if (!c || c.landed || this.f.phys || !this.stable()) return null; const l = this.g.S.stations.filter((s) => s.body === c.body.id); return l.find((s) => s === this.docked) ?? l[0] ?? null; }
   /** Rendezvous und Andocken, vereinfacht: kostet Zeit und einen Schluck Treibstoff. */
   dock(st) {
-    const c = this.f.craft, o = c.orbit(this.f.ut), v = Math.sqrt(c.body.mu / st.a), need = Math.abs(v - Math.sqrt(c.body.mu / o.a)) + 35;
-    let lost = c.mass * (1 - Math.exp(-need / 2400)), have = c.live.reduce((s, p) => s + (p.d.eng?.solid ? 0 : p.fuel), 0);
-    if (have < lost) return `Für das Rendezvous fehlt Treibstoff (${Math.round(need)} m/s nötig)`;
-    for (const p of c.live) if (p.fuel && !p.d.eng?.solid) p.fuel *= 1 - lost / have; c.massProps(); c.ucx = c.cx; c.ucy = c.cy;
+    const c = this.f.craft, v = Math.sqrt(c.body.mu / st.a), n = rendezvous(c, this.f.ut, st.a);
+    if (n.have < n.lost) return `Für das Rendezvous fehlt Treibstoff (${Math.round(n.need)} m/s nötig)`; spend(c, n);
     const dt = 5400 + Math.random() * 5400; this.f.ut += dt; this.g.advance(this.f.ut - this.g.S.ut);
     const th = st.ph + this.f.ut * v / st.a; Object.assign(c, { x: st.a * Math.cos(th), y: st.a * Math.sin(th), vx: -v * Math.sin(th), vy: v * Math.cos(th), rail: null, w: 0, dir: th + Math.PI / 2 }); this.f.node = null;
     this.docked = st; this.emit('angedockt', st); return null;

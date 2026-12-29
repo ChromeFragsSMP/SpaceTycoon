@@ -316,6 +316,14 @@ export function* rejoin(f, hop, target) {
   return yield* onward(f, hop, target);
 }
 
+/** Wann und wo beginnt der Weg von einer Kreisbahn um b zum Ziel? Liefert den Plan der ersten Zündung. */
+export function firstBurn(b, o, ut, target, home = false) {
+  const hop = routeHop(b, target); if (!hop) return null;
+  if (home && !b.par.star) return b.par === target ? null : { ...planMoonEscape(b, o, ut, target), q: 0 };
+  if (home) return b.par === target.par ? planSibling(b, o, ut, target, target.R + ENTRY_ALT, { aero: true }) : null;
+  const rp = hop.gas ? hopRadius(hop, target) : hop.R + hop.lowOrbit; return hop.par === b ? planChild(b, o, ut, hop, rp) : planSibling(b, o, ut, hop, rp);
+}
+
 const hopRadius = (gas, target) => (target.par === gas ? target.a * 0.97 : gas.R * 4);
 
 /** Nächste Etappe auf dem Weg von a nach z: Trabant, Nachbar oder null. */
@@ -523,6 +531,8 @@ function* passBy(f, b) {
 }
 
 /** Landung in dichter Luft: Bremsschub, Ballast abwerfen, Hitzeschild voran, Schirm. */
+/** Schneller als so viele m/s soll keine Kapsel in die Erdatmosphäre eintauchen */
+const HOT = 5600;
 export function* landChute(f) {
   const c = f.craft, b = c.body, ctl = f.ctl;
   let o = c.orbit(f.ut);
@@ -536,7 +546,12 @@ export function* landChute(f) {
   ctl.sas = 'retro'; c.legsOut = false;
   while (!f.phys) {
     if (c.rail && c.ev?.type === 'ein') { const e = yield* passBy(f, b); if (e) return e; ctl.sas = 'retro'; continue; }
-    say(f, 'Falle Richtung Atmosphäre'); if (!c.rail) { yield; continue; } const t = c.ev?.t; if (!Number.isFinite(t)) return 'Die Bahn verfehlt die Atmosphäre'; f.warpTo(t - 6); while (f.warpEnd) yield; break; }
+    say(f, 'Falle Richtung Atmosphäre'); if (!c.rail) { yield; continue; } const t = c.ev?.t; if (!Number.isFinite(t)) return 'Die Bahn verfehlt die Atmosphäre'; 
+    // Zu schnell für den Hitzeschild? Dann mit dem restlichen Treibstoff bremsen, solange das Triebwerk noch dran ist
+    const v = Math.hypot(...((q) => [q.vx, q.vy])(c.rail.at(t))), F = thrustNow(c).F, tb = b.id === 'erde' && v > HOT && F && c.live.some((q) => q.d.eng && c.hasFuel(q)) ? (v - HOT) * c.mass / F : 0;
+    f.warpTo(t - 6 - tb * 1.15); while (f.warpEnd) yield;
+    if (tb) { say(f, 'Bremse vor der Atmosphäre'); ctl.sas = 'retro'; for (let i = 0; i < 400 && Math.abs(wrapPi(Math.atan2(-c.vy, -c.vx) - c.dir)) > 0.08; i++) yield; ctl.throttle = 1; while (c.speed > HOT && c.burning(1) && c.alt > b.atmo.h * 0.75) yield; ctl.throttle = 0; yield; if (!f.phys) continue; }
+    break; }
   // Alles abwerfen, was nicht zur Kapsel gehört, sofern die Kapsel allein zurechtkommt
   if (b.id === 'erde' && c.chutes.some((h) => h.seg === 0)) while (c.segs.length > 1) { say(f, 'Werfe das Servicemodul ab'); const pl = c.plan(); if (pl?.type !== 'trennen') { if (pl?.type === 'zuenden') { const lv = c.segs.filter((s) => s.leaf && s.depth > 0); if (!lv.length) break; const deep = max(...lv.map((s) => s.depth)); f.dropSegs(lv.filter((s) => s.depth === deep)); } else break; } else f.stage(); yield* idle(f, 0.5); }
   ctl.sas = 'retro'; ctl.throttle = 0; say(f, c.chutes.some((q) => q.chute === 1) ? 'Fallschirm ist scharf' : 'Wiedereintritt');

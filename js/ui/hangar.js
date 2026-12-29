@@ -49,8 +49,10 @@ export class Hangar {
   /** KONRAD entwirft, das Ergebnis liegt danach wie jeder Entwurf auf dem Tisch */
   konrad() {
     this.putDown(true); this.app.konrad.hide(); const tip = { huepfer: 'raum', kiebitz: 'erde', postbote: 'erde', mondfalke: 'mond', packesel: 'mond', marsvogel: 'mars', albatros: 'ganymed' }[this.app.g.goal?.tip], w = this.wish ?? { to: this.goal !== 'erde' ? this.goal : this.S.sandbox ? 'mond' : tip ?? 'erde' };
-    konradBuilds(this.S, w, ({ rows, name, job }) => { this.wish = { ...w, to: job.to, seats: job.seats || w.seats || 1 }; this.goal = GOALS.some((g) => g.id === job.to) ? job.to : 'erde'; this.load({ name, rows }); toast(`„${name}“ steht bereit. Jedes Teil lässt sich antippen und ändern.`, 'gut', 'hammer'); });
+    konradBuilds(this.S, w, ({ rows, name, job }) => { this.wish = job; this.goal = GOALS.some((g) => g.id === job.to) ? job.to : 'erde'; this.load({ name, rows }); const n = job.seats === 3 ? this.crowd() : 3; toast(n < 3 ? `„${name}“ steht bereit. Frei sind aber nur ${n} von drei Leuten, der Rest fehlt.` : `„${name}“ steht bereit. Jedes Teil lässt sich antippen und ändern.`, n < 3 ? 'info' : 'gut', 'hammer'); });
   }
+  /** Alle Sitze mit freien Leuten besetzen. Liefert, wie viele mitkommen. */
+  crowd() { const max = (this.v?.crewMax ?? 0) - this.guestSeats(), free = this.S.crew.filter((p) => p.at === 'erde').sort((a, b) => b.skill.flug - a.skill.flug).map((p) => p.id); this.crew = [...new Set([...this.crew, ...free])].slice(0, max); this.drawCrew(); this.drawData(); return this.crew.length + this.guestSeats(); }
   escape() { if (!this.hand) return false; this.putDown(); return true; }
   destroy() { this.stopProof?.(); this.putDown(true); this.store(); }
   resize() { if (!this.c) return; this.phone = matchMedia('(max-width: 900px) and (orientation: portrait)').matches; const d = Math.min(devicePixelRatio || 1, 2); this.w = this.cv.clientWidth || 1; this.h = this.cv.clientHeight || 1; this.d = d; this.cv.width = this.w * d; this.cv.height = this.h * d; this.dirty = true; }
@@ -111,7 +113,7 @@ export class Hangar {
     return h('div.probeflug', P?.text ? h('p', { class: P.ok ? 'ja' : 'nein' }, icon(P.ok ? 'haken' : 'warn', 16), h('span', P.text)) : null, btn(P && !P.text ? 'Fliegt zur Probe …' : 'Probeflug rechnen', () => this.prove(key), { ic: 'rakete', cls: 'klein', off: !!P }));
   }
   prove(key) {
-    const v = this.v, load = !v.crewMax && !v.chutes.length, job = { to: this.goal, land: this.goal !== 'erde', load }, P = this.proof = { key, text: '' }, name = goalName(this.goal);
+    const v = this.v, load = !v.crewMax && !v.chutes.length, job = { to: this.goal, land: this.goal !== 'erde' && !v.live.some((p) => p.load === 'station' || p.load === 'satellit') }, P = this.proof = { key, text: '' }, name = goalName(this.goal);
     this.stopProof = crunch(prove(this.rows.map((r) => [...r]), job, this.S.ut), () => {}, (r) => {
       this.stopProof = null; const x = r?.r, why = r?.why ? ` ${r.why}.` : ''; P.ok = !!r?.ok;
       P.text = P.ok ? (load ? `Kommt heil ${name}. Ein Rückflug ist nicht vorgesehen.` : `Geschafft: ${name} und wieder zurück, mit ${fmt0(r.spare)} m/s Reserve.`) : x?.down ? `Landen ja, zurück nein.${why}` : x?.there ? `Bis in die Umlaufbahn, aber nicht zur Landung.${why}` : `Kommt nicht ${name}.${why}`; sfx(P.ok ? 'rasten' : 'nein'); this.drawData();
