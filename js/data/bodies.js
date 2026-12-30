@@ -341,7 +341,7 @@ export const degOf = (th) => mod((th + Math.PI / 2) * 360 / TAU, 360);
 export const thOf = (deg) => wrapPi(deg * TAU / 360 - Math.PI / 2);
 
 /** Breite der Überblendung zwischen zwei Zonen in Grad: je größer der Höhenunterschied, desto länger die Rampe. */
-function blendWidth(b, i, j) {
+export function blendWidth(b, i, j) {
   const zs = b.zones, w = (k) => zs[k][0] - (k ? zs[k - 1][0] : 0);
   const A = zs[i][1], B = zs[j][1];
   if (b.id === 'erde' && (A === 'kosmodrom' || B === 'kosmodrom')) return 0.35;

@@ -1,19 +1,24 @@
-// Fertige Modelle aus Blender: laden, zu Rakete, Basis oder Orbitalstation zusammensetzen, Besatzung einkleiden und bewegen, wieder freigeben. Gebaut in assets/blender, Verzeichnis in build/models/models.json.
+// Fertige Modelle aus Blender: laden, zu Rakete, Basis oder Orbitalstation zusammensetzen, Besatzung einkleiden und bewegen, Welten mit drei Entfernungsstufen aufstellen, wieder freigeben. Gebaut in assets/blender, Verzeichnis in build/models/models.json.
 // Art Rules (style-guide.md): Farben, Werkstoffklassen und Maße stecken bereits im Modell und stammen aus tokens.js. Umgefärbt wird nur, was hell gebacken ist: Haut, Haare und Berufsfarbe.
 // Leuchten darf nur, was eingeschaltet ist: Knoten auf _licht tragen alles, was dann strahlt. Ausgeschaltet werden sie dunkel.
-import { AnimationMixer, Color, DRACOLoader, GLTFLoader, Group } from '../ego/vendor/three.js';
+import { AddEquation, AnimationMixer, BackSide, Color, CustomBlending, DRACOLoader, GLTFLoader, Group, LOD, Mesh, OneFactor, ShaderMaterial, Vector3, ZeroFactor } from '../ego/vendor/three.js';
 import { CELL, PARTS } from '../data/parts.js';
 import { BAUTEN, bauId } from '../data/bauten.js';
 import { FIGUREN } from '../data/figuren.js';
-import { P } from '../core/tokens.js';
+import { PLANETEN } from '../data/planeten.js';
+import { BODIES } from '../data/bodies.js';
+import { AIR, LUFT, LUFT_KOPF, SHELL_VS, hex, seedOf } from '../ego/planet.js';
+import { P, PLANET } from '../core/tokens.js';
 
 const ORT = new URL('../../build/models/', import.meta.url), DRACO = new URL('../ego/vendor/draco/', import.meta.url).href;
 
+/** Der Luftsaum gibt Licht dazu und deckt nichts ab, auch nicht in einem Bild mit durchsichtigem Grund */
+export const NUR_LICHT = { blending: CustomBlending, blendEquation: AddEquation, blendSrc: OneFactor, blendDst: OneFactor, blendSrcAlpha: ZeroFactor, blendDstAlpha: OneFactor };
 /** Modell einer abgeladenen Nutzlast. Satellit und Rover lassen dasselbe offene Gestell zurück. */
 export const leer = (id) => (id === 'sat' || id === 'rover' ? 'gestell' : id + '_leer');
-/** Kenndaten zu einem Modell: Figur, Gebäude, Bauteil, leere Nutzlast oder Verkleidung um ein Triebwerk (0,35 Zellen niedriger als dieses, wie in scene.js) */
+/** Kenndaten zu einem Modell: Welt, Figur, Gebäude, Bauteil, leere Nutzlast oder Verkleidung um ein Triebwerk (0,35 Zellen niedriger als dieses, wie in scene.js) */
 export function bauteil(id) {
-  if (PARTS[id]) return PARTS[id]; if (BAUTEN[id]) return { ...BAUTEN[id], bau: true }; if (FIGUREN[id]) return FIGUREN[id]; const m = /^huelle(\d+)x(\d+)$/.exec(id); if (m) return { id, w: +m[1], h: m[2] - 0.35, huelle: true };
+  if (PARTS[id]) return PARTS[id]; if (BAUTEN[id]) return { ...BAUTEN[id], bau: true }; if (FIGUREN[id]) return FIGUREN[id]; if (PLANETEN[id]) return PLANETEN[id]; const m = /^huelle(\d+)x(\d+)$/.exec(id); if (m) return { id, w: +m[1], h: m[2] - 0.35, huelle: true };
   const d = PARTS[id === 'gestell' ? 'sat' : id.replace(/_leer$/, '')]; return d && { ...d, leer: true };
 }
 /** Triebwerke, unter denen noch etwas hängt, bekommen eine Verkleidung: Bauzeilen dafür */
@@ -82,6 +87,30 @@ export class Modelle {
     Object.assign(o.userData, { knochen, spiele, takt: (dt) => m.update(dt), stelle: (pose, k) => { spiele(pose, 0); if (jetzt) { jetzt.time = Math.min(0.9999, Math.max(0, k)) * jetzt.getClip().duration; m.update(0); } }, frei: () => { m.stopAllAction(); for (const s of eigene) { s.dispose(); this.skelette.delete(s); } } });
     if (g.animations.length) spiele(g.animations[0].name, 0); return this.schalte(o, true);
   }
+  /**
+   * Himmelskörper in den Achsen des Spiels (Pol = Z), Radius PLANET.radius. THREE.LOD wählt die Stufe nach der Entfernung, die Grenzen stehen in PLANET.ab.
+   * Luftsaum, Dunst am Rand und Stadtlichter sind nicht gebacken, sie bleiben Shader aus planet.js. Das Auge steht im Ursprung.
+   * userData: stelle(sonne, drehung) richtet Licht und Wolken aus, stufe(k) hält eine Stufe fest, null gibt sie wieder frei.
+   */
+  async planet(id) {
+    await this.lade([id]); const e = this.liste[id], b = BODIES[id], R = PLANET.radius, g = (await this.da.get(id)).scene.clone(), o = new Group(), lod = new LOD(), v = (h) => ({ value: h ? hex(h, new Vector3()) : new Vector3() }), teil = (n) => { const q = g.getObjectByName(n); q.removeFromParent(); q.rotation.x = Math.PI / 2; return q; }; // glTF: oben ist Y
+    o.scale.setScalar(R); o.add(lod); e.lod.forEach(([n], k) => lod.addLevel(teil(n), k ? R / Math.sin(PLANET.ab[k - 1]) : 0, 0.06));
+    const u = { uPos: v(), uSun: v(), uSize: { value: R }, uVeil: { value: 1 }, uAtm: { value: b.atmo ? b.atmo.h / b.R : 0 }, uSeed: { value: seedOf(b) }, uRim: v(b.atmo?.haze ?? b.col[0]), uSky: v(b.atmo?.sky[0] ?? P.see1) }, wolken = e.zusatz.includes(id + '_wolken') && new Group(), ring = e.zusatz.includes(id + '_ring') && teil(id + '_ring');
+    const boden = this.luftig(lod.levels[0].object.material, u, id === 'erde'); for (const l of lod.levels) l.object.material = boden;
+    if (wolken) { wolken.add(teil(id + '_wolken')); wolken.children[0].renderOrder = 1; o.add(wolken); } if (ring) { ring.material = this.ringstoff(ring.material, u); ring.renderOrder = 3; o.add(ring); }
+    let saum = null; if (b.atmo) { const m = new ShaderMaterial({ vertexShader: SHELL_VS, fragmentShader: AIR, uniforms: u, side: BackSide, ...NUR_LICHT, transparent: true, depthWrite: false }); saum = new Mesh(lod.levels[1].object.geometry, m); this.licht.set('saum' + o.uuid, m); saum.scale.setScalar(PLANET.saum); saum.renderOrder = 2; o.add(saum); }
+    Object.assign(o.userData, { lod, wolken, ring, saum, stelle: (sonne, drehung = 0) => { o.updateWorldMatrix(true, false); u.uPos.value.setFromMatrixPosition(o.matrixWorld); u.uSun.value.copy(sonne); if (wolken) wolken.rotation.z = drehung; }, stufe: (k) => { lod.autoUpdate = k === null; if (k !== null) lod.levels.forEach((l, i) => { l.object.visible = i === k; }); } }); return o;
+  }
+  /** Boden mit Dunst zum Rand und Schein der Nachtseite, beides hängt vom Blick ab */
+  luftig(alt, u, nacht) {
+    const m = alt.clone(); this.licht.set('luft' + m.uuid, m); m.customProgramCacheKey = () => 'welt' + nacht;
+    m.onBeforeCompile = (s) => { Object.assign(s.uniforms, { uPos: u.uPos, uSun: u.uSun, uRim: u.uRim, uSky: u.uSky, uAtm: u.uAtm, uSeed: u.uSeed }); s.vertexShader = 'varying vec3 vOrt;\n' + s.vertexShader.replace('#include <fog_vertex>', '#include <fog_vertex>\n vOrt=(modelMatrix*vec4(transformed,1.)).xyz;'); s.fragmentShader = LUFT_KOPF + '\n' + s.fragmentShader.replace('#include <opaque_fragment>', LUFT(nacht) + '#include <opaque_fragment>'); }; return m;
+  }
+  /** Ringe tragen den Schatten ihres Planeten. Weltachsen und Spielachsen sind hier dieselben. */
+  ringstoff(alt, u) {
+    const m = alt.clone(); m.depthWrite = false; m.customProgramCacheKey = () => 'ring'; this.licht.set('ring' + m.uuid, m);
+    m.onBeforeCompile = (s) => { Object.assign(s.uniforms, { uPos: u.uPos, uSun: u.uSun, uSize: u.uSize }); s.vertexShader = 'varying vec3 vOrt;\n' + s.vertexShader.replace('#include <fog_vertex>', '#include <fog_vertex>\n vOrt=(modelMatrix*vec4(transformed,1.)).xyz;'); s.fragmentShader = 'uniform vec3 uPos,uSun;uniform float uSize;varying vec3 vOrt;\n' + s.fragmentShader.replace('#include <opaque_fragment>', 'vec3 zuR=(vOrt-uPos)/uSize;float laengs=dot(zuR,uSun),quer=length(zuR-uSun*laengs);outgoingLight=diffuseColor.rgb*(.06+.94*(laengs<0.?smoothstep(.97,1.03,quer):1.))*(.55+.45*smoothstep(0.,.5,abs(dot(normalize(vNormal),(viewMatrix*vec4(uSun,0.)).xyz))));\n#include <opaque_fragment>'); }; return m;
+  }
   /** Heller Werkstoff in einer anderen Farbe der Palette. Gebacken ist er in Papierweiß, das wird herausgerechnet. */
   faerbe(m, farbe) { const name = m.uuid + farbe; let q = this.licht.get(name); if (!q) { const c = new Color(farbe), w = new Color(P.papier); q = m.clone(); q.color.setRGB(c.r / w.r, c.g / w.g, c.b / w.b); this.licht.set(name, q); } return q; }
   /** Licht an oder aus: gleiche Karten, einmal selbst leuchtend, einmal abgedunkelt */
@@ -91,6 +120,6 @@ export class Modelle {
   /** Beim Szenenwechsel: alles freigeben */
   async dispose() { for (const s of this.skelette) s.dispose(); this.skelette.clear(); for (const m of this.licht.values()) m.dispose(); this.licht.clear(); for (const p of this.da.values()) { const g = await p; for (const t of karten(g.scene)) t.dispose(); g.scene.traverse((o) => { o.geometry?.dispose(); if (o.isMesh) for (const m of [o.material].flat()) m.dispose(); }); } this.da.clear(); this.draco.dispose(); }
 }
-export function karten(o) { const s = new Set(); o.traverse((n) => { if (n.isMesh) for (const m of [n.material].flat()) for (const k of ['map', 'normalMap', 'aoMap']) if (m[k]) s.add(m[k]); }); return s; }
+export function karten(o) { const s = new Set(); o.traverse((n) => { if (n.isMesh) for (const m of [n.material].flat()) for (const k of ['map', 'normalMap', 'aoMap', 'roughnessMap', 'metalnessMap']) if (m[k]) s.add(m[k]); }); return s; }
 /** Gezeichnete Dreiecke, Ausgeblendetes zählt nicht */
 export const dreiecke = (o) => { let n = 0; o.traverseVisible((q) => { if (q.isMesh) n += (q.geometry.index?.count ?? q.geometry.attributes.position.count) / 3; }); return n; };

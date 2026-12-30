@@ -2,25 +2,27 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
-import { KLASSE } from '../js/core/tokens.js';
+import { KLASSE, PLANET } from '../js/core/tokens.js';
+import { BODY_LIST } from '../js/data/bodies.js';
 import { CELL, PARTS } from '../js/data/parts.js';
 import { PRESETS } from '../js/data/presets.js';
 import { MODULES } from '../js/data/modules.js';
 import { BAUTEN, bauId } from '../js/data/bauten.js';
 import { FIGUREN } from '../js/data/figuren.js';
+import { PLANETEN } from '../js/data/planeten.js';
 import { makePerson } from '../js/data/people.js';
 import { rng } from '../js/core/util.js';
 import { basisplan, bauteil, farbeVon, leer, sichtbar, sohle, stationsplan, verkleidungen } from '../js/render/modelle.js';
-import { stil } from '../tools/stil-blender.mjs';
+import { stil, welten } from '../tools/stil-blender.mjs';
 
 const root = new URL('../', import.meta.url), dort = new URL('build/models/', root), liste = JSON.parse(readFileSync(new URL('models.json', dort), 'utf8'));
 const glb = (f) => { const d = readFileSync(new URL(f, dort)); assert.equal(d.toString('latin1', 0, 4), 'glTF', f); const n = d.readUInt32LE(12); return { j: JSON.parse(d.toString('utf8', 20, 20 + n)), bin: d.subarray(28 + n) }; };
 /** Breite, Höhe und Farbart einer eingebetteten PNG */
 const png = ({ j, bin }, i) => { const v = j.bufferViews[j.images[i].bufferView], b = bin.subarray(v.byteOffset ?? 0); assert.equal(b.toString('latin1', 1, 4), 'PNG'); return [b.readUInt32BE(16), b.readUInt32BE(20)]; };
 
-test('assets/blender/stil.json passt zu tokens.js und parts.js (sonst: npm run stil)', () => assert.equal(readFileSync(new URL('assets/blender/stil.json', root), 'utf8'), stil()));
+test('assets/blender/stil.json und planets.json passen zum Spiel (sonst: npm run stil)', () => { for (const [f, soll] of [['stil', stil()], ['planets', welten()]]) assert.equal(readFileSync(new URL(`assets/blender/${f}.json`, root), 'utf8'), soll, f); });
 test('Verzeichnis, Skripte und Dateien passen zusammen', () => {
-  const skripte = ['raketen', 'bauten', 'besatzung'].flatMap((o) => readdirSync(new URL(`assets/blender/${o}/`, root))).filter((f) => f.endsWith('.py')).map((f) => f.slice(0, -3)).sort();
+  const skripte = ['raketen', 'bauten', 'besatzung', 'planeten'].flatMap((o) => readdirSync(new URL(`assets/blender/${o}/`, root))).filter((f) => f.endsWith('.py')).map((f) => f.slice(0, -3)).sort();
   assert.deepEqual(Object.keys(liste).sort(), skripte); assert.deepEqual(readdirSync(dort).filter((f) => f.endsWith('.glb')).sort(), skripte.map((i) => i + '.glb'));
   for (const [id, e] of Object.entries(liste)) { assert.ok(bauteil(id), id); assert.ok(existsSync(new URL(e.datei, dort)), id); assert.ok(e.ersetzt, id); }
 });
@@ -40,22 +42,22 @@ test('Was leuchten kann, ist ein eigener Knoten. Bewegliches hat seinen Knoten',
 test('Jedes Modell: Draco, keine Kamera, kein Licht, Karten höchstens 2048 px, feste Werkstoffwerte', () => {
   for (const [id, e] of Object.entries(liste)) {
     const g = glb(e.datei), { j } = g; assert.ok(j.extensionsRequired?.includes('KHR_draco_mesh_compression'), id + ': Draco'); assert.ok(!j.cameras && !j.extensions?.KHR_lights_punctual, id);
-    const netze = j.nodes.filter((n) => n.mesh !== undefined).map((n) => n.name).sort(); assert.deepEqual(netze, e.lod.flat().sort(), id);
+    const netze = j.nodes.filter((n) => n.mesh !== undefined).map((n) => n.name).sort(); assert.deepEqual(netze, [...e.lod.flat(), ...(e.zusatz ?? [])].sort(), id);
     let tri = 0; for (const m of j.meshes) for (const p of m.primitives) { tri += j.accessors[p.indices].count / 3; assert.ok(p.extensions.KHR_draco_mesh_compression, id); } assert.equal(tri, e.dreiecke, id);
     assert.deepEqual(j.materials.map((m) => m.name).sort(), e.klassen, id);
-    for (const m of j.materials) { const [r, k] = KLASSE[m.name], q = m.pbrMetallicRoughness; assert.ok(Math.abs((q.roughnessFactor ?? 1) - r) < 1e-4 && Math.abs((q.metallicFactor ?? 1) - k) < 1e-4, `${id}: ${m.name}`); assert.ok(q.baseColorTexture && m.normalTexture && m.occlusionTexture, `${id}: ${m.name} ohne Karten`); }
-    assert.equal(j.images.length, 3, id); for (let i = 0; i < 3; i++) assert.ok(Math.max(...png(g, i)) <= 2048, id);
-    assert.equal(e.vielecke, 0, id + ': Vielecke'); assert.equal(e.uv_doppelt, 0, id + ': UV überlappt'); const soll = FIGUREN[id] ? { bordanzug: 560, pilotensitz: 400 }[id] ?? 460 : BAUTEN[id] ? 100 : 200; assert.ok(e.dichte >= soll * 0.8 && e.dichte <= soll, id + ': Dichte');
+    for (const m of j.materials) { const [r, k] = KLASSE[m.name.split('_')[0]], q = m.pbrMetallicRoughness; assert.ok(Math.abs((q.roughnessFactor ?? 1) - r) < 1e-4 && Math.abs((q.metallicFactor ?? 1) - k) < 1e-4, `${id}: ${m.name}`); assert.ok(q.baseColorTexture && (PLANETEN[id] || (m.normalTexture && m.occlusionTexture)), `${id}: ${m.name} ohne Karten`); }
+    const w = PLANETEN[id]; assert.equal(j.images.length, w ? (w.gas ? 1 : 3) + (w.wolken ? 2 : 0) + (w.ringe ? 1 : 0) : 3, id); for (let i = 0; i < j.images.length; i++) assert.ok(Math.max(...png(g, i)) <= 2048, id);
+    assert.equal(e.vielecke, 0, id + ': Vielecke'); assert.equal(e.uv_doppelt, 0, id + ': UV überlappt'); const soll = w ? { 2048: 433, 1536: 325 }[e.karten.farbe[0]] : FIGUREN[id] ? { bordanzug: 560, pilotensitz: 400 }[id] ?? 460 : BAUTEN[id] ? 100 : 200; assert.ok(e.dichte >= soll * 0.8 && e.dichte <= soll, id + ': Dichte');
   }
 });
 test('Budgets: Mondfalke unter 50.000 Dreiecken, Anbauteile unter 10.000', () => {
   const summe = (rows) => [...rows, ...verkleidungen(rows)].reduce((n, r) => n + liste[r[0]].dreiecke, 0); assert.ok(summe(PRESETS.find((p) => p.id === 'mondfalke').rows) < 50000);
-  for (const [id, e] of Object.entries(liste)) assert.ok(e.dreiecke < (FIGUREN[id] ? 20000 : bauteil(id).cat === 'antrieb' ? 12000 : 10000), id);
+  for (const [id, e] of Object.entries(liste)) if (!PLANETEN[id]) assert.ok(e.dreiecke < (FIGUREN[id] ? 20000 : bauteil(id).cat === 'antrieb' ? 12000 : 10000), id);
 });
 /** Feststoffbooster sind schon in der Zeichnung schmaler als ihr Raster, in Zellen */
 const RAND = { boeller: 0.08, kanone: 0.12 };
 test('Maße: Jeder Rumpfkörper füllt genau seine Rasterzellen', () => {
-  for (const [id, e] of Object.entries(liste)) { const d = bauteil(id); if (d.side || d.bau || d.figur) continue; const [x0, , z0, x1, , z1] = e.mass, nah = (a, b) => assert.ok(Math.abs(a - b) < 0.015, `${id}: ${a} statt ${b}`); nah(x1 - x0, (d.w - (RAND[id] ?? 0)) * CELL); nah(z0, 0); nah(z1, d.h * CELL); }
+  for (const [id, e] of Object.entries(liste)) { const d = bauteil(id); if (d.side || d.bau || d.figur || d.planet) continue; const [x0, , z0, x1, , z1] = e.mass, nah = (a, b) => assert.ok(Math.abs(a - b) < 0.015, `${id}: ${a} statt ${b}`); nah(x1 - x0, (d.w - (RAND[id] ?? 0)) * CELL); nah(z0, 0); nah(z1, d.h * CELL); }
 });
 test('Maße: Gebäude bleiben in ihrem Feld von 5 x 4 m, Verbindungen und Stationsteile passen genau', () => {
   for (const [id, d] of Object.entries(BAUTEN)) {
@@ -81,4 +83,18 @@ test('Jedes Gesicht findet genau eine Frisur und eine Braue, jede Farbe kommt an
   const r = rng(5), teile = (id) => liste[id].lod.flat().map((n) => n.slice(id.length + 1));
   for (let i = 0; i < 200; i++) { const { face } = makePerson(r, i), an = teile('bewohner').filter((t) => sichtbar(t, face, false)), zahl = (q) => an.filter((t) => q.test(t)).length; assert.equal(zahl(/^haar/), 1); assert.equal(zahl(/^braue/), 1); assert.equal(zahl(/^bart\d/), face.beard ? 1 : 0); assert.equal(zahl(/^brille/), face.glasses ? 1 : 0); assert.equal(farbeVon('haut', face, 'x'), face.skin); assert.equal(farbeVon('haar' + face.cut, face, 'x'), face.hair); assert.equal(teile('bordanzug').filter((t) => sichtbar(t, face, true) && /^(haar|bart\d)/.test(t)).length, face.beard ? 2 : 1); }
   assert.equal(farbeVon('farbe', {}, 'x'), 'x'); assert.equal(farbeVon('bau', {}, 'x'), null); assert.equal(farbeVon('bartmund', {}, 'x'), null); assert.ok(teile('anzug').includes('licht') && teile('anzug').includes('farbe'));
+});
+test('Himmelskörper: jede Welt hat ein Modell mit drei Stufen, jede deutlich leichter als die vorige, die feinste unter 60.000 Dreiecken', () => {
+  for (const b of BODY_LIST) assert.equal(!!liste[b.id], !b.star, b.id);
+  for (const [id, d] of Object.entries(PLANETEN)) {
+    const e = liste[id], { j } = glb(e.datei), zahl = (n) => j.meshes[j.nodes.find((k) => k.name === n).mesh].primitives.reduce((s, p) => s + j.accessors[p.indices].count / 3, 0), ecken = (n) => j.meshes[j.nodes.find((k) => k.name === n).mesh].primitives.reduce((s, p) => s + j.accessors[p.attributes.POSITION].count, 0);
+    assert.deepEqual(e.lod, [0, 1, 2].map((k) => [`${id}_LOD${k}`])); assert.deepEqual(e.zusatz, [...(d.wolken ? [id + '_wolken'] : []), ...(d.ringe ? [id + '_ring'] : [])]); const t = [0, 1, 2].map((k) => zahl(`${id}_LOD${k}`)), v = [0, 1, 2].map((k) => ecken(`${id}_LOD${k}`));
+    assert.deepEqual(t, e.stufen, id); assert.ok(t[0] < 60000, id); for (const k of [1, 2]) assert.ok(t[k] < t[k - 1] / 2.5 && v[k] < v[k - 1] / 2.5, `${id}: Stufe ${k}`);
+    const [x0, y0, z0, x1, y1, z1] = e.mass; for (const x of [-x0, -y0, -z0, x1, y1, z1]) assert.ok(Math.abs(x - 1) <= (d.gas ? 0.001 : PLANET.relief + 0.001), `${id}: Halbmesser ${x}`); if (!d.gas) assert.ok(Math.max(-x0, -y0, -z0, x1, y1, z1) > 1.001, id + ': Relief fehlt im Netz');
+    for (const n of j.nodes) assert.ok(!n.scale && !n.rotation && !n.translation, `${id}: ${n.name} ist nicht angewandt`);
+  }
+});
+test('planets.json: Jede Welt hat ihre eigene Verbindung aus Startwert, Oktaven und Rampe', () => {
+  const w = Object.entries(JSON.parse(welten())).filter(([k]) => k !== 'hinweis').map(([, e]) => e); assert.equal(new Set(w.map((e) => JSON.stringify([e.seed, e.oktaven, e.rampe]))).size, w.length);
+  for (const e of w) { assert.ok(e.oktaven >= 6 && e.oktaven <= 7, e.name); assert.equal(e.rampe.length, 3); assert.ok(!e.zonen || e.zonen.at(-1).bis === 360, e.name); }
 });

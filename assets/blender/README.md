@@ -1,6 +1,6 @@
 # Modelle aus Blender
 
-Jedes Modell hat ein eigenes Skript: Raketenteile in `raketen/`, Basen, Orbitalstation und Satellit in `bauten/`, Menschen und Pilotensitz in `besatzung/`. Es baut das Modell vollständig auf, wickelt es ab, bäckt die Karten und schreibt:
+Jedes Modell hat ein eigenes Skript: Raketenteile in `raketen/`, Basen, Orbitalstation und Satellit in `bauten/`, Menschen und Pilotensitz in `besatzung/`, Himmelskörper in `planeten/`. Es baut das Modell vollständig auf, wickelt es ab, bäckt die Karten und schreibt:
 
 - `build/models/<id>.glb`: das fertige Modell fürs Spiel
 - `build/models/models.json`: Verzeichnis mit Dreiecken, Karten, Werkstoffklassen und ersetzter Zeichnung
@@ -33,21 +33,23 @@ npm run modelle -- --schnell --ziel /tmp/probe --ohne-blend
 blender --background --python assets/blender/raketen/tl8.py -- --ziel build/models
 ```
 
-**In Blender:** Reiter „Scripting“, „Öffnen“, Skript aus `raketen/`, `bauten/` oder `besatzung/` wählen, ausführen. Achtung: Die offene Szene wird dabei geleert.
+**In Blender:** Reiter „Scripting“, „Öffnen“, Skript aus `raketen/`, `bauten/`, `besatzung/` oder `planeten/` wählen, ausführen. Achtung: Die offene Szene wird dabei geleert.
 
 | Schalter | Wirkung |
 |---|---|
 | `--schnell` | nur Form und Abwicklung, keine Karten |
 | `--ziel <ordner>` | anderer Ausgabeordner |
 | `--ohne-blend` | keine `.blend` schreiben |
+| `--netz` | nur bei Himmelskörpern: Karten vom letzten Lauf behalten, nur die Netze neu bauen |
 
-Blender auf Kommandozeile bäckt mit dem Prozessor. Ein Bauteil braucht je nach Größe wenige Sekunden bis gut zwei Minuten, eine Figur etwa fünf.
+Blender auf Kommandozeile bäckt mit dem Prozessor. Ein Bauteil braucht je nach Größe wenige Sekunden bis gut zwei Minuten, eine Figur etwa fünf, ein Himmelskörper ein bis zwei.
 
 ## Aufbau
 
 | Datei | Aufgabe |
 |---|---|
 | `stil.json` | Palette, Werkstoffklassen und Maße, erzeugt aus `js/core/tokens.js`, `js/data/parts.js`, `js/data/bauten.js` und `js/data/figuren.js` mit `npm run stil` |
+| `planets.json` | je Himmelskörper Startwert, Oktaven, Farbrampe, Zonen und Merkmale, erzeugt aus `js/data/bodies.js` und `js/render/skygl.js` mit `npm run stil` |
 | `werk.py` | Werkbank: Formen, Modifier, Nähte, Packen, Backen, Prüfen, Export |
 | `muster.py` | wiederkehrende Baugruppen: Bleche, Nieten, Klappe, Leitung, Fenster, Schilder, Goldfolie, dazu Bauteilreihen in mehreren Größen wie Tank, Trennring, Spitze, Hitzeschild, Landebein, Triebwerk, Verkleidung, Traggestell |
 | `raketen/*.py` | je ein Modell. `<id>_leer` und `gestell` sind abgeladene Nutzlasten, `huelle<Breite>x<Höhe>` die Verkleidungen um Triebwerke, unter denen noch eine Stufe hängt |
@@ -55,6 +57,8 @@ Blender auf Kommandozeile bäckt mit dem Prozessor. Ein Bauteil braucht je nach 
 | `bauten/*.py` | je ein Gebäude, Verbindungsstück oder Stationsteil. `<id>_unten` ist die Fassung unter Tage |
 | `figur.py` | Werkzeugkasten für Menschen: Glieder mit Stofffalten, Kopf und Frisuren in den Koordinaten des Porträts, Hände, Skelett, Bewegungen |
 | `besatzung/*.py` | Raumanzug, Bewohner, Bordanzug mit offenem Helm, Pilotensitz |
+| `planet.py` | Werkbank für Himmelskörper: Rauschen, Höhe, Farbe, Abwicklung, drei Stufen, Wolkenschale, Ringe |
+| `planeten/*.py` | je ein Himmelskörper |
 
 Reihenfolge je Bauteil:
 
@@ -71,6 +75,19 @@ Reihenfolge je Bauteil:
 - **Bewegungen:** Die erste heißt immer `ruhe`. Winkel und Takt stammen aus den Zeichenfunktionen des Spiels.
 - **Farben:** Haut, Haare und Streifen in der Berufsfarbe sind in Papierweiß gebacken und eigene Knoten (`_haut`, `_haar0` bis `_haar5`, `_braue0` bis `_braue2`, `_bart1`, `_bart2`, `_farbe`). `Modelle.figur()` färbt sie und blendet passend zu `person.face` ein und aus. So genügt eine Datei für alle Gesichter.
 - **Cockpit:** `js/ego/crew.js` kann die Knochen `kopf`, `augen`, `oberarm_*` und `unterarm_*` des Bordanzugs auch einzeln stellen, statt Bewegungen abzuspielen. `fenster` und `spieler` drehen den Kopf wie auf dem Platz vorn rechts.
+
+## Himmelskörper
+
+1. Ikosaeder in 327.680 Dreiecke unterteilen, Höhe je Ecke aus Rauschen über die Raumrichtung rechnen. Die Formeln sind dieselben wie in `js/ego/planet.js`, darum bleiben Kontinente, Krater und Bänder an ihrem Ort.
+2. Modifier „Displace“ um die Höhe (höchstens 1,2 Prozent des Halbmessers), dann „Decimate“ auf drei Stufen. Flache Meere bekommen dabei große Dreiecke, Kraterränder kleine.
+3. Netz entlang von zwölf Würfelkanten schneiden und in zwei Streifen abwickeln. Bildpunkte liegen in gleichen Winkeln, kein Pol wird gestaucht.
+4. Karten rechnen, vier Stützstellen je Bildpunkt: Höhe, Farbe, Normalen, dazu Verdeckung (Rot) und Rauheit (Grün) in einer Karte. Wasser ist glatter als Land. Die Farbkarte hat 256 Farben, der mittlere Fehler liegt unter einer von 255 Stufen.
+5. Export als eine Datei mit `<id>_LOD0`, `_LOD1`, `_LOD2`, bei der Erde `erde_wolken`, bei Saturn `saturn_ring`. Radius 1, Pol oben, das Spiel bringt die Größe mit.
+
+- **Gleiches Licht auf allen Stufen:** Die Eckennormalen zeigen genau vom Mittelpunkt weg, das ganze Relief steht in der Normalkarte. Alle Stufen teilen sich Karten und Abwicklung, beim Wechsel ändert sich nur der Umriss.
+- **Gasriesen** haben keinen Boden: glatte Kugeln ohne Normalkarte.
+- **Nicht gebacken** sind Luftsaum, Dunst am Rand, Stadtlichter und der Schatten auf den Ringen. Sie hängen von Blick und Sonne ab und bleiben Shader (`Modelle.planet()` setzt sie ein).
+- **Die Sonne** ist Licht und hat kein Modell.
 
 ## Abweichungen von der Vorgabe
 

@@ -1,8 +1,8 @@
 # Modelle aus Blender
 
-Stand: alle 51 Bauteile des Baukastens, fünf leere Nutzlasten und sieben Verkleidungen, dazu 35 Modelle für Basen, Orbitalstation und Kleinsatellit und vier für die Besatzung, zusammen 102. Bauweise und Aufruf stehen in [assets/blender/README.md](../assets/blender/README.md), der direkte Vergleich mit drehbarem Modell in [`modelle.html`](../modelle.html).
+Stand: alle 51 Bauteile des Baukastens, fünf leere Nutzlasten und sieben Verkleidungen, dazu 35 Modelle für Basen, Orbitalstation und Kleinsatellit, vier für die Besatzung und 21 Himmelskörper, zusammen 123. Bauweise und Aufruf stehen in [assets/blender/README.md](../assets/blender/README.md), der direkte Vergleich mit drehbarem Modell in [`modelle.html`](../modelle.html).
 
-Das laufende Spiel zeigt weiterhin die Zeichnungen. Umgestellt wird in einem eigenen Schritt, zusammen mit Cockpit und Planeten.
+Das laufende Spiel zeigt weiterhin die Zeichnungen. Umgestellt wird in einem eigenen Schritt, zusammen mit dem Cockpit.
 
 ## Vorlagen und Vergleich
 
@@ -177,6 +177,34 @@ Maßstab: 1 Zelle = 0,5 m. Vorlage ist jeweils die Zeichnung in `js/render/rocke
 | Bordanzug mit offenem Helm | sitzende Figur im weißen Anzug, vorn offener Helm, hochgeklapptes Visier | 0,9 × 1,21 m | 89,8 % | gleiches Objekt, Stoff mit Falten, Beine aus einem Guss |
 | Pilotensitz | Sitz mit vier Lehnenpolstern, Kopfstütze, Griffstange | 0,66 × 1,18 m | 91,7 % | gleiches Objekt, dazu Träger und Stangen, siehe unten |
 
+**Himmelskörper**
+
+Vorlage ist hier das Netz, das `js/ego/planet.js` im Cockpit rechnet. Alle sind Kugeln, deshalb sagt der Umriss wenig. Zusätzlich steht der mittlere Farbunterschied je Bildpunkt dabei, 0 % wäre identisch, gemessen bei gleichem Blick und gleicher Sonne ohne Luftsaum. Befund bei allen: gleiches Objekt, besser gebaut.
+
+| Welt | Merkmale der Vorlage | Deckung nah / mittel / fern | Farbunterschied |
+|---|---|---:|---:|
+| Merkur | grau, dicht verkratert, helles Becken Caloris | 99,9 / 99,9 / 99,7 % | 2,4 % |
+| Venus | sandfarbene Dunststreifen | 99,9 / 99,9 / 99,7 % | 3,7 % |
+| Erde | Meere, grüne und gelbe Länder, weiße Pole, Wolken | 99,8 / 99,8 / 99,7 % | 3,1 % |
+| Mond | hellgrau, dunkle Maria, dicht verkratert | 99,9 / 99,9 / 99,8 % | 2,3 % |
+| Mars | rostrot, helle Dünen, dunkler Canyon | 99,9 / 99,9 / 99,8 % | 3,0 % |
+| Phobos | braungrau, tief verkratert | 100,0 / 99,9 / 99,6 % | 3,0 % |
+| Deimos | sandfarben, sanfte Krater | 100,0 / 99,9 / 99,7 % | 2,5 % |
+| Ceres | grau, einzelne große Krater, Salzfleck | 99,9 / 99,9 / 99,7 % | 2,5 % |
+| Jupiter | rostrote und helle Bänder, Großer Roter Fleck | 99,9 / 99,9 / 99,6 % | 3,5 % |
+| Io | schwefelgelb, dunkle Vulkanfelder | 99,9 / 99,9 / 99,8 % | 2,0 % |
+| Europa | weißes Eis, rotbraune Risse, braunes Feld | 99,9 / 99,9 / 99,7 % | 2,2 % |
+| Ganymed | hellgrau, Furchen, Polkappen | 99,9 / 99,9 / 99,7 % | 2,3 % |
+| Kallisto | grau, übersät mit Kratern | 99,9 / 99,9 / 99,7 % | 3,5 % |
+| Saturn | blasse Bänder, breite Ringe mit Lücke | 99,6 / 99,6 / 99,6 % | 1,5 % |
+| Enceladus | schneeweiß, blaue Streifen | 99,9 / 99,9 / 99,8 % | 1,8 % |
+| Titan | orangefarbener Dunst | 99,9 / 100,0 / 99,8 % | 3,6 % |
+| Uranus | weißblau, weiche grüne Bänder | 99,9 / 99,9 / 99,6 % | 3,2 % |
+| Miranda | grau, Risse und Krater | 99,9 / 99,9 / 99,8 % | 2,4 % |
+| Neptun | kräftig blau, helle Streifen | 99,9 / 99,9 / 99,6 % | 3,5 % |
+| Triton | hellgrau, große weiße Polkappe | 100,0 / 99,9 / 99,7 % | 2,1 % |
+| Pluto | braun, heller Fleck Sputnik Planitia | 99,9 / 99,9 / 99,7 % | 2,5 % |
+
 **Ganze Raketen, Beine eingeklappt**
 
 | Vorlage | Deckung |
@@ -227,6 +255,15 @@ Maßstab: 1 Zelle = 0,5 m. Vorlage ist jeweils die Zeichnung in `js/render/rocke
 - Die Düsenflamme bleibt Sache des Spiels, sie sitzt an den zwei Düsen unter dem Tornister.
 - Kopfstütze und Lehne des Pilotensitzes schwebten bisher. Sie hängen jetzt an Stangen und Träger.
 
+**Himmelskörper:** Startwerte, Zonen und Farbrampen sind die des Spiels, deshalb liegt jedes Merkmal am alten Ort.
+
+- **Relief:** Krater und Berge stehen jetzt wirklich im Netz. Die kleinsten Krater hatten bisher nur Farbe, jetzt auch Tiefe in der Normalkarte. An der Schattengrenze wirkt die Oberfläche dadurch schärfer.
+- **Stufen:** alle drei teilen sich die Karten, beim Wechsel ändert sich nur der Umriss.
+- **Shader geblieben** sind Luftsaum, Dunst am Rand, Stadtlichter und der Schatten auf den Ringen.
+- **Farbton:** Dunkle, satte Farben wirken eine Spur kräftiger, am deutlichsten bei Pluto und Neptun. Der Shader im Spiel rechnet Palettenfarben nur ungefähr in Licht um, der Lader genau.
+- **Erde und Europa** haben im Spiel denselben Startwert. Das bleibt so, sonst lägen Kontinente oder Risse woanders. Zonen und Farben unterscheiden sie deutlich.
+- **Grenze:** Eine Karte hat höchstens 2048 Bildpunkte, das sind 680 je Würfelseite. Ganz nah am Boden rechnet das Spiel heute 1024 je Seite. Für den Blick aus der Ferne genügen die Karten, für den Tiefflug sollte beim Einbau die gerechnete Himmelskuppel bleiben.
+
 ## Budget
 
 | Grenze | Ist |
@@ -235,7 +272,8 @@ Maßstab: 1 Zelle = 0,5 m. Vorlage ist jeweils die Zeichnung in `js/render/rocke
 | Anbauteile unter 10.000 | höchstens 9.052 (Station Nest), nur das Triebwerk Orkan mit vier Glocken liegt bei 10.136 |
 | Gebäude unter 10.000 | höchstens 5.188 (Stationsmodul 2), die Musterbasis mit zehn Modulen hat 28.874, die volle Orbitalstation 31.084 |
 | Besatzung, eigene Grenze 20.000 | Raumanzug 13.086, Bewohner 13.004 (davon je Person 8.000 bis 9.400 sichtbar), Bordanzug 18.070, Pilotensitz 3.616 |
-| Karten höchstens 2048 px | eingehalten, 200 Bildpunkte je Meter, beim Orkan 170, bei Gebäuden 100, bei der Besatzung 400 bis 560 |
+| Himmelskörper, feinste Stufe unter 60.000 | höchstens 45.934, mittlere Stufe 8.734, gröbste 1.794. Ecken im gleichen Schritt: 22.969, 4.369, 899. Gasriesen 21.544. Dazu 5.840 für die Wolken der Erde und 288 für die Ringe |
+| Karten höchstens 2048 px | eingehalten, 200 Bildpunkte je Meter, beim Orkan 170, bei Gebäuden 100, bei der Besatzung 400 bis 560, bei Himmelskörpern 7,6 je Grad, bei den kleinen 5,7 |
 | Vielecke, überlappende Abwicklung | keine, geprüft bei jedem Bau und in `tests/blender.test.js` |
 
 | Vorlage | Dreiecke | Laden, einmalig |
@@ -248,11 +286,13 @@ Maßstab: 1 Zelle = 0,5 m. Vorlage ist jeweils die Zeichnung in `js/render/rocke
 | Marsvogel | 54.370 | 10,2 MB |
 | Albatros | 71.020 | 12,1 MB |
 
+Eine Welt lädt 0,9 bis 7,3 MB, alle 21 zusammen 105 MB. Das Spiel braucht höchstens drei zugleich.
+
 Die drei größten Raketen liegen als Ganzes über 50.000. Bei der Umstellung des Spiels bekommen die Teile dafür gröbere Entfernungsstufen. Bildraten sind noch nicht gemessen.
 
 ## Bestand
 
-Alle Modelle, Karten und Skripte sind eigens für dieses Spiel erstellt, ohne fremde Vorlagen. Einzige Ausnahme ist die Schrift Michroma (SIL Open Font License) in den gebackenen Aufschriften.
+Himmelskörper: Dreiecke je Stufe nah / mittel / fern. Alle Modelle, Karten und Skripte sind eigens für dieses Spiel erstellt, ohne fremde Vorlagen. Einzige Ausnahme ist die Schrift Michroma (SIL Open Font License) in den gebackenen Aufschriften.
 
 <!-- tabelle -->
 | Bauteil | Datei | Dreiecke | Karten (Farbe, Normalen; Verdeckung halb so groß) | kB | Klassen | Ersetzt | Bemerkung |
@@ -273,16 +313,22 @@ Alle Modelle, Karten und Skripte sind eigens für dieses Spiel erstellt, ohne fr
 | Triebwerk „Bora“ | `build/models/bora.glb` | 7.334 | 2048 × 2048 | 1.868 | lack, metall | `bora` | Zwei Glocken, Pumpe und Leitungen dazwischen als Geometrie |
 | Bordanzug mit offenem Helm | `build/models/bordanzug.glb` | 18.070 | 2048 × 2048 | 1.998 | glas, gummi, kunststoff, metall, stoff | `Crew.person(), Figur` | Skelett mit 8 Gelenken, sitzt immer. Kopf, Augen und Arme lassen sich auch einzeln stellen wie in crew.js |
 | Probentresor | `build/models/box.glb` | 3.508 | 2048 × 1024 | 601 | lack, metall | `box` | Deckel mit Griffkreuz als Geometrie, vorn und hinten gleich |
+| Ceres | `build/models/ceres.glb` | 45.662 / 8.694 / 1.688 | 1536 × 1056 | 4.217 | stoff | `Planet, ceres` | Salzflecken in der Farbkarte |
+| Deimos | `build/models/deimos.glb` | 45.810 / 8.708 / 1.694 | 1536 × 1056 | 4.221 | stoff | `Planet, deimos` | Halbe Kratertiefe, der Staub füllt sie |
 | Trennring L | `build/models/dl.glb` | 2.764 | 2048 × 2048 | 826 | lack, metall | `dl` | Warnband gebacken, 12 Sprengbolzen als Geometrie |
 | Trennring M | `build/models/dm.glb` | 2.268 | 2048 × 1024 | 558 | lack, metall | `dm` | Warnband gebacken, 8 Sprengbolzen als Geometrie |
 | Seitentrenner | `build/models/dr.glb` | 876 | 512 × 512 | 132 | lack, metall | `dr` | Zwei Schienen, dazwischen die Trennplatte mit vier Bolzen |
 | Trennring S | `build/models/ds.glb` | 1.452 | 1024 × 512 | 266 | lack, metall | `ds` | Warnband gebacken, 4 Sprengbolzen als Geometrie |
 | Eisbohrer | `build/models/eis.glb` | 2.256 | 1024 × 1024 | 662 | lack, metall | `eis` | Bohrkopf mit Schnecke als eigener Knoten, fährt 0,8 m auf und ab |
+| Enceladus | `build/models/enceladus.glb` | 45.824 / 8.658 / 1.756 | 1536 × 1056 | 4.061 | stoff | `Planet, enceladus` | Streifen in Farbe und als Gräben |
+| Erde | `build/models/erde.glb` | 45.658 / 8.652 / 1.710 | 2048 × 1408 | 5.867 | stoff, stoff_wolken | `Planet, erde` | Wolken als eigene Schale mit eigener Normalkarte, Meer glatter als Land. Stadtlichter rechnet das Spiel |
+| Europa | `build/models/europa.glb` | 45.842 / 8.716 / 1.738 | 2048 × 1408 | 6.790 | stoff | `Planet, europa` | Risse in Farbe und als flache Gräben |
 | Steuerring „Fink“ | `build/models/fink.glb` | 3.324 | 2048 × 1024 | 538 | kunststoff, metall | `fink` | Lampen und Anzeige als Geometrie, vorn und hinten gleich |
 | Leitflosse | `build/models/flosse.glb` | 268 | 512 × 512 | 64 | lack, metall | `flosse` | Eine Hälfte gebaut, gespiegelt. Starr, ohne Ruder |
 | Triebwerk „Föhn“ | `build/models/foehn.glb` | 5.286 | 2048 × 1024 | 1.446 | metall | `foehn` | Turbopumpen und Leitungen als Geometrie |
 | Verbindungsrohr | `build/models/gang.glb` | 284 | 512 × 256 | 31 | lack | `drawBase(), Gang oben` | Liegendes Rohr mit Rippen, verbindet zwei Bodenplatten |
 | Durchgang unter Tage | `build/models/gang_unten.glb` | 196 | 1024 × 512 | 225 | lack, metall | `drawBase(), Gang unten` | Durchgehender Kasten durch beide Seitenwände, Türnischen links und rechts |
+| Ganymed | `build/models/ganymed.glb` | 45.728 / 8.650 / 1.736 | 2048 × 1408 | 7.074 | stoff | `Planet, ganymed` | Furchen als Gräben, dazu Krater |
 | Rover-Garage | `build/models/garage.glb` | 186 | 2048 × 1024 | 273 | kunststoff, lack, metall, stoff | `garage` | Offenes Tor als echte Nische. Der Rover kommt aus rover.glb, bei Ausfahrt steht dort eine Kiste |
 | Baugerüst | `build/models/geruest.glb` | 892 | 1024 × 512 | 270 | kunststoff, lack, metall | `drawModule(), Baustelle` | Balken als eigener Knoten mit Drehpunkt links: Breite 1 entspricht fertig |
 | Leeres Gestell | `build/models/gestell.glb` | 1.576 | 2048 × 1024 | 340 | metall | `sat und rover, leer` | Zustand nach dem Abladen |
@@ -298,7 +344,10 @@ Alle Modelle, Karten und Skripte sind eigens für dieses Spiel erstellt, ohne fr
 | Verkleidung 4 × 6 | `build/models/huelle4x6.glb` | 384 | 2048 × 2048 | 269 | lack, metall | `shroud()` | Bleche, Fugen und Schlitze gebacken, innen offen |
 | Verkleidung 6 × 4 | `build/models/huelle6x4.glb` | 448 | 2048 × 1024 | 267 | lack, metall | `shroud()` | Bleche, Fugen und Schlitze gebacken, innen offen |
 | Verkleidung 6 × 5 | `build/models/huelle6x5.glb` | 448 | 2048 × 2048 | 354 | lack, metall | `shroud()` | Bleche, Fugen und Schlitze gebacken, innen offen |
+| Io | `build/models/io.glb` | 45.802 / 8.734 / 1.716 | 2048 × 1408 | 6.617 | stoff | `Planet, io` | Schwache Krater, starke Verzerrung der Zonengrenzen |
 | Ionentriebwerk „Irrlicht“ | `build/models/irrlicht.glb` | 2.918 | 2048 × 1024 | 603 | kunststoff, lack, metall | `irrlicht` | Düsenkranz als Geometrie. Das Blau ist Lack, leuchten lässt es erst das Spiel |
+| Jupiter | `build/models/jupiter.glb` | 21.544 / 5.840 / 1.668 | 2048 × 1408, nur Farbe | 1.641 | stoff | `Planet, jupiter` | Gasriese: glatte Kugel ohne Normalkarte, Bänder und Fleck in der Farbe |
+| Kallisto | `build/models/kallisto.glb` | 45.702 / 8.724 / 1.668 | 2048 × 1408 | 7.294 | stoff | `Planet, kallisto` | Volle Kratertiefe in drei Größen |
 | Kamera | `build/models/kamera.glb` | 2.160 | 512 × 256 | 101 | kunststoff, metall | `kamera` | Kugelkopf mit Linse nach vorn und hinten, damit sie an beiden Raketenseiten zu sehen ist |
 | Booster „Kanonenschlag“ | `build/models/kanone.glb` | 2.956 | 2048 × 2048 | 886 | lack, metall | `kanone` | Bänder, Feld, Funke und Schrift gebacken, Düse hohl |
 | Frachtmodul Baumaterial | `build/models/kiste.glb` | 2.772 | 2048 × 1024 | 727 | lack, metall | `kiste` | Feld mit Hammer als Schild, Griffe und Verschlüsse als Geometrie. Leer: kiste_leer.glb |
@@ -309,11 +358,16 @@ Alle Modelle, Karten und Skripte sind eigens für dieses Spiel erstellt, ohne fr
 | Lager | `build/models/lager.glb` | 256 | 2048 × 1024 | 388 | lack, metall, stoff | `lager` | Wellblech gebacken, Tor als echte Nische |
 | Lager unter Tage | `build/models/lager_unten.glb` | 608 | 2048 × 2048 | 801 | kunststoff, lack, metall, stoff | `lager, unter Tage` | Kisten in drei Gruppen, die das Spiel je nach Füllstand zeigt |
 | Steuerflosse | `build/models/leitwerk.glb` | 636 | 1024 × 512 | 118 | lack, metall | `leitwerk` | Eine Hälfte gebaut, gespiegelt. Ruder mit echter Fuge |
+| Mars | `build/models/mars.glb` | 45.638 / 8.658 / 1.730 | 2048 × 1408 | 6.355 | stoff | `Planet, mars` | Wenige flache Krater, Polkappen in der Farbkarte |
+| Merkur | `build/models/merkur.glb` | 45.770 / 8.704 / 1.744 | 2048 × 1408 | 6.870 | stoff | `Planet, merkur` | Drei Kratergrößen als Relief, die beiden großen auch im Netz |
 | Erzmine | `build/models/mine.glb` | 2.592 | 2048 × 1024 | 1.201 | gummi, kunststoff, lack, metall, stoff | `mine` | Stollenwand als eigener Knoten, damit das Spiel sie im Gestein der Welt einfärben kann. Lore rollt von links nach rechts |
+| Miranda | `build/models/miranda.glb` | 45.776 / 8.678 / 1.762 | 1536 × 1056 | 4.268 | stoff | `Planet, miranda` | Risse und Krater als Relief |
 | Triebwerk „Mistral“ | `build/models/mistral.glb` | 7.294 | 2048 × 1024 | 1.722 | metall | `mistral` | Kühlröhrchen gebacken, Spannringe und sechs Streben als Geometrie |
+| Mond | `build/models/mond.glb` | 45.918 / 8.708 / 1.696 | 2048 × 1408 | 7.066 | stoff | `Planet, mond` | Drei Kratergrößen als Relief, die beiden großen auch im Netz |
 | Spitze L | `build/models/nasel.glb` | 2.684 | 2048 × 1024 | 475 | lack, metall | `nasel` | Farbgrenze, Fugen und Nieten gebacken, Fußring als Geometrie |
 | Spitze M | `build/models/nasem.glb` | 2.300 | 2048 × 1024 | 346 | lack, metall | `nasem` | Farbgrenze, Fugen und Nieten gebacken, Fußring als Geometrie |
 | Spitze S | `build/models/nases.glb` | 1.468 | 1024 × 512 | 182 | lack, metall | `nases` | Farbgrenze, Fugen und Nieten gebacken, Fußring als Geometrie |
+| Neptun | `build/models/neptun.glb` | 21.544 / 5.840 / 1.668 | 2048 × 1408, nur Farbe | 1.728 | stoff | `Planet, neptun` | Gasriese: glatte Kugel ohne Normalkarte |
 | Stationsmodul 1 | `build/models/orbit1.glb` | 4.996 | 1024 × 1024 | 563 | gummi, kunststoff, lack, metall | `drawStation(), Modul 1` | Bleche, Griffstangen und Nieten gebacken. Fenster vorn und hinten |
 | Stationsmodul 2 | `build/models/orbit2.glb` | 5.188 | 2048 × 1024 | 694 | gummi, kunststoff, lack, metall | `drawStation(), Modul 2` | Bleche, Griffstangen und Nieten gebacken. Fenster vorn und hinten |
 | Stationsmodul 3 | `build/models/orbit3.glb` | 4.996 | 1024 × 1024 | 562 | gummi, kunststoff, lack, metall | `drawStation(), Modul 3` | Bleche, Griffstangen und Nieten gebacken. Fenster vorn und hinten |
@@ -325,7 +379,9 @@ Alle Modelle, Karten und Skripte sind eigens für dieses Spiel erstellt, ohne fr
 | Andockstutzen | `build/models/orbit_stutzen.glb` | 940 | 512 × 512 | 113 | lack, metall | `drawStation(), Stutzen` | Runder Stutzen mit Fangtrichter, Ursprung unten in der Mitte |
 | Triebwerk „Orkan“ | `build/models/orkan.glb` | 10.136 | 2048 × 2048 | 3.030 | metall | `orkan` | Vier Glocken im Kreuz: links und rechts die großen, vorn und hinten die kürzeren aus der Mitte der Vorlage |
 | Triebwerk „Passat“ | `build/models/passat.glb` | 8.822 | 2048 × 2048 | 3.065 | metall | `passat` | Kugeltanks und acht Streben als Geometrie |
+| Phobos | `build/models/phobos.glb` | 45.934 / 8.708 / 1.720 | 1536 × 1056 | 4.164 | stoff | `Planet, phobos` | Rillen in Farbe und Relief |
 | Pilotensitz | `build/models/pilotensitz.glb` | 3.616 | 1024 × 1024 | 542 | kunststoff, lack, metall, stoff | `Crew.person(), Sitz` | Gleicher Ursprung wie der Bordanzug. Schilder ohne Schrift, die Namen setzt das Spiel darauf |
+| Pluto | `build/models/pluto.glb` | 45.646 / 8.708 / 1.704 | 2048 × 1408 | 6.680 | stoff | `Planet, pluto` | Wenige Krater, feine Risse |
 | Atomtriebwerk „Polarlicht“ | `build/models/polarlicht.glb` | 6.076 | 2048 × 2048 | 2.141 | lack, metall | `polarlicht` | Reaktor und Kühlrippen als Geometrie |
 | Wohnquartier | `build/models/quartier.glb` | 1.140 | 2048 × 2048 | 948 | kunststoff, lack, metall, stoff | `quartier` | Raum vorn offen. Vier Kojen, Leiter, Poster |
 | Raffinerie | `build/models/raffinerie.glb` | 2.816 | 1024 × 1024 | 385 | kunststoff, lack, metall | `raffinerie` | Kugeltank, Kolonnen und Leitungen als Geometrie |
@@ -334,6 +390,7 @@ Alle Modelle, Karten und Skripte sind eigens für dieses Spiel erstellt, ohne fr
 | Kernreaktor | `build/models/reaktor.glb` | 2.028 | 2048 × 2048 | 636 | kunststoff, lack, metall | `reaktor` | Brennstäbe leuchten getrennt |
 | Rover „Käfer“ | `build/models/rover.glb` | 8.504 | 2048 × 2048 | 1.515 | gummi, kunststoff, lack, metall | `rover` | Rover als eigener Knoten. Steht 0,1 m höher als gezeichnet, damit die Räder auf dem Boden stehen. Leer bleibt gestell.glb zurück |
 | Satellit | `build/models/sat.glb` | 3.148 | 2048 × 1024 | 982 | kunststoff, lack, metall | `sat` | Folie zerknittert gebacken, Zellen der Solarflügel gebacken. Leer bleibt gestell.glb zurück |
+| Saturn | `build/models/saturn.glb` | 21.544 / 5.840 / 1.668 | 2048 × 1408, nur Farbe | 1.494 | stoff, stoff_ring | `Planet, saturn` | Gasriese mit eigener Ringscheibe. Den Schatten des Planeten auf den Ringen rechnet das Spiel |
 | Einstiegsschacht | `build/models/schacht.glb` | 176 | 512 × 512 | 86 | lack, metall | `drawBase(), Schacht oben` | Vorn offener Schacht mit Sprossen an der Rückwand |
 | Schacht mit Leiter | `build/models/schacht_unten.glb` | 144 | 512 × 256 | 94 | lack, metall | `drawBase(), Schacht und Leiter` | Liegt vor Boden und Decke beider Räume, Leiter in Gold |
 | Hitzeschild L | `build/models/schildl.glb` | 2.012 | 2048 × 1024 | 665 | gummi, metall | `schildl` | Kacheln gebacken, Schale als Geometrie |
@@ -348,13 +405,17 @@ Alle Modelle, Karten und Skripte sind eigens für dieses Spiel erstellt, ohne fr
 | Stationskern „Nest“ | `build/models/station.glb` | 9.052 | 2048 × 2048 | 936 | glas, gummi, kunststoff, lack, metall | `station` | Acht Fenster mit Rahmen, Kupplung oben. Leer: station_leer.glb |
 | Stationskern „Nest“, leer | `build/models/station_leer.glb` | 1.672 | 2048 × 2048 | 546 | metall | `station, leer` | Zustand nach dem Abladen |
 | Thermometer | `build/models/thermo.glb` | 764 | 512 × 256 | 100 | kunststoff, lack, metall | `thermo` | Skala und Säule auf beiden Seiten |
+| Titan | `build/models/titan.glb` | 45.740 / 8.684 / 1.794 | 2048 × 1408 | 5.164 | stoff | `Planet, titan` | Dunst ist Teil der Farbkarte, Methanseen bleiben flach |
 | Tank L-4 | `build/models/tl4.glb` | 3.188 | 2048 × 2048 | 875 | lack, metall | `tl4` | Nieten, Fugen, Schrift und Lamellen gebacken; Ringe, Leitung und Klappen als Geometrie |
 | Tank L-8 | `build/models/tl8.glb` | 3.548 | 2048 × 2048 | 1.091 | lack, metall | `tl8` | Nieten, Fugen, Schrift und Lamellen gebacken; Ringe, Leitung und Klappen als Geometrie |
 | Tank M-2 | `build/models/tm2.glb` | 2.288 | 2048 × 1024 | 509 | lack, metall | `tm2` | Nieten, Fugen, Schrift und Lamellen gebacken; Ringe, Leitung und Klappen als Geometrie |
 | Tank M-4 | `build/models/tm4.glb` | 2.836 | 2048 × 1024 | 641 | lack, metall | `tm4` | Nieten, Fugen, Schrift und Lamellen gebacken; Ringe, Leitung und Klappen als Geometrie |
 | Tank M-8 | `build/models/tm8.glb` | 3.196 | 2048 × 2048 | 844 | lack, metall | `tm8` | Nieten, Fugen, Schrift und Lamellen gebacken; Ringe, Leitung und Klappen als Geometrie |
+| Triton | `build/models/triton.glb` | 45.732 / 8.732 / 1.744 | 2048 × 1408 | 6.442 | stoff | `Planet, triton` | Kappe beginnt schon bei 46 Grad Breite |
 | Tank S-2 | `build/models/ts2.glb` | 1.404 | 1024 × 512 | 246 | lack, metall | `ts2` | Nieten, Fugen, Schrift und Lamellen gebacken; Ringe, Leitung und Klappen als Geometrie |
 | Tank S-4 | `build/models/ts4.glb` | 1.772 | 1024 × 1024 | 299 | lack, metall | `ts4` | Nieten, Fugen, Schrift und Lamellen gebacken; Ringe, Leitung und Klappen als Geometrie |
+| Uranus | `build/models/uranus.glb` | 21.544 / 5.840 / 1.668 | 1536 × 1056, nur Farbe | 880 | stoff | `Planet, uranus` | Gasriese: glatte Kugel ohne Normalkarte |
+| Venus | `build/models/venus.glb` | 45.734 / 8.654 / 1.736 | 2048 × 1408 | 5.905 | stoff | `Planet, venus` | Dunst ist Teil der Farbkarte, Relief schwach darunter |
 | Frachtmodul Vorräte | `build/models/vorrat.glb` | 2.772 | 2048 × 1024 | 691 | lack, metall | `vorrat` | Feld mit Dose als Schild, Griffe als Geometrie. Leer: vorrat_leer.glb |
 | Frachtmodul Vorräte, leer | `build/models/vorrat_leer.glb` | 1.672 | 2048 × 2048 | 471 | metall | `vorrat, leer` | Zustand nach dem Abladen |
 | Kommandozentrale | `build/models/zentrale.glb` | 2.950 | 2048 × 1024 | 700 | kunststoff, lack, metall, stoff | `zentrale` | Aufgeschnittene Kuppel. Schüssel dreht sich, Schirme, Lämpchen und Blinklicht leuchten getrennt |
@@ -365,5 +426,4 @@ Alle Modelle, Karten und Skripte sind eigens für dieses Spiel erstellt, ohne fr
 
 1. Gebäude des Raumfahrtzentrums, Fundstücke
 2. Cockpit
-3. Planeten mit drei Stufen
-4. Einbau in Montagehalle, Flug und Cockpit, danach Messung der Bildrate
+3. Einbau in Montagehalle, Flug und Cockpit, danach Messung der Bildrate

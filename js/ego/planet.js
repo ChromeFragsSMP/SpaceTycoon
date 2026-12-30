@@ -82,7 +82,7 @@ export class Worlds {
   update(all) { do { if (this.jobs[0]) this.step(this.jobs[0]); } while (all && this.jobs.length); }
   dispose() { for (const j of this.jobs) this.scrap(j); this.jobs.length = 0; }
 }
-const seedOf = (b) => { let s = 0; for (const k of b.id) s = (s * 31 + k.charCodeAt(0)) % 997; return s; };
+export const seedOf = (b) => { let s = 0; for (const k of b.id) s = (s * 31 + k.charCodeAt(0)) % 997; return s; };
 /** Raue, verkraterte Welten tragen mehr Oktaven als glatte und dunstige */
 export const octaves = (b) => (!b.terr ? 6 : FEAT[b.id][0][0] > 0.3 ? 7 : 6);
 
@@ -111,16 +111,30 @@ void main(){vec3 n=normalize(vQ),D=normalize(vP);vec4 s=textureCube(uSurf,n);vec
  // Aus der Ferne bleibt die Nachtseite als Scheibe erkennbar
  float far=1.-uWarm;col+=far*(.012+uRim*uRim*pow(1.-mu,3.2)*(uAtm>0.?.14+.5*smoothstep(-.25,.5,nd):.03+.2*smoothstep(-.25,.5,nd)));
  gl_FragColor=vec4(col,uVeil);}`;
-const SHELL_VS = `${HEAD}varying vec3 vQ,vP;void main(){vQ=position;vP=(modelMatrix*vec4(position,1.)).xyz;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`;
+/** centroid: Am Rand der Schale würden die Werte sonst über das Dreieck hinaus geschätzt, das gab einzelne helle Punkte */
+export const SHELL_VS = `${HEAD}centroid varying vec3 vQ,vP;void main(){vQ=position;vP=(modelMatrix*vec4(position,1.)).xyz;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`;
 /** Wolken als eigene Schale: Rauschen aus der Richtung im Objekt, sie dreht sich langsam über dem Boden */
-const CLOUDS = `${HEAD}uniform float uSeed,uMuch;varying vec3 vQ;
+const CLOUDS = `${HEAD}uniform float uSeed,uMuch;centroid varying vec3 vQ;
 #define OCT 6
 ${NOISE}${CLOUD}
 void main(){vec3 q=normalize(vQ),n=vec3(q.x*uSpin.x-q.y*uSpin.y,q.y*uSpin.x+q.x*uSpin.y,q.z);float c=cloudAt(q,uMuch);if(c<.02)discard;float nd=dot(n,uSun),c1=cloudAt(normalize(q+vec3(uSun.x*uSpin.x+uSun.y*uSpin.y,uSun.y*uSpin.x-uSun.x*uSpin.y,uSun.z)*.02),uMuch);
  float lit=smoothstep(-.10,.06,nd)*max(nd*.92+.08,0.);vec3 warm=mix(${glsl(P.rost4, 1.64, true)},${glsl(P.creme, 1.07, true)},smoothstep(-.02,.32,nd));warm=mix(vec3(1.12),warm,uWarm);gl_FragColor=vec4(${glsl(P.stahl5, 1.03, true)}*lit*warm*1.15*clamp(1.+(c-c1)*.9,.55,1.25),smoothstep(.12,.86,c)*uVeil);}`;
 /** Luftsaum nach Fresnel: nur ein schmaler Streifen über dem Rand, auf der Tagseite */
-const AIR = `${HEAD}varying vec3 vQ,vP;void main(){vec3 n=normalize(vQ),D=normalize(uPos+uSize*${PLANET.saum}*n);float mu=max(dot(n,D),0.),k=clamp(mu/${Math.sqrt(1 - PLANET.saum ** -2).toFixed(4)},0.,1.),nd=dot(normalize(n-D*mu),uSun);
+export const AIR = `${HEAD}centroid varying vec3 vQ,vP;void main(){vec3 n=normalize(vQ),D=normalize(uPos+uSize*${PLANET.saum}*n);float mu=max(dot(n,D),0.),k=clamp(mu/${Math.sqrt(1 - PLANET.saum ** -2).toFixed(4)},0.,1.),nd=dot(normalize(n-D*mu),uSun);
  gl_FragColor=vec4(mix(uSky*uSky*1.7,uRim*uRim*1.5,k)*k*k*k*.62*smoothstep(-.24,.22,nd)*uVeil,1.);}`;
+/**
+ * Luft und Nacht für fertige Modelle aus Blender, eingesetzt vor #include <opaque_fragment>: Dunst zum Rand hin, schwacher Schein der Nachtseite,
+ * auf der Erde Stadtlichter. Dieselben Zeilen wie in GROUND, weil beides vom Blick und vom Sonnenstand abhängt und sich nicht backen lässt.
+ */
+export const LUFT_KOPF = `uniform vec3 uPos,uSun,uRim,uSky;uniform float uAtm,uSeed;varying vec3 vOrt;
+#define OCT 4
+${NOISE}`;
+export const LUFT = (nacht) => `{vec3 n=normalize(vOrt-uPos),D=normalize(vOrt);float nd=dot(n,uSun),mu=max(0.,-dot(n,D));
+ ${nacht ? `if(nd<.1&&roughnessFactor>.6){float w=smoothstep(.52,.70,fbm(n*17.))*smoothstep(.62,.80,vn(n*230.))+smoothstep(.60,.78,fbm(n*17.))*.10;outgoingLight+=${glsl(P.gold3, 1.1, true)}*w*1.2*(1.-smoothstep(-.10,.06,nd));}` : ''}
+ outgoingLight+=diffuseColor.rgb*(uAtm>0.?${glsl(P.stahl2, 0.106, true)}:${glsl(P.see6, 0.13, true)})*(1.-smoothstep(-.05,.15,nd));
+ if(uAtm>0.){vec3 hz=mix(uRim*uRim,uSky*uSky*1.4,.45);outgoingLight=mix(outgoingLight,hz*mix(.015,1.,smoothstep(-.22,.25,nd)),clamp(pow(1.-mu,6.)*.72,0.,1.));}
+ outgoingLight+=.012+uRim*uRim*pow(1.-mu,3.2)*(uAtm>0.?.14+.5*smoothstep(-.25,.5,nd):.03+.2*smoothstep(-.25,.5,nd));}
+`;
 /** Ring: beschienen je nach Sonnenstand, mit dem Schatten des Planeten */
 const RING_VS = 'varying vec3 vR;varying float vK;uniform mat3 uTurn;void main(){vR=uTurn*position;vK=length(position.xy);gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}';
 const RING = `varying vec3 vR;varying float vK;uniform sampler2D uMap;uniform vec3 uSun,uTint;uniform mat3 uTurn;uniform float uVeil;

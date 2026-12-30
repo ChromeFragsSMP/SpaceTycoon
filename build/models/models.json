@@ -802,6 +802,128 @@
   "blender": "4.5.18 LTS",
   "bemerkung": "Deckel mit Griffkreuz als Geometrie, vorn und hinten gleich"
  },
+ "ceres": {
+  "datei": "ceres.glb",
+  "name": "Ceres",
+  "lod": [
+   [
+    "ceres_LOD0"
+   ],
+   [
+    "ceres_LOD1"
+   ],
+   [
+    "ceres_LOD2"
+   ]
+  ],
+  "zusatz": [],
+  "klassen": [
+   "stoff"
+  ],
+  "ersetzt": "js/ego/planet.js: Planet, ceres",
+  "dreiecke": 56044,
+  "stufen": [
+   45662,
+   8694,
+   1688
+  ],
+  "ecken": [
+   22833,
+   4349,
+   846
+  ],
+  "vielecke": 0,
+  "uv_doppelt": 0,
+  "mass": [
+   -1.008,
+   -1.006,
+   -1.008,
+   1.008,
+   1.007,
+   1.008
+  ],
+  "karten": {
+   "farbe": [
+    1536,
+    1056
+   ],
+   "normal": [
+    1536,
+    1056
+   ],
+   "ao": [
+    768,
+    528
+   ]
+  },
+  "dichte": 325,
+  "kB": 4217,
+  "draco": true,
+  "animationen": [],
+  "blender": "4.5.18 LTS",
+  "bemerkung": "Salzflecken in der Farbkarte"
+ },
+ "deimos": {
+  "datei": "deimos.glb",
+  "name": "Deimos",
+  "lod": [
+   [
+    "deimos_LOD0"
+   ],
+   [
+    "deimos_LOD1"
+   ],
+   [
+    "deimos_LOD2"
+   ]
+  ],
+  "zusatz": [],
+  "klassen": [
+   "stoff"
+  ],
+  "ersetzt": "js/ego/planet.js: Planet, deimos",
+  "dreiecke": 56212,
+  "stufen": [
+   45810,
+   8708,
+   1694
+  ],
+  "ecken": [
+   22907,
+   4356,
+   849
+  ],
+  "vielecke": 0,
+  "uv_doppelt": 0,
+  "mass": [
+   -1.006,
+   -1.008,
+   -1.008,
+   1.008,
+   1.007,
+   1.007
+  ],
+  "karten": {
+   "farbe": [
+    1536,
+    1056
+   ],
+   "normal": [
+    1536,
+    1056
+   ],
+   "ao": [
+    768,
+    528
+   ]
+  },
+  "dichte": 325,
+  "kB": 4221,
+  "draco": true,
+  "animationen": [],
+  "blender": "4.5.18 LTS",
+  "bemerkung": "Halbe Kratertiefe, der Staub füllt sie"
+ },
  "dl": {
   "datei": "dl.glb",
   "name": "Trennring L",
@@ -1028,6 +1150,192 @@
   "blender": "4.5.18 LTS",
   "bemerkung": "Bohrkopf mit Schnecke als eigener Knoten, fährt 0,8 m auf und ab"
  },
+ "enceladus": {
+  "datei": "enceladus.glb",
+  "name": "Enceladus",
+  "lod": [
+   [
+    "enceladus_LOD0"
+   ],
+   [
+    "enceladus_LOD1"
+   ],
+   [
+    "enceladus_LOD2"
+   ]
+  ],
+  "zusatz": [],
+  "klassen": [
+   "stoff"
+  ],
+  "ersetzt": "js/ego/planet.js: Planet, enceladus",
+  "dreiecke": 56238,
+  "stufen": [
+   45824,
+   8658,
+   1756
+  ],
+  "ecken": [
+   22914,
+   4331,
+   880
+  ],
+  "vielecke": 0,
+  "uv_doppelt": 0,
+  "mass": [
+   -1.006,
+   -1.005,
+   -1.005,
+   1.007,
+   1.008,
+   1.008
+  ],
+  "karten": {
+   "farbe": [
+    1536,
+    1056
+   ],
+   "normal": [
+    1536,
+    1056
+   ],
+   "ao": [
+    768,
+    528
+   ]
+  },
+  "dichte": 325,
+  "kB": 4061,
+  "draco": true,
+  "animationen": [],
+  "blender": "4.5.18 LTS",
+  "bemerkung": "Streifen in Farbe und als Gräben"
+ },
+ "erde": {
+  "datei": "erde.glb",
+  "name": "Erde",
+  "lod": [
+   [
+    "erde_LOD0"
+   ],
+   [
+    "erde_LOD1"
+   ],
+   [
+    "erde_LOD2"
+   ]
+  ],
+  "zusatz": [
+   "erde_wolken"
+  ],
+  "klassen": [
+   "stoff",
+   "stoff_wolken"
+  ],
+  "ersetzt": "js/ego/planet.js: Planet, erde",
+  "dreiecke": 61860,
+  "stufen": [
+   45658,
+   8652,
+   1710
+  ],
+  "ecken": [
+   22831,
+   4328,
+   857
+  ],
+  "vielecke": 0,
+  "uv_doppelt": 0,
+  "mass": [
+   -1.005,
+   -1.005,
+   -1.006,
+   1.006,
+   1.0,
+   1.009
+  ],
+  "karten": {
+   "farbe": [
+    2048,
+    1408
+   ],
+   "normal": [
+    2048,
+    1408
+   ],
+   "ao": [
+    1024,
+    704
+   ]
+  },
+  "dichte": 433,
+  "kB": 5867,
+  "draco": true,
+  "animationen": [],
+  "blender": "4.5.18 LTS",
+  "bemerkung": "Wolken als eigene Schale mit eigener Normalkarte, Meer glatter als Land. Stadtlichter rechnet das Spiel"
+ },
+ "europa": {
+  "datei": "europa.glb",
+  "name": "Europa",
+  "lod": [
+   [
+    "europa_LOD0"
+   ],
+   [
+    "europa_LOD1"
+   ],
+   [
+    "europa_LOD2"
+   ]
+  ],
+  "zusatz": [],
+  "klassen": [
+   "stoff"
+  ],
+  "ersetzt": "js/ego/planet.js: Planet, europa",
+  "dreiecke": 56296,
+  "stufen": [
+   45842,
+   8716,
+   1738
+  ],
+  "ecken": [
+   22923,
+   4360,
+   871
+  ],
+  "vielecke": 0,
+  "uv_doppelt": 0,
+  "mass": [
+   -1.005,
+   -1.005,
+   -1.006,
+   1.006,
+   1.006,
+   1.009
+  ],
+  "karten": {
+   "farbe": [
+    2048,
+    1408
+   ],
+   "normal": [
+    2048,
+    1408
+   ],
+   "ao": [
+    1024,
+    704
+   ]
+  },
+  "dichte": 433,
+  "kB": 6790,
+  "draco": true,
+  "animationen": [],
+  "blender": "4.5.18 LTS",
+  "bemerkung": "Risse in Farbe und als flache Gräben"
+ },
  "fink": {
   "datei": "fink.glb",
   "name": "Steuerring „Fink“",
@@ -1250,6 +1558,67 @@
   "animationen": [],
   "blender": "4.5.18 LTS",
   "bemerkung": "Durchgehender Kasten durch beide Seitenwände, Türnischen links und rechts"
+ },
+ "ganymed": {
+  "datei": "ganymed.glb",
+  "name": "Ganymed",
+  "lod": [
+   [
+    "ganymed_LOD0"
+   ],
+   [
+    "ganymed_LOD1"
+   ],
+   [
+    "ganymed_LOD2"
+   ]
+  ],
+  "zusatz": [],
+  "klassen": [
+   "stoff"
+  ],
+  "ersetzt": "js/ego/planet.js: Planet, ganymed",
+  "dreiecke": 56114,
+  "stufen": [
+   45728,
+   8650,
+   1736
+  ],
+  "ecken": [
+   22866,
+   4327,
+   870
+  ],
+  "vielecke": 0,
+  "uv_doppelt": 0,
+  "mass": [
+   -1.007,
+   -1.006,
+   -1.007,
+   1.007,
+   1.004,
+   1.008
+  ],
+  "karten": {
+   "farbe": [
+    2048,
+    1408
+   ],
+   "normal": [
+    2048,
+    1408
+   ],
+   "ao": [
+    1024,
+    704
+   ]
+  },
+  "dichte": 433,
+  "kB": 7074,
+  "draco": true,
+  "animationen": [],
+  "blender": "4.5.18 LTS",
+  "bemerkung": "Furchen als Gräben, dazu Krater"
  },
  "garage": {
   "datei": "garage.glb",
@@ -1947,6 +2316,67 @@
   "blender": "4.5.18 LTS",
   "bemerkung": "Bleche, Fugen und Schlitze gebacken, innen offen"
  },
+ "io": {
+  "datei": "io.glb",
+  "name": "Io",
+  "lod": [
+   [
+    "io_LOD0"
+   ],
+   [
+    "io_LOD1"
+   ],
+   [
+    "io_LOD2"
+   ]
+  ],
+  "zusatz": [],
+  "klassen": [
+   "stoff"
+  ],
+  "ersetzt": "js/ego/planet.js: Planet, io",
+  "dreiecke": 56252,
+  "stufen": [
+   45802,
+   8734,
+   1716
+  ],
+  "ecken": [
+   22903,
+   4369,
+   860
+  ],
+  "vielecke": 0,
+  "uv_doppelt": 0,
+  "mass": [
+   -1.01,
+   -1.006,
+   -1.006,
+   1.009,
+   1.008,
+   1.007
+  ],
+  "karten": {
+   "farbe": [
+    2048,
+    1408
+   ],
+   "normal": [
+    2048,
+    1408
+   ],
+   "ao": [
+    1024,
+    704
+   ]
+  },
+  "dichte": 433,
+  "kB": 6617,
+  "draco": true,
+  "animationen": [],
+  "blender": "4.5.18 LTS",
+  "bemerkung": "Schwache Krater, starke Verzerrung der Zonengrenzen"
+ },
  "irrlicht": {
   "datei": "irrlicht.glb",
   "name": "Ionentriebwerk „Irrlicht“",
@@ -1992,6 +2422,120 @@
   "animationen": [],
   "blender": "4.5.18 LTS",
   "bemerkung": "Düsenkranz als Geometrie. Das Blau ist Lack, leuchten lässt es erst das Spiel"
+ },
+ "jupiter": {
+  "datei": "jupiter.glb",
+  "name": "Jupiter",
+  "lod": [
+   [
+    "jupiter_LOD0"
+   ],
+   [
+    "jupiter_LOD1"
+   ],
+   [
+    "jupiter_LOD2"
+   ]
+  ],
+  "zusatz": [],
+  "klassen": [
+   "stoff"
+  ],
+  "ersetzt": "js/ego/planet.js: Planet, jupiter",
+  "dreiecke": 29052,
+  "stufen": [
+   21544,
+   5840,
+   1668
+  ],
+  "ecken": [
+   10774,
+   2922,
+   836
+  ],
+  "vielecke": 0,
+  "uv_doppelt": 0,
+  "mass": [
+   -1.0,
+   -1.0,
+   -1.0,
+   1.0,
+   1.0,
+   1.0
+  ],
+  "karten": {
+   "farbe": [
+    2048,
+    1408
+   ]
+  },
+  "dichte": 433,
+  "kB": 1641,
+  "draco": true,
+  "animationen": [],
+  "blender": "4.5.18 LTS",
+  "bemerkung": "Gasriese: glatte Kugel ohne Normalkarte, Bänder und Fleck in der Farbe"
+ },
+ "kallisto": {
+  "datei": "kallisto.glb",
+  "name": "Kallisto",
+  "lod": [
+   [
+    "kallisto_LOD0"
+   ],
+   [
+    "kallisto_LOD1"
+   ],
+   [
+    "kallisto_LOD2"
+   ]
+  ],
+  "zusatz": [],
+  "klassen": [
+   "stoff"
+  ],
+  "ersetzt": "js/ego/planet.js: Planet, kallisto",
+  "dreiecke": 56094,
+  "stufen": [
+   45702,
+   8724,
+   1668
+  ],
+  "ecken": [
+   22853,
+   4364,
+   836
+  ],
+  "vielecke": 0,
+  "uv_doppelt": 0,
+  "mass": [
+   -1.005,
+   -1.004,
+   -1.006,
+   1.004,
+   1.008,
+   1.008
+  ],
+  "karten": {
+   "farbe": [
+    2048,
+    1408
+   ],
+   "normal": [
+    2048,
+    1408
+   ],
+   "ao": [
+    1024,
+    704
+   ]
+  },
+  "dichte": 433,
+  "kB": 7294,
+  "draco": true,
+  "animationen": [],
+  "blender": "4.5.18 LTS",
+  "bemerkung": "Volle Kratertiefe in drei Größen"
  },
  "kamera": {
   "datei": "kamera.glb",
@@ -2460,6 +3004,128 @@
   "blender": "4.5.18 LTS",
   "bemerkung": "Eine Hälfte gebaut, gespiegelt. Ruder mit echter Fuge"
  },
+ "mars": {
+  "datei": "mars.glb",
+  "name": "Mars",
+  "lod": [
+   [
+    "mars_LOD0"
+   ],
+   [
+    "mars_LOD1"
+   ],
+   [
+    "mars_LOD2"
+   ]
+  ],
+  "zusatz": [],
+  "klassen": [
+   "stoff"
+  ],
+  "ersetzt": "js/ego/planet.js: Planet, mars",
+  "dreiecke": 56026,
+  "stufen": [
+   45638,
+   8658,
+   1730
+  ],
+  "ecken": [
+   22821,
+   4331,
+   867
+  ],
+  "vielecke": 0,
+  "uv_doppelt": 0,
+  "mass": [
+   -1.005,
+   -1.006,
+   -1.006,
+   1.006,
+   1.006,
+   1.005
+  ],
+  "karten": {
+   "farbe": [
+    2048,
+    1408
+   ],
+   "normal": [
+    2048,
+    1408
+   ],
+   "ao": [
+    1024,
+    704
+   ]
+  },
+  "dichte": 433,
+  "kB": 6355,
+  "draco": true,
+  "animationen": [],
+  "blender": "4.5.18 LTS",
+  "bemerkung": "Wenige flache Krater, Polkappen in der Farbkarte"
+ },
+ "merkur": {
+  "datei": "merkur.glb",
+  "name": "Merkur",
+  "lod": [
+   [
+    "merkur_LOD0"
+   ],
+   [
+    "merkur_LOD1"
+   ],
+   [
+    "merkur_LOD2"
+   ]
+  ],
+  "zusatz": [],
+  "klassen": [
+   "stoff"
+  ],
+  "ersetzt": "js/ego/planet.js: Planet, merkur",
+  "dreiecke": 56218,
+  "stufen": [
+   45770,
+   8704,
+   1744
+  ],
+  "ecken": [
+   22887,
+   4354,
+   874
+  ],
+  "vielecke": 0,
+  "uv_doppelt": 0,
+  "mass": [
+   -1.005,
+   -1.007,
+   -1.005,
+   1.007,
+   1.007,
+   1.005
+  ],
+  "karten": {
+   "farbe": [
+    2048,
+    1408
+   ],
+   "normal": [
+    2048,
+    1408
+   ],
+   "ao": [
+    1024,
+    704
+   ]
+  },
+  "dichte": 433,
+  "kB": 6870,
+  "draco": true,
+  "animationen": [],
+  "blender": "4.5.18 LTS",
+  "bemerkung": "Drei Kratergrößen als Relief, die beiden großen auch im Netz"
+ },
  "mine": {
   "datei": "mine.glb",
   "name": "Erzmine",
@@ -2511,6 +3177,67 @@
   "blender": "4.5.18 LTS",
   "bemerkung": "Stollenwand als eigener Knoten, damit das Spiel sie im Gestein der Welt einfärben kann. Lore rollt von links nach rechts"
  },
+ "miranda": {
+  "datei": "miranda.glb",
+  "name": "Miranda",
+  "lod": [
+   [
+    "miranda_LOD0"
+   ],
+   [
+    "miranda_LOD1"
+   ],
+   [
+    "miranda_LOD2"
+   ]
+  ],
+  "zusatz": [],
+  "klassen": [
+   "stoff"
+  ],
+  "ersetzt": "js/ego/planet.js: Planet, miranda",
+  "dreiecke": 56216,
+  "stufen": [
+   45776,
+   8678,
+   1762
+  ],
+  "ecken": [
+   22890,
+   4341,
+   883
+  ],
+  "vielecke": 0,
+  "uv_doppelt": 0,
+  "mass": [
+   -1.007,
+   -1.003,
+   -1.006,
+   1.008,
+   1.005,
+   1.006
+  ],
+  "karten": {
+   "farbe": [
+    1536,
+    1056
+   ],
+   "normal": [
+    1536,
+    1056
+   ],
+   "ao": [
+    768,
+    528
+   ]
+  },
+  "dichte": 325,
+  "kB": 4268,
+  "draco": true,
+  "animationen": [],
+  "blender": "4.5.18 LTS",
+  "bemerkung": "Risse und Krater als Relief"
+ },
  "mistral": {
   "datei": "mistral.glb",
   "name": "Triebwerk „Mistral“",
@@ -2554,6 +3281,67 @@
   "animationen": [],
   "blender": "4.5.18 LTS",
   "bemerkung": "Kühlröhrchen gebacken, Spannringe und sechs Streben als Geometrie"
+ },
+ "mond": {
+  "datei": "mond.glb",
+  "name": "Mond",
+  "lod": [
+   [
+    "mond_LOD0"
+   ],
+   [
+    "mond_LOD1"
+   ],
+   [
+    "mond_LOD2"
+   ]
+  ],
+  "zusatz": [],
+  "klassen": [
+   "stoff"
+  ],
+  "ersetzt": "js/ego/planet.js: Planet, mond",
+  "dreiecke": 56322,
+  "stufen": [
+   45918,
+   8708,
+   1696
+  ],
+  "ecken": [
+   22961,
+   4356,
+   850
+  ],
+  "vielecke": 0,
+  "uv_doppelt": 0,
+  "mass": [
+   -1.006,
+   -1.006,
+   -1.006,
+   1.009,
+   1.008,
+   1.005
+  ],
+  "karten": {
+   "farbe": [
+    2048,
+    1408
+   ],
+   "normal": [
+    2048,
+    1408
+   ],
+   "ao": [
+    1024,
+    704
+   ]
+  },
+  "dichte": 433,
+  "kB": 7066,
+  "draco": true,
+  "animationen": [],
+  "blender": "4.5.18 LTS",
+  "bemerkung": "Drei Kratergrößen als Relief, die beiden großen auch im Netz"
  },
  "nasel": {
   "datei": "nasel.glb",
@@ -2689,6 +3477,59 @@
   "animationen": [],
   "blender": "4.5.18 LTS",
   "bemerkung": "Farbgrenze, Fugen und Nieten gebacken, Fußring als Geometrie"
+ },
+ "neptun": {
+  "datei": "neptun.glb",
+  "name": "Neptun",
+  "lod": [
+   [
+    "neptun_LOD0"
+   ],
+   [
+    "neptun_LOD1"
+   ],
+   [
+    "neptun_LOD2"
+   ]
+  ],
+  "zusatz": [],
+  "klassen": [
+   "stoff"
+  ],
+  "ersetzt": "js/ego/planet.js: Planet, neptun",
+  "dreiecke": 29052,
+  "stufen": [
+   21544,
+   5840,
+   1668
+  ],
+  "ecken": [
+   10774,
+   2922,
+   836
+  ],
+  "vielecke": 0,
+  "uv_doppelt": 0,
+  "mass": [
+   -1.0,
+   -1.0,
+   -1.0,
+   1.0,
+   1.0,
+   1.0
+  ],
+  "karten": {
+   "farbe": [
+    2048,
+    1408
+   ]
+  },
+  "dichte": 433,
+  "kB": 1728,
+  "draco": true,
+  "animationen": [],
+  "blender": "4.5.18 LTS",
+  "bemerkung": "Gasriese: glatte Kugel ohne Normalkarte"
  },
  "orbit1": {
   "datei": "orbit1.glb",
@@ -3192,6 +4033,67 @@
   "blender": "4.5.18 LTS",
   "bemerkung": "Kugeltanks und acht Streben als Geometrie"
  },
+ "phobos": {
+  "datei": "phobos.glb",
+  "name": "Phobos",
+  "lod": [
+   [
+    "phobos_LOD0"
+   ],
+   [
+    "phobos_LOD1"
+   ],
+   [
+    "phobos_LOD2"
+   ]
+  ],
+  "zusatz": [],
+  "klassen": [
+   "stoff"
+  ],
+  "ersetzt": "js/ego/planet.js: Planet, phobos",
+  "dreiecke": 56362,
+  "stufen": [
+   45934,
+   8708,
+   1720
+  ],
+  "ecken": [
+   22969,
+   4356,
+   862
+  ],
+  "vielecke": 0,
+  "uv_doppelt": 0,
+  "mass": [
+   -1.012,
+   -1.006,
+   -1.005,
+   1.007,
+   1.008,
+   1.009
+  ],
+  "karten": {
+   "farbe": [
+    1536,
+    1056
+   ],
+   "normal": [
+    1536,
+    1056
+   ],
+   "ao": [
+    768,
+    528
+   ]
+  },
+  "dichte": 325,
+  "kB": 4164,
+  "draco": true,
+  "animationen": [],
+  "blender": "4.5.18 LTS",
+  "bemerkung": "Rillen in Farbe und Relief"
+ },
  "pilotensitz": {
   "datei": "pilotensitz.glb",
   "name": "Pilotensitz",
@@ -3238,6 +4140,67 @@
   "animationen": [],
   "blender": "4.5.18 LTS",
   "bemerkung": "Gleicher Ursprung wie der Bordanzug. Schilder ohne Schrift, die Namen setzt das Spiel darauf"
+ },
+ "pluto": {
+  "datei": "pluto.glb",
+  "name": "Pluto",
+  "lod": [
+   [
+    "pluto_LOD0"
+   ],
+   [
+    "pluto_LOD1"
+   ],
+   [
+    "pluto_LOD2"
+   ]
+  ],
+  "zusatz": [],
+  "klassen": [
+   "stoff"
+  ],
+  "ersetzt": "js/ego/planet.js: Planet, pluto",
+  "dreiecke": 56058,
+  "stufen": [
+   45646,
+   8708,
+   1704
+  ],
+  "ecken": [
+   22825,
+   4356,
+   854
+  ],
+  "vielecke": 0,
+  "uv_doppelt": 0,
+  "mass": [
+   -1.008,
+   -1.007,
+   -1.008,
+   1.003,
+   1.008,
+   1.004
+  ],
+  "karten": {
+   "farbe": [
+    2048,
+    1408
+   ],
+   "normal": [
+    2048,
+    1408
+   ],
+   "ao": [
+    1024,
+    704
+   ]
+  },
+  "dichte": 433,
+  "kB": 6680,
+  "draco": true,
+  "animationen": [],
+  "blender": "4.5.18 LTS",
+  "bemerkung": "Wenige Krater, feine Risse"
  },
  "polarlicht": {
   "datei": "polarlicht.glb",
@@ -3614,6 +4577,62 @@
   "animationen": [],
   "blender": "4.5.18 LTS",
   "bemerkung": "Folie zerknittert gebacken, Zellen der Solarflügel gebacken. Leer bleibt gestell.glb zurück"
+ },
+ "saturn": {
+  "datei": "saturn.glb",
+  "name": "Saturn",
+  "lod": [
+   [
+    "saturn_LOD0"
+   ],
+   [
+    "saturn_LOD1"
+   ],
+   [
+    "saturn_LOD2"
+   ]
+  ],
+  "zusatz": [
+   "saturn_ring"
+  ],
+  "klassen": [
+   "stoff",
+   "stoff_ring"
+  ],
+  "ersetzt": "js/ego/planet.js: Planet, saturn",
+  "dreiecke": 29340,
+  "stufen": [
+   21544,
+   5840,
+   1668
+  ],
+  "ecken": [
+   10774,
+   2922,
+   836
+  ],
+  "vielecke": 0,
+  "uv_doppelt": 0,
+  "mass": [
+   -1.0,
+   -1.0,
+   -1.0,
+   1.0,
+   1.0,
+   1.0
+  ],
+  "karten": {
+   "farbe": [
+    2048,
+    1408
+   ]
+  },
+  "dichte": 433,
+  "kB": 1494,
+  "draco": true,
+  "animationen": [],
+  "blender": "4.5.18 LTS",
+  "bemerkung": "Gasriese mit eigener Ringscheibe. Den Schatten des Planeten auf den Ringen rechnet das Spiel"
  },
  "schacht": {
   "datei": "schacht.glb",
@@ -4261,6 +5280,67 @@
   "blender": "4.5.18 LTS",
   "bemerkung": "Skala und Säule auf beiden Seiten"
  },
+ "titan": {
+  "datei": "titan.glb",
+  "name": "Titan",
+  "lod": [
+   [
+    "titan_LOD0"
+   ],
+   [
+    "titan_LOD1"
+   ],
+   [
+    "titan_LOD2"
+   ]
+  ],
+  "zusatz": [],
+  "klassen": [
+   "stoff"
+  ],
+  "ersetzt": "js/ego/planet.js: Planet, titan",
+  "dreiecke": 56218,
+  "stufen": [
+   45740,
+   8684,
+   1794
+  ],
+  "ecken": [
+   22872,
+   4344,
+   899
+  ],
+  "vielecke": 0,
+  "uv_doppelt": 0,
+  "mass": [
+   -1.007,
+   -1.007,
+   -1.006,
+   1.008,
+   1.0,
+   1.005
+  ],
+  "karten": {
+   "farbe": [
+    2048,
+    1408
+   ],
+   "normal": [
+    2048,
+    1408
+   ],
+   "ao": [
+    1024,
+    704
+   ]
+  },
+  "dichte": 433,
+  "kB": 5164,
+  "draco": true,
+  "animationen": [],
+  "blender": "4.5.18 LTS",
+  "bemerkung": "Dunst ist Teil der Farbkarte, Methanseen bleiben flach"
+ },
  "tl4": {
   "datei": "tl4.glb",
   "name": "Tank L-4",
@@ -4486,6 +5566,67 @@
   "blender": "4.5.18 LTS",
   "bemerkung": "Nieten, Fugen, Schrift und Lamellen gebacken; Ringe, Leitung und Klappen als Geometrie"
  },
+ "triton": {
+  "datei": "triton.glb",
+  "name": "Triton",
+  "lod": [
+   [
+    "triton_LOD0"
+   ],
+   [
+    "triton_LOD1"
+   ],
+   [
+    "triton_LOD2"
+   ]
+  ],
+  "zusatz": [],
+  "klassen": [
+   "stoff"
+  ],
+  "ersetzt": "js/ego/planet.js: Planet, triton",
+  "dreiecke": 56208,
+  "stufen": [
+   45732,
+   8732,
+   1744
+  ],
+  "ecken": [
+   22868,
+   4368,
+   874
+  ],
+  "vielecke": 0,
+  "uv_doppelt": 0,
+  "mass": [
+   -1.006,
+   -1.006,
+   -1.009,
+   1.009,
+   1.005,
+   1.006
+  ],
+  "karten": {
+   "farbe": [
+    2048,
+    1408
+   ],
+   "normal": [
+    2048,
+    1408
+   ],
+   "ao": [
+    1024,
+    704
+   ]
+  },
+  "dichte": 433,
+  "kB": 6442,
+  "draco": true,
+  "animationen": [],
+  "blender": "4.5.18 LTS",
+  "bemerkung": "Kappe beginnt schon bei 46 Grad Breite"
+ },
  "ts2": {
   "datei": "ts2.glb",
   "name": "Tank S-2",
@@ -4575,6 +5716,120 @@
   "animationen": [],
   "blender": "4.5.18 LTS",
   "bemerkung": "Nieten, Fugen, Schrift und Lamellen gebacken; Ringe, Leitung und Klappen als Geometrie"
+ },
+ "uranus": {
+  "datei": "uranus.glb",
+  "name": "Uranus",
+  "lod": [
+   [
+    "uranus_LOD0"
+   ],
+   [
+    "uranus_LOD1"
+   ],
+   [
+    "uranus_LOD2"
+   ]
+  ],
+  "zusatz": [],
+  "klassen": [
+   "stoff"
+  ],
+  "ersetzt": "js/ego/planet.js: Planet, uranus",
+  "dreiecke": 29052,
+  "stufen": [
+   21544,
+   5840,
+   1668
+  ],
+  "ecken": [
+   10774,
+   2922,
+   836
+  ],
+  "vielecke": 0,
+  "uv_doppelt": 0,
+  "mass": [
+   -1.0,
+   -1.0,
+   -1.0,
+   1.0,
+   1.0,
+   1.0
+  ],
+  "karten": {
+   "farbe": [
+    1536,
+    1056
+   ]
+  },
+  "dichte": 325,
+  "kB": 880,
+  "draco": true,
+  "animationen": [],
+  "blender": "4.5.18 LTS",
+  "bemerkung": "Gasriese: glatte Kugel ohne Normalkarte"
+ },
+ "venus": {
+  "datei": "venus.glb",
+  "name": "Venus",
+  "lod": [
+   [
+    "venus_LOD0"
+   ],
+   [
+    "venus_LOD1"
+   ],
+   [
+    "venus_LOD2"
+   ]
+  ],
+  "zusatz": [],
+  "klassen": [
+   "stoff"
+  ],
+  "ersetzt": "js/ego/planet.js: Planet, venus",
+  "dreiecke": 56124,
+  "stufen": [
+   45734,
+   8654,
+   1736
+  ],
+  "ecken": [
+   22869,
+   4329,
+   870
+  ],
+  "vielecke": 0,
+  "uv_doppelt": 0,
+  "mass": [
+   -1.007,
+   -1.006,
+   -1.006,
+   1.008,
+   1.007,
+   1.007
+  ],
+  "karten": {
+   "farbe": [
+    2048,
+    1408
+   ],
+   "normal": [
+    2048,
+    1408
+   ],
+   "ao": [
+    1024,
+    704
+   ]
+  },
+  "dichte": 433,
+  "kB": 5905,
+  "draco": true,
+  "animationen": [],
+  "blender": "4.5.18 LTS",
+  "bemerkung": "Dunst ist Teil der Farbkarte, Relief schwach darunter"
  },
  "vorrat": {
   "datei": "vorrat.glb",
