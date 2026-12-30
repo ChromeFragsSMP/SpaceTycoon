@@ -62,7 +62,15 @@ Auf dem Telefon liegen alle Funktionen als Knöpfe auf dem Bildschirm.
 | Maus einfangen | Doppelklick |
 | Bildrate anzeigen | F2 oder `?debug` in der Adresse |
 
-Das Cockpit braucht einen Computer, WebGL 2 und mindestens eine Person an Bord.
+| Im Cockpit | Tablet |
+| --- | --- |
+| Umsehen, heranholen | Wischen, mit zwei Fingern aufziehen |
+| Blick nach vorn | Doppeltipp |
+| Drehen, Fluglage | Tasten links unten |
+| Schub | Hebel rechts unten |
+| Autopilot, Zünden | Tippen auf die Karte im Pult, roter Knopf oder untere Leiste |
+
+Das Cockpit braucht ein Tablet oder einen Computer, WebGL 2 und mindestens eine Person an Bord. Auf Telefonen bleibt es bei der Außenansicht.
 
 | Zu Fuß | Taste |
 | --- | --- |

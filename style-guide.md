@@ -114,6 +114,7 @@ Schatten folgen überall einer Formel. Für die Höhe h gilt: Versatz `0,5 h` na
 - **Besatzung und Cockpit** haben denselben Detailgrad: Fasen, Nähte und Schnallen in gleicher Feinheit.
 - **Netze** entstehen aus `js/ego/kit.js`. Harte Quader kommen nicht vor. Klappen und Schlitze sind eingelassen, Verdeckung ist in die Ecken gebacken.
 - **Ein Maßsatz** für alle Personen (`MASS` in `crew.js`). Unterschiede gibt es nur bei Gesicht, Haar und Farbstreifen. Bewegungen laufen weich an und aus.
+- **Bedienung mit dem Finger:** Tasten mindestens 44 px hoch. Drehen und Fluglage liegen unter dem linken Daumen, der Schub unter dem rechten. Hochkant weitet sich der Blickwinkel, das Pult bleibt in ganzer Breite sichtbar.
 
 ## Planeten
 

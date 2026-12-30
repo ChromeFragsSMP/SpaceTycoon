@@ -10,12 +10,14 @@ import {
 import { clamp, hash2, lerp, smooth } from '../core/util.js';
 import { Bin, Kit, ball, bezel, box, capsule, cylinder, lathe, put, ring, slots, weld } from './kit.js';
 import { makeMaterials } from './textures.js';
-import { Pace } from './pace.js';
+import { Pace, lens } from './pace.js';
 import { Starfield, patch } from './starfield.js';
 import { Motion } from './autopilot.js';
 import { Crew } from './crew.js';
 import { Screens, Hud } from './hud-display.js';
 
+/** Tastpunkte einer Fingerkuppe in Bildpunkten */
+const TIP = [[0, 0], [0, 18], [0, -18], [18, 0], [-18, 0]];
 const RAD = Math.PI / 180, FOV = 70, LOOK = { yaw: 150 * RAD, up: 62 * RAD, down: 58 * RAD };
 /** Ruheblick etwas nach unten, damit das Armaturenbrett ganz im Bild liegt */
 const REST = -7.5 * RAD;
@@ -29,9 +31,9 @@ const mir = (p) => [-p[0], p[1], p[2]], TILT = Math.atan2(0.23, 0.44);
 const HULL = [-1.45, -1.21, -9, 1.45, 1.06, 1.47], BLOCKS = [[-0.66, -1.2, -1.72, 0.66, -0.36, -1.0], [-1.38, -1.17, -0.4, -1.16, -0.67, 1.4], [1.16, -1.17, -0.4, 1.38, -0.67, 1.4], [-1.28, -1.2, -1.66, -0.78, -0.55, -1.3], [0.78, -1.2, -1.66, 1.28, -0.55, -1.3], [-0.37, 0.94, -0.59, 0.37, 1.0, 0.03], [-0.44, -0.56, 1.36, 0.44, 0.32, 1.45], [-0.26, -0.91, -0.2, 0.26, -0.81, 0.3], [-0.25, -0.84, 0.32, 0.25, 0, 0.42], [-0.43, -0.72, -0.67, -0.29, -0.65, -0.17], [0.29, -0.72, -0.67, 0.43, -0.65, -0.17]];
 
 export class Cockpit {
-  constructor(layer, bridge, { quality = 'hoch', calm = false, onLost, leave }) {
-    this.layer = layer; this.bridge = bridge; this.bin = new Bin(); this.calm = calm; this.dead = false; this.tier = { hoch: 0, mittel: 1, niedrig: 2 }[quality] ?? 0; this.rich = this.tier < 2; this.leave = leave; this.onLost = onLost; this.pace = new Pace(this.tier); this.age = 0; this.shadowT = 0; this.rayT = 0; this.lamps = 0;
-    this.look = { yaw: 0, pitch: 0, wantYaw: 0, wantPitch: 0, fov: FOV, wantFov: FOV, idle: 9 }; this.sunView = new Vector3(0, 0, 1); this.lastSun = new Vector3(); this.mouse = new Vector2(9, 9); this.offs = [];
+  constructor(layer, bridge, { quality = 'hoch', calm = false, touch = false, onLost, leave }) {
+    this.layer = layer; this.bridge = bridge; this.bin = new Bin(); this.calm = calm; this.dead = false; this.tier = { hoch: 0, mittel: 1, niedrig: 2 }[quality] ?? 0; if (touch) this.tier = Math.max(1, this.tier); this.touch = touch; this.rich = this.tier < 2; this.leave = leave; this.onLost = onLost; this.pace = new Pace(this.tier); this.age = 0; this.shadowT = 0; this.rayT = 0; this.lamps = 0;
+    this.look = { yaw: 0, pitch: 0, wantYaw: 0, wantPitch: 0, fov: FOV, wantFov: FOV, idle: 9 }; this.sunView = new Vector3(0, 0, 1); this.lastSun = new Vector3(); this.mouse = new Vector2(9, 9); this.spot = new Vector2(); this.offs = [];
   }
 
   /** Aufbau in Etappen. Zwischen den Etappen läuft die 2D-Ansicht weiter, darum gibt es keinen langen Stillstand. */
@@ -40,7 +42,7 @@ export class Cockpit {
     const R = this.renderer = new WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance', stencil: false }); R.outputColorSpace = SRGBColorSpace; R.toneMapping = ACESFilmicToneMapping; R.toneMappingExposure = LICHT3D.belichtung; R.shadowMap.enabled = this.tier === 0; R.shadowMap.type = PCFShadowMap; R.shadowMap.autoUpdate = false; R.info.autoReset = false; this.listen(canvas, 'webglcontextlost', (e) => { e.preventDefault(); if (!this.dead) this.onLost(); });
     this.scene = new Scene(); this.camera = new PerspectiveCamera(FOV, 1.6, 0.03, 3000); this.camera.rotation.order = 'YXZ'; this.scene.add(this.camera); const fine = R.capabilities.getMaxAnisotropy(), steps = [() => { this.mats = makeMaterials(this.bin, fine); }, () => { this.sky = new Starfield(R, this.bin, { rich: this.rich, anisotropy: fine }); this.scene.add(this.sky.build()); }, () => { this.motion = new Motion(this.bin, this.calm); this.motion.podMeshes(this.mats); this.scene.add(this.motion.outside); this.buildRoom(); }, () => { this.screens = new Screens(this.bin, this.bridge, fine, this.mats); this.buildDash(); }, () => { this.crew = new Crew(this.bin, this.mats); this.scene.add(this.crew.group); this.crew.sync(this.bridge.state); }, () => this.buildLight(), () => this.buildComposer()];
     for (const s of steps) { s(); await wait(); if (this.dead) return; }
-    this.hud = new Hud(this.layer, this.bridge, this.leave, /[?&]debug\b/.test(location.search)); this.bindInput(); const s = this.bridge.read(); this.motion.update(0.016, s); this.sky.update(0.016, s, this.motion.view, this.camera); this.sky.worlds.update(true); await this.renderer.compileAsync(this.scene, this.camera); if (!this.dead) this.resize();
+    this.hud = new Hud(this.layer, this.bridge, this.leave, /[?&]debug\b/.test(location.search)); if (this.touch) this.hud.finger(); this.bindInput(); const s = this.bridge.read(); this.motion.update(0.016, s); this.sky.update(0.016, s, this.motion.view, this.camera); this.sky.worlds.update(true); await this.renderer.compileAsync(this.scene, this.camera); if (!this.dead) this.resize();
   }
 
   // ---------- Raum ----------
@@ -132,7 +134,7 @@ export class Cockpit {
     this.smaa = this.bin.add(new SMAAPass()); this.smaa.enabled = this.bloom.enabled = this.tier < 2; c.addPass(this.pass); c.addPass(this.bloom); c.addPass(this.smaa); c.addPass(this.output); this.watch = new ResizeObserver(() => this.resize()); this.watch.observe(this.layer); }
   /** Stufen: 0 alles, 1 ohne Schatten, 2 ohne Bloom und SMAA, mit weniger Bildpunkten, 3 halbe Auflösung */
   get ratio() { return Math.min(devicePixelRatio || 1, [2, 1.5, 1, 0.6][this.tier]); }
-  resize() { if (this.dead || !this.composer) return; const w = this.layer.clientWidth, h = this.layer.clientHeight; if (!w || !h) return; this.w = w; this.h = h; this.renderer.setPixelRatio(this.ratio); this.renderer.setSize(w, h, false); this.composer.setPixelRatio(this.ratio); this.composer.setSize(w, h); this.camera.aspect = w / h; this.camera.updateProjectionMatrix(); }
+  resize() { if (this.dead || !this.composer) return; const w = this.layer.clientWidth, h = this.layer.clientHeight; if (!w || !h) return; this.w = w; this.h = h; this.renderer.setPixelRatio(this.ratio); this.renderer.setSize(w, h, false); this.composer.setPixelRatio(this.ratio); this.composer.setSize(w, h); this.camera.aspect = w / h; this.camera.fov = lens(this.look.fov, w / h); this.camera.updateProjectionMatrix(); }
   /** Wird das Bild zäh, fällt eine Stufe weg. Gemessen wird echte Zeit, denn dt ist im Spiel nach oben begrenzt. */
   ease(now = performance.now()) {
     const step = this.pace.step((now - (this.prev ?? now)) / 1000, this.tier); this.prev = now; if (step === this.tier) return;
@@ -142,14 +144,22 @@ export class Cockpit {
   // ---------- Maus ----------
   listen(el, type, fn, o) { el.addEventListener(type, fn, o); this.offs.push(() => el.removeEventListener(type, fn, o)); }
   bindInput() {
-    const c = this.canvas, L = this.look, ray = this.ray = new Raycaster(); ray.far = 4; this.hits = []; let down = null, moved = 0; const locked = () => document.pointerLockElement === c, at = (e) => { if (locked()) this.mouse.set(0, 0); else { const r = c.getBoundingClientRect(); this.px = e.clientX - r.left; this.py = e.clientY - r.top; this.mouse.set(this.px / r.width * 2 - 1, 1 - this.py / r.height * 2); } }, turn = (dx, dy) => { const k = 0.0032 * L.fov / FOV; L.wantYaw = clamp(L.wantYaw + dx * k, -LOOK.yaw, LOOK.yaw); L.wantPitch = clamp(L.wantPitch + dy * k, -LOOK.down, LOOK.up); L.idle = 0; };
-    this.listen(c, 'pointerdown', (e) => { at(e); down = { x: e.clientX, y: e.clientY }; moved = 0; if (!locked()) try { c.setPointerCapture(e.pointerId); } catch { /* egal */ } }); this.listen(c, 'pointermove', (e) => { at(e); if (locked()) turn(-e.movementX, -e.movementY); else if (down) { const dx = e.clientX - down.x, dy = e.clientY - down.y; moved += Math.abs(dx) + Math.abs(dy); down.x = e.clientX; down.y = e.clientY; if (moved > 5) turn(dx, dy); } this.near = true; });
-    this.listen(c, 'pointerup', (e) => { at(e); if (down && moved <= 5 && !e.button) { const a = this.aim(); if (a === 'autopilot') this.bridge.toggleAutopilot(); else if (a === 'stage') { this.press = 1; this.bridge.stage(); } } down = null; }); this.listen(c, 'pointercancel', () => { down = null; }); this.listen(c, 'pointerleave', () => { this.near = false; this.mouse.set(9, 9); this.hud.hint(null); }); this.listen(c, 'dblclick', () => { if (this.aim()) return; if (locked()) document.exitPointerLock(); else c.requestPointerLock?.()?.catch?.(() => {}); }); this.listen(document, 'pointerlockchange', () => { this.hud.cross.hidden = !locked(); }); this.listen(c, 'wheel', (e) => { e.preventDefault(); L.wantFov = clamp(L.wantFov * Math.exp(e.deltaY * 0.0011), 26, FOV); }, { passive: false });
+    const c = this.canvas, L = this.look, ray = this.ray = new Raycaster(); ray.far = 4; this.hits = []; let down = null, moved = 0; const slack = (e) => (e.pointerType === 'touch' ? 12 : 5); const locked = () => document.pointerLockElement === c, at = (e) => { if (locked()) this.mouse.set(0, 0); else { const r = c.getBoundingClientRect(); this.px = e.clientX - r.left; this.py = e.clientY - r.top; this.mouse.set(this.px / r.width * 2 - 1, 1 - this.py / r.height * 2); } }, turn = (dx, dy) => { const k = 0.0032 * L.fov / FOV; L.wantYaw = clamp(L.wantYaw + dx * k, -LOOK.yaw, LOOK.yaw); L.wantPitch = clamp(L.wantPitch + dy * k, -LOOK.down, LOOK.up); L.idle = 0; };
+    // Finger: einer dreht den Blick, zwei holen heran, Doppeltipp schaut wieder nach vorn
+    const fingers = new Map(), gap = () => { const [a, b] = fingers.values(); return Math.max(20, Math.hypot(a.x - b.x, a.y - b.y)); }; let pinch = null, tap = -999;
+    this.listen(c, 'pointerdown', (e) => { if (e.pointerType !== 'touch') return; this.hud.finger(); fingers.set(e.pointerId, { x: e.clientX, y: e.clientY }); if (fingers.size === 2) pinch = { gap: gap(), fov: L.wantFov }; });
+    this.listen(c, 'pointermove', (e) => { const p = fingers.get(e.pointerId); if (!p) return; p.x = e.clientX; p.y = e.clientY; if (pinch && fingers.size === 2) { L.wantFov = clamp(pinch.fov * pinch.gap / gap(), 26, FOV); L.idle = 0; } });
+    this.listen(c, 'pointerdown', (e) => { at(e); if (pinch) { down = null; return; } down = { x: e.clientX, y: e.clientY }; moved = 0; if (!locked()) try { c.setPointerCapture(e.pointerId); } catch { /* egal */ } }); this.listen(c, 'pointermove', (e) => { at(e); if (locked()) turn(-e.movementX, -e.movementY); else if (down) { const dx = e.clientX - down.x, dy = e.clientY - down.y; moved += Math.abs(dx) + Math.abs(dy); down.x = e.clientX; down.y = e.clientY; if (moved > slack(e)) turn(dx, dy); } this.near = e.pointerType !== 'touch'; });
+    this.listen(c, 'pointerup', (e) => { at(e); const finger = fingers.delete(e.pointerId); if (!fingers.size) pinch = null; if (down && moved <= slack(e) && !e.button) { const a = this.aim(finger); if (!a && finger) { const now = e.timeStamp; if (now - tap < 340) { L.wantYaw = L.wantPitch = 0; L.wantFov = FOV; tap = -999; } else tap = now; } if (a === 'autopilot') this.bridge.toggleAutopilot(); else if (a === 'stage') { this.press = 1; this.bridge.stage(); } } down = null; }); this.listen(c, 'pointercancel', (e) => { fingers.delete(e.pointerId); if (!fingers.size) pinch = null; down = null; }); this.listen(c, 'pointerleave', () => { this.near = false; this.mouse.set(9, 9); this.hud.hint(null); }); this.listen(c, 'dblclick', () => { if (this.bridge.touch || this.aim()) return; if (locked()) document.exitPointerLock(); else c.requestPointerLock?.()?.catch?.(() => {}); }); this.listen(document, 'pointerlockchange', () => { this.hud.cross.hidden = !locked(); }); this.listen(c, 'wheel', (e) => { e.preventDefault(); L.wantFov = clamp(L.wantFov * Math.exp(e.deltaY * 0.0011), 26, FOV); }, { passive: false });
   }
-  aim() { if (Math.abs(this.mouse.x) > 1 || Math.abs(this.mouse.y) > 1) return null; this.ray.setFromCamera(this.mouse, this.camera); this.hits.length = 0; this.ray.intersectObjects(this.targets, false, this.hits); return this.hits[0]?.object.userData.act ?? null; }
+  /** Was liegt unter dem Zeiger? Eine Fingerkuppe deckt mehr ab als ein Mauszeiger, darum tastet sie auch die Umgebung ab. */
+  aim(finger = false) {
+    if (Math.abs(this.mouse.x) > 1 || Math.abs(this.mouse.y) > 1) return null;
+    for (const [x, y] of finger ? TIP : TIP.slice(0, 1)) { this.spot.set(this.mouse.x + x * 2 / this.w, this.mouse.y + y * 2 / this.h); this.ray.setFromCamera(this.spot, this.camera); this.hits.length = 0; this.ray.intersectObjects(this.targets, false, this.hits); const a = this.hits[0]?.object.userData.act; if (a) return a; } return null;
+  }
   /** Blick: Ziehen dreht den Kopf, die Mausposition lehnt ihn leicht mit. Fliegt KONRAD, kehrt der Blick nach einer Weile zur Route zurück. */
   steer(dt, s) {
-    const L = this.look, k = 1 - Math.exp(-dt * 7); L.idle += dt; if (s.auto.on && L.idle > 6 && document.pointerLockElement !== this.canvas) { const b = Math.exp(-dt * 0.9); L.wantYaw *= b; L.wantPitch *= b; } const lean = this.near && document.pointerLockElement !== this.canvas ? 1 : 0, mx = lean ? this.mouse.x : 0, my = lean ? this.mouse.y : 0; L.yaw += (L.wantYaw - mx * 7 * RAD - L.yaw) * k; L.pitch += (L.wantPitch + my * 5 * RAD - L.pitch) * k; L.fov += (L.wantFov - L.fov) * k; const w = this.motion.sway, c = this.camera; c.position.set(w.x, w.y, 0); c.rotation.set(L.pitch + REST + w.pitch, L.yaw + w.yaw, w.roll); if (Math.abs(c.fov - L.fov) > 0.01) { c.fov = L.fov; c.updateProjectionMatrix(); }
+    const L = this.look, k = 1 - Math.exp(-dt * 7); L.idle += dt; if (s.auto.on && L.idle > 6 && document.pointerLockElement !== this.canvas) { const b = Math.exp(-dt * 0.9); L.wantYaw *= b; L.wantPitch *= b; } const lean = this.near && document.pointerLockElement !== this.canvas ? 1 : 0, mx = lean ? this.mouse.x : 0, my = lean ? this.mouse.y : 0; L.yaw += (L.wantYaw - mx * 7 * RAD - L.yaw) * k; L.pitch += (L.wantPitch + my * 5 * RAD - L.pitch) * k; L.fov += (L.wantFov - L.fov) * k; const w = this.motion.sway, c = this.camera; c.position.set(w.x, w.y, 0); c.rotation.set(L.pitch + REST + w.pitch, L.yaw + w.yaw, w.roll); const fov = lens(L.fov, c.aspect); if (Math.abs(c.fov - fov) > 0.01) { c.fov = fov; c.updateProjectionMatrix(); }
   }
 
   // ---------- Bild ----------

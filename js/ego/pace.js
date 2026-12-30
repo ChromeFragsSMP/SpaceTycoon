@@ -1,8 +1,10 @@
 // Entscheidet, wann das Cockpit eine Qualitätsstufe abgibt. Ohne Three.js, damit es sich ohne Grafikkarte prüfen lässt.
 // Art Rules (style-guide.md): Farben, Radien, Striche und Dauern kommen aus tokens.js. Verläufe nur für Licht, Himmel, Füllstand, nie als Schmuck.
 // Leuchten darf nur, was eingeschaltet ist. Teilchen brauchen eine Ursache, Details eine Funktion. Die Silhouette entscheidet. Symbole: 24er-Raster, 2 px, runde Enden.
-const SLOW = 0.024, PATIENCE = 1.4, SETTLE = 1.5, LAST = 3;
+const SLOW = 0.024, PATIENCE = 1.4, SETTLE = 1.5, LAST = 3, WIDE = 1.2, TALL = 92;
 
+/** Öffnungswinkel (Grad, senkrecht) fürs Seitenverhältnis. Hochkant weitet er sich, damit das Pult in ganzer Breite im Bild bleibt. */
+export const lens = (fov, aspect) => aspect >= WIDE ? fov : Math.min(TALL, Math.atan(Math.tan(fov * Math.PI / 360) * WIDE / aspect) * 360 / Math.PI);
 export class Pace {
   constructor(tier) { this.start = tier; this.rest = SETTLE; this.slow = 0; this.mean = 0; this.first = 0; this.locked = false; }
   /** real: Sekunden seit dem letzten Bild. Gibt die Stufe zurück, die ab jetzt gelten soll. */

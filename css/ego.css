@@ -3,16 +3,28 @@
 /* Cockpit: WebGL-Bild und DOM-HUD. Die 2D-Konsole tritt zurück, Kopfleiste, Warnlampen und Taten bleiben. */
 .ego { position: absolute; inset: 0; z-index: 1; background: var(--kohle); animation: ego-auf var(--z-normal) ease-out; } .ego[hidden] { display: none; } @keyframes ego-auf { from { opacity: 0; } }
 .egobild { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: none; outline: none; }
-.ego-an .konsole, .ego-an .bordrechner { display: none; } .ego-an .funten { bottom: 84px; z-index: 3; } .ego-an .fort, .ego-an .fuhr, .ego-an .fwarp { background: var(--kohle-80); }
+.ego-an .konsole, .ego-an .bordrechner { display: none; } .ego-an .funten { bottom: calc(84px + var(--u)); z-index: 3; } .ego-an .fort, .ego-an .fuhr, .ego-an .fwarp { background: var(--kohle-80); }
  .egoknopf.laedt { opacity: .7; cursor: progress; } .egoknopf.laedt svg { animation: ego-dreh var(--z-langsam) linear infinite; } @keyframes ego-dreh { to { transform: rotate(360deg); } }
 .egohud { position: absolute; inset: 0; z-index: 2; pointer-events: none; color: var(--creme); }
 .egohud small { display: block; font-size: var(--g-klein); color: var(--petrol5); line-height: 1.25; } .egohud b { font-weight: 700; }
-.egomodus, .egoziel { position: absolute; top: 66px; display: flex; align-items: center; gap: var(--a2); padding: var(--a2) var(--a3); background: var(--kohle-80); border-radius: var(--radius); } .egomodus { left: 12px; } .egoziel { right: 12px; } .egoziel svg { color: var(--accent); }
+.egomodus, .egoziel { position: absolute; top: calc(66px + var(--o)); display: flex; align-items: center; gap: var(--a2); padding: var(--a2) var(--a3); background: var(--kohle-80); border-radius: var(--radius); } .egomodus { left: calc(12px + var(--l)); } .egoziel { right: calc(12px + var(--r)); } .egoziel svg { color: var(--accent); }
 .egomodus i { width: 11px; height: 11px; border-radius: var(--rund); } .egomodus b { font: 400 var(--g-text)/1.2 var(--titel); }
-.egofunk { position: absolute; left: 50%; top: 66px; transform: translateX(-50%); max-width: min(46vw, 560px); margin: 0; padding: var(--a2) var(--a3); background: var(--kohle-80); border-radius: var(--radius); text-align: center; font-size: var(--g-text); } .egofunk:empty { display: none; }
-.egoleiste { position: absolute; left: 50%; bottom: 14px; transform: translateX(-50%); display: flex; align-items: center; gap: var(--a4); padding: var(--a2) var(--a3) var(--a2) var(--a4); background: var(--kohle-80); border-radius: var(--radius); white-space: nowrap; } .egoleiste > span b { font: 700 var(--g-gross) var(--text-schrift); } .egotasten { display: flex; gap: var(--a2); pointer-events: auto; }
-.egohilfe { position: absolute; left: 50%; bottom: 82px; transform: translateX(-50%); margin: 0; padding: var(--a1) var(--a3); border-radius: var(--radius); background: var(--kohle-40); font-size: var(--g-text); transition: opacity var(--z-langsam); } .egohilfe.weg { opacity: 0; }
+.egofunk { position: absolute; left: 50%; top: calc(66px + var(--o)); transform: translateX(-50%); max-width: min(46vw, 560px); margin: 0; padding: var(--a2) var(--a3); background: var(--kohle-80); border-radius: var(--radius); text-align: center; font-size: var(--g-text); } .egofunk:empty { display: none; }
+.egoleiste { position: absolute; left: 50%; bottom: calc(14px + var(--u)); transform: translateX(-50%); display: flex; align-items: center; gap: var(--a4); padding: var(--a2) var(--a3) var(--a2) var(--a4); background: var(--kohle-80); border-radius: var(--radius); white-space: nowrap; } .egoleiste > span b { font: 700 var(--g-gross) var(--text-schrift); } .egotasten { display: flex; gap: var(--a2); pointer-events: auto; }
+.egohilfe { position: absolute; left: 50%; bottom: calc(82px + var(--u)); transform: translateX(-50%); margin: 0; padding: var(--a1) var(--a3); border-radius: var(--radius); background: var(--kohle-40); font-size: var(--g-text); transition: opacity var(--z-langsam); } .egohilfe.weg { opacity: 0; }
 .egotipp { position: absolute; left: 0; top: 0; padding: var(--a1) var(--a2); border-radius: var(--radius); background: var(--creme); color: var(--ink); font-size: var(--g-text); } .egokreuz { position: absolute; left: 50%; top: 50%; width: 6px; height: 6px; margin: calc(var(--a1) * -1); border-radius: var(--rund); background: var(--creme-40); }
 .egomesser { position: absolute; left: 12px; top: 126px; padding: var(--a1) var(--a2); border-radius: var(--radius); background: var(--kohle-80); font: var(--g-klein) var(--text-schrift); color: var(--success); } .egohud [hidden] { display: none; }
 @media (max-width: 1180px) { .egoleiste { gap: var(--a3); } .egoleiste > span:nth-child(3) { display: none; } } @media (prefers-reduced-motion: reduce) { .ego { animation: none; } }
 .ego-an .taten { flex-direction: column; align-items: flex-start; }
+/* Tablet: Griffe unter den Daumen, Tasten in Fingergröße. Die Taten rücken über den linken Griffblock. */
+.egogriffe { position: absolute; bottom: calc(84px + var(--u)); display: grid; gap: var(--a2); padding: var(--a2); border-radius: var(--radius); background: var(--kohle-80); pointer-events: auto; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+.egogriffe.steuer { left: calc(12px + var(--l)); grid-template-columns: 64px 64px; grid-template-rows: 44px 44px 72px; } .egogriffe.schub { right: calc(12px + var(--r)); grid-template-rows: auto 1fr; width: 80px; height: 192px; text-align: center; }
+.egogriffe .griff { height: 36px; bottom: calc(3px + var(--k) * (100% - 42px)); } .egogriffe .hebel i { top: 18px; bottom: 18px; }
+.ego-finger.ego-an .funten { bottom: calc(284px + var(--u)); } .ego-finger.ego-an .taten { flex-wrap: wrap; max-height: calc(100dvh - 424px); }
+.ego-finger.ego-an .taten .knopf, .ego-finger .egotasten .knopf { min-height: 44px; } .ego-finger .egotasten kbd, .ego-finger.ego-an .taten kbd { display: none; }
+@media (max-width: 900px) and (orientation: portrait) {
+  .ego-an .funten { left: calc(12px + var(--l)); right: auto; align-items: flex-start; } .ego-an .taten { padding: 0; } .egofunk { top: calc(126px + var(--o)); max-width: calc(100% - 24px); width: max-content; }
+  .ego-finger.ego-an .funten { left: calc(176px + var(--l)); right: calc(104px + var(--r)); bottom: calc(84px + var(--u)); } .ego-finger.ego-an .taten { flex-direction: row; overflow: visible; max-height: none; } .ego-finger .egohilfe { bottom: calc(284px + var(--u)); width: max-content; max-width: calc(100% - 24px); }
+  .egoleiste { left: calc(12px + var(--l)); right: calc(12px + var(--r)); transform: none; justify-content: space-between; gap: var(--a2); }
+}
+@media (max-width: 900px) { .egoleiste > span:nth-child(5) { display: none; } }

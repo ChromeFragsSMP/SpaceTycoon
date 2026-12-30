@@ -3,16 +3,18 @@ import test from 'node:test'; import assert from 'node:assert/strict'; import { 
 import { obstacle, autopilotStatus, STATUS, makeState } from '../js/ego/bridge.js';
 import { SWAY, canopyTilt, rollGoal, attitude } from '../js/ego/autopilot.js';
 import { Mind, NEXT, SEATS } from '../js/ego/crew.js';
-import { Pace } from '../js/ego/pace.js';
+import { Pace, lens } from '../js/ego/pace.js';
 import { patch } from '../js/ego/starfield.js';
 import { Quaternion, Vector3 } from '../js/ego/vendor/three.js';
 
-const RAD = Math.PI / 180, free = { webgl: true, coarse: false, width: 1400, walking: false, over: false, crew: 2 };
+const RAD = Math.PI / 180, free = { webgl: true, coarse: false, width: 1400, height: 800, walking: false, over: false, crew: 2 };
 
 test('Der Umschalter nennt den Grund, wenn das Cockpit geschlossen bleibt', () => {
   assert.equal(obstacle(free), null);
-  for (const x of [{ webgl: false }, { coarse: true }, { width: 600 }, { walking: true }, { over: true }, { crew: 0 }]) assert.ok(obstacle({ ...free, ...x }).length > 10, JSON.stringify(x));
-  assert.match(obstacle({ ...free, webgl: false }), /WebGL/); assert.match(obstacle({ ...free, coarse: true }), /Computer/);
+  for (const x of [{ webgl: false }, { coarse: true, width: 844, height: 390 }, { width: 600 }, { walking: true }, { over: true }, { crew: 0 }]) assert.ok(obstacle({ ...free, ...x }).length > 10, JSON.stringify(x));
+  assert.match(obstacle({ ...free, webgl: false }), /WebGL/); assert.match(obstacle({ ...free, coarse: true, width: 390, height: 844 }), /Tablet/);
+  // iPad mini, Air und Pro in beiden Lagen, die Höhe um die Leisten von Safari gekürzt
+  for (const [width, height] of [[744, 1050], [1133, 650], [820, 1100], [1180, 720], [1024, 1290], [1366, 940]]) assert.equal(obstacle({ ...free, coarse: true, width, height }), null, `${width}`);
 });
 
 test('Autopilot meldet STANDBY, ENGAGED und DOCKING', () => {
@@ -56,4 +58,8 @@ test('Der Datenvorrat der Brücke ist fest angelegt', () => {
 test('Eingriffe in Shader von Three.js finden ihre Zeile', () => {
   assert.equal(patch('a b c', 'b', 'x'), 'a x c'); assert.throws(() => patch('a', 'b', 'x'), /fehlt/);
   const src = readFileSync(new URL('../js/ego/vendor/three.js', import.meta.url), 'utf8'); for (const line of ['0.0, 65504.0 )', 'gl_FragColor = texture2D( tDiffuse, vUv );', 'gl_PointSize = size;', '#include <fog_fragment>', '#include <fog_vertex>']) assert.ok(src.includes(line), line);
+});
+
+test('Hochkant weitet sich der Blick, quer bleibt er', () => {
+  assert.equal(lens(70, 1.6), 70); assert.equal(lens(70, 1.2), 70); const tall = lens(70, 0.75); assert.ok(tall > 80 && tall <= 92, String(tall)); assert.ok(lens(26, 0.75) < 45 && lens(26, 0.75) > 26); assert.ok(lens(70, 1.1) > 70 && lens(70, 1.1) < tall);
 });

@@ -25,9 +25,12 @@ export function hasWebGL() {
   try { const gl = document.createElement('canvas').getContext('webgl2'); gl2 = !!gl; gl?.getExtension('WEBGL_lose_context')?.loseContext(); } catch { gl2 = false; }
   return gl2;
 }
+/** Kleinstes Fenster fürs Cockpit. Hochkant passt damit das kleinste iPad, ein Telefon in keiner Lage. */
+export const ROOM = { width: 700, height: 540 };
+export const cramped = ({ coarse, width, height }) => width < ROOM.width || !!coarse && Math.min(width, height) < ROOM.height;
 /** Warum lässt sich das Cockpit gerade nicht betreten? null = es geht. */
-export function obstacle({ webgl, coarse, width, walking, over, crew }) {
-  if (coarse || width < 900) return 'Die Cockpit-Ansicht gibt es vorerst nur am Computer';
+export function obstacle({ webgl, coarse, width, height, walking, over, crew }) {
+  if (cramped({ coarse, width, height })) return 'Für das Cockpit ist hier zu wenig Platz, es braucht ein Tablet oder einen Computer';
   if (!webgl) return 'Dieser Browser stellt kein WebGL 2 bereit, das Cockpit bleibt geschlossen';
   if (over) return 'Von diesem Cockpit ist nichts mehr übrig';
   if (walking) return 'Bitte erst wieder einsteigen';
@@ -42,7 +45,7 @@ export function autopilotStatus({ auto, station, sameBody, landed }) { return !a
 export function makeState() {
   return {
     ut: 0, warp: 1, body: BODIES.erde, pos: { x: 0, y: 0 }, abs: { x: 0, y: 0 }, vel: { x: 0, y: 0 }, dir: 0, r: 1, alt: 0, agl: 0, speed: 0, vv: 0, landed: false, onPad: false,
-    air: 0, hot: 0, gee: 0, throttle: 0, thrust: 0, turn: 0, fuel: 0, dv: null, ion: false,
+    air: 0, hot: 0, gee: 0, throttle: 0, thrust: 0, turn: 0, sas: '', fuel: 0, dv: null, ion: false,
     auto: { on: false, name: '', step: '', status: STATUS.frei },
     target: { body: null, name: '', angle: 0, dist: 0, eta: NaN },
     /** Wegpunkte in der Reihenfolge, in der sie erreicht werden. Feste Plätze, count sagt, wie viele gelten. */
@@ -54,7 +57,7 @@ const SUN_POS = { x: 0, y: 0 };
 
 export class Bridge {
   constructor(room) {
-    this.room = room; this.state = makeState();
+    this.room = room; this.state = makeState(); this.touch = false; // true, sobald jemand mit dem Finger bedient
     // Die Bahnkarte des Spiels zeichnet in eine Leinwand, die nie in der Seite hängt. So zeigt das Armaturenbrett dieselbe Karte.
     const frame = { clientWidth: CHART.w, clientHeight: CHART.h, appendChild: (c) => c }; this.chart = new MapView(frame, room.g, room.m); this.chart.edit = false; this.chart.always = true; // das Armaturenbrett zeichnet auf dieselbe Leinwand weiter
     this.chart.scaleTo(CHART.px / CHART.w); this.read(); this.plot(0); this.chart.z = this.chart.zt;
@@ -64,7 +67,7 @@ export class Bridge {
   read() {
     const s = this.state, r = this.room, f = r.f, c = f.craft, m = r.m; if (!c) return s; const b = c.body;
     s.ut = f.ut; s.warp = f.auto || f.warpEnd ? f.lastWarpTotal : f.warp; s.body = b; s.pos.x = c.x; s.pos.y = c.y; s.vel.x = c.vx; s.vel.y = c.vy; s.dir = c.dir; s.r = hypot(c.x, c.y); s.alt = max(0, c.alt); s.landed = !!c.landed; s.onPad = !!m.onPad; s.agl = b.terr ? (s.landed ? 0 : max(0, c.agl)) : s.alt;
-    s.speed = s.landed ? 0 : c.speed; s.vv = s.landed ? 0 : c.vv; s.air = airGlow(b, s.alt); s.hot = s.landed ? 0 : c.hot ?? 0; s.gee = c.gee ?? 0; s.throttle = f.ctl.throttle; s.thrust = f.thrusting ? clamp((c.tF ?? 0) / max(1, c.mass) / 30, 0.15, 1) : 0; s.turn = f.ctl.turn || clamp(c.w ?? 0, -1, 1);
+    s.speed = s.landed ? 0 : c.speed; s.vv = s.landed ? 0 : c.vv; s.air = airGlow(b, s.alt); s.hot = s.landed ? 0 : c.hot ?? 0; s.gee = c.gee ?? 0; s.throttle = f.ctl.throttle; s.sas = f.ctl.sas; s.thrust = f.thrusting ? clamp((c.tF ?? 0) / max(1, c.mass) / 30, 0.15, 1) : 0; s.turn = f.ctl.turn || clamp(c.w ?? 0, -1, 1);
     let have = 0, cap = 0; for (const p of c.live) { have += p.fuel; cap += p.d.fuel ?? 0; } s.fuel = cap ? have / cap : 0; s.dv = r.dv?.dv ?? null;
     bodyAbs(b, f.ut, s.abs); s.abs.x += c.x; s.abs.y += c.y;
     const trip = m.meta.trip, goal = trip ? BODIES[trip.to] : null, st = trip?.station; s.auto.on = !!f.auto; s.auto.name = f.auto?.name ?? ''; s.auto.step = f.auto?.step ?? ''; s.auto.status = autopilotStatus({ auto: s.auto.on, station: st, sameBody: goal === b, landed: s.landed });
@@ -97,6 +100,9 @@ export class Bridge {
     const l = r.programs(), p = l.find((x) => x.main) ?? l[0]; if (p) p.fn(); else r.say('Dafür fehlt mir gerade ein sinnvolles Programm.', 'sorge');
   }
   stage() { this.room.stage(); }
+  turn(v) { this.room.touch.turn = v; }
+  thrust(v) { this.room.throttle(v); }
+  sas(id) { this.room.sas(id); }
   destroy() { this.chart.destroy(); }
 }
 
@@ -108,7 +114,8 @@ export class EgoMode {
     this.button = btn('Cockpit', () => this.toggle(), { ic: 'helm', cls: 'glas egoknopf', tip: 'Zwischen Außenansicht und Cockpit wechseln (Tabulator)' });
     this.check();
   }
-  why() { const r = this.room, c = r.f.craft; return obstacle({ webgl: hasWebGL(), coarse: matchMedia('(pointer: coarse)').matches && !matchMedia('(any-pointer: fine)').matches, width: innerWidth, walking: !!r.m.walk, over: r.f.over || !!r.done || !c, crew: c?.crew.length ?? 0 }); }
+  why() { const r = this.room, c = r.f.craft; return obstacle({ webgl: hasWebGL(), ...this.size(), walking: !!r.m.walk, over: r.f.over || !!r.done || !c, crew: c?.crew.length ?? 0 }); }
+  size() { return { coarse: matchMedia('(pointer: coarse)').matches, width: innerWidth, height: innerHeight }; }
   /** Knopf ausgrauen, solange etwas im Weg steht. Der Grund steht im Tipp. */
   check() { const w = this.why(); if (w === this.last) return; this.last = w; this.button.classList.toggle('blass', !!w); this.button.setAttribute('aria-disabled', String(!!w)); this.button.dataset.tip = w ?? 'Zwischen Außenansicht und Cockpit wechseln (Tabulator)'; }
   toggle() { if (this.on || this.busy) this.leave(); else this.enter(); }
@@ -118,18 +125,18 @@ export class EgoMode {
     // Aufgebaut wird hinter der laufenden 2D-Ansicht, erst das fertige Cockpit wird eingeblendet
     this.layer = h('div.ego', { hidden: true }); r.scene.after(this.layer);
     let cockpit = null; try {
-      const { Cockpit } = await import('./cockpit-scene.js'); if (my !== this.ticket) return; this.bridge = new Bridge(r); cockpit = new Cockpit(this.layer, this.bridge, { quality: r.g.S.set.grafik, calm: !!r.g.S.set.ruhig, onLost: () => { this.leave(); toast('Die Grafikkarte hat das Cockpit abgegeben. Zurück zur Außenansicht.', 'warn'); }, leave: () => this.leave() }); this.cockpit = cockpit;
+      const { Cockpit } = await import('./cockpit-scene.js'); if (my !== this.ticket) return; this.bridge = new Bridge(r); cockpit = new Cockpit(this.layer, this.bridge, { quality: r.g.S.set.grafik, calm: !!r.g.S.set.ruhig, touch: this.size().coarse, onLost: () => { this.leave(); toast('Die Grafikkarte hat das Cockpit abgegeben. Zurück zur Außenansicht.', 'warn'); }, leave: () => this.leave() }); this.cockpit = cockpit;
       await cockpit.build(); if (my !== this.ticket) return; if (this.why()) { this.leave(); return; }
       if (r.onMap) r.toggleMap(false); this.on = true; this.layer.hidden = false; r.scene.hidden = true; r.el.classList.add('ego-an'); this.button.classList.add('an'); this.button.querySelector('span').textContent = 'Außen'; cockpit.resize(); cockpit.frame(0);
     } catch (e) { console.error(e); if (my === this.ticket) { this.leave(); toast('Das Cockpit ließ sich nicht öffnen. Die Außenansicht läuft weiter.', 'warn'); } } finally { if (my === this.ticket) { this.busy = false; this.button.classList.remove('laedt'); } }
   }
   /** Zurück zur Außenansicht. Gibt alles frei, was die Grafikkarte für das Cockpit hält. */
   leave() {
-    this.ticket++; const r = this.room, was = this.on; this.on = false; this.busy = false; this.button.classList.remove('laedt', 'an'); this.button.querySelector('span').textContent = 'Cockpit'; this.cockpit?.dispose(); this.cockpit = null; this.bridge?.destroy(); this.bridge = null; this.layer?.remove(); this.layer = null; r.el.classList.remove('ego-an'); if (was) { r.scene.hidden = r.onMap; r.view?.resize(); r.place(); }
+    this.ticket++; const r = this.room, was = this.on; this.on = false; this.busy = false; this.button.classList.remove('laedt', 'an'); this.button.querySelector('span').textContent = 'Cockpit'; this.cockpit?.dispose(); this.cockpit = null; this.bridge?.destroy(); this.bridge = null; this.layer?.remove(); this.layer = null; r.el.classList.remove('ego-an', 'ego-finger'); if (was) { r.scene.hidden = r.onMap; r.view?.resize(); r.place(); }
   }
   frame(dt) { const r = this.room, c = r.f.craft; if (r.f.over || r.done || r.m.walk || !c?.crew.length) { this.leave(); return; } this.bridge.read(); if (r.view) r.view.air = this.bridge.state.air; // das Windrauschen richtet sich danach
     this.cockpit.frame(dt); }
-  resize() { if (innerWidth < 900 && this.on) this.leave(); this.cockpit?.resize(); }
+  resize() { if (this.on && cramped(this.size())) this.leave(); this.cockpit?.resize(); }
   /** Tasten im Cockpit. true heißt: erledigt, die 2D-Konsole soll sie nicht mehr sehen. */
   key(e, down) {
     if (e.key === 'Tab' && !e.shiftKey) { e.preventDefault(); if (down && !e.repeat) this.toggle(); return true; } if (!this.on) return false;

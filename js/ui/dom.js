@@ -27,6 +27,8 @@ export function btn(text, fn, { ic, cls = '', tip, off = false, size = 18, key, 
   const b = h('button.knopf', { type: 'button', class: cls, 'aria-label': label ?? (text ? null : tip), data: tip ? { tip } : {}, onclick: (e) => { if (b.classList.contains('aus')) { sfx('nein'); return; } sfx('klick'); fn?.(e, b); } }, ic ? icon(ic, size) : null, text ? h('span', text) : null, key ? h('kbd', key) : null);
   if (off) { b.classList.add('aus'); b.setAttribute('aria-disabled', 'true'); } return b;
 }
+/** Knopf, der wirkt, solange er gedrückt ist */
+export const hold = (b, on, off) => { b.addEventListener('pointerdown', (e) => { e.preventDefault(); try { b.setPointerCapture(e.pointerId); } catch { /* egal */ } b.classList.add('gedrueckt'); on(); }); for (const t of ['pointerup', 'pointercancel', 'lostpointercapture']) b.addEventListener(t, () => { b.classList.remove('gedrueckt'); off(); }); b.addEventListener('contextmenu', (e) => e.preventDefault()); return b; };
 export const setOff = (b, off) => { b.classList.toggle('aus', !!off); if (off) b.setAttribute('aria-disabled', 'true'); else b.removeAttribute('aria-disabled'); };
 
 // ---------- Fenster ----------

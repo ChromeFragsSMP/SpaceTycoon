@@ -1,5 +1,5 @@
 // Flugraum: Bild oder Karte, davor die Konsole. Die Simulation steckt in Flight, die Regeln in Mission; hier wird nur bedient.
-import { h, btn, icon, fill, dialog, dialogOpen, toast } from './dom.js';
+import { hold, h, btn, icon, fill, dialog, dialogOpen, toast } from './dom.js';
 import { face } from './konrad.js';
 import { FlightView } from '../render/scene.js';
 import { MapView } from '../render/mapview.js';
@@ -23,7 +23,6 @@ import { EgoMode } from '../ego/bridge.js';
 const { abs, min, max, hypot, atan2, sqrt } = Math;
 const warpText = (w) => '×' + fmt0(w < 10 ? Math.round(w * 10) / 10 : w);
 /** Taste, die wirkt, solange sie gedrückt ist */
-const hold = (b, on, off) => { b.addEventListener('pointerdown', (e) => { e.preventDefault(); try { b.setPointerCapture(e.pointerId); } catch { /* egal */ } b.classList.add('gedrueckt'); on(); }); for (const t of ['pointerup', 'pointercancel', 'lostpointercapture']) b.addEventListener(t, () => { b.classList.remove('gedrueckt'); off(); }); b.addEventListener('contextmenu', (e) => e.preventDefault()); return b; };
 
 /** Zählknopf: ein Druck ein Schritt, beim Halten immer zügiger */
 const count = (b, room, fn) => {

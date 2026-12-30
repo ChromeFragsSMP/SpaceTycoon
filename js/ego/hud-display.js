@@ -4,7 +4,8 @@
 // Leuchten darf nur, was eingeschaltet ist. Teilchen brauchen eine Ursache, Details eine Funktion. Die Silhouette entscheidet. Symbole: 24er-Raster, 2 px, runde Enden.
 import { P, al, schrift, FORM } from '../core/tokens.js';
 import { CanvasTexture, Mesh, PlaneGeometry, SRGBColorSpace, LinearMipmapLinearFilter } from './vendor/three.js';
-import { h, btn, icon } from '../ui/dom.js';
+import { h, btn, icon, hold } from '../ui/dom.js';
+import { sfx } from '../core/audio.js';
 import { fmt0, fmtDist, fmtDur, fmtSpeed, clamp } from '../core/util.js';
 import { CHART, STATUS } from './bridge.js';
 import { zeichen } from '../render/zeichen.js';
@@ -40,7 +41,7 @@ export class Screens {
     // Eigener Ort: Welle um das Schiffszeichen
     const f = (this.t * 0.8) % 1; c.strokeStyle = al(P.gold3, 1 - f); c.lineWidth = FORM.strich; c.beginPath(); c.arc(sx, sy, 9 + f * 12, 0, 7); c.stroke();
     c.fillStyle = al(P.kohle, 0.86); c.fillRect(0, 0, w, 17); c.fillRect(0, H - 18, w, 18); c.textBaseline = 'middle'; c.textAlign = 'left'; c.font = HEAD(8.5); c.fillStyle = COL.paper; c.fillText(s.target.name ? `Kurs ${s.target.name}` : `Bei ${s.body.name}`, 8, 9); c.textAlign = 'right'; c.fillStyle = STATUS_COL[s.auto.status]; c.fillText(s.auto.status, w - 8, 9);
-    c.font = schrift(9); c.fillStyle = COL.dim; c.textAlign = 'left'; const n = way.count ? way.points[0] : null; c.fillText(n ? `Nächster Punkt: ${n.name} in ${eta(n.t, s.ut)}` : s.landed ? 'Am Boden' : 'Freie Bahn', 8, H - 8.5); c.textAlign = 'right'; c.fillText(s.auto.on ? 'Klick: selbst fliegen' : 'Klick: Autopilot', w - 8, H - 8.5);
+    c.font = schrift(9); c.fillStyle = COL.dim; c.textAlign = 'left'; const n = way.count ? way.points[0] : null; c.fillText(n ? `Nächster Punkt: ${n.name} in ${eta(n.t, s.ut)}` : s.landed ? 'Am Boden' : 'Freie Bahn', 8, H - 8.5); c.textAlign = 'right'; c.fillText(`${b.touch ? 'Tippen' : 'Klick'}: ${s.auto.on ? 'selbst fliegen' : 'Autopilot'}`, w - 8, H - 8.5);
   }
 
   // ---------- Instrumente ----------
@@ -63,17 +64,29 @@ export class Hud {
     this.b = bridge; this.t = 1; this.last = {}; this.frames = 0; this.span = 0; const cell = (id, label) => { const v = h('b', '–'); this[id] = v; return h('span', h('small', label), v); };
     this.mode = h('b', ''); this.modeSub = h('small', ''); this.dot = h('i'); this.auto = btn('Autopilot', () => bridge.toggleAutopilot(), { ic: 'karte', cls: 'klein', key: 'A', tip: 'KONRAD übernimmt oder gibt das Steuer zurück' }); this.step = btn('Zünden', () => bridge.stage(), { ic: 'flamme', cls: 'klein gefahr', key: 'Leertaste', tip: 'Nächster Schritt der Rakete' }); this.stepText = this.step.querySelector('span') ?? this.step;
     this.goal = h('b', ''); this.goalSub = h('small', ''); this.line = h('p.egofunk', ''); this.meter = h('div.egomesser', { hidden: !debug }); this.tip = h('div.egotipp', { hidden: true }); this.cross = h('div.egokreuz', { hidden: true });
-    this.el = h('div.egohud', h('div.egomodus', this.dot, h('div', this.mode, this.modeSub)), h('div.egoziel', icon('ziel', 18), h('div', this.goalSub, this.goal)), this.line, h('div.egoleiste', { role: 'status' }, cell('vSpeed', 'Tempo'), cell('vAlt', 'Höhe'), cell('vThr', 'Schub'), cell('vFuel', 'Treibstoff'), cell('vNext', 'Nächster Punkt'), h('div.egotasten', this.auto, this.step)), h('p.egohilfe', 'Maus: umsehen, Rad: heranholen, Doppelklick: Maus einfangen. Pfeile: drehen und Schub.'), this.tip, this.cross, this.meter); layer.append(this.el); setTimeout(() => this.el.querySelector('.egohilfe')?.classList.add('weg'), 9000);
+    this.el = h('div.egohud', h('div.egomodus', this.dot, h('div', this.mode, this.modeSub)), h('div.egoziel', icon('ziel', 18), h('div', this.goalSub, this.goal)), this.line, h('div.egoleiste', { role: 'status' }, cell('vSpeed', 'Tempo'), cell('vAlt', 'Höhe'), cell('vThr', 'Schub'), cell('vFuel', 'Treibstoff'), cell('vNext', 'Nächster Punkt'), h('div.egotasten', this.auto, this.step)), this.help = h('p.egohilfe', 'Maus: umsehen, Rad: heranholen, Doppelklick: Maus einfangen. Pfeile: drehen und Schub.'), this.tip, this.cross, this.meter); layer.append(this.el); this.layer = layer; this.fade();
   }
+  fade() { clearTimeout(this.fading); this.help.classList.remove('weg'); this.fading = setTimeout(() => this.help.classList.add('weg'), 9000); }
+  /** Ab der ersten Berührung liegen Griffe unter den Daumen: links Drehen und Fluglage, rechts der Schub. */
+  finger() {
+    if (this.b.touch) return; const b = this.b; b.touch = true; this.layer.parentElement?.classList.add('ego-finger'); this.help.textContent = 'Wischen: umsehen, zwei Finger: heranholen, Doppeltipp: Blick nach vorn.'; this.fade();
+    const turn = (ic, text, v) => hold(h('button.dreh', { type: 'button', 'aria-label': text }, icon(ic, 26)), () => b.turn(v), () => b.turn(0)), mode = (id, ic, text) => h('button.lage', { type: 'button', 'aria-label': text, data: { sas: id }, onclick: () => { sfx('tipp'); b.sas(id); } }, icon(ic, 20));
+    this.modes = [mode('pro', 'hoch', 'In Flugrichtung'), mode('halten', 'schloss', 'Lage halten'), mode('retro', 'runter', 'Gegen die Flugrichtung'), mode('oben', 'hoehe', 'Senkrecht nach oben')];
+    this.gripText = h('b', '0'); const lever = this.lever = h('div.hebel', { role: 'slider', tabindex: '0', 'aria-label': 'Schub', 'aria-valuemin': '0', 'aria-valuemax': '100' }, h('i'), h('span.griff', this.gripText)); let pull = false; const set = (e) => { const r = lever.getBoundingClientRect(); b.thrust(clamp(1 - (e.clientY - r.top - 18) / (r.height - 36), 0, 1)); };
+    lever.addEventListener('pointerdown', (e) => { e.preventDefault(); try { lever.setPointerCapture(e.pointerId); } catch { /* egal */ } pull = true; set(e); }); lever.addEventListener('pointermove', (e) => { if (pull) set(e); }); for (const t of ['pointerup', 'pointercancel']) lever.addEventListener(t, () => { pull = false; });
+    this.el.append(h('div.egogriffe.steuer', { role: 'group', 'aria-label': 'Steuerung' }, this.modes, turn('links', 'Nach links drehen', -1), turn('rechts', 'Nach rechts drehen', 1)), h('div.egogriffe.schub', h('small', 'Schub'), lever)); this.grips();
+  }
+  grips() { if (!this.lever) return; const s = this.b.state, t = Math.round(s.throttle * 100); if (t !== this.last.grip) { this.last.grip = t; this.gripText.textContent = t; this.lever.style.setProperty('--k', t / 100); this.lever.setAttribute('aria-valuenow', t); } if (s.sas !== this.last.sas) { this.last.sas = s.sas; for (const m of this.modes) m.classList.toggle('an', m.dataset.sas === s.sas); } }
   toggleMeter() { this.meter.hidden = !this.meter.hidden; }
   set(e, text) { if (this.last[e] !== text) { this.last[e] = text; this[e].textContent = text; } }
   hint(text, x, y) { this.tip.hidden = !text; if (text) { if (this.tip.textContent !== text) this.tip.textContent = text; this.tip.style.transform = `translate(${Math.round(x + 16)}px,${Math.round(y + 14)}px)`; } }
   /** Bilder zählen jedes Mal und nach echter Uhr, denn dt ist im Spiel begrenzt. Texte nur sechsmal je Sekunde anfassen. */
   update(dt, info) {
+    this.grips();
     const now = performance.now(); this.frames++; this.span += (now - (this.prev ?? now)) / 1000; this.prev = now; if ((this.t += dt) < 0.16) return; this.t = 0; const s = this.b.state; this.set('mode', s.auto.status); this.set('modeSub', STATUS_TEXT[s.auto.status]); if (this.last.st !== s.auto.status) { this.last.st = s.auto.status; this.dot.style.background = STATUS_COL[s.auto.status]; this.auto.classList.toggle('an', s.auto.on); }
     this.set('vSpeed', fmtSpeed(s.speed)); this.set('vAlt', fmtDist(s.alt < 2e4 ? s.agl : s.alt)); this.set('vThr', fmt0(s.throttle * 100) + ' %'); this.set('vFuel', fmt0(s.fuel * 100) + ' %'); const n = s.route.count ? s.route.points[0] : null; this.set('vNext', n ? `${n.name}, ${eta(n.t, s.ut)}` : '–');
     this.set('goalSub', s.target.body ? (Number.isFinite(s.target.eta) ? `Ankunft in ${eta(s.target.eta, s.ut)}` : `Entfernung ${fmtDist(s.target.dist)}`) : 'Kein Reiseziel'); this.set('goal', s.target.name || s.body.name); this.set('line', s.note); this.set('stepText', s.next);
     if (!this.meter.hidden && this.span > 0.45) { this.meter.textContent = `${fmt0(this.frames / this.span)} Bilder/s, ${fmt0(info.calls)} Aufrufe, ${fmt0(info.tris / 1000)} Tsd. Dreiecke, Stufe ${info.tier}`; } if (this.span > 0.5) { this.frames = 0; this.span = 0; }
   }
-  destroy() { this.el.remove(); }
+  destroy() { clearTimeout(this.fading); if (this.b.touch) this.b.turn(0); this.el.remove(); }
 }
