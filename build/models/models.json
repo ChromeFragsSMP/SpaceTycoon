@@ -137,6 +137,62 @@
   "blender": "4.5.18 LTS",
   "bemerkung": "Kegelstumpf aus acht Blechen"
  },
+ "anzug": {
+  "datei": "anzug.glb",
+  "name": "Raumanzug",
+  "lod": [
+   [
+    "anzug_bau",
+    "anzug_farbe",
+    "anzug_licht"
+   ]
+  ],
+  "klassen": [
+   "gummi",
+   "kunststoff",
+   "lack",
+   "metall",
+   "stoff"
+  ],
+  "ersetzt": "js/render/people.js: drawSuit()",
+  "dreiecke": 13086,
+  "vielecke": 0,
+  "uv_doppelt": 0,
+  "mass": [
+   -0.412,
+   -0.375,
+   0.0,
+   0.412,
+   0.568,
+   2.014
+  ],
+  "karten": {
+   "farbe": [
+    2048,
+    2048
+   ],
+   "normal": [
+    2048,
+    2048
+   ],
+   "ao": [
+    1024,
+    1024
+   ]
+  },
+  "dichte": 460,
+  "kB": 2055,
+  "draco": true,
+  "animationen": [
+   "ruhe",
+   "gehen",
+   "greifen",
+   "schweben",
+   "sitzen"
+  ],
+  "blender": "4.5.18 LTS",
+  "bemerkung": "Skelett mit 13 Gelenken. Streifen in der Berufsfarbe sind ein eigener Knoten"
+ },
  "basis": {
   "datei": "basis.glb",
   "name": "Basis-Bausatz",
@@ -333,6 +389,74 @@
   ],
   "blender": "4.5.18 LTS",
   "bemerkung": "Drei Rohre ineinander, damit das Bein wirklich in seine Länge passt. Animation: ausfahren"
+ },
+ "bewohner": {
+  "datei": "bewohner.glb",
+  "name": "Bewohner",
+  "lod": [
+   [
+    "bewohner_bau",
+    "bewohner_farbe",
+    "bewohner_haut",
+    "bewohner_haar0",
+    "bewohner_haar1",
+    "bewohner_haar2",
+    "bewohner_haar3",
+    "bewohner_haar4",
+    "bewohner_haar5",
+    "bewohner_braue0",
+    "bewohner_braue1",
+    "bewohner_braue2",
+    "bewohner_bart1",
+    "bewohner_bartmund",
+    "bewohner_bart2",
+    "bewohner_brille"
+   ]
+  ],
+  "klassen": [
+   "gummi",
+   "kunststoff",
+   "metall",
+   "stoff"
+  ],
+  "ersetzt": "js/render/people.js: drawIndoor() und drawPortrait()",
+  "dreiecke": 13004,
+  "vielecke": 0,
+  "uv_doppelt": 0,
+  "mass": [
+   -0.307,
+   -0.252,
+   -0.002,
+   0.307,
+   0.268,
+   1.939
+  ],
+  "karten": {
+   "farbe": [
+    2048,
+    2048
+   ],
+   "normal": [
+    2048,
+    2048
+   ],
+   "ao": [
+    1024,
+    1024
+   ]
+  },
+  "dichte": 460,
+  "kB": 2338,
+  "draco": true,
+  "animationen": [
+   "ruhe",
+   "gehen",
+   "sitzen",
+   "liegen",
+   "winken"
+  ],
+  "blender": "4.5.18 LTS",
+  "bemerkung": "Skelett mit 14 Gelenken. Sechs Frisuren, drei Brauen, zwei Bärte und Brille als eigene Knoten"
  },
  "biene": {
   "datei": "biene.glb",
@@ -567,6 +691,71 @@
   "animationen": [],
   "blender": "4.5.18 LTS",
   "bemerkung": "Zwei Glocken, Pumpe und Leitungen dazwischen als Geometrie"
+ },
+ "bordanzug": {
+  "datei": "bordanzug.glb",
+  "name": "Bordanzug mit offenem Helm",
+  "lod": [
+   [
+    "bordanzug_bau",
+    "bordanzug_helm",
+    "bordanzug_visier",
+    "bordanzug_haut",
+    "bordanzug_haar",
+    "bordanzug_bart1",
+    "bordanzug_bartmund",
+    "bordanzug_brille",
+    "bordanzug_arme",
+    "bordanzug_farbe_arme",
+    "bordanzug_farbe"
+   ]
+  ],
+  "klassen": [
+   "glas",
+   "gummi",
+   "kunststoff",
+   "metall",
+   "stoff"
+  ],
+  "ersetzt": "js/ego/crew.js: Crew.person(), Figur",
+  "dreiecke": 18070,
+  "vielecke": 0,
+  "uv_doppelt": 0,
+  "mass": [
+   -0.295,
+   -0.588,
+   -0.002,
+   0.295,
+   0.271,
+   1.212
+  ],
+  "karten": {
+   "farbe": [
+    2048,
+    2048
+   ],
+   "normal": [
+    2048,
+    2048
+   ],
+   "ao": [
+    1024,
+    1024
+   ]
+  },
+  "dichte": 560,
+  "kB": 1998,
+  "draco": true,
+  "animationen": [
+   "ruhe",
+   "tippen",
+   "schalter",
+   "fenster",
+   "spieler",
+   "halten"
+  ],
+  "blender": "4.5.18 LTS",
+  "bemerkung": "Skelett mit 8 Gelenken, sitzt immer. Kopf, Augen und Arme lassen sich auch einzeln stellen wie in crew.js"
  },
  "box": {
   "datei": "box.glb",
@@ -3002,6 +3191,53 @@
   "animationen": [],
   "blender": "4.5.18 LTS",
   "bemerkung": "Kugeltanks und acht Streben als Geometrie"
+ },
+ "pilotensitz": {
+  "datei": "pilotensitz.glb",
+  "name": "Pilotensitz",
+  "lod": [
+   [
+    "pilotensitz"
+   ]
+  ],
+  "klassen": [
+   "kunststoff",
+   "lack",
+   "metall",
+   "stoff"
+  ],
+  "ersetzt": "js/ego/crew.js: Crew.person(), Sitz",
+  "dreiecke": 3616,
+  "vielecke": 0,
+  "uv_doppelt": 0,
+  "mass": [
+   -0.237,
+   -0.255,
+   0.0,
+   0.237,
+   0.378,
+   1.172
+  ],
+  "karten": {
+   "farbe": [
+    1024,
+    1024
+   ],
+   "normal": [
+    1024,
+    1024
+   ],
+   "ao": [
+    512,
+    512
+   ]
+  },
+  "dichte": 400,
+  "kB": 542,
+  "draco": true,
+  "animationen": [],
+  "blender": "4.5.18 LTS",
+  "bemerkung": "Gleicher Ursprung wie der Bordanzug. Schilder ohne Schrift, die Namen setzt das Spiel darauf"
  },
  "polarlicht": {
   "datei": "polarlicht.glb",

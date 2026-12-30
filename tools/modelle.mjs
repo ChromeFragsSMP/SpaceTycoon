@@ -6,7 +6,7 @@ import { resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { stil } from './stil-blender.mjs';
 
-const root = new URL('../', import.meta.url), ordner = ['raketen', 'bauten'].map((o) => new URL(`assets/blender/${o}/`, root)), blender = process.env.BLENDER || 'blender', roh = process.argv.slice(2), z = roh.indexOf('--ziel'), mehr = [...roh.filter((a) => a.startsWith('--') && a !== '--ziel'), ...(z < 0 ? [] : ['--ziel', resolve(roh[z + 1] ?? '.')])], arg = roh.filter((_, i) => z < 0 || (i !== z && i !== z + 1));
+const root = new URL('../', import.meta.url), ordner = ['raketen', 'bauten', 'besatzung'].map((o) => new URL(`assets/blender/${o}/`, root)), blender = process.env.BLENDER || 'blender', roh = process.argv.slice(2), z = roh.indexOf('--ziel'), mehr = [...roh.filter((a) => a.startsWith('--') && a !== '--ziel'), ...(z < 0 ? [] : ['--ziel', resolve(roh[z + 1] ?? '.')])], arg = roh.filter((_, i) => z < 0 || (i !== z && i !== z + 1));
 const wo = Object.fromEntries(ordner.flatMap((o) => readdirSync(o).filter((f) => f.endsWith('.py')).map((f) => [f.slice(0, -3), new URL(f, o)]))), alle = Object.keys(wo), ids = arg.filter((a) => !a.startsWith('--')), fremd = ids.filter((i) => !alle.includes(i));
 if (fremd.length) { console.error(`Unbekannt: ${fremd.join(', ')}. Vorhanden: ${alle.join(', ')}`); process.exit(1); }
 if (spawnSync(blender, ['--version']).status !== 0) { console.error('Blender nicht gefunden. Pfad angeben, zum Beispiel: BLENDER="/Applications/Blender.app/Contents/MacOS/Blender" npm run modelle'); process.exit(1); }

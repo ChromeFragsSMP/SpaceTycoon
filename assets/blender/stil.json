@@ -672,6 +672,34 @@
    "h": 5.84,
    "quelle": "baseart.js",
    "vorlage": "drawSat()"
+  },
+  "anzug": {
+   "name": "Raumanzug",
+   "w": 1.9,
+   "h": 4.04,
+   "quelle": "render/people.js",
+   "vorlage": "drawSuit()"
+  },
+  "bewohner": {
+   "name": "Bewohner",
+   "w": 1.06,
+   "h": 3.7,
+   "quelle": "render/people.js",
+   "vorlage": "drawIndoor() und drawPortrait()"
+  },
+  "bordanzug": {
+   "name": "Bordanzug mit offenem Helm",
+   "w": 1.8,
+   "h": 2.42,
+   "quelle": "ego/crew.js",
+   "vorlage": "Crew.person(), Figur"
+  },
+  "pilotensitz": {
+   "name": "Pilotensitz",
+   "w": 1.32,
+   "h": 2.36,
+   "quelle": "ego/crew.js",
+   "vorlage": "Crew.person(), Sitz"
   }
  }
 }

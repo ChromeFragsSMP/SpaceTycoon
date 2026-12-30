@@ -7,7 +7,10 @@ import { CELL, PARTS } from '../js/data/parts.js';
 import { PRESETS } from '../js/data/presets.js';
 import { MODULES } from '../js/data/modules.js';
 import { BAUTEN, bauId } from '../js/data/bauten.js';
-import { basisplan, bauteil, leer, sohle, stationsplan, verkleidungen } from '../js/render/modelle.js';
+import { FIGUREN } from '../js/data/figuren.js';
+import { makePerson } from '../js/data/people.js';
+import { rng } from '../js/core/util.js';
+import { basisplan, bauteil, farbeVon, leer, sichtbar, sohle, stationsplan, verkleidungen } from '../js/render/modelle.js';
 import { stil } from '../tools/stil-blender.mjs';
 
 const root = new URL('../', import.meta.url), dort = new URL('build/models/', root), liste = JSON.parse(readFileSync(new URL('models.json', dort), 'utf8'));
@@ -17,7 +20,7 @@ const png = ({ j, bin }, i) => { const v = j.bufferViews[j.images[i].bufferView]
 
 test('assets/blender/stil.json passt zu tokens.js und parts.js (sonst: npm run stil)', () => assert.equal(readFileSync(new URL('assets/blender/stil.json', root), 'utf8'), stil()));
 test('Verzeichnis, Skripte und Dateien passen zusammen', () => {
-  const skripte = ['raketen', 'bauten'].flatMap((o) => readdirSync(new URL(`assets/blender/${o}/`, root))).filter((f) => f.endsWith('.py')).map((f) => f.slice(0, -3)).sort();
+  const skripte = ['raketen', 'bauten', 'besatzung'].flatMap((o) => readdirSync(new URL(`assets/blender/${o}/`, root))).filter((f) => f.endsWith('.py')).map((f) => f.slice(0, -3)).sort();
   assert.deepEqual(Object.keys(liste).sort(), skripte); assert.deepEqual(readdirSync(dort).filter((f) => f.endsWith('.glb')).sort(), skripte.map((i) => i + '.glb'));
   for (const [id, e] of Object.entries(liste)) { assert.ok(bauteil(id), id); assert.ok(existsSync(new URL(e.datei, dort)), id); assert.ok(e.ersetzt, id); }
 });
@@ -42,17 +45,17 @@ test('Jedes Modell: Draco, keine Kamera, kein Licht, Karten höchstens 2048 px, 
     assert.deepEqual(j.materials.map((m) => m.name).sort(), e.klassen, id);
     for (const m of j.materials) { const [r, k] = KLASSE[m.name], q = m.pbrMetallicRoughness; assert.ok(Math.abs((q.roughnessFactor ?? 1) - r) < 1e-4 && Math.abs((q.metallicFactor ?? 1) - k) < 1e-4, `${id}: ${m.name}`); assert.ok(q.baseColorTexture && m.normalTexture && m.occlusionTexture, `${id}: ${m.name} ohne Karten`); }
     assert.equal(j.images.length, 3, id); for (let i = 0; i < 3; i++) assert.ok(Math.max(...png(g, i)) <= 2048, id);
-    assert.equal(e.vielecke, 0, id + ': Vielecke'); assert.equal(e.uv_doppelt, 0, id + ': UV überlappt'); const soll = BAUTEN[id] ? 100 : 200; assert.ok(e.dichte >= soll * 0.8 && e.dichte <= soll, id + ': Dichte');
+    assert.equal(e.vielecke, 0, id + ': Vielecke'); assert.equal(e.uv_doppelt, 0, id + ': UV überlappt'); const soll = FIGUREN[id] ? { bordanzug: 560, pilotensitz: 400 }[id] ?? 460 : BAUTEN[id] ? 100 : 200; assert.ok(e.dichte >= soll * 0.8 && e.dichte <= soll, id + ': Dichte');
   }
 });
 test('Budgets: Mondfalke unter 50.000 Dreiecken, Anbauteile unter 10.000', () => {
   const summe = (rows) => [...rows, ...verkleidungen(rows)].reduce((n, r) => n + liste[r[0]].dreiecke, 0); assert.ok(summe(PRESETS.find((p) => p.id === 'mondfalke').rows) < 50000);
-  for (const [id, e] of Object.entries(liste)) assert.ok(e.dreiecke < (bauteil(id).cat === 'antrieb' ? 12000 : 10000), id);
+  for (const [id, e] of Object.entries(liste)) assert.ok(e.dreiecke < (FIGUREN[id] ? 20000 : bauteil(id).cat === 'antrieb' ? 12000 : 10000), id);
 });
 /** Feststoffbooster sind schon in der Zeichnung schmaler als ihr Raster, in Zellen */
 const RAND = { boeller: 0.08, kanone: 0.12 };
 test('Maße: Jeder Rumpfkörper füllt genau seine Rasterzellen', () => {
-  for (const [id, e] of Object.entries(liste)) { const d = bauteil(id); if (d.side || d.bau) continue; const [x0, , z0, x1, , z1] = e.mass, nah = (a, b) => assert.ok(Math.abs(a - b) < 0.015, `${id}: ${a} statt ${b}`); nah(x1 - x0, (d.w - (RAND[id] ?? 0)) * CELL); nah(z0, 0); nah(z1, d.h * CELL); }
+  for (const [id, e] of Object.entries(liste)) { const d = bauteil(id); if (d.side || d.bau || d.figur) continue; const [x0, , z0, x1, , z1] = e.mass, nah = (a, b) => assert.ok(Math.abs(a - b) < 0.015, `${id}: ${a} statt ${b}`); nah(x1 - x0, (d.w - (RAND[id] ?? 0)) * CELL); nah(z0, 0); nah(z1, d.h * CELL); }
 });
 test('Maße: Gebäude bleiben in ihrem Feld von 5 x 4 m, Verbindungen und Stationsteile passen genau', () => {
   for (const [id, d] of Object.entries(BAUTEN)) {
@@ -61,3 +64,21 @@ test('Maße: Gebäude bleiben in ihrem Feld von 5 x 4 m, Verbindungen und Statio
   }
 });
 test('Die Landebeine bringen ihre Bewegung mit', () => { for (const f of ['beins.glb', 'beinl.glb']) { const { j } = glb(f); assert.equal(j.animations.length, 1); assert.equal(j.animations[0].name, 'ausfahren'); } });
+/** Gelenke, die jede Figur haben muss */
+const ARME = ['oberarm_l', 'unterarm_l', 'oberarm_r', 'unterarm_r'], BEINE = ['schenkel_l', 'wade_l', 'fuss_l', 'schenkel_r', 'wade_r', 'fuss_r'], GELENKE = { anzug: ['huefte', 'rumpf', 'kopf', ...ARME, ...BEINE], bewohner: ['huefte', 'rumpf', 'kopf', 'augen', ...ARME, ...BEINE], bordanzug: ['huefte', 'rumpf', 'kopf', 'augen', ...ARME] };
+test('Besatzung: ein Skelett je Figur, alle Netze hängen daran, Bewegungen vollständig, Ruhe zuerst', () => {
+  for (const [id, d] of Object.entries(FIGUREN)) {
+    const { j } = glb(liste[id].datei); assert.deepEqual((j.animations ?? []).map((a) => a.name), d.posen, id); assert.deepEqual(liste[id].animationen, d.posen, id); if (!GELENKE[id]) { assert.ok(!j.skins, id); continue; }
+    assert.equal(d.posen[0], 'ruhe'); assert.equal(j.skins.length, 1, id); assert.deepEqual(j.skins[0].joints.map((n) => j.nodes[n].name).sort(), [...GELENKE[id]].sort(), id);
+    for (const n of j.nodes) if (n.mesh !== undefined) { assert.equal(n.skin, 0, n.name); for (const p of j.meshes[n.mesh].primitives) assert.ok('JOINTS_0' in p.attributes && 'WEIGHTS_0' in p.attributes, n.name); }
+    for (const n of j.skins[0].joints) { const r = j.nodes[n].rotation ?? [0, 0, 0, 1]; assert.ok(Math.abs(Math.abs(r[3]) - 1) < 1e-4, `${id}: ${j.nodes[n].name} ist in Ruhe gedreht`); }
+  }
+});
+test('Besatzung: Maße wie in der Zeichnung, Füße auf dem Boden', () => {
+  for (const [id, d] of Object.entries(FIGUREN)) { const [x0, y0, z0, x1, y1, z1] = liste[id].mass; assert.ok(Math.abs(z0) < 0.01, id); assert.ok(z1 - z0 < d.h * CELL + 0.12 && z1 - z0 > d.h * CELL - 0.1, `${id}: Höhe ${z1}`); assert.ok(-y0 <= (d.w - d.achse) * CELL + 0.03 && y1 <= d.achse * CELL + 0.03, `${id}: Tiefe ${y0} bis ${y1}`); assert.ok(Math.abs(x0 + x1) < 0.01, id + ': Mitte'); }
+});
+test('Jedes Gesicht findet genau eine Frisur und eine Braue, jede Farbe kommt an', () => {
+  const r = rng(5), teile = (id) => liste[id].lod.flat().map((n) => n.slice(id.length + 1));
+  for (let i = 0; i < 200; i++) { const { face } = makePerson(r, i), an = teile('bewohner').filter((t) => sichtbar(t, face, false)), zahl = (q) => an.filter((t) => q.test(t)).length; assert.equal(zahl(/^haar/), 1); assert.equal(zahl(/^braue/), 1); assert.equal(zahl(/^bart\d/), face.beard ? 1 : 0); assert.equal(zahl(/^brille/), face.glasses ? 1 : 0); assert.equal(farbeVon('haut', face, 'x'), face.skin); assert.equal(farbeVon('haar' + face.cut, face, 'x'), face.hair); assert.equal(teile('bordanzug').filter((t) => sichtbar(t, face, true) && /^(haar|bart\d)/.test(t)).length, face.beard ? 2 : 1); }
+  assert.equal(farbeVon('farbe', {}, 'x'), 'x'); assert.equal(farbeVon('bau', {}, 'x'), null); assert.equal(farbeVon('bartmund', {}, 'x'), null); assert.ok(teile('anzug').includes('licht') && teile('anzug').includes('farbe'));
+});

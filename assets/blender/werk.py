@@ -293,7 +293,10 @@ class Teil:
         self.dichte = dichte
         self.a, self.id, self.t0, self.bemerkung = argumente(), id, time.time(), bemerkung
         self.m = STIL['masse'][id]
-        self.stuecke, self.anim = [], None
+        self.stuecke, self.anim, self.animationen = [], None, ['ausfahren']
+        self.kaefig, self.strahl = 0.045, 0.12  # Abstand des Käfigs und Reichweite beim Backen in Metern
+        self.ao_min = 0.0  # hellt Verdecktes auf, das sich später bewegt
+        self.gruppen = {}  # Knoten, die beim Backen der Verdeckung beieinander bleiben: Name -> Nummer
         bpy.ops.wm.read_factory_settings(use_empty=True)
         s = bpy.context.scene
         s.unit_settings.system, s.unit_settings.scale_length = 'METRIC', 1
@@ -367,7 +370,7 @@ class Teil:
         kaefig = ziel.copy()
         kaefig.data = ziel.data.copy()
         s.collection.objects.link(kaefig)
-        aufblasen(kaefig, 0.045)
+        aufblasen(kaefig, self.kaefig)
         kaefig.hide_render = True
         ziel.data.materials.clear()
         netz2 = netz.copy()
@@ -375,7 +378,8 @@ class Teil:
         s.collection.objects.link(netz2)
         netz2.data.materials.clear()
         if len({k for _, _, k, _ in self.stuecke}) > 1:  # Bewegliches liegt beim Bauen ineinander, das gäbe falsche Schatten
-            verschiebe(netz2, 50, 'knoten')
+            namen = list(dict.fromkeys(k for _, _, k, _ in self.stuecke))
+            verschiebe(netz2, 50, 'knoten', [self.gruppen.get(k, 100 + i) for i, k in enumerate(namen)] if self.gruppen else None)
         mat = bpy.data.materials.new('backen')
         mat.use_nodes = True
         knoten = mat.node_tree.nodes.new('ShaderNodeTexImage')
@@ -399,7 +403,7 @@ class Teil:
             for f in fein_o:
                 f.hide_render = not auswahl
             waehle([*fein_o, ziel] if auswahl else [netz2], ziel if auswahl else netz2)
-            opt = dict(use_selected_to_active=True, use_cage=True, cage_object=kaefig.name, cage_extrusion=0.0, max_ray_distance=0.12) if auswahl else {}
+            opt = dict(use_selected_to_active=True, use_cage=True, cage_object=kaefig.name, cage_extrusion=0.0, max_ray_distance=self.strahl) if auswahl else {}
             bpy.ops.object.bake(type=art, margin=RAND * fein, use_clear=True, **opt, **mehr)
             px = np.empty(breite * hoch * 4, np.float32)
             img.pixels.foreach_get(px)
@@ -427,6 +431,7 @@ class Teil:
                 nt = m.node_tree
                 nt.links.new(nt.nodes['Principled BSDF'].outputs[0], next(k for k in nt.nodes if k.type == 'OUTPUT_MATERIAL').inputs['Surface'])
         aus['ao'] = (aus.pop('ao_fein')[:, :, 0].astype(np.uint16) * aus.pop('ao_ganz')[:, :, 0] // 255).astype(np.uint8)
+        aus['ao'] = (self.ao_min * 255 + aus['ao'] * (1 - self.ao_min) + 0.5).astype(np.uint8)
         for o in (ziel, kaefig, netz2):
             me = o.data
             bpy.data.objects.remove(o)
@@ -511,12 +516,15 @@ class Teil:
                                   export_extras=False, export_tangents=False, export_animations=bool(self.anim), export_image_format='AUTO', export_draco_mesh_compression_enable=draco,
                                   **({'export_merge_animation': 'NLA_TRACK'} if 'export_merge_animation' in bpy.ops.export_scene.gltf.get_rna_type().properties else {}),
                                   **(dict(export_draco_mesh_compression_level=6, export_draco_position_quantization=14, export_draco_normal_quantization=12, export_draco_texcoord_quantization=14) if draco else {}))
+        if len(self.animationen) > 1:
+            ordne(pfad, self.animationen)
         draco = hat_draco(pfad)
         if not draco:
             print('WARNUNG: Diese Blender-Ausgabe hat keine Draco-Bibliothek, das .glb bleibt unkomprimiert. Bitte Blender von blender.org nehmen.')
-        eintrag = {'datei': self.id + '.glb', 'name': self.m['name'], 'lod': [[o.name for o in teile if o.type == 'MESH']], 'klassen': klassen, 'ersetzt': f"js/render/{self.m.get('quelle', 'rocketart.js')}: {self.m.get('vorlage', self.id)}", **bericht,
+        quelle = self.m.get('quelle', 'rocketart.js')
+        eintrag = {'datei': self.id + '.glb', 'name': self.m['name'], 'lod': [[o.name for o in teile if o.type == 'MESH']], 'klassen': klassen, 'ersetzt': f"js/{quelle if '/' in quelle else 'render/' + quelle}: {self.m.get('vorlage', self.id)}", **bericht,
                    'karten': {'farbe': kante, 'normal': kante, 'ao': (kante[0] // 2, kante[1] // 2)} if not self.a['schnell'] else None, 'dichte': round(dichte), 'kB': round(os.path.getsize(pfad) / 1024), 'draco': draco,
-                   'animationen': ['ausfahren'] if self.anim else [], 'blender': bpy.app.version_string, 'bemerkung': self.bemerkung}
+                   'animationen': self.animationen if self.anim else [], 'blender': bpy.app.version_string, 'bemerkung': self.bemerkung}
         verzeichnis(self.a['ziel'], self.id, eintrag)
         if self.a['blend']:
             for bild in bpy.data.images:
@@ -573,14 +581,15 @@ def merkmal(o, name, wert):
     a.data.foreach_set('value', [wert] * len(o.data.polygons))
 
 
-def verschiebe(o, d, nach='stueck'):
+def verschiebe(o, d, nach='stueck', platz=None):
     """Rückt jedes Stück um d mal seine Nummer zur Seite"""
     bm = bmesh.new()
     bm.from_mesh(o.data)
     l = bm.faces.layers.int[nach]
     for v in bm.verts:
         if v.link_faces:
-            v.co.x += d * v.link_faces[0][l]
+            i = v.link_faces[0][l]
+            v.co.x += d * (platz[i] if platz else i)
     bm.to_mesh(o.data)
     bm.free()
 
@@ -969,6 +978,18 @@ def draco_da():
     """Der Exporter weiß selbst, ob seine Bibliothek vorhanden ist"""
     import io_scene_gltf2
     return bool(io_scene_gltf2.is_draco_available()) if hasattr(io_scene_gltf2, 'is_draco_available') else True
+
+
+def ordne(pfad, namen):
+    """Der Exporter sortiert Bewegungen nach dem Alphabet. Die erste soll aber die Ruhe sein."""
+    d = open(pfad, 'rb').read()
+    n = struct.unpack('<I', d[12:16])[0]
+    j = json.loads(d[20:20 + n])
+    j['animations'].sort(key=lambda a: namen.index(a['name']))
+    t = json.dumps(j, ensure_ascii=False, separators=(',', ':')).encode()
+    t += b' ' * (-len(t) % 4)
+    with open(pfad, 'wb') as f:
+        f.write(d[:8] + struct.pack('<III', len(d) - n + len(t), len(t), 0x4E4F534A) + t + d[20 + n:])
 
 
 def hat_draco(pfad):

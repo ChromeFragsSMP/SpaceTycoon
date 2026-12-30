@@ -1,17 +1,19 @@
-// Fertige Modelle aus Blender: laden, zu Rakete, Basis oder Orbitalstation zusammensetzen, wieder freigeben. Gebaut in assets/blender, Verzeichnis in build/models/models.json.
-// Art Rules (style-guide.md): Farben, Werkstoffklassen und Maße stecken bereits im Modell und stammen aus tokens.js. Hier wird nichts umgefärbt.
+// Fertige Modelle aus Blender: laden, zu Rakete, Basis oder Orbitalstation zusammensetzen, Besatzung einkleiden und bewegen, wieder freigeben. Gebaut in assets/blender, Verzeichnis in build/models/models.json.
+// Art Rules (style-guide.md): Farben, Werkstoffklassen und Maße stecken bereits im Modell und stammen aus tokens.js. Umgefärbt wird nur, was hell gebacken ist: Haut, Haare und Berufsfarbe.
 // Leuchten darf nur, was eingeschaltet ist: Knoten auf _licht tragen alles, was dann strahlt. Ausgeschaltet werden sie dunkel.
-import { AnimationMixer, DRACOLoader, GLTFLoader, Group } from '../ego/vendor/three.js';
+import { AnimationMixer, Color, DRACOLoader, GLTFLoader, Group } from '../ego/vendor/three.js';
 import { CELL, PARTS } from '../data/parts.js';
 import { BAUTEN, bauId } from '../data/bauten.js';
+import { FIGUREN } from '../data/figuren.js';
+import { P } from '../core/tokens.js';
 
 const ORT = new URL('../../build/models/', import.meta.url), DRACO = new URL('../ego/vendor/draco/', import.meta.url).href;
 
 /** Modell einer abgeladenen Nutzlast. Satellit und Rover lassen dasselbe offene Gestell zurück. */
 export const leer = (id) => (id === 'sat' || id === 'rover' ? 'gestell' : id + '_leer');
-/** Kenndaten zu einem Modell: Gebäude, Bauteil, leere Nutzlast oder Verkleidung um ein Triebwerk (0,35 Zellen niedriger als dieses, wie in scene.js) */
+/** Kenndaten zu einem Modell: Figur, Gebäude, Bauteil, leere Nutzlast oder Verkleidung um ein Triebwerk (0,35 Zellen niedriger als dieses, wie in scene.js) */
 export function bauteil(id) {
-  if (PARTS[id]) return PARTS[id]; if (BAUTEN[id]) return { ...BAUTEN[id], bau: true }; const m = /^huelle(\d+)x(\d+)$/.exec(id); if (m) return { id, w: +m[1], h: m[2] - 0.35, huelle: true };
+  if (PARTS[id]) return PARTS[id]; if (BAUTEN[id]) return { ...BAUTEN[id], bau: true }; if (FIGUREN[id]) return FIGUREN[id]; const m = /^huelle(\d+)x(\d+)$/.exec(id); if (m) return { id, w: +m[1], h: m[2] - 0.35, huelle: true };
   const d = PARTS[id === 'gestell' ? 'sat' : id.replace(/_leer$/, '')]; return d && { ...d, leer: true };
 }
 /** Triebwerke, unter denen noch etwas hängt, bekommen eine Verkleidung: Bauzeilen dafür */
@@ -32,8 +34,15 @@ export function basisplan(raster) {
   } return aus;
 }
 
+/** Name eines Netzes ohne Modellkennung. Hat ein Knoten mehrere Werkstoffe, hängen seine Netze darunter. */
+const kurz = (id, n) => (n.name.startsWith(id + '_') ? n.name : n.parent?.name ?? '').slice(id.length + 1).replace(/_\d+$/, '');
+/** Welche Knoten einer Figur zu einem Gesicht aus makePerson() gehören. Unter dem Helm gibt es nur eine Frisur und einen Bart. */
+export const sichtbar = (teil, face, helm) => { const m = /^(haar|braue|bart)(\d)$/.exec(teil); if (teil === 'bartmund') return helm ? !!face.beard : face.beard === 1; if (teil === 'brille') return !!face.glasses; if (!m) return true; return m[1] === 'haar' ? +m[2] === face.cut : m[1] === 'braue' ? +m[2] === face.brow : helm ? !!face.beard : +m[2] === face.beard; };
+/** Farbe eines hell gebackenen Knotens, sonst null */
+export const farbeVon = (teil, face, farbe) => (/^farbe/.test(teil) ? farbe : teil === 'haut' ? face.skin : /^(haar|braue\d|bart\d)/.test(teil) ? face.hair : null);
+
 export class Modelle {
-  constructor(aniso = 8) { this.aniso = aniso; this.draco = new DRACOLoader().setDecoderPath(DRACO); this.loader = new GLTFLoader().setDRACOLoader(this.draco); this.da = new Map(); this.liste = null; this.licht = new Map(); }
+  constructor(aniso = 8) { this.aniso = aniso; this.draco = new DRACOLoader().setDecoderPath(DRACO); this.loader = new GLTFLoader().setDRACOLoader(this.draco); this.da = new Map(); this.liste = null; this.licht = new Map(); this.skelette = new Set(); }
   async verzeichnis() { if (!this.liste) { const r = await fetch(new URL('models.json', ORT)); if (!r.ok) throw new Error('models.json fehlt'); this.liste = await r.json(); } return this.liste; }
   /** Lädt Bauteile, jedes nur einmal. Farbräume setzt der Loader selbst: Farbe sRGB, Normalen und Verdeckung linear. */
   async lade(ids) {
@@ -58,12 +67,30 @@ export class Modelle {
   }
   async basis(raster, an = true) { const plan = basisplan(raster), g = new Group(); await this.lade(plan.map((r) => r[0])); for (const [id, x, y, m] of plan) g.add(await this.gebaeude(id, x, y, an && !m?.off && !m?.kaputt && !(m?.t > 0))); return g; }
   async station(lvl) { const plan = stationsplan(lvl), g = new Group(); await this.lade(plan.map((r) => r[0])); for (const r of plan) g.add(await this.stelle(...r)); return this.schalte(g, true); }
+  /**
+   * Mensch mit eigenem Skelett. farbe: Berufsfarbe, face: Gesicht aus makePerson().
+   * userData: knochen (nach Namen), spiele(pose, sek) blendet über, takt(dt) bewegt weiter, stelle(pose, k) friert bei Anteil k ein, frei() gibt das Skelett zurück.
+   */
+  async figur(id, { farbe = P.rot3, face = { hair: P.sand1, skin: P.rost5, cut: 0, brow: 0, glasses: false, beard: 0 } } = {}) {
+    await this.lade([id]); const g = await this.da.get(id), o = g.scene.clone(), knochen = {}, netze = [], eigene = []; o.traverse((n) => { if (n.isBone) knochen[n.name] = n; if (n.isMesh) netze.push(n); });
+    for (const n of netze) {
+      const teil = kurz(id, n), f = farbeVon(teil, face, farbe); n.visible = sichtbar(teil, face, id === 'bordanzug'); if (f) n.material = this.faerbe(n.material, f); if (!n.isSkinnedMesh) continue;
+      const s = n.skeleton.clone(); s.bones = s.bones.map((b) => knochen[b.name]); n.bind(s, n.bindMatrix); n.frustumCulled = false; eigene.push(s); this.skelette.add(s); // clone() allein ließe alle Figuren am selben Skelett hängen
+    }
+    const m = new AnimationMixer(o), taten = Object.fromEntries(g.animations.map((a) => [a.name, m.clipAction(a)])); let jetzt = null;
+    const spiele = (pose, sek = 0.25) => { const n = taten[pose]; if (!n || n === jetzt) return; n.reset().play(); if (jetzt && sek > 0) n.crossFadeFrom(jetzt, sek, false); else jetzt?.stop(); jetzt = n; };
+    Object.assign(o.userData, { knochen, spiele, takt: (dt) => m.update(dt), stelle: (pose, k) => { spiele(pose, 0); if (jetzt) { jetzt.time = Math.min(0.9999, Math.max(0, k)) * jetzt.getClip().duration; m.update(0); } }, frei: () => { m.stopAllAction(); for (const s of eigene) { s.dispose(); this.skelette.delete(s); } } });
+    if (g.animations.length) spiele(g.animations[0].name, 0); return this.schalte(o, true);
+  }
+  /** Heller Werkstoff in einer anderen Farbe der Palette. Gebacken ist er in Papierweiß, das wird herausgerechnet. */
+  faerbe(m, farbe) { const name = m.uuid + farbe; let q = this.licht.get(name); if (!q) { const c = new Color(farbe), w = new Color(P.papier); q = m.clone(); q.color.setRGB(c.r / w.r, c.g / w.g, c.b / w.b); this.licht.set(name, q); } return q; }
   /** Licht an oder aus: gleiche Karten, einmal selbst leuchtend, einmal abgedunkelt */
   schalte(o, an) {
     o.traverse((n) => { if (!/_licht\d*$/.test(n.name)) return; n.traverse((k) => { if (!k.isMesh) return; const m = k.userData.stoff ??= k.material, name = m.uuid + an; let q = this.licht.get(name); if (!q) { q = m.clone(); if (an) { q.emissive.setScalar(0.85); q.emissiveMap = q.map; } else q.color.setScalar(0.12); this.licht.set(name, q); } k.material = q; }); }); return o;
   }
   /** Beim Szenenwechsel: alles freigeben */
-  async dispose() { for (const m of this.licht.values()) m.dispose(); this.licht.clear(); for (const p of this.da.values()) { const g = await p; for (const t of karten(g.scene)) t.dispose(); g.scene.traverse((o) => { o.geometry?.dispose(); if (o.isMesh) for (const m of [o.material].flat()) m.dispose(); }); } this.da.clear(); this.draco.dispose(); }
+  async dispose() { for (const s of this.skelette) s.dispose(); this.skelette.clear(); for (const m of this.licht.values()) m.dispose(); this.licht.clear(); for (const p of this.da.values()) { const g = await p; for (const t of karten(g.scene)) t.dispose(); g.scene.traverse((o) => { o.geometry?.dispose(); if (o.isMesh) for (const m of [o.material].flat()) m.dispose(); }); } this.da.clear(); this.draco.dispose(); }
 }
 export function karten(o) { const s = new Set(); o.traverse((n) => { if (n.isMesh) for (const m of [n.material].flat()) for (const k of ['map', 'normalMap', 'aoMap']) if (m[k]) s.add(m[k]); }); return s; }
-export const dreiecke = (o) => { let n = 0; o.traverse((q) => { if (q.isMesh) n += (q.geometry.index?.count ?? q.geometry.attributes.position.count) / 3; }); return n; };
+/** Gezeichnete Dreiecke, Ausgeblendetes zählt nicht */
+export const dreiecke = (o) => { let n = 0; o.traverseVisible((q) => { if (q.isMesh) n += (q.geometry.index?.count ?? q.geometry.attributes.position.count) / 3; }); return n; };

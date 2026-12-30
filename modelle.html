@@ -17,7 +17,7 @@
 <figure><figcaption>Bisher, gezeichnet</figcaption><canvas id="alt"></canvas></figure>
 <figure><figcaption>Neu, aus Blender</figcaption><canvas id="neu"></canvas></figure>
 </main>
-<div><p id="text">Lädt …</p><nav><button id="vorn">Von vorn</button><button id="bein">Beine ausfahren</button></nav></div>
+<div><p id="text">Lädt …</p><nav><button id="vorn">Von vorn</button><button id="bein">Beine ausfahren</button><button id="person" hidden>Andere Person</button><select id="pose" aria-label="Bewegung" hidden></select></nav></div>
 <script type="module">import { start } from './js/ui/modellschau.js'; start().catch((e) => { document.querySelector('#text').textContent = 'Die Modelle ließen sich nicht laden: ' + e.message; throw e; });</script>
 </body>
 </html>

@@ -1,12 +1,12 @@
 # Modelle aus Blender
 
-Stand: alle 51 Bauteile des Baukastens, fünf leere Nutzlasten und sieben Verkleidungen, dazu 35 Modelle für Basen, Orbitalstation und Kleinsatellit, zusammen 98. Bauweise und Aufruf stehen in [assets/blender/README.md](../assets/blender/README.md), der direkte Vergleich mit drehbarem Modell in [`modelle.html`](../modelle.html).
+Stand: alle 51 Bauteile des Baukastens, fünf leere Nutzlasten und sieben Verkleidungen, dazu 35 Modelle für Basen, Orbitalstation und Kleinsatellit und vier für die Besatzung, zusammen 102. Bauweise und Aufruf stehen in [assets/blender/README.md](../assets/blender/README.md), der direkte Vergleich mit drehbarem Modell in [`modelle.html`](../modelle.html).
 
-Das laufende Spiel zeigt weiterhin die Zeichnungen. Umgestellt wird in einem eigenen Schritt, zusammen mit Cockpit, Besatzung und Planeten.
+Das laufende Spiel zeigt weiterhin die Zeichnungen. Umgestellt wird in einem eigenen Schritt, zusammen mit Cockpit und Planeten.
 
 ## Vorlagen und Vergleich
 
-Maßstab: 1 Zelle = 0,5 m. Vorlage ist jeweils die Zeichnung in `js/render/rocketart.js`, bei Basen und Station in `js/render/baseart.js`. Zufall steckt nur in den Knicken der Goldfolie (Biene, Spektrometer, Satellit, Kleinsatellit) und im Gestein der Mine, mit festem Startwert. Deckung heißt: gemeinsame Fläche beider Umrisse geteilt durch ihre Gesamtfläche, in der Seitenansicht gemessen. Rund ein Prozent entfällt auf den weichen Rand der alten Zeichnung.
+Maßstab: 1 Zelle = 0,5 m. Vorlage ist jeweils die Zeichnung in `js/render/rocketart.js`, bei Basen und Station in `js/render/baseart.js`, bei Menschen in `js/render/people.js`. Bordanzug und Sitz ersetzen das bisherige Körpermodell aus `js/ego/crew.js`. Zufall steckt nur in den Knicken der Goldfolie (Biene, Spektrometer, Satellit, Kleinsatellit) und im Gestein der Mine, mit festem Startwert. Deckung heißt: gemeinsame Fläche beider Umrisse geteilt durch ihre Gesamtfläche, in der Seitenansicht gemessen. Rund ein Prozent entfällt auf den weichen Rand der alten Zeichnung.
 
 **Steuerung**
 
@@ -118,7 +118,7 @@ Maßstab: 1 Zelle = 0,5 m. Vorlage ist jeweils die Zeichnung in `js/render/rocke
 | Bauteil | Silhouette der Vorlage | Breite × Höhe | Deckung | Befund |
 |---|---|---|---:|---|
 | Kommandozentrale | aufgeschnittene Kuppel mit rotem Band, Pulte, Schirme, Schüssel | 5 × 4 m | 99,1 % | gleiches Objekt, vordere Hälfte der Kuppel fehlt wie im Querschnitt |
-| Solarfeld | zwei gekippte Tafeln auf Pfosten | 5 × 4 m | 92,6 % | gleiches Objekt, die Tafeln sind 2,3 m tief |
+| Solarfeld | zwei gekippte Tafeln auf Pfosten | 5 × 4 m | 91,5 % | gleiches Objekt, die Tafeln sind 2,3 m tief |
 | Lager | Wellblechhalle, offenes Tor, drei Kisten | 5 × 4 m | 99,7 % | gleiches Objekt, besser gebaut |
 | Labor | aufgeschnittene Kuppel, Arbeitstisch mit Kolben, Schirm | 5 × 4 m | 99,6 % | gleiches Objekt, besser gebaut |
 | Eisbohrer | Bohrturm, roter Kopf, Schnecke, blauer Tank | 5 × 4 m | 86,1 % | gleiches Objekt. Vier Beine statt zwei, dazu Fußplatten |
@@ -168,6 +168,15 @@ Maßstab: 1 Zelle = 0,5 m. Vorlage ist jeweils die Zeichnung in `js/render/rocke
 | Stationsflügel | Mast mit zwei blauen Tafeln | 4,2 × 11 m | 98,2 % | gleiches Objekt, besser gebaut |
 | Kleinsatellit | goldener Würfel, zwei blaue Flügel, Radom mit Antenne | 7,8 × 2,92 m | 97,3 % | gleiches Objekt, besser gebaut |
 
+**Besatzung**
+
+| Bauteil | Silhouette der Vorlage | Breite × Höhe | Deckung | Befund |
+|---|---|---|---:|---|
+| Raumanzug | weißer Anzug, runder Helm mit goldenem Visier, Tornister, Antenne, Streifen in der Berufsfarbe | 0,95 × 2,02 m | 93,5 % | gleiches Objekt. Das Brustgerät sitzt jetzt vorn und steht 4 cm vor |
+| Bewohner | großer runder Kopf, Hemd in der Berufsfarbe, dunkle Hose | 0,53 × 1,85 m | 89,9 % | gleiches Objekt, dazu zweiter Arm, Hände und Schuhe |
+| Bordanzug mit offenem Helm | sitzende Figur im weißen Anzug, vorn offener Helm, hochgeklapptes Visier | 0,9 × 1,21 m | 89,8 % | gleiches Objekt, Stoff mit Falten, Beine aus einem Guss |
+| Pilotensitz | Sitz mit vier Lehnenpolstern, Kopfstütze, Griffstange | 0,66 × 1,18 m | 91,7 % | gleiches Objekt, dazu Träger und Stangen, siehe unten |
+
 **Ganze Raketen, Beine eingeklappt**
 
 | Vorlage | Deckung |
@@ -186,6 +195,21 @@ Maßstab: 1 Zelle = 0,5 m. Vorlage ist jeweils die Zeichnung in `js/render/rocke
 |---|---:|
 | Musterbasis, zehn Module mit Gängen und Schächten | 99,1 % |
 | Orbitalstation, voll ausgebaut | 98,6 % |
+| Besatzung im Cockpit, mit Sitz | 91,4 % |
+
+**Haltungen der Besatzung**
+
+| Haltung | Deckung |
+|---|---:|
+| Raumanzug, geht | 77,4 % |
+| Raumanzug, hebt auf | 69,8 % |
+| Raumanzug, schwebt | 91,6 % |
+| Raumanzug, sitzt im Rover | 92,3 % |
+| Bewohner, geht | 73,6 % |
+| Bewohner, sitzt | 84,8 % |
+| Bewohner, greift im Stand | 87,8 % |
+| Bordanzug, tippt | 89,0 % |
+| Bordanzug, schaut zum Fenster | 89,7 % |
 
 **Landebein:** Die gezeichneten Rohre ändern ihre Länge beliebig. Drei echte Rohre passen nur ineinander, wenn sie etwa gleich lang sind. Eingeklappt ist deshalb mehr Rot und weniger Stahl zu sehen. Die Stütze müsste sich auf ein Zehntel verkürzen, stattdessen klappt ein Strebenpaar nach oben. Fuß, Gelenk und Endlage stimmen überein. Bei so schmalen Teilen kosten wenige Zentimeter viel Deckung.
 
@@ -195,6 +219,14 @@ Maßstab: 1 Zelle = 0,5 m. Vorlage ist jeweils die Zeichnung in `js/render/rocke
 
 **Bewegliche und leuchtende Teile** sind eigene Knoten: `_licht` für alles, was nur eingeschaltet leuchtet, dazu Schüssel, Solartafeln, Bohrer, Lore, Druckkopf, Werkstück, Kistenstapel und Fortschrittsbalken. Das Gestein der Mine ist ebenfalls getrennt, damit das Spiel es je nach Himmelskörper einfärben kann.
 
+**Besatzung:** Gezeichnet ist nur die Seitenansicht, dazu das Porträt von vorn. Schultern, Hände und Rücken sind daraus abgeleitet. Alle sechs Frisuren, drei Brauen, zwei Bärte und die Brille aus dem Porträt gibt es als eigene Knoten.
+
+- Beim Aufheben sinkt die gezeichnete Figur samt Füßen in den Boden. Das Modell geht in die Knie.
+- Beim Gehen hebt und senkt sich die Hüfte, damit immer ein Fuß den Boden berührt.
+- Liegende sind mit dem Gesicht nach unten gezeichnet. Das Modell liegt auf dem Rücken.
+- Die Düsenflamme bleibt Sache des Spiels, sie sitzt an den zwei Düsen unter dem Tornister.
+- Kopfstütze und Lehne des Pilotensitzes schwebten bisher. Sie hängen jetzt an Stangen und Träger.
+
 ## Budget
 
 | Grenze | Ist |
@@ -202,7 +234,8 @@ Maßstab: 1 Zelle = 0,5 m. Vorlage ist jeweils die Zeichnung in `js/render/rocke
 | Hero unter 50.000 Dreiecke | Mondfalke 49.914 für die ganze Rakete, inklusive doppelter Teile und Verkleidung |
 | Anbauteile unter 10.000 | höchstens 9.052 (Station Nest), nur das Triebwerk Orkan mit vier Glocken liegt bei 10.136 |
 | Gebäude unter 10.000 | höchstens 5.188 (Stationsmodul 2), die Musterbasis mit zehn Modulen hat 28.874, die volle Orbitalstation 31.084 |
-| Karten höchstens 2048 px | eingehalten, 200 Bildpunkte je Meter, beim Orkan 170, bei Gebäuden 100 |
+| Besatzung, eigene Grenze 20.000 | Raumanzug 13.086, Bewohner 13.004 (davon je Person 8.000 bis 9.400 sichtbar), Bordanzug 18.070, Pilotensitz 3.616 |
+| Karten höchstens 2048 px | eingehalten, 200 Bildpunkte je Meter, beim Orkan 170, bei Gebäuden 100, bei der Besatzung 400 bis 560 |
 | Vielecke, überlappende Abwicklung | keine, geprüft bei jedem Bau und in `tests/blender.test.js` |
 
 | Vorlage | Dreiecke | Laden, einmalig |
@@ -227,15 +260,18 @@ Alle Modelle, Karten und Skripte sind eigens für dieses Spiel erstellt, ohne fr
 | Kapsel „Adler“ | `build/models/adler.glb` | 7.238 | 2048 × 2048 | 1.056 | glas, gummi, kunststoff, lack, metall | `adler` | Zwei Fenster mit Rahmen, Scheibe und Helm; Luke auf der Rückseite |
 | Übergang L auf M | `build/models/alm.glb` | 2.100 | 2048 × 1024 | 745 | lack, metall | `alm` | Kegelstumpf aus acht Blechen |
 | Übergang M auf S | `build/models/ams.glb` | 2.100 | 2048 × 1024 | 533 | lack, metall | `ams` | Kegelstumpf aus acht Blechen |
+| Raumanzug | `build/models/anzug.glb` | 13.086 | 2048 × 2048 | 2.055 | gummi, kunststoff, lack, metall, stoff | `drawSuit()` | Skelett mit 13 Gelenken. Streifen in der Berufsfarbe sind ein eigener Knoten |
 | Basis-Bausatz | `build/models/basis.glb` | 3.228 | 2048 × 2048 | 1.183 | lack, metall | `basis` | Schleuse und Klammern als Geometrie. Leer: basis_leer.glb |
 | Basis-Bausatz, leer | `build/models/basis_leer.glb` | 1.672 | 2048 × 2048 | 521 | metall | `basis, leer` | Zustand nach dem Abladen |
 | Schweres Landebein | `build/models/beinl.glb` | 3.020 | 1024 × 1024 | 343 | gummi, lack, metall | `beinl` | Drei Rohre ineinander, damit das Bein wirklich in seine Länge passt. Animation: ausfahren |
 | Landebein | `build/models/beins.glb` | 3.028 | 1024 × 512 | 275 | gummi, lack, metall | `beins` | Drei Rohre ineinander, damit das Bein wirklich in seine Länge passt. Animation: ausfahren |
+| Bewohner | `build/models/bewohner.glb` | 13.004 | 2048 × 2048 | 2.338 | gummi, kunststoff, metall, stoff | `drawIndoor() und drawPortrait()` | Skelett mit 14 Gelenken. Sechs Frisuren, drei Brauen, zwei Bärte und Brille als eigene Knoten |
 | Landekabine „Biene“ | `build/models/biene.glb` | 4.528 | 2048 × 1024 | 970 | glas, gummi, kunststoff, lack, metall | `biene` | Goldfolie zerknittert gebacken, Dreieckfenster und Luke als Geometrie |
 | Biergarten | `build/models/biergarten.glb` | 4.878 | 2048 × 2048 | 1.153 | glas, gummi, kunststoff, lack, metall, stoff | `biergarten` | Kuppel aus Glas, Lichterkette getrennt schaltbar |
 | Booster „Böller“ | `build/models/boeller.glb` | 2.004 | 1024 × 1024 | 408 | lack, metall | `boeller` | Bänder, Feld, Funke und Schrift gebacken, Düse hohl |
 | Kernbohrer | `build/models/bohrer.glb` | 1.276 | 512 × 512 | 180 | lack, metall | `bohrer` | Wendel als echte Schraubenfläche |
 | Triebwerk „Bora“ | `build/models/bora.glb` | 7.334 | 2048 × 2048 | 1.868 | lack, metall | `bora` | Zwei Glocken, Pumpe und Leitungen dazwischen als Geometrie |
+| Bordanzug mit offenem Helm | `build/models/bordanzug.glb` | 18.070 | 2048 × 2048 | 1.998 | glas, gummi, kunststoff, metall, stoff | `Crew.person(), Figur` | Skelett mit 8 Gelenken, sitzt immer. Kopf, Augen und Arme lassen sich auch einzeln stellen wie in crew.js |
 | Probentresor | `build/models/box.glb` | 3.508 | 2048 × 1024 | 601 | lack, metall | `box` | Deckel mit Griffkreuz als Geometrie, vorn und hinten gleich |
 | Trennring L | `build/models/dl.glb` | 2.764 | 2048 × 2048 | 826 | lack, metall | `dl` | Warnband gebacken, 12 Sprengbolzen als Geometrie |
 | Trennring M | `build/models/dm.glb` | 2.268 | 2048 × 1024 | 558 | lack, metall | `dm` | Warnband gebacken, 8 Sprengbolzen als Geometrie |
@@ -289,6 +325,7 @@ Alle Modelle, Karten und Skripte sind eigens für dieses Spiel erstellt, ohne fr
 | Andockstutzen | `build/models/orbit_stutzen.glb` | 940 | 512 × 512 | 113 | lack, metall | `drawStation(), Stutzen` | Runder Stutzen mit Fangtrichter, Ursprung unten in der Mitte |
 | Triebwerk „Orkan“ | `build/models/orkan.glb` | 10.136 | 2048 × 2048 | 3.030 | metall | `orkan` | Vier Glocken im Kreuz: links und rechts die großen, vorn und hinten die kürzeren aus der Mitte der Vorlage |
 | Triebwerk „Passat“ | `build/models/passat.glb` | 8.822 | 2048 × 2048 | 3.065 | metall | `passat` | Kugeltanks und acht Streben als Geometrie |
+| Pilotensitz | `build/models/pilotensitz.glb` | 3.616 | 1024 × 1024 | 542 | kunststoff, lack, metall, stoff | `Crew.person(), Sitz` | Gleicher Ursprung wie der Bordanzug. Schilder ohne Schrift, die Namen setzt das Spiel darauf |
 | Atomtriebwerk „Polarlicht“ | `build/models/polarlicht.glb` | 6.076 | 2048 × 2048 | 2.141 | lack, metall | `polarlicht` | Reaktor und Kühlrippen als Geometrie |
 | Wohnquartier | `build/models/quartier.glb` | 1.140 | 2048 × 2048 | 948 | kunststoff, lack, metall, stoff | `quartier` | Raum vorn offen. Vier Kojen, Leiter, Poster |
 | Raffinerie | `build/models/raffinerie.glb` | 2.816 | 1024 × 1024 | 385 | kunststoff, lack, metall | `raffinerie` | Kugeltank, Kolonnen und Leitungen als Geometrie |
@@ -327,6 +364,6 @@ Alle Modelle, Karten und Skripte sind eigens für dieses Spiel erstellt, ohne fr
 ## Noch offen
 
 1. Gebäude des Raumfahrtzentrums, Fundstücke
-2. Cockpit und Besatzung mit Skelett
+2. Cockpit
 3. Planeten mit drei Stufen
 4. Einbau in Montagehalle, Flug und Cockpit, danach Messung der Bildrate
