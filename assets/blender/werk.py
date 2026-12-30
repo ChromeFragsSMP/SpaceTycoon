@@ -15,7 +15,7 @@ HIER = os.path.dirname(os.path.abspath(__file__))
 WURZEL = os.path.dirname(os.path.dirname(HIER))
 STIL = json.load(open(os.path.join(HIER, 'stil.json'), encoding='utf-8'))
 PALETTE, KLASSE, ZELLE = STIL['palette'], STIL['klasse'], STIL['zelle']
-DICHTE = 200          # Bildpunkte je Meter, für alle Bauteile gleich
+DICHTE = 200          # Bildpunkte je Meter, für alle Raketenteile gleich. Bauten sind größer und im Spiel kleiner zu sehen, sie bekommen 100
 FASE, FASE_SEG = 0.05, 2
 KANTE = math.radians(38)  # ab hier gilt eine Kante als hart
 RAND = 6              # Abstand der Inseln in Bildpunkten
@@ -289,7 +289,8 @@ def kopie(o):
 
 # ---------- Bauteil ----------
 class Teil:
-    def __init__(self, id, bemerkung=''):
+    def __init__(self, id, bemerkung='', dichte=DICHTE):
+        self.dichte = dichte
         self.a, self.id, self.t0, self.bemerkung = argumente(), id, time.time(), bemerkung
         self.m = STIL['masse'][id]
         self.stuecke, self.anim = [], None
@@ -332,8 +333,8 @@ class Teil:
         saubern(netz)
         glaetten(netz)
         gewichten(netz)
-        naehte(netz)
-        kante, dichte = abwickeln(netz)
+        naehte(netz, self.dichte < DICHTE)
+        kante, dichte = abwickeln(netz, self.dichte)
         klassen = [m.name.split('|') for m in netz.data.materials]
         bericht = pruefe(netz, kante)
         karten = self.backe(netz, fein_o, kante, len(self.stuecke)) if fein else None
@@ -513,7 +514,7 @@ class Teil:
         draco = hat_draco(pfad)
         if not draco:
             print('WARNUNG: Diese Blender-Ausgabe hat keine Draco-Bibliothek, das .glb bleibt unkomprimiert. Bitte Blender von blender.org nehmen.')
-        eintrag = {'datei': self.id + '.glb', 'name': self.m['name'], 'lod': [[o.name for o in teile if o.type == 'MESH']], 'klassen': klassen, 'ersetzt': 'js/render/rocketart.js: ' + self.m.get('vorlage', self.id), **bericht,
+        eintrag = {'datei': self.id + '.glb', 'name': self.m['name'], 'lod': [[o.name for o in teile if o.type == 'MESH']], 'klassen': klassen, 'ersetzt': f"js/render/{self.m.get('quelle', 'rocketart.js')}: {self.m.get('vorlage', self.id)}", **bericht,
                    'karten': {'farbe': kante, 'normal': kante, 'ao': (kante[0] // 2, kante[1] // 2)} if not self.a['schnell'] else None, 'dichte': round(dichte), 'kB': round(os.path.getsize(pfad) / 1024), 'draco': draco,
                    'animationen': ['ausfahren'] if self.anim else [], 'blender': bpy.app.version_string, 'bemerkung': self.bemerkung}
         verzeichnis(self.a['ziel'], self.id, eintrag)
@@ -637,7 +638,7 @@ def gewichten(o):
     bpy.ops.object.modifier_apply(modifier=m.name)
 
 
-def naehte(o):
+def naehte(o, fasenringe=False):
     """Nähte an den Grenzen der Körperseiten. Ringe werden hinten aufgeschnitten."""
     bm = bmesh.new()
     bm.from_mesh(o.data)
@@ -645,6 +646,11 @@ def naehte(o):
     for e in bm.edges:
         f = e.link_faces
         e.seam = len(f) != 2 or f[0][l] != f[1][l] or e.calc_face_angle(0) > math.radians(58) or bool(sp and f[0][sp] and f[0].calc_center_median().y * f[1].calc_center_median().y < 0)
+    for chart in _seiten(bm) if fasenringe else ():  # weite Zylinder: der Fasenring lässt sich weder mit dem Mantel noch mit dem Deckel sauber abrollen
+        schraeg = {f for f in chart if 0.6 < abs(f.normal.z) < 0.8}
+        if len(schraeg) >= 24 and len(schraeg) < len(chart):
+            for e in {e for f in schraeg for e in f.edges if len(e.link_faces) == 2}:
+                e.seam = e.seam or (e.link_faces[0] in schraeg) != (e.link_faces[1] in schraeg)
     for chart in _seiten(bm):  # schmale Ringe um die Hochachse in Achtel teilen, sie versperren sonst die Karte
         ecken = {v for f in chart for v in f.verts}
         mitte = sum((v.co.xy for v in ecken), Vector((0, 0))) / len(ecken)
@@ -783,7 +789,7 @@ def _dreiecke(me):
 GROESSEN = [(256, 256), (512, 256), (512, 512), (1024, 512), (1024, 1024), (2048, 1024), (2048, 2048)]
 
 
-def abwickeln(o):
+def abwickeln(o, DICHTE):
     """Abwickeln, überall gleiche Dichte, kleinste Kartengröße wählen, in die alles passt"""
     me = o.data
     me.uv_layers.new(name='UVMap')

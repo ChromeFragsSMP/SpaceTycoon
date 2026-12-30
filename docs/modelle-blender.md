@@ -1,12 +1,12 @@
 # Modelle aus Blender
 
-Stand: alle 51 Bauteile des Baukastens, dazu fünf leere Nutzlasten und sieben Verkleidungen, zusammen 63 Modelle. Bauweise und Aufruf stehen in [assets/blender/README.md](../assets/blender/README.md), der direkte Vergleich mit drehbarem Modell in [`modelle.html`](../modelle.html).
+Stand: alle 51 Bauteile des Baukastens, fünf leere Nutzlasten und sieben Verkleidungen, dazu 35 Modelle für Basen, Orbitalstation und Kleinsatellit, zusammen 98. Bauweise und Aufruf stehen in [assets/blender/README.md](../assets/blender/README.md), der direkte Vergleich mit drehbarem Modell in [`modelle.html`](../modelle.html).
 
 Das laufende Spiel zeigt weiterhin die Zeichnungen. Umgestellt wird in einem eigenen Schritt, zusammen mit Cockpit, Besatzung und Planeten.
 
 ## Vorlagen und Vergleich
 
-Maßstab: 1 Zelle = 0,5 m. Vorlage ist jeweils die Zeichnung in `js/render/rocketart.js`. Zufall steckt nur in den Knicken der Goldfolie (Biene, Spektrometer, Satellit), mit festem Startwert. Deckung heißt: gemeinsame Fläche beider Umrisse geteilt durch ihre Gesamtfläche, in der Seitenansicht gemessen. Rund ein Prozent entfällt auf den weichen Rand der alten Zeichnung.
+Maßstab: 1 Zelle = 0,5 m. Vorlage ist jeweils die Zeichnung in `js/render/rocketart.js`, bei Basen und Station in `js/render/baseart.js`. Zufall steckt nur in den Knicken der Goldfolie (Biene, Spektrometer, Satellit, Kleinsatellit) und im Gestein der Mine, mit festem Startwert. Deckung heißt: gemeinsame Fläche beider Umrisse geteilt durch ihre Gesamtfläche, in der Seitenansicht gemessen. Rund ein Prozent entfällt auf den weichen Rand der alten Zeichnung.
 
 **Steuerung**
 
@@ -113,6 +113,61 @@ Maßstab: 1 Zelle = 0,5 m. Vorlage ist jeweils die Zeichnung in `js/render/rocke
 | Verkleidung 6 × 4 | heller Zylinder, drei Fugen, Schlitze oben | 3 × 1,82 m | 100,0 % | gleiches Objekt, besser gebaut |
 | Verkleidung 6 × 5 | heller Zylinder, drei Fugen, Schlitze oben | 3 × 2,33 m | 100,0 % | gleiches Objekt, besser gebaut |
 
+**Basis, über Tage**
+
+| Bauteil | Silhouette der Vorlage | Breite × Höhe | Deckung | Befund |
+|---|---|---|---:|---|
+| Kommandozentrale | aufgeschnittene Kuppel mit rotem Band, Pulte, Schirme, Schüssel | 5 × 4 m | 99,1 % | gleiches Objekt, vordere Hälfte der Kuppel fehlt wie im Querschnitt |
+| Solarfeld | zwei gekippte Tafeln auf Pfosten | 5 × 4 m | 92,6 % | gleiches Objekt, die Tafeln sind 2,3 m tief |
+| Lager | Wellblechhalle, offenes Tor, drei Kisten | 5 × 4 m | 99,7 % | gleiches Objekt, besser gebaut |
+| Labor | aufgeschnittene Kuppel, Arbeitstisch mit Kolben, Schirm | 5 × 4 m | 99,6 % | gleiches Objekt, besser gebaut |
+| Eisbohrer | Bohrturm, roter Kopf, Schnecke, blauer Tank | 5 × 4 m | 86,1 % | gleiches Objekt. Vier Beine statt zwei, dazu Fußplatten |
+| Gewächshaus | Glaskuppel, zwei Etagen Beete | 5 × 4 m | 98,8 % | gleiches Objekt, besser gebaut |
+| Raffinerie | Kugeltank, zwei Kolonnen, Leitungen | 5 × 4 m | 97,7 % | gleiches Objekt, besser gebaut |
+| Startrampe | Platte mit Warnstreifen, Gittermast mit Arm, Tank | 5 × 4 m | 88,3 % | gleiches Objekt. Mast mit vier Beinen, dazu Plattform und Zuleitung |
+| Rover-Garage | Halle mit Rolltor, rotes Band | 5 × 4 m | 99,9 % | gleiches Objekt. Den Rover liefert `rover.glb` |
+| Helium-3-Sammler | rotes Kettenfahrzeug, zwei Tanks, Schaufel | 5 × 4 m | 96,3 % | gleiches Objekt, besser gebaut |
+| Hotel „Zur Aussicht“ | Haus mit neun Fenstern, rotes Dach, kleine Glaskuppel | 5 × 4 m | 99,3 % | gleiches Objekt, besser gebaut |
+| Biergarten | Baum und zwei Tische unter Glas, Lichterkette | 5 × 4 m | 97,0 % | gleiches Objekt, der Baum überragt das Glas, siehe unten |
+
+**Basis, unter Tage**
+
+| Bauteil | Silhouette der Vorlage | Breite × Höhe | Deckung | Befund |
+|---|---|---|---:|---|
+| Wohnquartier | vier Kojen, Leiter, Bild | 5 × 4 m | 99,3 % | gleiches Objekt, besser gebaut |
+| Lager unter Tage | zwei Regalböden mit Kisten | 5 × 4 m | 99,3 % | gleiches Objekt. Jede Kiste hat festen Platz, das Spiel blendet drei Gruppen ein |
+| Labor unter Tage | Arbeitstisch mit Kolben, Schirm, Pult | 5 × 4 m | 99,3 % | gleiches Objekt, besser gebaut |
+| Gewächshaus unter Tage | zwei Etagen Beete | 5 × 4 m | 99,3 % | gleiches Objekt, besser gebaut |
+| Erzmine | Stollen, Holzausbau, Erzadern, Lore auf Schienen | 5 × 4 m | 95,7 % | gleiches Objekt, besser gebaut |
+| Schmelze und Druckerei | Ofen mit Kamin, Drucker mit Werkstück | 5 × 4 m | 99,3 % | gleiches Objekt, besser gebaut |
+| Raffinerie unter Tage | wie über Tage, im Raum | 5 × 4 m | 99,3 % | gleiches Objekt, besser gebaut |
+| Kernreaktor | Kessel mit vier Stäben, zwei Kühlleitungen, Strahlenzeichen | 5 × 4 m | 99,3 % | gleiches Objekt, besser gebaut |
+
+**Verbindungen und Baustelle**
+
+| Bauteil | Silhouette der Vorlage | Breite × Höhe | Deckung | Befund |
+|---|---|---|---:|---|
+| Verbindungsrohr | helles Rohr | 1,2 × 0,75 m | 97,3 % | gleiches Objekt, besser gebaut |
+| Durchgang unter Tage | heller Rahmen, innen dunkel | 0,5 × 1,45 m | 99,9 % | gleiches Objekt, besser gebaut |
+| Einstiegsschacht | zwei helle Wangen, innen dunkel | 0,9 × 1,2 m | 100,0 % | gleiches Objekt, besser gebaut |
+| Schacht mit Leiter | wie oben, dazu goldene Sprossen | 0,9 × 0,75 m | 88,1 % | gleiches Objekt, die Sprossen haben jetzt Holme |
+| Baugerüst | goldene Stangen, Tafel mit Balken | 5 × 4 m | 98,6 % | gleiches Objekt, dazu eine hintere Stangenreihe |
+
+**Orbit**
+
+| Bauteil | Silhouette der Vorlage | Breite × Höhe | Deckung | Befund |
+|---|---|---|---:|---|
+| Stationsmodul 1 | liegende Tonne, petrolfarbenes Band, zwei Fenster | 3,4 × 2,7 m | 98,9 % | gleiches Objekt, Fenster auch hinten |
+| Stationsmodul 2 | liegende Tonne, rotes Band, zwei Fenster | 4,6 × 3,5 m | 99,1 % | gleiches Objekt, Fenster auch hinten |
+| Stationsmodul 3 | liegende Tonne, goldenes Band, zwei Fenster | 3,4 × 2,7 m | 98,9 % | gleiches Objekt, Fenster auch hinten |
+| Stationsmodul 4 | liegende Tonne, petrolfarbenes Band, zwei Fenster | 4,6 × 3,5 m | 99,1 % | gleiches Objekt, Fenster auch hinten |
+| Stationsmodul 5 | liegende Tonne, rotes Band, zwei Fenster | 3,4 × 2,7 m | 98,9 % | gleiches Objekt, Fenster auch hinten |
+| Andockstutzen | Stahlkasten | 1,4 × 1,3 m | 92,8 % | bewusste Abweichung: rund statt eckig, mit Fangtrichter |
+| Stationsgang | Stahlkasten | 0,6 × 1,2 m | 100,0 % | gleiche Maße, runder Faltenbalg |
+| Positionslicht | rote Leuchte | 0,36 × 0,36 m | 92,9 % | gleiches Objekt, besser gebaut |
+| Stationsflügel | Mast mit zwei blauen Tafeln | 4,2 × 11 m | 98,2 % | gleiches Objekt, besser gebaut |
+| Kleinsatellit | goldener Würfel, zwei blaue Flügel, Radom mit Antenne | 7,8 × 2,92 m | 97,3 % | gleiches Objekt, besser gebaut |
+
 **Ganze Raketen, Beine eingeklappt**
 
 | Vorlage | Deckung |
@@ -125,7 +180,20 @@ Maßstab: 1 Zelle = 0,5 m. Vorlage ist jeweils die Zeichnung in `js/render/rocke
 | Marsvogel | 97,3 % |
 | Albatros | 97,6 % |
 
+**Ganze Anlagen**
+
+| Anlage | Deckung |
+|---|---:|
+| Musterbasis, zehn Module mit Gängen und Schächten | 99,1 % |
+| Orbitalstation, voll ausgebaut | 98,6 % |
+
 **Landebein:** Die gezeichneten Rohre ändern ihre Länge beliebig. Drei echte Rohre passen nur ineinander, wenn sie etwa gleich lang sind. Eingeklappt ist deshalb mehr Rot und weniger Stahl zu sehen. Die Stütze müsste sich auf ein Zehntel verkürzen, stattdessen klappt ein Strebenpaar nach oben. Fuß, Gelenk und Endlage stimmen überein. Bei so schmalen Teilen kosten wenige Zentimeter viel Deckung.
+
+**Räume und Kuppeln:** Das Spiel zeigt Basen im Querschnitt. Räume unter Tage sind deshalb vorn offen, Kommandozentrale und Labor haben eine aufgeschnittene Kuppel mit dicker Schnittkante. Die Tiefe beträgt 2,4 m, die Besatzung läuft in der Mitte.
+
+**Biergarten:** Der Baum ragt wie gezeichnet über die Glaskuppel hinaus. In der Seitenansicht fällt das nicht auf, von schräg oben steckt er im Glas. Soll er hineinpassen, müsste er ein Viertel kleiner werden.
+
+**Bewegliche und leuchtende Teile** sind eigene Knoten: `_licht` für alles, was nur eingeschaltet leuchtet, dazu Schüssel, Solartafeln, Bohrer, Lore, Druckkopf, Werkstück, Kistenstapel und Fortschrittsbalken. Das Gestein der Mine ist ebenfalls getrennt, damit das Spiel es je nach Himmelskörper einfärben kann.
 
 ## Budget
 
@@ -133,7 +201,8 @@ Maßstab: 1 Zelle = 0,5 m. Vorlage ist jeweils die Zeichnung in `js/render/rocke
 |---|---|
 | Hero unter 50.000 Dreiecke | Mondfalke 49.914 für die ganze Rakete, inklusive doppelter Teile und Verkleidung |
 | Anbauteile unter 10.000 | höchstens 9.052 (Station Nest), nur das Triebwerk Orkan mit vier Glocken liegt bei 10.136 |
-| Karten höchstens 2048 px | eingehalten, 200 Bildpunkte je Meter, beim Orkan 170 |
+| Gebäude unter 10.000 | höchstens 5.188 (Stationsmodul 2), die Musterbasis mit zehn Modulen hat 28.874, die volle Orbitalstation 31.084 |
+| Karten höchstens 2048 px | eingehalten, 200 Bildpunkte je Meter, beim Orkan 170, bei Gebäuden 100 |
 | Vielecke, überlappende Abwicklung | keine, geprüft bei jedem Bau und in `tests/blender.test.js` |
 
 | Vorlage | Dreiecke | Laden, einmalig |
@@ -163,6 +232,7 @@ Alle Modelle, Karten und Skripte sind eigens für dieses Spiel erstellt, ohne fr
 | Schweres Landebein | `build/models/beinl.glb` | 3.020 | 1024 × 1024 | 343 | gummi, lack, metall | `beinl` | Drei Rohre ineinander, damit das Bein wirklich in seine Länge passt. Animation: ausfahren |
 | Landebein | `build/models/beins.glb` | 3.028 | 1024 × 512 | 275 | gummi, lack, metall | `beins` | Drei Rohre ineinander, damit das Bein wirklich in seine Länge passt. Animation: ausfahren |
 | Landekabine „Biene“ | `build/models/biene.glb` | 4.528 | 2048 × 1024 | 970 | glas, gummi, kunststoff, lack, metall | `biene` | Goldfolie zerknittert gebacken, Dreieckfenster und Luke als Geometrie |
+| Biergarten | `build/models/biergarten.glb` | 4.878 | 2048 × 2048 | 1.153 | glas, gummi, kunststoff, lack, metall, stoff | `biergarten` | Kuppel aus Glas, Lichterkette getrennt schaltbar |
 | Booster „Böller“ | `build/models/boeller.glb` | 2.004 | 1024 × 1024 | 408 | lack, metall | `boeller` | Bänder, Feld, Funke und Schrift gebacken, Düse hohl |
 | Kernbohrer | `build/models/bohrer.glb` | 1.276 | 512 × 512 | 180 | lack, metall | `bohrer` | Wendel als echte Schraubenfläche |
 | Triebwerk „Bora“ | `build/models/bora.glb` | 7.334 | 2048 × 2048 | 1.868 | lack, metall | `bora` | Zwei Glocken, Pumpe und Leitungen dazwischen als Geometrie |
@@ -171,11 +241,20 @@ Alle Modelle, Karten und Skripte sind eigens für dieses Spiel erstellt, ohne fr
 | Trennring M | `build/models/dm.glb` | 2.268 | 2048 × 1024 | 558 | lack, metall | `dm` | Warnband gebacken, 8 Sprengbolzen als Geometrie |
 | Seitentrenner | `build/models/dr.glb` | 876 | 512 × 512 | 132 | lack, metall | `dr` | Zwei Schienen, dazwischen die Trennplatte mit vier Bolzen |
 | Trennring S | `build/models/ds.glb` | 1.452 | 1024 × 512 | 266 | lack, metall | `ds` | Warnband gebacken, 4 Sprengbolzen als Geometrie |
+| Eisbohrer | `build/models/eis.glb` | 2.256 | 1024 × 1024 | 662 | lack, metall | `eis` | Bohrkopf mit Schnecke als eigener Knoten, fährt 0,8 m auf und ab |
 | Steuerring „Fink“ | `build/models/fink.glb` | 3.324 | 2048 × 1024 | 538 | kunststoff, metall | `fink` | Lampen und Anzeige als Geometrie, vorn und hinten gleich |
 | Leitflosse | `build/models/flosse.glb` | 268 | 512 × 512 | 64 | lack, metall | `flosse` | Eine Hälfte gebaut, gespiegelt. Starr, ohne Ruder |
 | Triebwerk „Föhn“ | `build/models/foehn.glb` | 5.286 | 2048 × 1024 | 1.446 | metall | `foehn` | Turbopumpen und Leitungen als Geometrie |
+| Verbindungsrohr | `build/models/gang.glb` | 284 | 512 × 256 | 31 | lack | `drawBase(), Gang oben` | Liegendes Rohr mit Rippen, verbindet zwei Bodenplatten |
+| Durchgang unter Tage | `build/models/gang_unten.glb` | 196 | 1024 × 512 | 225 | lack, metall | `drawBase(), Gang unten` | Durchgehender Kasten durch beide Seitenwände, Türnischen links und rechts |
+| Rover-Garage | `build/models/garage.glb` | 186 | 2048 × 1024 | 273 | kunststoff, lack, metall, stoff | `garage` | Offenes Tor als echte Nische. Der Rover kommt aus rover.glb, bei Ausfahrt steht dort eine Kiste |
+| Baugerüst | `build/models/geruest.glb` | 892 | 1024 × 512 | 270 | kunststoff, lack, metall | `drawModule(), Baustelle` | Balken als eigener Knoten mit Drehpunkt links: Breite 1 entspricht fertig |
 | Leeres Gestell | `build/models/gestell.glb` | 1.576 | 2048 × 1024 | 340 | metall | `sat und rover, leer` | Zustand nach dem Abladen |
+| Gewächshaus | `build/models/gewaechs.glb` | 4.072 | 2048 × 2048 | 1.149 | glas, kunststoff, lack, metall, stoff | `gewaechs` | Kuppel aus Glas als eigener Knoten, Pflanzenlicht getrennt schaltbar |
+| Gewächshaus unter Tage | `build/models/gewaechs_unten.glb` | 2.540 | 2048 × 2048 | 892 | kunststoff, lack, metall, stoff | `gewaechs, unter Tage` | Raum vorn offen, Pflanzenlicht getrennt schaltbar |
 | Gitterträger | `build/models/gitter.glb` | 3.088 | 2048 × 1024 | 590 | metall | `gitter` | Offenes Fachwerk aus vier Pfosten und acht Streben |
+| Helium-3-Sammler | `build/models/helium.glb` | 3.004 | 2048 × 1024 | 748 | gummi, kunststoff, lack, metall | `helium` | Fährt als Ganzes hin und her |
+| Hotel „Zur Aussicht“ | `build/models/hotel.glb` | 2.574 | 2048 × 2048 | 919 | glas, kunststoff, lack, metall, stoff | `hotel` | Fenster leuchten einzeln über drei Knoten, Kuppel aus Glas |
 | Verkleidung 2 × 2 | `build/models/huelle2x2.glb` | 256 | 1024 × 512 | 78 | lack, metall | `shroud()` | Bleche, Fugen und Schlitze gebacken, innen offen |
 | Verkleidung 4 × 2 | `build/models/huelle4x2.glb` | 384 | 2048 × 1024 | 140 | lack, metall | `shroud()` | Bleche, Fugen und Schlitze gebacken, innen offen |
 | Verkleidung 4 × 3 | `build/models/huelle4x3.glb` | 384 | 2048 × 1024 | 166 | lack, metall | `shroud()` | Bleche, Fugen und Schlitze gebacken, innen offen |
@@ -188,21 +267,45 @@ Alle Modelle, Karten und Skripte sind eigens für dieses Spiel erstellt, ohne fr
 | Booster „Kanonenschlag“ | `build/models/kanone.glb` | 2.956 | 2048 × 2048 | 886 | lack, metall | `kanone` | Bänder, Feld, Funke und Schrift gebacken, Düse hohl |
 | Frachtmodul Baumaterial | `build/models/kiste.glb` | 2.772 | 2048 × 1024 | 727 | lack, metall | `kiste` | Feld mit Hammer als Schild, Griffe und Verschlüsse als Geometrie. Leer: kiste_leer.glb |
 | Frachtmodul Baumaterial, leer | `build/models/kiste_leer.glb` | 1.672 | 2048 × 2048 | 503 | metall | `kiste, leer` | Zustand nach dem Abladen |
+| Kleinsatellit | `build/models/kleinsat.glb` | 952 | 1024 × 512 | 210 | kunststoff, lack, metall | `drawSat()` | Folie zerknittert gebacken. Lämpchen als eigener Knoten |
+| Labor | `build/models/labor.glb` | 2.158 | 2048 × 1024 | 646 | glas, kunststoff, lack, metall | `labor` | Aufgeschnittene Kuppel. Glas, Schirm und Lämpchen als eigene Knoten |
+| Labor unter Tage | `build/models/labor_unten.glb` | 1.056 | 2048 × 2048 | 590 | glas, kunststoff, lack, metall | `labor, unter Tage` | Raum vorn offen. Glas, Schirm und Lämpchen als eigene Knoten |
+| Lager | `build/models/lager.glb` | 256 | 2048 × 1024 | 388 | lack, metall, stoff | `lager` | Wellblech gebacken, Tor als echte Nische |
+| Lager unter Tage | `build/models/lager_unten.glb` | 608 | 2048 × 2048 | 801 | kunststoff, lack, metall, stoff | `lager, unter Tage` | Kisten in drei Gruppen, die das Spiel je nach Füllstand zeigt |
 | Steuerflosse | `build/models/leitwerk.glb` | 636 | 1024 × 512 | 118 | lack, metall | `leitwerk` | Eine Hälfte gebaut, gespiegelt. Ruder mit echter Fuge |
+| Erzmine | `build/models/mine.glb` | 2.592 | 2048 × 1024 | 1.201 | gummi, kunststoff, lack, metall, stoff | `mine` | Stollenwand als eigener Knoten, damit das Spiel sie im Gestein der Welt einfärben kann. Lore rollt von links nach rechts |
 | Triebwerk „Mistral“ | `build/models/mistral.glb` | 7.294 | 2048 × 1024 | 1.722 | metall | `mistral` | Kühlröhrchen gebacken, Spannringe und sechs Streben als Geometrie |
 | Spitze L | `build/models/nasel.glb` | 2.684 | 2048 × 1024 | 475 | lack, metall | `nasel` | Farbgrenze, Fugen und Nieten gebacken, Fußring als Geometrie |
 | Spitze M | `build/models/nasem.glb` | 2.300 | 2048 × 1024 | 346 | lack, metall | `nasem` | Farbgrenze, Fugen und Nieten gebacken, Fußring als Geometrie |
 | Spitze S | `build/models/nases.glb` | 1.468 | 1024 × 512 | 182 | lack, metall | `nases` | Farbgrenze, Fugen und Nieten gebacken, Fußring als Geometrie |
+| Stationsmodul 1 | `build/models/orbit1.glb` | 4.996 | 1024 × 1024 | 563 | gummi, kunststoff, lack, metall | `drawStation(), Modul 1` | Bleche, Griffstangen und Nieten gebacken. Fenster vorn und hinten |
+| Stationsmodul 2 | `build/models/orbit2.glb` | 5.188 | 2048 × 1024 | 694 | gummi, kunststoff, lack, metall | `drawStation(), Modul 2` | Bleche, Griffstangen und Nieten gebacken. Fenster vorn und hinten |
+| Stationsmodul 3 | `build/models/orbit3.glb` | 4.996 | 1024 × 1024 | 562 | gummi, kunststoff, lack, metall | `drawStation(), Modul 3` | Bleche, Griffstangen und Nieten gebacken. Fenster vorn und hinten |
+| Stationsmodul 4 | `build/models/orbit4.glb` | 5.188 | 2048 × 1024 | 694 | gummi, kunststoff, lack, metall | `drawStation(), Modul 4` | Bleche, Griffstangen und Nieten gebacken. Fenster vorn und hinten |
+| Stationsmodul 5 | `build/models/orbit5.glb` | 4.996 | 1024 × 1024 | 591 | gummi, kunststoff, lack, metall | `drawStation(), Modul 5` | Bleche, Griffstangen und Nieten gebacken. Fenster vorn und hinten |
+| Stationsflügel | `build/models/orbit_fluegel.glb` | 576 | 2048 × 2048 | 528 | kunststoff, lack, metall | `drawStation(), Solarflügel` | Obere Hälfte, das Spiel setzt sie gespiegelt auch nach unten. Zellen vorn und hinten gebacken |
+| Stationsgang | `build/models/orbit_gang.glb` | 252 | 512 × 256 | 18 | metall | `drawStation(), Gang` | Faltenbalg zwischen zwei Modulen |
+| Positionslicht | `build/models/orbit_licht.glb` | 316 | 256 × 256 | 10 | kunststoff | `drawStation(), Blinklicht` | Ganzes Modell leuchtet, das Spiel lässt es blinken |
+| Andockstutzen | `build/models/orbit_stutzen.glb` | 940 | 512 × 512 | 113 | lack, metall | `drawStation(), Stutzen` | Runder Stutzen mit Fangtrichter, Ursprung unten in der Mitte |
 | Triebwerk „Orkan“ | `build/models/orkan.glb` | 10.136 | 2048 × 2048 | 3.030 | metall | `orkan` | Vier Glocken im Kreuz: links und rechts die großen, vorn und hinten die kürzeren aus der Mitte der Vorlage |
 | Triebwerk „Passat“ | `build/models/passat.glb` | 8.822 | 2048 × 2048 | 3.065 | metall | `passat` | Kugeltanks und acht Streben als Geometrie |
 | Atomtriebwerk „Polarlicht“ | `build/models/polarlicht.glb` | 6.076 | 2048 × 2048 | 2.141 | lack, metall | `polarlicht` | Reaktor und Kühlrippen als Geometrie |
+| Wohnquartier | `build/models/quartier.glb` | 1.140 | 2048 × 2048 | 948 | kunststoff, lack, metall, stoff | `quartier` | Raum vorn offen. Vier Kojen, Leiter, Poster |
+| Raffinerie | `build/models/raffinerie.glb` | 2.816 | 1024 × 1024 | 385 | kunststoff, lack, metall | `raffinerie` | Kugeltank, Kolonnen und Leitungen als Geometrie |
+| Raffinerie unter Tage | `build/models/raffinerie_unten.glb` | 2.944 | 2048 × 2048 | 641 | kunststoff, lack, metall | `raffinerie, unter Tage` | Raum vorn offen, Anlage wie über Tage |
+| Startrampe | `build/models/rampe.glb` | 1.728 | 1024 × 1024 | 468 | gummi, kunststoff, lack, metall | `rampe` | Vierbeiniger Mast, Arm und Schlauch als Geometrie |
+| Kernreaktor | `build/models/reaktor.glb` | 2.028 | 2048 × 2048 | 636 | kunststoff, lack, metall | `reaktor` | Brennstäbe leuchten getrennt |
 | Rover „Käfer“ | `build/models/rover.glb` | 8.504 | 2048 × 2048 | 1.515 | gummi, kunststoff, lack, metall | `rover` | Rover als eigener Knoten. Steht 0,1 m höher als gezeichnet, damit die Räder auf dem Boden stehen. Leer bleibt gestell.glb zurück |
 | Satellit | `build/models/sat.glb` | 3.148 | 2048 × 1024 | 982 | kunststoff, lack, metall | `sat` | Folie zerknittert gebacken, Zellen der Solarflügel gebacken. Leer bleibt gestell.glb zurück |
+| Einstiegsschacht | `build/models/schacht.glb` | 176 | 512 × 512 | 86 | lack, metall | `drawBase(), Schacht oben` | Vorn offener Schacht mit Sprossen an der Rückwand |
+| Schacht mit Leiter | `build/models/schacht_unten.glb` | 144 | 512 × 256 | 94 | lack, metall | `drawBase(), Schacht und Leiter` | Liegt vor Boden und Decke beider Räume, Leiter in Gold |
 | Hitzeschild L | `build/models/schildl.glb` | 2.012 | 2048 × 1024 | 665 | gummi, metall | `schildl` | Kacheln gebacken, Schale als Geometrie |
 | Hitzeschild M | `build/models/schildm.glb` | 1.724 | 1024 × 1024 | 410 | gummi, metall | `schildm` | Kacheln gebacken, Schale als Geometrie |
 | Fallschirm | `build/models/schirm.glb` | 1.554 | 1024 × 512 | 116 | metall, stoff | `schirm` | Zwölf Bahnen, abwechselnd rot und creme, Nähte gebacken |
 | Großfallschirm | `build/models/schirmg.glb` | 1.554 | 1024 × 512 | 135 | metall, stoff | `schirmg` | Zwölf Bahnen, abwechselnd rot und creme, Nähte gebacken |
 | Seitenfallschirm | `build/models/schirmr.glb` | 1.536 | 512 × 512 | 104 | lack, metall | `schirmr` | Trommel mit Klappdeckel, Spannband und Halter |
+| Schmelze und Druckerei | `build/models/schmelze.glb` | 1.460 | 2048 × 2048 | 731 | kunststoff, lack, metall | `schmelze` | Druckkopf fährt, Werkstück wächst: Höhe 2 entspricht dem fertigen Stück |
+| Solarfeld | `build/models/solar.glb` | 636 | 1024 × 1024 | 238 | gummi, kunststoff, lack, metall | `solar` | Zwei nachführbare Tafeln, Zellen gebacken. In Ruhe um 0,3 gekippt |
 | Kapsel „Spatz“ | `build/models/spatz.glb` | 5.422 | 2048 × 1024 | 672 | glas, gummi, kunststoff, lack, metall | `spatz` | Fenster mit echtem Rahmen, Scheibe und Helm dahinter; Luke auf der Rückseite |
 | Spektrometer | `build/models/spektro.glb` | 846 | 512 × 512 | 115 | glas, kunststoff, lack, metall | `spektro` | Goldfolie zerknittert gebacken, Trichter hohl |
 | Stationskern „Nest“ | `build/models/station.glb` | 9.052 | 2048 × 2048 | 936 | glas, gummi, kunststoff, lack, metall | `station` | Acht Fenster mit Rahmen, Kupplung oben. Leer: station_leer.glb |
@@ -217,12 +320,13 @@ Alle Modelle, Karten und Skripte sind eigens für dieses Spiel erstellt, ohne fr
 | Tank S-4 | `build/models/ts4.glb` | 1.772 | 1024 × 1024 | 299 | lack, metall | `ts4` | Nieten, Fugen, Schrift und Lamellen gebacken; Ringe, Leitung und Klappen als Geometrie |
 | Frachtmodul Vorräte | `build/models/vorrat.glb` | 2.772 | 2048 × 1024 | 691 | lack, metall | `vorrat` | Feld mit Dose als Schild, Griffe als Geometrie. Leer: vorrat_leer.glb |
 | Frachtmodul Vorräte, leer | `build/models/vorrat_leer.glb` | 1.672 | 2048 × 2048 | 471 | metall | `vorrat, leer` | Zustand nach dem Abladen |
+| Kommandozentrale | `build/models/zentrale.glb` | 2.950 | 2048 × 1024 | 700 | kunststoff, lack, metall, stoff | `zentrale` | Aufgeschnittene Kuppel. Schüssel dreht sich, Schirme, Lämpchen und Blinklicht leuchten getrennt |
 | Triebwerk „Zephir“ | `build/models/zephir.glb` | 3.278 | 1024 × 512 | 588 | metall | `zephir` | Spannringe als Geometrie, Kühlröhrchen gebacken |
 <!-- /tabelle -->
 
 ## Noch offen
 
-1. Basisgebäude und Props
+1. Gebäude des Raumfahrtzentrums, Fundstücke
 2. Cockpit und Besatzung mit Skelett
 3. Planeten mit drei Stufen
 4. Einbau in Montagehalle, Flug und Cockpit, danach Messung der Bildrate

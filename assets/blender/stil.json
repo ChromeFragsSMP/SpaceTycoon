@@ -422,6 +422,256 @@
    "w": 4,
    "h": 6,
    "vorlage": "station, leer"
+  },
+  "zentrale": {
+   "name": "Kommandozentrale",
+   "w": 10,
+   "h": 8,
+   "quelle": "baseart.js",
+   "vorlage": "zentrale"
+  },
+  "solar": {
+   "name": "Solarfeld",
+   "w": 10,
+   "h": 8,
+   "quelle": "baseart.js",
+   "vorlage": "solar"
+  },
+  "quartier": {
+   "name": "Wohnquartier",
+   "w": 10,
+   "h": 8,
+   "quelle": "baseart.js",
+   "vorlage": "quartier"
+  },
+  "lager": {
+   "name": "Lager",
+   "w": 10,
+   "h": 8,
+   "quelle": "baseart.js",
+   "vorlage": "lager"
+  },
+  "lager_unten": {
+   "name": "Lager unter Tage",
+   "w": 10,
+   "h": 8,
+   "quelle": "baseart.js",
+   "vorlage": "lager, unter Tage"
+  },
+  "labor": {
+   "name": "Labor",
+   "w": 10,
+   "h": 8,
+   "quelle": "baseart.js",
+   "vorlage": "labor"
+  },
+  "labor_unten": {
+   "name": "Labor unter Tage",
+   "w": 10,
+   "h": 8,
+   "quelle": "baseart.js",
+   "vorlage": "labor, unter Tage"
+  },
+  "eis": {
+   "name": "Eisbohrer",
+   "w": 10,
+   "h": 8,
+   "quelle": "baseart.js",
+   "vorlage": "eis"
+  },
+  "gewaechs": {
+   "name": "Gewächshaus",
+   "w": 10,
+   "h": 8,
+   "quelle": "baseart.js",
+   "vorlage": "gewaechs"
+  },
+  "gewaechs_unten": {
+   "name": "Gewächshaus unter Tage",
+   "w": 10,
+   "h": 8,
+   "quelle": "baseart.js",
+   "vorlage": "gewaechs, unter Tage"
+  },
+  "mine": {
+   "name": "Erzmine",
+   "w": 10,
+   "h": 8,
+   "quelle": "baseart.js",
+   "vorlage": "mine"
+  },
+  "schmelze": {
+   "name": "Schmelze und Druckerei",
+   "w": 10,
+   "h": 8,
+   "quelle": "baseart.js",
+   "vorlage": "schmelze"
+  },
+  "raffinerie": {
+   "name": "Raffinerie",
+   "w": 10,
+   "h": 8,
+   "quelle": "baseart.js",
+   "vorlage": "raffinerie"
+  },
+  "raffinerie_unten": {
+   "name": "Raffinerie unter Tage",
+   "w": 10,
+   "h": 8,
+   "quelle": "baseart.js",
+   "vorlage": "raffinerie, unter Tage"
+  },
+  "rampe": {
+   "name": "Startrampe",
+   "w": 10,
+   "h": 8,
+   "quelle": "baseart.js",
+   "vorlage": "rampe"
+  },
+  "reaktor": {
+   "name": "Kernreaktor",
+   "w": 10,
+   "h": 8,
+   "quelle": "baseart.js",
+   "vorlage": "reaktor"
+  },
+  "garage": {
+   "name": "Rover-Garage",
+   "w": 10,
+   "h": 8,
+   "quelle": "baseart.js",
+   "vorlage": "garage"
+  },
+  "helium": {
+   "name": "Helium-3-Sammler",
+   "w": 10,
+   "h": 8,
+   "quelle": "baseart.js",
+   "vorlage": "helium"
+  },
+  "hotel": {
+   "name": "Hotel „Zur Aussicht“",
+   "w": 10,
+   "h": 8,
+   "quelle": "baseart.js",
+   "vorlage": "hotel"
+  },
+  "biergarten": {
+   "name": "Biergarten",
+   "w": 10,
+   "h": 8,
+   "quelle": "baseart.js",
+   "vorlage": "biergarten"
+  },
+  "gang": {
+   "name": "Verbindungsrohr",
+   "w": 2.4,
+   "h": 1.5,
+   "quelle": "baseart.js",
+   "vorlage": "drawBase(), Gang oben"
+  },
+  "gang_unten": {
+   "name": "Durchgang unter Tage",
+   "w": 1,
+   "h": 2.9,
+   "quelle": "baseart.js",
+   "vorlage": "drawBase(), Gang unten"
+  },
+  "schacht": {
+   "name": "Einstiegsschacht",
+   "w": 1.8,
+   "h": 2.4,
+   "quelle": "baseart.js",
+   "vorlage": "drawBase(), Schacht oben"
+  },
+  "schacht_unten": {
+   "name": "Schacht mit Leiter",
+   "w": 1.8,
+   "h": 1.5,
+   "quelle": "baseart.js",
+   "vorlage": "drawBase(), Schacht und Leiter"
+  },
+  "geruest": {
+   "name": "Baugerüst",
+   "w": 10,
+   "h": 8,
+   "quelle": "baseart.js",
+   "vorlage": "drawModule(), Baustelle"
+  },
+  "orbit1": {
+   "name": "Stationsmodul 1",
+   "w": 6.8,
+   "h": 5.4,
+   "farbe": "petrol3",
+   "quelle": "baseart.js",
+   "vorlage": "drawStation(), Modul 1"
+  },
+  "orbit2": {
+   "name": "Stationsmodul 2",
+   "w": 9.2,
+   "h": 7,
+   "farbe": "rot3",
+   "quelle": "baseart.js",
+   "vorlage": "drawStation(), Modul 2"
+  },
+  "orbit3": {
+   "name": "Stationsmodul 3",
+   "w": 6.8,
+   "h": 5.4,
+   "farbe": "gold3",
+   "quelle": "baseart.js",
+   "vorlage": "drawStation(), Modul 3"
+  },
+  "orbit4": {
+   "name": "Stationsmodul 4",
+   "w": 9.2,
+   "h": 7,
+   "farbe": "petrol3",
+   "quelle": "baseart.js",
+   "vorlage": "drawStation(), Modul 4"
+  },
+  "orbit5": {
+   "name": "Stationsmodul 5",
+   "w": 6.8,
+   "h": 5.4,
+   "farbe": "rot3",
+   "quelle": "baseart.js",
+   "vorlage": "drawStation(), Modul 5"
+  },
+  "orbit_stutzen": {
+   "name": "Andockstutzen",
+   "w": 2.8,
+   "h": 2.6,
+   "quelle": "baseart.js",
+   "vorlage": "drawStation(), Stutzen"
+  },
+  "orbit_gang": {
+   "name": "Stationsgang",
+   "w": 1.2,
+   "h": 2.4,
+   "quelle": "baseart.js",
+   "vorlage": "drawStation(), Gang"
+  },
+  "orbit_licht": {
+   "name": "Positionslicht",
+   "w": 0.72,
+   "h": 0.72,
+   "quelle": "baseart.js",
+   "vorlage": "drawStation(), Blinklicht"
+  },
+  "orbit_fluegel": {
+   "name": "Stationsflügel",
+   "w": 8.4,
+   "h": 22,
+   "quelle": "baseart.js",
+   "vorlage": "drawStation(), Solarflügel"
+  },
+  "kleinsat": {
+   "name": "Kleinsatellit",
+   "w": 15.6,
+   "h": 5.84,
+   "quelle": "baseart.js",
+   "vorlage": "drawSat()"
   }
  }
 }

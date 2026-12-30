@@ -382,6 +382,57 @@
   "blender": "4.5.18 LTS",
   "bemerkung": "Goldfolie zerknittert gebacken, Dreieckfenster und Luke als Geometrie"
  },
+ "biergarten": {
+  "datei": "biergarten.glb",
+  "name": "Biergarten",
+  "lod": [
+   [
+    "biergarten_bau",
+    "biergarten_licht",
+    "biergarten_glas"
+   ]
+  ],
+  "klassen": [
+   "glas",
+   "gummi",
+   "kunststoff",
+   "lack",
+   "metall",
+   "stoff"
+  ],
+  "ersetzt": "js/render/baseart.js: biergarten",
+  "dreiecke": 4878,
+  "vielecke": 0,
+  "uv_doppelt": 0,
+  "mass": [
+   -2.359,
+   -2.359,
+   -0.038,
+   2.359,
+   2.359,
+   2.972
+  ],
+  "karten": {
+   "farbe": [
+    2048,
+    2048
+   ],
+   "normal": [
+    2048,
+    2048
+   ],
+   "ao": [
+    1024,
+    1024
+   ]
+  },
+  "dichte": 100,
+  "kB": 1153,
+  "draco": true,
+  "animationen": [],
+  "blender": "4.5.18 LTS",
+  "bemerkung": "Kuppel aus Glas, Lichterkette getrennt schaltbar"
+ },
  "boeller": {
   "datei": "boeller.glb",
   "name": "Booster „Böller“",
@@ -742,6 +793,52 @@
   "blender": "4.5.18 LTS",
   "bemerkung": "Warnband gebacken, 4 Sprengbolzen als Geometrie"
  },
+ "eis": {
+  "datei": "eis.glb",
+  "name": "Eisbohrer",
+  "lod": [
+   [
+    "eis_bau",
+    "eis_bohrer"
+   ]
+  ],
+  "klassen": [
+   "lack",
+   "metall"
+  ],
+  "ersetzt": "js/render/baseart.js: eis",
+  "dreiecke": 2256,
+  "vielecke": 0,
+  "uv_doppelt": 0,
+  "mass": [
+   -1.6,
+   -0.95,
+   -0.029,
+   2.162,
+   0.95,
+   3.79
+  ],
+  "karten": {
+   "farbe": [
+    1024,
+    1024
+   ],
+   "normal": [
+    1024,
+    1024
+   ],
+   "ao": [
+    512,
+    512
+   ]
+  },
+  "dichte": 100,
+  "kB": 662,
+  "draco": true,
+  "animationen": [],
+  "blender": "4.5.18 LTS",
+  "bemerkung": "Bohrkopf mit Schnecke als eigener Knoten, fährt 0,8 m auf und ab"
+ },
  "fink": {
   "datei": "fink.glb",
   "name": "Steuerring „Fink“",
@@ -876,6 +973,191 @@
   "blender": "4.5.18 LTS",
   "bemerkung": "Turbopumpen und Leitungen als Geometrie"
  },
+ "gang": {
+  "datei": "gang.glb",
+  "name": "Verbindungsrohr",
+  "lod": [
+   [
+    "gang"
+   ]
+  ],
+  "klassen": [
+   "lack"
+  ],
+  "ersetzt": "js/render/baseart.js: drawBase(), Gang oben",
+  "dreiecke": 284,
+  "vielecke": 0,
+  "uv_doppelt": 0,
+  "mass": [
+   -0.6,
+   -0.375,
+   -0.0,
+   0.6,
+   0.375,
+   0.75
+  ],
+  "karten": {
+   "farbe": [
+    512,
+    256
+   ],
+   "normal": [
+    512,
+    256
+   ],
+   "ao": [
+    256,
+    128
+   ]
+  },
+  "dichte": 100,
+  "kB": 31,
+  "draco": true,
+  "animationen": [],
+  "blender": "4.5.18 LTS",
+  "bemerkung": "Liegendes Rohr mit Rippen, verbindet zwei Bodenplatten"
+ },
+ "gang_unten": {
+  "datei": "gang_unten.glb",
+  "name": "Durchgang unter Tage",
+  "lod": [
+   [
+    "gang_unten"
+   ]
+  ],
+  "klassen": [
+   "lack",
+   "metall"
+  ],
+  "ersetzt": "js/render/baseart.js: drawBase(), Gang unten",
+  "dreiecke": 196,
+  "vielecke": 0,
+  "uv_doppelt": 0,
+  "mass": [
+   -0.25,
+   -1.28,
+   -0.0,
+   0.25,
+   0.62,
+   1.45
+  ],
+  "karten": {
+   "farbe": [
+    1024,
+    512
+   ],
+   "normal": [
+    1024,
+    512
+   ],
+   "ao": [
+    512,
+    256
+   ]
+  },
+  "dichte": 100,
+  "kB": 225,
+  "draco": true,
+  "animationen": [],
+  "blender": "4.5.18 LTS",
+  "bemerkung": "Durchgehender Kasten durch beide Seitenwände, Türnischen links und rechts"
+ },
+ "garage": {
+  "datei": "garage.glb",
+  "name": "Rover-Garage",
+  "lod": [
+   [
+    "garage_bau",
+    "garage_licht",
+    "garage_kiste"
+   ]
+  ],
+  "klassen": [
+   "kunststoff",
+   "lack",
+   "metall",
+   "stoff"
+  ],
+  "ersetzt": "js/render/baseart.js: garage",
+  "dreiecke": 186,
+  "vielecke": 0,
+  "uv_doppelt": 0,
+  "mass": [
+   -2.26,
+   -1.375,
+   0.0,
+   2.26,
+   1.3,
+   2.4
+  ],
+  "karten": {
+   "farbe": [
+    2048,
+    1024
+   ],
+   "normal": [
+    2048,
+    1024
+   ],
+   "ao": [
+    1024,
+    512
+   ]
+  },
+  "dichte": 100,
+  "kB": 273,
+  "draco": true,
+  "animationen": [],
+  "blender": "4.5.18 LTS",
+  "bemerkung": "Offenes Tor als echte Nische. Der Rover kommt aus rover.glb, bei Ausfahrt steht dort eine Kiste"
+ },
+ "geruest": {
+  "datei": "geruest.glb",
+  "name": "Baugerüst",
+  "lod": [
+   [
+    "geruest_bau",
+    "geruest_balken"
+   ]
+  ],
+  "klassen": [
+   "kunststoff",
+   "lack",
+   "metall"
+  ],
+  "ersetzt": "js/render/baseart.js: drawModule(), Baustelle",
+  "dreiecke": 892,
+  "vielecke": 0,
+  "uv_doppelt": 0,
+  "mass": [
+   -2.3,
+   -1.485,
+   -0.025,
+   2.3,
+   1.3,
+   3.6
+  ],
+  "karten": {
+   "farbe": [
+    1024,
+    512
+   ],
+   "normal": [
+    1024,
+    512
+   ],
+   "ao": [
+    512,
+    256
+   ]
+  },
+  "dichte": 100,
+  "kB": 270,
+  "draco": true,
+  "animationen": [],
+  "blender": "4.5.18 LTS",
+  "bemerkung": "Balken als eigener Knoten mit Drehpunkt links: Breite 1 entspricht fertig"
+ },
  "gestell": {
   "datei": "gestell.glb",
   "name": "Leeres Gestell",
@@ -920,6 +1202,104 @@
   "blender": "4.5.18 LTS",
   "bemerkung": "Zustand nach dem Abladen"
  },
+ "gewaechs": {
+  "datei": "gewaechs.glb",
+  "name": "Gewächshaus",
+  "lod": [
+   [
+    "gewaechs_bau",
+    "gewaechs_licht",
+    "gewaechs_glas"
+   ]
+  ],
+  "klassen": [
+   "glas",
+   "kunststoff",
+   "lack",
+   "metall",
+   "stoff"
+  ],
+  "ersetzt": "js/render/baseart.js: gewaechs",
+  "dreiecke": 4072,
+  "vielecke": 0,
+  "uv_doppelt": 0,
+  "mass": [
+   -2.3,
+   -2.3,
+   0.0,
+   2.3,
+   2.3,
+   2.4
+  ],
+  "karten": {
+   "farbe": [
+    2048,
+    2048
+   ],
+   "normal": [
+    2048,
+    2048
+   ],
+   "ao": [
+    1024,
+    1024
+   ]
+  },
+  "dichte": 100,
+  "kB": 1149,
+  "draco": true,
+  "animationen": [],
+  "blender": "4.5.18 LTS",
+  "bemerkung": "Kuppel aus Glas als eigener Knoten, Pflanzenlicht getrennt schaltbar"
+ },
+ "gewaechs_unten": {
+  "datei": "gewaechs_unten.glb",
+  "name": "Gewächshaus unter Tage",
+  "lod": [
+   [
+    "gewaechs_unten_bau",
+    "gewaechs_unten_licht"
+   ]
+  ],
+  "klassen": [
+   "kunststoff",
+   "lack",
+   "metall",
+   "stoff"
+  ],
+  "ersetzt": "js/render/baseart.js: gewaechs, unter Tage",
+  "dreiecke": 2540,
+  "vielecke": 0,
+  "uv_doppelt": 0,
+  "mass": [
+   -2.44,
+   -1.25,
+   0.06,
+   2.44,
+   1.25,
+   3.94
+  ],
+  "karten": {
+   "farbe": [
+    2048,
+    2048
+   ],
+   "normal": [
+    2048,
+    2048
+   ],
+   "ao": [
+    1024,
+    1024
+   ]
+  },
+  "dichte": 100,
+  "kB": 892,
+  "draco": true,
+  "animationen": [],
+  "blender": "4.5.18 LTS",
+  "bemerkung": "Raum vorn offen, Pflanzenlicht getrennt schaltbar"
+ },
  "gitter": {
   "datei": "gitter.glb",
   "name": "Gitterträger",
@@ -963,6 +1343,105 @@
   "animationen": [],
   "blender": "4.5.18 LTS",
   "bemerkung": "Offenes Fachwerk aus vier Pfosten und acht Streben"
+ },
+ "helium": {
+  "datei": "helium.glb",
+  "name": "Helium-3-Sammler",
+  "lod": [
+   [
+    "helium"
+   ]
+  ],
+  "klassen": [
+   "gummi",
+   "kunststoff",
+   "lack",
+   "metall"
+  ],
+  "ersetzt": "js/render/baseart.js: helium",
+  "dreiecke": 3004,
+  "vielecke": 0,
+  "uv_doppelt": 0,
+  "mass": [
+   -1.75,
+   -0.85,
+   0.04,
+   2.32,
+   0.85,
+   2.73
+  ],
+  "karten": {
+   "farbe": [
+    2048,
+    1024
+   ],
+   "normal": [
+    2048,
+    1024
+   ],
+   "ao": [
+    1024,
+    512
+   ]
+  },
+  "dichte": 100,
+  "kB": 748,
+  "draco": true,
+  "animationen": [],
+  "blender": "4.5.18 LTS",
+  "bemerkung": "Fährt als Ganzes hin und her"
+ },
+ "hotel": {
+  "datei": "hotel.glb",
+  "name": "Hotel „Zur Aussicht“",
+  "lod": [
+   [
+    "hotel_bau",
+    "hotel_licht1",
+    "hotel_licht2",
+    "hotel_licht3",
+    "hotel_glas"
+   ]
+  ],
+  "klassen": [
+   "glas",
+   "kunststoff",
+   "lack",
+   "metall",
+   "stoff"
+  ],
+  "ersetzt": "js/render/baseart.js: hotel",
+  "dreiecke": 2574,
+  "vielecke": 0,
+  "uv_doppelt": 0,
+  "mass": [
+   -2.0,
+   -1.32,
+   0.0,
+   2.489,
+   1.05,
+   3.65
+  ],
+  "karten": {
+   "farbe": [
+    2048,
+    2048
+   ],
+   "normal": [
+    2048,
+    2048
+   ],
+   "ao": [
+    1024,
+    1024
+   ]
+  },
+  "dichte": 100,
+  "kB": 919,
+  "draco": true,
+  "animationen": [],
+  "blender": "4.5.18 LTS",
+  "bemerkung": "Fenster leuchten einzeln über drei Knoten, Kuppel aus Glas"
  },
  "huelle2x2": {
   "datei": "huelle2x2.glb",
@@ -1504,6 +1983,249 @@
   "blender": "4.5.18 LTS",
   "bemerkung": "Zustand nach dem Abladen"
  },
+ "kleinsat": {
+  "datei": "kleinsat.glb",
+  "name": "Kleinsatellit",
+  "lod": [
+   [
+    "kleinsat_bus",
+    "kleinsat_licht"
+   ]
+  ],
+  "klassen": [
+   "kunststoff",
+   "lack",
+   "metall"
+  ],
+  "ersetzt": "js/render/baseart.js: drawSat()",
+  "dreiecke": 952,
+  "vielecke": 0,
+  "uv_doppelt": 0,
+  "mass": [
+   -3.9,
+   -0.65,
+   0.0,
+   3.9,
+   0.65,
+   2.917
+  ],
+  "karten": {
+   "farbe": [
+    1024,
+    512
+   ],
+   "normal": [
+    1024,
+    512
+   ],
+   "ao": [
+    512,
+    256
+   ]
+  },
+  "dichte": 100,
+  "kB": 210,
+  "draco": true,
+  "animationen": [],
+  "blender": "4.5.18 LTS",
+  "bemerkung": "Folie zerknittert gebacken. Lämpchen als eigener Knoten"
+ },
+ "labor": {
+  "datei": "labor.glb",
+  "name": "Labor",
+  "lod": [
+   [
+    "labor_bau",
+    "labor_licht",
+    "labor_glas"
+   ]
+  ],
+  "klassen": [
+   "glas",
+   "kunststoff",
+   "lack",
+   "metall"
+  ],
+  "ersetzt": "js/render/baseart.js: labor",
+  "dreiecke": 2158,
+  "vielecke": 0,
+  "uv_doppelt": 0,
+  "mass": [
+   -2.25,
+   -2.25,
+   0.0,
+   2.25,
+   2.25,
+   2.4
+  ],
+  "karten": {
+   "farbe": [
+    2048,
+    1024
+   ],
+   "normal": [
+    2048,
+    1024
+   ],
+   "ao": [
+    1024,
+    512
+   ]
+  },
+  "dichte": 100,
+  "kB": 646,
+  "draco": true,
+  "animationen": [],
+  "blender": "4.5.18 LTS",
+  "bemerkung": "Aufgeschnittene Kuppel. Glas, Schirm und Lämpchen als eigene Knoten"
+ },
+ "labor_unten": {
+  "datei": "labor_unten.glb",
+  "name": "Labor unter Tage",
+  "lod": [
+   [
+    "labor_unten_bau",
+    "labor_unten_licht",
+    "labor_unten_glas"
+   ]
+  ],
+  "klassen": [
+   "glas",
+   "kunststoff",
+   "lack",
+   "metall"
+  ],
+  "ersetzt": "js/render/baseart.js: labor, unter Tage",
+  "dreiecke": 1056,
+  "vielecke": 0,
+  "uv_doppelt": 0,
+  "mass": [
+   -2.44,
+   -1.25,
+   0.06,
+   2.44,
+   1.25,
+   3.94
+  ],
+  "karten": {
+   "farbe": [
+    2048,
+    2048
+   ],
+   "normal": [
+    2048,
+    2048
+   ],
+   "ao": [
+    1024,
+    1024
+   ]
+  },
+  "dichte": 100,
+  "kB": 590,
+  "draco": true,
+  "animationen": [],
+  "blender": "4.5.18 LTS",
+  "bemerkung": "Raum vorn offen. Glas, Schirm und Lämpchen als eigene Knoten"
+ },
+ "lager": {
+  "datei": "lager.glb",
+  "name": "Lager",
+  "lod": [
+   [
+    "lager_bau",
+    "lager_kisten1"
+   ]
+  ],
+  "klassen": [
+   "lack",
+   "metall",
+   "stoff"
+  ],
+  "ersetzt": "js/render/baseart.js: lager",
+  "dreiecke": 256,
+  "vielecke": 0,
+  "uv_doppelt": 0,
+  "mass": [
+   -2.2,
+   -1.54,
+   0.0,
+   2.2,
+   1.5,
+   3.4
+  ],
+  "karten": {
+   "farbe": [
+    2048,
+    1024
+   ],
+   "normal": [
+    2048,
+    1024
+   ],
+   "ao": [
+    1024,
+    512
+   ]
+  },
+  "dichte": 100,
+  "kB": 388,
+  "draco": true,
+  "animationen": [],
+  "blender": "4.5.18 LTS",
+  "bemerkung": "Wellblech gebacken, Tor als echte Nische"
+ },
+ "lager_unten": {
+  "datei": "lager_unten.glb",
+  "name": "Lager unter Tage",
+  "lod": [
+   [
+    "lager_unten_bau",
+    "lager_unten_licht",
+    "lager_unten_kisten1",
+    "lager_unten_kisten2",
+    "lager_unten_kisten3"
+   ]
+  ],
+  "klassen": [
+   "kunststoff",
+   "lack",
+   "metall",
+   "stoff"
+  ],
+  "ersetzt": "js/render/baseart.js: lager, unter Tage",
+  "dreiecke": 608,
+  "vielecke": 0,
+  "uv_doppelt": 0,
+  "mass": [
+   -2.44,
+   -1.25,
+   0.06,
+   2.44,
+   1.25,
+   3.94
+  ],
+  "karten": {
+   "farbe": [
+    2048,
+    2048
+   ],
+   "normal": [
+    2048,
+    2048
+   ],
+   "ao": [
+    1024,
+    1024
+   ]
+  },
+  "dichte": 100,
+  "kB": 801,
+  "draco": true,
+  "animationen": [],
+  "blender": "4.5.18 LTS",
+  "bemerkung": "Kisten in drei Gruppen, die das Spiel je nach Füllstand zeigt"
+ },
  "leitwerk": {
   "datei": "leitwerk.glb",
   "name": "Steuerflosse",
@@ -1548,6 +2270,57 @@
   "animationen": [],
   "blender": "4.5.18 LTS",
   "bemerkung": "Eine Hälfte gebaut, gespiegelt. Ruder mit echter Fuge"
+ },
+ "mine": {
+  "datei": "mine.glb",
+  "name": "Erzmine",
+  "lod": [
+   [
+    "mine_fels",
+    "mine_bau",
+    "mine_lore",
+    "mine_licht"
+   ]
+  ],
+  "klassen": [
+   "gummi",
+   "kunststoff",
+   "lack",
+   "metall",
+   "stoff"
+  ],
+  "ersetzt": "js/render/baseart.js: mine",
+  "dreiecke": 2592,
+  "vielecke": 0,
+  "uv_doppelt": 0,
+  "mass": [
+   -2.528,
+   -1.25,
+   0.149,
+   2.457,
+   1.313,
+   3.818
+  ],
+  "karten": {
+   "farbe": [
+    2048,
+    1024
+   ],
+   "normal": [
+    2048,
+    1024
+   ],
+   "ao": [
+    1024,
+    512
+   ]
+  },
+  "dichte": 100,
+  "kB": 1201,
+  "draco": true,
+  "animationen": [],
+  "blender": "4.5.18 LTS",
+  "bemerkung": "Stollenwand als eigener Knoten, damit das Spiel sie im Gestein der Welt einfärben kann. Lore rollt von links nach rechts"
  },
  "mistral": {
   "datei": "mistral.glb",
@@ -1728,6 +2501,420 @@
   "blender": "4.5.18 LTS",
   "bemerkung": "Farbgrenze, Fugen und Nieten gebacken, Fußring als Geometrie"
  },
+ "orbit1": {
+  "datei": "orbit1.glb",
+  "name": "Stationsmodul 1",
+  "lod": [
+   [
+    "orbit1"
+   ]
+  ],
+  "klassen": [
+   "gummi",
+   "kunststoff",
+   "lack",
+   "metall"
+  ],
+  "ersetzt": "js/render/baseart.js: drawStation(), Modul 1",
+  "dreiecke": 4996,
+  "vielecke": 0,
+  "uv_doppelt": 0,
+  "mass": [
+   -1.7,
+   -1.452,
+   -0.0,
+   1.7,
+   1.452,
+   2.7
+  ],
+  "karten": {
+   "farbe": [
+    1024,
+    1024
+   ],
+   "normal": [
+    1024,
+    1024
+   ],
+   "ao": [
+    512,
+    512
+   ]
+  },
+  "dichte": 100,
+  "kB": 563,
+  "draco": true,
+  "animationen": [],
+  "blender": "4.5.18 LTS",
+  "bemerkung": "Bleche, Griffstangen und Nieten gebacken. Fenster vorn und hinten"
+ },
+ "orbit2": {
+  "datei": "orbit2.glb",
+  "name": "Stationsmodul 2",
+  "lod": [
+   [
+    "orbit2"
+   ]
+  ],
+  "klassen": [
+   "gummi",
+   "kunststoff",
+   "lack",
+   "metall"
+  ],
+  "ersetzt": "js/render/baseart.js: drawStation(), Modul 2",
+  "dreiecke": 5188,
+  "vielecke": 0,
+  "uv_doppelt": 0,
+  "mass": [
+   -2.3,
+   -1.826,
+   -0.0,
+   2.3,
+   1.826,
+   3.5
+  ],
+  "karten": {
+   "farbe": [
+    2048,
+    1024
+   ],
+   "normal": [
+    2048,
+    1024
+   ],
+   "ao": [
+    1024,
+    512
+   ]
+  },
+  "dichte": 100,
+  "kB": 694,
+  "draco": true,
+  "animationen": [],
+  "blender": "4.5.18 LTS",
+  "bemerkung": "Bleche, Griffstangen und Nieten gebacken. Fenster vorn und hinten"
+ },
+ "orbit3": {
+  "datei": "orbit3.glb",
+  "name": "Stationsmodul 3",
+  "lod": [
+   [
+    "orbit3"
+   ]
+  ],
+  "klassen": [
+   "gummi",
+   "kunststoff",
+   "lack",
+   "metall"
+  ],
+  "ersetzt": "js/render/baseart.js: drawStation(), Modul 3",
+  "dreiecke": 4996,
+  "vielecke": 0,
+  "uv_doppelt": 0,
+  "mass": [
+   -1.7,
+   -1.452,
+   -0.0,
+   1.7,
+   1.452,
+   2.7
+  ],
+  "karten": {
+   "farbe": [
+    1024,
+    1024
+   ],
+   "normal": [
+    1024,
+    1024
+   ],
+   "ao": [
+    512,
+    512
+   ]
+  },
+  "dichte": 100,
+  "kB": 562,
+  "draco": true,
+  "animationen": [],
+  "blender": "4.5.18 LTS",
+  "bemerkung": "Bleche, Griffstangen und Nieten gebacken. Fenster vorn und hinten"
+ },
+ "orbit4": {
+  "datei": "orbit4.glb",
+  "name": "Stationsmodul 4",
+  "lod": [
+   [
+    "orbit4"
+   ]
+  ],
+  "klassen": [
+   "gummi",
+   "kunststoff",
+   "lack",
+   "metall"
+  ],
+  "ersetzt": "js/render/baseart.js: drawStation(), Modul 4",
+  "dreiecke": 5188,
+  "vielecke": 0,
+  "uv_doppelt": 0,
+  "mass": [
+   -2.3,
+   -1.826,
+   -0.0,
+   2.3,
+   1.826,
+   3.5
+  ],
+  "karten": {
+   "farbe": [
+    2048,
+    1024
+   ],
+   "normal": [
+    2048,
+    1024
+   ],
+   "ao": [
+    1024,
+    512
+   ]
+  },
+  "dichte": 100,
+  "kB": 694,
+  "draco": true,
+  "animationen": [],
+  "blender": "4.5.18 LTS",
+  "bemerkung": "Bleche, Griffstangen und Nieten gebacken. Fenster vorn und hinten"
+ },
+ "orbit5": {
+  "datei": "orbit5.glb",
+  "name": "Stationsmodul 5",
+  "lod": [
+   [
+    "orbit5"
+   ]
+  ],
+  "klassen": [
+   "gummi",
+   "kunststoff",
+   "lack",
+   "metall"
+  ],
+  "ersetzt": "js/render/baseart.js: drawStation(), Modul 5",
+  "dreiecke": 4996,
+  "vielecke": 0,
+  "uv_doppelt": 0,
+  "mass": [
+   -1.7,
+   -1.452,
+   -0.0,
+   1.7,
+   1.452,
+   2.7
+  ],
+  "karten": {
+   "farbe": [
+    1024,
+    1024
+   ],
+   "normal": [
+    1024,
+    1024
+   ],
+   "ao": [
+    512,
+    512
+   ]
+  },
+  "dichte": 100,
+  "kB": 591,
+  "draco": true,
+  "animationen": [],
+  "blender": "4.5.18 LTS",
+  "bemerkung": "Bleche, Griffstangen und Nieten gebacken. Fenster vorn und hinten"
+ },
+ "orbit_fluegel": {
+  "datei": "orbit_fluegel.glb",
+  "name": "Stationsflügel",
+  "lod": [
+   [
+    "orbit_fluegel"
+   ]
+  ],
+  "klassen": [
+   "kunststoff",
+   "lack",
+   "metall"
+  ],
+  "ersetzt": "js/render/baseart.js: drawStation(), Solarflügel",
+  "dreiecke": 576,
+  "vielecke": 0,
+  "uv_doppelt": 0,
+  "mass": [
+   -2.1,
+   -0.315,
+   0.0,
+   2.1,
+   0.24,
+   11.0
+  ],
+  "karten": {
+   "farbe": [
+    2048,
+    2048
+   ],
+   "normal": [
+    2048,
+    2048
+   ],
+   "ao": [
+    1024,
+    1024
+   ]
+  },
+  "dichte": 100,
+  "kB": 528,
+  "draco": true,
+  "animationen": [],
+  "blender": "4.5.18 LTS",
+  "bemerkung": "Obere Hälfte, das Spiel setzt sie gespiegelt auch nach unten. Zellen vorn und hinten gebacken"
+ },
+ "orbit_gang": {
+  "datei": "orbit_gang.glb",
+  "name": "Stationsgang",
+  "lod": [
+   [
+    "orbit_gang"
+   ]
+  ],
+  "klassen": [
+   "metall"
+  ],
+  "ersetzt": "js/render/baseart.js: drawStation(), Gang",
+  "dreiecke": 252,
+  "vielecke": 0,
+  "uv_doppelt": 0,
+  "mass": [
+   -0.3,
+   -0.6,
+   0.0,
+   0.3,
+   0.6,
+   1.2
+  ],
+  "karten": {
+   "farbe": [
+    512,
+    256
+   ],
+   "normal": [
+    512,
+    256
+   ],
+   "ao": [
+    256,
+    128
+   ]
+  },
+  "dichte": 100,
+  "kB": 18,
+  "draco": true,
+  "animationen": [],
+  "blender": "4.5.18 LTS",
+  "bemerkung": "Faltenbalg zwischen zwei Modulen"
+ },
+ "orbit_licht": {
+  "datei": "orbit_licht.glb",
+  "name": "Positionslicht",
+  "lod": [
+   [
+    "orbit_licht"
+   ]
+  ],
+  "klassen": [
+   "kunststoff"
+  ],
+  "ersetzt": "js/render/baseart.js: drawStation(), Blinklicht",
+  "dreiecke": 316,
+  "vielecke": 0,
+  "uv_doppelt": 0,
+  "mass": [
+   -0.177,
+   -0.177,
+   0.0,
+   0.177,
+   0.177,
+   0.36
+  ],
+  "karten": {
+   "farbe": [
+    256,
+    256
+   ],
+   "normal": [
+    256,
+    256
+   ],
+   "ao": [
+    128,
+    128
+   ]
+  },
+  "dichte": 100,
+  "kB": 10,
+  "draco": true,
+  "animationen": [],
+  "blender": "4.5.18 LTS",
+  "bemerkung": "Ganzes Modell leuchtet, das Spiel lässt es blinken"
+ },
+ "orbit_stutzen": {
+  "datei": "orbit_stutzen.glb",
+  "name": "Andockstutzen",
+  "lod": [
+   [
+    "orbit_stutzen"
+   ]
+  ],
+  "klassen": [
+   "lack",
+   "metall"
+  ],
+  "ersetzt": "js/render/baseart.js: drawStation(), Stutzen",
+  "dreiecke": 940,
+  "vielecke": 0,
+  "uv_doppelt": 0,
+  "mass": [
+   -0.7,
+   -0.65,
+   -0.0,
+   0.7,
+   0.65,
+   1.3
+  ],
+  "karten": {
+   "farbe": [
+    512,
+    512
+   ],
+   "normal": [
+    512,
+    512
+   ],
+   "ao": [
+    256,
+    256
+   ]
+  },
+  "dichte": 100,
+  "kB": 113,
+  "draco": true,
+  "animationen": [],
+  "blender": "4.5.18 LTS",
+  "bemerkung": "Runder Stutzen mit Fangtrichter, Ursprung unten in der Mitte"
+ },
  "orkan": {
   "datei": "orkan.glb",
   "name": "Triebwerk „Orkan“",
@@ -1861,6 +3048,243 @@
   "blender": "4.5.18 LTS",
   "bemerkung": "Reaktor und Kühlrippen als Geometrie"
  },
+ "quartier": {
+  "datei": "quartier.glb",
+  "name": "Wohnquartier",
+  "lod": [
+   [
+    "quartier_bau",
+    "quartier_licht"
+   ]
+  ],
+  "klassen": [
+   "kunststoff",
+   "lack",
+   "metall",
+   "stoff"
+  ],
+  "ersetzt": "js/render/baseart.js: quartier",
+  "dreiecke": 1140,
+  "vielecke": 0,
+  "uv_doppelt": 0,
+  "mass": [
+   -2.44,
+   -1.25,
+   0.06,
+   2.44,
+   1.25,
+   3.94
+  ],
+  "karten": {
+   "farbe": [
+    2048,
+    2048
+   ],
+   "normal": [
+    2048,
+    2048
+   ],
+   "ao": [
+    1024,
+    1024
+   ]
+  },
+  "dichte": 100,
+  "kB": 948,
+  "draco": true,
+  "animationen": [],
+  "blender": "4.5.18 LTS",
+  "bemerkung": "Raum vorn offen. Vier Kojen, Leiter, Poster"
+ },
+ "raffinerie": {
+  "datei": "raffinerie.glb",
+  "name": "Raffinerie",
+  "lod": [
+   [
+    "raffinerie_bau",
+    "raffinerie_licht"
+   ]
+  ],
+  "klassen": [
+   "kunststoff",
+   "lack",
+   "metall"
+  ],
+  "ersetzt": "js/render/baseart.js: raffinerie",
+  "dreiecke": 2816,
+  "vielecke": 0,
+  "uv_doppelt": 0,
+  "mass": [
+   -2.3,
+   -1.2,
+   -0.009,
+   2.3,
+   1.2,
+   2.6
+  ],
+  "karten": {
+   "farbe": [
+    1024,
+    1024
+   ],
+   "normal": [
+    1024,
+    1024
+   ],
+   "ao": [
+    512,
+    512
+   ]
+  },
+  "dichte": 100,
+  "kB": 385,
+  "draco": true,
+  "animationen": [],
+  "blender": "4.5.18 LTS",
+  "bemerkung": "Kugeltank, Kolonnen und Leitungen als Geometrie"
+ },
+ "raffinerie_unten": {
+  "datei": "raffinerie_unten.glb",
+  "name": "Raffinerie unter Tage",
+  "lod": [
+   [
+    "raffinerie_unten_bau",
+    "raffinerie_unten_licht"
+   ]
+  ],
+  "klassen": [
+   "kunststoff",
+   "lack",
+   "metall"
+  ],
+  "ersetzt": "js/render/baseart.js: raffinerie, unter Tage",
+  "dreiecke": 2944,
+  "vielecke": 0,
+  "uv_doppelt": 0,
+  "mass": [
+   -2.44,
+   -1.25,
+   0.06,
+   2.44,
+   1.25,
+   3.94
+  ],
+  "karten": {
+   "farbe": [
+    2048,
+    2048
+   ],
+   "normal": [
+    2048,
+    2048
+   ],
+   "ao": [
+    1024,
+    1024
+   ]
+  },
+  "dichte": 100,
+  "kB": 641,
+  "draco": true,
+  "animationen": [],
+  "blender": "4.5.18 LTS",
+  "bemerkung": "Raum vorn offen, Anlage wie über Tage"
+ },
+ "rampe": {
+  "datei": "rampe.glb",
+  "name": "Startrampe",
+  "lod": [
+   [
+    "rampe_bau",
+    "rampe_licht"
+   ]
+  ],
+  "klassen": [
+   "gummi",
+   "kunststoff",
+   "lack",
+   "metall"
+  ],
+  "ersetzt": "js/render/baseart.js: rampe",
+  "dreiecke": 1728,
+  "vielecke": 0,
+  "uv_doppelt": 0,
+  "mass": [
+   -2.286,
+   -1.21,
+   0.0,
+   2.286,
+   1.2,
+   3.346
+  ],
+  "karten": {
+   "farbe": [
+    1024,
+    1024
+   ],
+   "normal": [
+    1024,
+    1024
+   ],
+   "ao": [
+    512,
+    512
+   ]
+  },
+  "dichte": 100,
+  "kB": 468,
+  "draco": true,
+  "animationen": [],
+  "blender": "4.5.18 LTS",
+  "bemerkung": "Vierbeiniger Mast, Arm und Schlauch als Geometrie"
+ },
+ "reaktor": {
+  "datei": "reaktor.glb",
+  "name": "Kernreaktor",
+  "lod": [
+   [
+    "reaktor_bau",
+    "reaktor_licht"
+   ]
+  ],
+  "klassen": [
+   "kunststoff",
+   "lack",
+   "metall"
+  ],
+  "ersetzt": "js/render/baseart.js: reaktor",
+  "dreiecke": 2028,
+  "vielecke": 0,
+  "uv_doppelt": 0,
+  "mass": [
+   -2.44,
+   -1.25,
+   0.06,
+   2.44,
+   1.25,
+   3.94
+  ],
+  "karten": {
+   "farbe": [
+    2048,
+    2048
+   ],
+   "normal": [
+    2048,
+    2048
+   ],
+   "ao": [
+    1024,
+    1024
+   ]
+  },
+  "dichte": 100,
+  "kB": 636,
+  "draco": true,
+  "animationen": [],
+  "blender": "4.5.18 LTS",
+  "bemerkung": "Brennstäbe leuchten getrennt"
+ },
  "rover": {
   "datei": "rover.glb",
   "name": "Rover „Käfer“",
@@ -1954,6 +3378,96 @@
   "animationen": [],
   "blender": "4.5.18 LTS",
   "bemerkung": "Folie zerknittert gebacken, Zellen der Solarflügel gebacken. Leer bleibt gestell.glb zurück"
+ },
+ "schacht": {
+  "datei": "schacht.glb",
+  "name": "Einstiegsschacht",
+  "lod": [
+   [
+    "schacht"
+   ]
+  ],
+  "klassen": [
+   "lack",
+   "metall"
+  ],
+  "ersetzt": "js/render/baseart.js: drawBase(), Schacht oben",
+  "dreiecke": 176,
+  "vielecke": 0,
+  "uv_doppelt": 0,
+  "mass": [
+   -0.45,
+   -0.6,
+   0.0,
+   0.45,
+   0.5,
+   1.2
+  ],
+  "karten": {
+   "farbe": [
+    512,
+    512
+   ],
+   "normal": [
+    512,
+    512
+   ],
+   "ao": [
+    256,
+    256
+   ]
+  },
+  "dichte": 100,
+  "kB": 86,
+  "draco": true,
+  "animationen": [],
+  "blender": "4.5.18 LTS",
+  "bemerkung": "Vorn offener Schacht mit Sprossen an der Rückwand"
+ },
+ "schacht_unten": {
+  "datei": "schacht_unten.glb",
+  "name": "Schacht mit Leiter",
+  "lod": [
+   [
+    "schacht_unten"
+   ]
+  ],
+  "klassen": [
+   "lack",
+   "metall"
+  ],
+  "ersetzt": "js/render/baseart.js: drawBase(), Schacht und Leiter",
+  "dreiecke": 144,
+  "vielecke": 0,
+  "uv_doppelt": 0,
+  "mass": [
+   -0.45,
+   -1.29,
+   0.0,
+   0.45,
+   -0.5,
+   0.75
+  ],
+  "karten": {
+   "farbe": [
+    512,
+    256
+   ],
+   "normal": [
+    512,
+    256
+   ],
+   "ao": [
+    256,
+    128
+   ]
+  },
+  "dichte": 100,
+  "kB": 94,
+  "draco": true,
+  "animationen": [],
+  "blender": "4.5.18 LTS",
+  "bemerkung": "Liegt vor Boden und Decke beider Räume, Leiter in Gold"
  },
  "schildl": {
   "datei": "schildl.glb",
@@ -2179,6 +3693,104 @@
   "animationen": [],
   "blender": "4.5.18 LTS",
   "bemerkung": "Trommel mit Klappdeckel, Spannband und Halter"
+ },
+ "schmelze": {
+  "datei": "schmelze.glb",
+  "name": "Schmelze und Druckerei",
+  "lod": [
+   [
+    "schmelze_bau",
+    "schmelze_licht",
+    "schmelze_kopf",
+    "schmelze_druck"
+   ]
+  ],
+  "klassen": [
+   "kunststoff",
+   "lack",
+   "metall"
+  ],
+  "ersetzt": "js/render/baseart.js: schmelze",
+  "dreiecke": 1460,
+  "vielecke": 0,
+  "uv_doppelt": 0,
+  "mass": [
+   -2.44,
+   -1.25,
+   0.06,
+   2.44,
+   1.25,
+   3.94
+  ],
+  "karten": {
+   "farbe": [
+    2048,
+    2048
+   ],
+   "normal": [
+    2048,
+    2048
+   ],
+   "ao": [
+    1024,
+    1024
+   ]
+  },
+  "dichte": 100,
+  "kB": 731,
+  "draco": true,
+  "animationen": [],
+  "blender": "4.5.18 LTS",
+  "bemerkung": "Druckkopf fährt, Werkstück wächst: Höhe 2 entspricht dem fertigen Stück"
+ },
+ "solar": {
+  "datei": "solar.glb",
+  "name": "Solarfeld",
+  "lod": [
+   [
+    "solar_bau",
+    "solar_tafel1",
+    "solar_tafel2"
+   ]
+  ],
+  "klassen": [
+   "gummi",
+   "kunststoff",
+   "lack",
+   "metall"
+  ],
+  "ersetzt": "js/render/baseart.js: solar",
+  "dreiecke": 636,
+  "vielecke": 0,
+  "uv_doppelt": 0,
+  "mass": [
+   -2.253,
+   -1.15,
+   0.0,
+   2.177,
+   1.15,
+   1.798
+  ],
+  "karten": {
+   "farbe": [
+    1024,
+    1024
+   ],
+   "normal": [
+    1024,
+    1024
+   ],
+   "ao": [
+    512,
+    512
+   ]
+  },
+  "dichte": 100,
+  "kB": 238,
+  "draco": true,
+  "animationen": [],
+  "blender": "4.5.18 LTS",
+  "bemerkung": "Zwei nachführbare Tafeln, Zellen gebacken. In Ruhe um 0,3 gekippt"
  },
  "spatz": {
   "datei": "spatz.glb",
@@ -2816,6 +4428,55 @@
   "animationen": [],
   "blender": "4.5.18 LTS",
   "bemerkung": "Zustand nach dem Abladen"
+ },
+ "zentrale": {
+  "datei": "zentrale.glb",
+  "name": "Kommandozentrale",
+  "lod": [
+   [
+    "zentrale_bau",
+    "zentrale_schuessel",
+    "zentrale_licht"
+   ]
+  ],
+  "klassen": [
+   "kunststoff",
+   "lack",
+   "metall",
+   "stoff"
+  ],
+  "ersetzt": "js/render/baseart.js: zentrale",
+  "dreiecke": 2950,
+  "vielecke": 0,
+  "uv_doppelt": 0,
+  "mass": [
+   -2.25,
+   -2.25,
+   0.0,
+   2.25,
+   2.25,
+   4.274
+  ],
+  "karten": {
+   "farbe": [
+    2048,
+    1024
+   ],
+   "normal": [
+    2048,
+    1024
+   ],
+   "ao": [
+    1024,
+    512
+   ]
+  },
+  "dichte": 100,
+  "kB": 700,
+  "draco": true,
+  "animationen": [],
+  "blender": "4.5.18 LTS",
+  "bemerkung": "Aufgeschnittene Kuppel. Schüssel dreht sich, Schirme, Lämpchen und Blinklicht leuchten getrennt"
  },
  "zephir": {
   "datei": "zephir.glb",
