@@ -1,0 +1,15 @@
+rules_version = '2';
+// Jeder sieht und ändert nur die eigenen zwei Spielstände. Alles andere ist gesperrt.
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /spieler/{uid}/staende/{platz} {
+      function eigen() { return request.auth != null && request.auth.uid == uid && platz in ['normal', 'sandbox']; }
+      function sauber(d) {
+        return d.keys().hasOnly(['daten', 'geraet']) && d.keys().hasAll(['daten', 'geraet'])
+          && d.daten is string && d.daten.size() < 900000 && d.geraet is string && d.geraet.size() < 60;
+      }
+      allow get, delete: if eigen();
+      allow create, update: if eigen() && sauber(request.resource.data);
+    }
+  }
+}

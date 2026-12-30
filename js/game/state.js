@@ -64,17 +64,19 @@ export function shipNow(o, ut) {
 // ---------- Sichern ----------
 // Sandbox und normales Spiel haben getrennte Plätze und kommen sich nicht in die Quere.
 const slot = (sandbox) => (sandbox ? KEY + '.sandbox' : KEY);
+/** Wer wissen will, dass gespeichert wurde, trägt sich hier ein. Aufruf mit 'normal' oder 'sandbox'. */
+export const watch = { saved: null };
 const memory = {}; // Ersatz, falls der Browser keinen Speicher hergibt
 export function save(S) {
-  const t = JSON.stringify(S), k = slot(S.sandbox); memory[k] = t;
-  try { localStorage.setItem(k, t); return true; } catch { return false; }
+  const ok = write(!!S.sandbox, JSON.stringify(S)); watch.saved?.(S.sandbox ? 'sandbox' : 'normal'); return ok;
 }
+/** Derselbe Stand als Text, für den Abgleich mit einem Konto. spare: Sicherungsplatz daneben */
+export function read(sandbox = false, spare = false) { const k = slot(sandbox) + (spare ? '.sicherung' : ''); try { return localStorage.getItem(k) ?? memory[k] ?? null; } catch { return memory[k] ?? null; } }
+export function write(sandbox, t, spare = false) { const k = slot(sandbox) + (spare ? '.sicherung' : ''); memory[k] = t; try { localStorage.setItem(k, t); return true; } catch { return false; } }
 export function load(sandbox = false) {
-  const k = slot(sandbox); let t = memory[k];
-  try { t = localStorage.getItem(k) ?? t; } catch { /* privater Modus */ }
-  if (!t) return null;
-  try { return migrate(JSON.parse(t)); } catch { return null; }
+  return parse(read(sandbox));
 }
+export function parse(t) { if (!t) return null; try { return migrate(JSON.parse(t)); } catch { return null; } }
 /** Merkt sich der Browser überhaupt etwas? In privaten Fenstern mitunter nicht. */
 export function storable() { try { localStorage.setItem(KEY + '.probe', '1'); localStorage.removeItem(KEY + '.probe'); return true; } catch { return false; } }
 export function wipe(sandbox = false) { const k = slot(sandbox); delete memory[k]; try { localStorage.removeItem(k); } catch { /* egal */ } }

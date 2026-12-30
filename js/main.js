@@ -16,23 +16,24 @@ import { Museum } from './ui/museum.js';
 import { Crew } from './ui/crew.js';
 import { FlightRoom } from './ui/flight.js';
 import { settings } from './ui/settings.js';
+import { Konto } from './ui/konto.js';
 
 const ROOMS = { titel: Title, zentrum: Hub, halle: Hangar, labor: Lab, auftraege: Orders, kontrolle: Control, basis: BaseRoom, museum: Museum, crew: Crew, flug: FlightRoom };
 const MUSIC = { titel: 'weltall', flug: 'weltall', halle: 'halle', labor: 'halle', basis: 'weltall', kontrolle: 'weltall' };
 export const RATES = [0, DAY / 4, DAY * 2];
 
 class App extends Emitter {
-  constructor(root) { super(); this.root = root; this.g = null; this.room = null; this.konrad = new Konrad(this); this.clock = 0; this.barEl = null; this.shownMoney = null; this.faults = 0; this.since = 0; }
+  constructor(root) { super(); this.root = root; this.g = null; this.room = null; this.konrad = new Konrad(this); this.konto = new Konto(this); this.clock = 0; this.barEl = null; this.shownMoney = null; this.faults = 0; this.since = 0; }
 
   async start() {
     try { await Promise.race([Promise.all(['16px Michroma', '15px B612', '700 15px B612'].map((f) => document.fonts.load(f))), new Promise((r) => setTimeout(r, 2500))]); } catch { /* Systemschrift genügt */ }
     initTips(); for (const ev of ['pointerdown', 'keydown', 'touchend']) window.addEventListener(ev, wake, { passive: true });
     window.addEventListener('keydown', (e) => this.key(e, true)); window.addEventListener('keyup', (e) => this.key(e, false));
     window.addEventListener('resize', () => this.room?.resize?.()); window.addEventListener('blur', () => this.room?.blur?.());
-    document.addEventListener('visibilitychange', () => { if (document.hidden) { this.g?.save(); ambience({}); this.room?.blur?.(); } });
-    window.addEventListener('pagehide', () => this.g?.save());
+    document.addEventListener('visibilitychange', () => { if (document.hidden) { this.g?.save(); this.konto.eilig(); ambience({}); this.room?.blur?.(); } else this.konto.gleiche(); });
+    window.addEventListener('pagehide', () => { this.g?.save(); this.konto.eilig(); }); window.addEventListener('online', () => this.konto.gleiche());
     const kept = this.saved?.set; if (kept) setVolume(kept); // wer die Musik abgestellt hat, will sie auch auf dem Titelbild nicht hören
-    this.last = performance.now(); this.go('titel'); requestAnimationFrame(this.tick);
+    this.last = performance.now(); this.go('titel'); this.konto.gleiche(); requestAnimationFrame(this.tick);
   }
 
   // ---------- Spielstand ----------
@@ -43,9 +44,14 @@ class App extends Emitter {
     // Lief beim Schließen des Fensters noch ein Flug, geht es genau dort weiter.
     const ship = S.flight; S.flight = null; if (ship) { try { this.go('flug', { ship, again: true }); return; } catch (e) { console.error(e); this.g.live = null; } } this.go('zentrum');
   }
+  /** Ein neuerer Stand aus dem Konto liegt jetzt auf dem Gerät. Läuft dieses Spiel gerade, geht es damit weiter. */
+  adopt(sandbox) {
+    if (this.g && !!this.g.S.sandbox === sandbox) { const S = load(sandbox); if (S) { this.g.live = null; this.play(S); toast('Weiter mit dem neueren Spielstand aus dem Konto.', 'gut'); } return; }
+    if (this.name === 'titel') this.calm(() => { if (this.name === 'titel' && !this.g) this.go('titel'); });
+  }
   fresh(sandbox = !!this.g?.S.sandbox) { wipe(sandbox); this.play(sandbox ? newSandbox() : newState()); }
   /** Zurück zum Titelbild. Ein laufender Flug sichert sich beim Schließen selbst und geht mit „Weiterspielen“ genau dort weiter. */
-  leave() { const g = this.g, flying = !!g.live; this.room.destroy?.(); this.room = null; if (!flying) g.save(); g.map?.clear(); this.g = null; this.pending = []; this.go('titel'); }
+  leave() { const g = this.g, flying = !!g.live; this.room.destroy?.(); this.room = null; if (!flying) g.save(); g.map?.clear(); this.g = null; this.pending = []; this.go('titel'); this.konto.gleiche(); }
   listen() {
     const g = this.g; this.pending = [];
     g.on('geld', ({ eur }) => { this.float('geld', eur, (eur > 0 ? '+' : '−') + fmtMoney(Math.abs(eur))); if (eur > 0.2) sfx('geld'); });

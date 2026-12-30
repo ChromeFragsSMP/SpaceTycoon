@@ -4,7 +4,7 @@ Ein Raumfahrt-Tycoon für den Browser. Raketen aus Einzelteilen bauen, in den We
 
 **Spielen: https://chromefragssmp.github.io/SpaceTycoon/**
 
-Läuft auf Rechner, Tablet und Telefon. Keine Anmeldung, keine Installation, der Spielstand bleibt im eigenen Browser.
+Läuft auf Rechner, Tablet und Telefon. Keine Installation, keine Pflicht zur Anmeldung: Der Spielstand liegt im eigenen Browser. Ist ein Firebase-Projekt eingetragen, geht er mit einem Konto auf jedem Gerät weiter, siehe [docs/konten.md](docs/konten.md).
 
 ![Raumfahrtzentrum](docs/zentrum.jpg)
 
@@ -117,6 +117,7 @@ prüft Bahnmechanik, Autopilot und Spielregeln: Unter anderem fliegt KONRAD dabe
 | `js/game` | Geld, Forschung, Aufträge, Basen, Außeneinsätze, Spielstand |
 | `js/render` | Himmel, Gelände, Raketen, Karte, Gebäude, Figuren |
 | `js/ui` | Räume und Bedienung |
+| `js/konto` | Anmeldung und Abgleich der Spielstände |
 | `js/ego` | Cockpit in 3D, eigene Ebene über der 2D-Ansicht |
 | `tests` | automatische Prüfungen |
 
