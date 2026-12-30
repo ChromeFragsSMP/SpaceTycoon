@@ -140,6 +140,29 @@ const RING_VS = 'varying vec3 vR;varying float vK;uniform mat3 uTurn;void main()
 const RING = `varying vec3 vR;varying float vK;uniform sampler2D uMap;uniform vec3 uSun,uTint;uniform mat3 uTurn;uniform float uVeil;
 void main(){vec4 t=texture2D(uMap,vec2(vK-1.25,.5));float b=dot(vR,uSun),d=length(vR-uSun*b),sh=b<0.?smoothstep(.97,1.03,d):1.;gl_FragColor=vec4(t.rgb*uTint*(.06+.94*sh)*(.55+.45*smoothstep(0.,.5,abs(dot(uTurn[2],uSun)))),t.a*uVeil);}`;
 
+// ---------- Fertige Welten aus Blender ----------
+const UV_VS = `${HEAD}varying vec3 vQ,vP;varying vec2 vU;void main(){vU=uv;vQ=position;vP=uPos+uSize*position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`;
+/** Normale aus der Normalkarte. Die Achsen der Karte ergeben sich aus den Ableitungen, wie in Three.js. */
+const NORMAL = `uniform sampler2D uMap,uNorm,uRau;uniform float uTief;varying vec2 vU;
+vec3 relief(vec3 n){if(uTief<.5)return n;vec3 t=texture2D(uNorm,vU).xyz*2.-1.,a=dFdx(vQ),b=dFdy(vQ);vec2 s=dFdx(vU),q=dFdy(vU);vec3 b1=cross(b,n),a1=cross(n,a),T=b1*s.x+a1*q.x,B=b1*s.y+a1*q.y;float d=max(dot(T,T),dot(B,B)),k=d==0.?0.:inversesqrt(d);return normalize(T*k*t.x-B*k*t.y+n*t.z);}`;
+/** Derselbe Boden wie GROUND, nur kommen Farbe, Relief und Wasser aus den gebackenen Karten. Die Wolken liegen als Schale darüber. */
+const GROUND_M = GROUND.replace('void main(){', `${NORMAL}\nvoid main(){`).replace('vec4 s=textureCube(uSurf,n);vec3 al=s.rgb*s.rgb,g=(textureCube(uForm,n).rgb-.5)*2.;', 'vec3 al=texture2D(uMap,vU).rgb;').replace('mix(1.,.42,sea)', '1.').replace('sea=uWet*step(s.r*1.25,s.b),nr=dot(normalize(n-g*' + PLANET.schraeg.toFixed(2) + '),uSun)', 'sea=uWet*step(texture2D(uRau,vU).g,.6),nr=dot(relief(n),uSun)').replace('float cl=uCloudy>0.?1.-textureCube(uSurf,spun(n)).a:0.;', 'float cl=0.;').replace(/ if\(uCloudy>0\.\)\{col\*=[^\n]*\n/, '');
+const CLOUDS_M = `${HEAD}varying vec3 vQ,vP;${NORMAL}
+void main(){vec4 t=texture2D(uMap,vU);if(t.a<.01)discard;vec3 q=normalize(vQ),r=relief(q),n=vec3(q.x*uSpin.x-q.y*uSpin.y,q.y*uSpin.x+q.x*uSpin.y,q.z),m=vec3(r.x*uSpin.x-r.y*uSpin.y,r.y*uSpin.x+r.x*uSpin.y,r.z);float nd=dot(n,uSun);
+ float lit=smoothstep(-.10,.06,nd)*max(dot(m,uSun)*.92+.08,0.);vec3 warm=mix(${glsl(P.rost4, 1.64, true)},${glsl(P.creme, 1.07, true)},smoothstep(-.02,.32,nd));warm=mix(vec3(1.12),warm,uWarm);gl_FragColor=vec4(t.rgb*lit*warm*1.15,t.a*uVeil);}`;
+const RING_M = `${HEAD}uniform sampler2D uMap;uniform vec3 uAchse;varying vec3 vQ,vP;varying vec2 vU;
+void main(){vec4 t=texture2D(uMap,vU);float b=dot(vQ,uSun),d=length(vQ-uSun*b),sh=b<0.?smoothstep(.97,1.03,d):1.;gl_FragColor=vec4(t.rgb*(.06+.94*sh)*(.55+.45*smoothstep(0.,.5,abs(dot(uAchse,uSun)))),t.a*uVeil);}`;
+/** Ab diesem halben Sehwinkel lohnt das Modell. Darunter ist ein Planet nur ein paar Bildpunkte groß. */
+const LOHNT = 0.02, WELTEN = 3;
+/** Holt Modelle für die Planeten vor dem Fenster und behält höchstens drei */
+export class Weltmodelle {
+  constructor(models) { this.models = models; this.da = new Map(); this.fort = new Set(); this.planets = []; }
+  bitte(p) {
+    const id = p.id, w = this.da.get(id); if (w) { this.da.delete(id); this.da.set(id, w); p.modellieren(w); return; } if (this.fort.has(id)) return; this.fort.add(id);
+    this.models.welt(id).then((q) => { this.fort.delete(id); this.da.set(id, q); for (const [k, e] of this.da) { if (this.da.size <= WELTEN) break; if (this.planets.some((o) => o.id === k)) continue; this.da.delete(k); e.frei(); } }).catch(() => { /* bleibt gesperrt, die gerechnete Welt genügt */ });
+  }
+}
+
 /** Gemeinsame Netze für alle Planeten: drei Stufen und der Ring */
 export class PlanetParts {
   constructor(bin, anisotropy) {
@@ -152,7 +175,7 @@ export class PlanetParts {
  * Darum wählt THREE.LOD die Stufe nach der Entfernung, wie in jeder anderen Szene.
  */
 export class Planet {
-  constructor(parts, worlds, order) {
+  constructor(parts, worlds, order, source = null) {
     const { bin } = parts, v = () => ({ value: new Vector3() }), f = (x = 0) => ({ value: x }), R = PLANET.radius; this.worlds = worlds; this.id = null; this.root = new Group(); this.root.visible = false; this.root.scale.setScalar(R);
     this.u = { uPos: v(), uSun: v(), uRim: v(), uSky: v(), uSpin: { value: new Vector2(1, 0) }, uSize: f(R), uCloudy: f(), uVeil: f(1), uAtm: f(), uAmp: f(), uWet: f(), uNight: f(), uWarm: f(), uSeed: f(), uMuch: f(), uSurf: { value: null }, uForm: { value: null } };
     const mat = (vertexShader, fragmentShader, o, extra) => bin.add(new ShaderMaterial({ vertexShader, fragmentShader, uniforms: { ...this.u, ...extra }, transparent: true, ...o })), add = (g, m, o, parent) => { const q = new Mesh(g, m); q.frustumCulled = false; q.renderOrder = o; parent.add(q); return q; }, lod = this.lod = new LOD(); lod.autoUpdate = false; this.root.add(lod);
@@ -160,15 +183,24 @@ export class Planet {
     lod.addLevel(hero, 0, 0.06); PLANET.ab.forEach((a, i) => { const l = new Group(); add(G[i + 1], plain, order, l); lod.addLevel(l, R / Math.sin(a), 0.06); });
     this.air = add(G[1], mat(SHELL_VS, AIR, { side: BackSide, blending: AdditiveBlending, depthWrite: false }, { uShell: f(0) }), order + 0.3, this.root); this.air.scale.setScalar(PLANET.saum);
     this.ring = add(parts.ring, mat(RING_VS, RING, { side: DoubleSide, depthWrite: false }, { uMap: { value: parts.bands }, uTint: { value: hex(P.sand4, new Vector3()) }, uTurn: { value: null } }), order + 0.4, this.root); this.ring.rotation.set(1.15, 0.35, 0); this.ring.updateMatrix(); const e = this.ring.matrix.elements, turn = this.ring.material.uniforms.uTurn; turn.value = [e[0], e[1], e[2], e[4], e[5], e[6], e[8], e[9], e[10]]; const t = this.ring.material.uniforms.uTint.value; t.multiply(t);
+    this.parts = parts; this.source = source; source?.planets.push(this); this.modell = null; this.boden = [this.hero, ...lod.levels.slice(1).map((l) => l.object.children[0])]; this.wie = [...this.boden, this.clouds, this.ring].map((m) => [m, m.geometry, m.material, m.parent]);
+    if (source) { const tex = () => ({ uMap: { value: null }, uNorm: { value: null }, uRau: { value: null }, uTief: { value: 0 } }); // Gasriesen haben keine Normalkarte, uTief schaltet das Relief ab
+      this.neu = { boden: mat(UV_VS, GROUND_M, {}, { uShell: f(1), ...tex() }), wolken: mat(UV_VS, CLOUDS_M, { depthWrite: false }, tex()), ring: mat(UV_VS, RING_M, { side: DoubleSide, depthWrite: false }, { ...tex(), uAchse: { value: new Vector3(e[8], e[9], e[10]) } }) }; }
+  }
+  /** Fertige Welt einsetzen oder mit null zurück zu den gerechneten Netzen */
+  modellieren(w) {
+    this.modell = w; if (!w) { for (const [m, g, s, p] of this.wie) { m.geometry = g; m.material = s; p.add(m); } this.clouds.scale.setScalar(1 + PLANET.wolken); this.ring.rotation.set(1.15, 0.35, 0); return; }
+    const setze = (m, q, s) => { m.geometry = q.geo; m.material = s; const u = s.uniforms; u.uMap.value = q.map; u.uNorm.value = q.normal; u.uTief.value = q.normal ? 1 : 0; u.uRau.value = q.rau; }; this.boden.forEach((m, i) => setze(m, w.stufen[i], this.neu.boden));
+    if (w.wolken) { setze(this.clouds, w.wolken, this.neu.wolken); this.clouds.scale.setScalar(1); this.root.add(this.clouds); } if (w.ring) { setze(this.ring, w.ring, this.neu.ring); this.ring.rotation.set(0, 0, 0); }
   }
   /** Körper wechseln. w: Kantenlänge der Weltkarte. halo: eigener Luftsaum, beim nahen Körper zeichnet ihn die Himmelskuppel. */
   set(b, w, halo) {
-    const u = this.u, [f] = FEAT[b.id]; this.b = b; this.w = w; this.id = b.id; hex(b.atmo ? b.atmo.haze : b.col[0], u.uRim.value); hex(b.atmo ? b.atmo.sky[0] : P.see1, u.uSky.value); u.uAtm.value = b.atmo ? b.atmo.h / b.R : 0; u.uCloudy.value = f[3] ? 1 : 0; u.uMuch.value = f[3]; u.uAmp.value = b.terr ? PLANET.relief : 0; u.uWet.value = b.liquid ? 1 : 0; u.uNight.value = b.id === 'erde' ? 1 : 0; u.uSeed.value = seedOf(b); this.clouds.visible = !!f[3]; this.hero.material.uniforms.uShell.value = f[3] ? 1 : 0; this.air.visible = halo && !!b.atmo; u.uWarm.value = halo ? 0 : 1; // aus der Ferne steht das Sonnenlicht ungefärbt
+    const u = this.u, [f] = FEAT[b.id]; if (this.modell) this.modellieren(null); this.b = b; this.w = w; this.id = b.id; hex(b.atmo ? b.atmo.haze : b.col[0], u.uRim.value); hex(b.atmo ? b.atmo.sky[0] : P.see1, u.uSky.value); u.uAtm.value = b.atmo ? b.atmo.h / b.R : 0; u.uCloudy.value = f[3] ? 1 : 0; u.uMuch.value = f[3]; u.uAmp.value = b.terr ? PLANET.relief : 0; u.uWet.value = b.liquid ? 1 : 0; u.uNight.value = b.id === 'erde' ? 1 : 0; u.uSeed.value = seedOf(b); this.clouds.visible = !!f[3]; this.hero.material.uniforms.uShell.value = f[3] ? 1 : 0; this.air.visible = halo && !!b.atmo; u.uWarm.value = halo ? 0 : 1; // aus der Ferne steht das Sonnenlicht ungefärbt
     this.ring.visible = !!b.rings;
   }
   /** dir: Richtung in Spielachsen, a: halber Sehwinkel, sun: Richtung zur Sonne, cam: Kamera für die Wahl der Stufe */
   place(dir, a, sun, veil, turn, cam) {
-    const u = this.u, e = this.worlds.get(this.b, this.w), d = PLANET.radius / Math.sin(a); u.uSurf.value = e.color.texture; u.uForm.value = e.relief.texture; this.root.visible = veil > 0.004; this.root.position.copy(dir).multiplyScalar(d); u.uPos.value.copy(this.root.position); u.uSun.value.copy(sun); u.uVeil.value = veil; u.uSpin.value.set(Math.cos(turn), Math.sin(turn)); this.clouds.rotation.z = turn;
+    const u = this.u, d = PLANET.radius / Math.sin(a); if (this.source && !this.modell && veil > 0.004 && a > LOHNT) this.source.bitte(this); if (!this.modell) { const e = this.worlds.get(this.b, this.w); u.uSurf.value = e.color.texture; u.uForm.value = e.relief.texture; } this.root.visible = veil > 0.004; this.root.position.copy(dir).multiplyScalar(d); u.uPos.value.copy(this.root.position); u.uSun.value.copy(sun); u.uVeil.value = veil; u.uSpin.value.set(Math.cos(turn), Math.sin(turn)); this.clouds.rotation.z = turn;
     // Beim Heranzoomen zählt, wie groß der Planet im Bild steht
     if (this.root.visible) { this.root.updateWorldMatrix(true, false); this.lod.updateWorldMatrix(false, false); this.lod.update({ matrixWorld: cam.matrixWorld, zoom: Math.tan(35 * Math.PI / 180) / Math.tan(cam.fov * Math.PI / 360) }); }
   }

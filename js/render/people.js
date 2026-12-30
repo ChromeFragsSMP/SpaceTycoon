@@ -3,14 +3,22 @@
 // Leuchten darf nur, was eingeschaltet ist. Teilchen brauchen eine Ursache, Details eine Funktion. Die Silhouette entscheidet. Symbole: 24er-Raster, 2 px, runde Enden.
 import { P, al } from '../core/tokens.js';
 import { TAU, clamp, lerp } from '../core/util.js';
-import { line, disc, rect, tint, INK, CREAM, ORANGE } from './rocketart.js';
+import { line, disc, rect, tint, gespiegelt, INK, CREAM, ORANGE } from './rocketart.js';
+import { studio } from './material.js';
+import { aktiv, dauerhaft, male } from './atelier.js';
+import { KOPF, kopf, mensch } from './motive.js';
 
 export const JOB = { flug: P.rot3, forschung: P.petrol4, technik: P.gold3 };
 export const jobOf = (p) => (p ? Object.keys(JOB).reduce((a, k) => (p.skill[k] > p.skill[a] ? k : a), 'flug') : 'flug');
 const blob = (c, x, y, w, h, r, col) => { c.fillStyle = col; c.beginPath(); c.roundRect(x, y, w, h, r); c.fill(); };
 
+/** Steuerdüse am Tornister */
+function flamme(c, t) { for (const [w, l, q] of [[0.2, 0.75, al(P.gold3, 0.75)], [0.1, 0.5, P.gold5]]) { c.fillStyle = q; c.beginPath(); c.moveTo(-0.44 - w / 2, -0.56); c.lineTo(-0.44 + w / 2, -0.56); c.lineTo(-0.44, -0.56 + l * (0.8 + 0.3 * Math.sin(t * 50))); c.fill(); } }
 /** Raumanzug, Ursprung an den Füßen, Einheit 1 m, y nach unten. */
-export function drawSuit(c, { step = 0, ground = true, face = 1, act = 0, jet = 0, col = ORANGE, sit = false, t = 0 } = {}) {
+export function drawSuit(c, { step = 0, ground = true, face = 1, act = 0, jet = 0, col = ORANGE, sit = false, t = 0, lit = studio } = {}) {
+  if (aktiv()) {
+    const [pose, k] = sit ? ['sitzen', 0] : !ground ? ['schweben', 0] : act > 0 ? ['greifen', act] : step ? ['gehen', step * 2.5 / TAU] : ['ruhe', t * 1.6 / TAU]; c.save(); if (face < 0) c.scale(-1, 1); if (jet > 0) flamme(c, t); const ok = male(c, mensch('anzug', pose, k, col), lit(gespiegelt(c))); c.restore(); if (ok) return;
+  }
   c.save(); if (face < 0) c.scale(-1, 1);
   const sw = ground ? Math.sin(step * 2.5) : 0, idle = Math.sin(t * 1.6) * 0.012, sh = tint(CREAM, -0.2), hipY = sit ? -0.55 : -0.66;
   const leg = (k, shade) => {
@@ -27,7 +35,7 @@ export function drawSuit(c, { step = 0, ground = true, face = 1, act = 0, jet = 
   };
   if (act > 0 && !sit) c.translate(0, 0.18 * Math.sin(clamp(act, 0, 1) * Math.PI));
   arm(-1, true); leg(-1, true);
-  if (jet > 0) { for (const [w, l, q] of [[0.2, 0.75, al(P.gold3, 0.75)], [0.1, 0.5, P.gold5]]) { c.fillStyle = q; c.beginPath(); c.moveTo(-0.44 - w / 2, -0.56); c.lineTo(-0.44 + w / 2, -0.56); c.lineTo(-0.44, -0.56 + l * (0.8 + 0.3 * Math.sin(t * 50))); c.fill(); } }
+  if (jet > 0) flamme(c, t);
   blob(c, -0.56, -1.42 + idle, 0.36, 0.86, 0.08, P.fels4); blob(c, -0.56, -1.42 + idle, 0.13, 0.86, 0.06, P.stahl4); rect(c, -0.52, -0.92, 0.28, 0.07, col);
   leg(1); blob(c, -0.28, -1.26 + idle, 0.56, 0.72, 0.17, CREAM); c.save(); c.beginPath(); c.roundRect(-0.28, -1.26 + idle, 0.56, 0.72, 0.17); c.clip(); rect(c, -0.28, -1.26, 0.13, 0.8, sh); c.restore();
   blob(c, 0.03, -1.06 + idle, 0.22, 0.2, 0.03, P.stahl2); rect(c, 0.07, -1.02 + idle, 0.06, 0.05, P.moos4); rect(c, 0.16, -1.02 + idle, 0.05, 0.05, ORANGE); rect(c, -0.27, -0.68, 0.54, 0.07, col);
@@ -59,6 +67,7 @@ function hair(c, f, top) {
 export function drawPortrait(c, p, s, { bg = true, tired = false } = {}) {
   const f = p.face, job = JOB[jobOf(p)]; c.save(); c.scale(s / 100, s / 100); c.beginPath(); c.rect(0, 0, 100, 100); c.clip();
   if (bg) { rect(c, 0, 0, 100, 100, P.petrol1); c.fillStyle = P.petrol3; c.beginPath(); c.arc(50, 58, 44, 0, TAU); c.fill(); }
+  if (aktiv()) { c.save(); const b = 100 / (KOPF[2] - KOPF[0]); c.translate(50, KOPF[3] * b); c.scale(b, b); const ok = male(c, kopf(job, f, tired)); c.restore(); if (ok) { c.restore(); return; } }
   hair(c, f, false);
   c.fillStyle = CREAM; c.beginPath(); c.moveTo(8, 104); c.quadraticCurveTo(10, 78, 34, 74); c.lineTo(66, 74); c.quadraticCurveTo(90, 78, 92, 104); c.fill(); c.fillStyle = tint(CREAM, -0.16); c.beginPath(); c.moveTo(68, 74); c.quadraticCurveTo(90, 78, 92, 104); c.lineTo(74, 104); c.fill();
   rect(c, 12, 92, 18, 5, job); rect(c, 72, 92, 18, 5, job); c.fillStyle = P.fels4; c.beginPath(); c.ellipse(50, 77, 23, 8, 0, 0, TAU); c.fill(); c.fillStyle = P.stahl2; c.beginPath(); c.ellipse(50, 75.5, 18, 5.6, 0, 0, TAU); c.fill();
@@ -75,14 +84,16 @@ export function drawPortrait(c, p, s, { bg = true, tired = false } = {}) {
 }
 const faces = new Map();
 export function portrait(p, s = 96, opt) {
+  if (aktiv()) { const b = document.createElement('canvas'); b.width = b.height = s; return dauerhaft(b, (x) => drawPortrait(x, p, s, opt)); }
   const k = p.id + JSON.stringify(p.face) + s + (opt?.tired ? 't' : ''); let v = faces.get(k);
   if (!v) { v = document.createElement('canvas'); v.width = v.height = s; drawPortrait(v.getContext('2d'), p, s, opt); faces.set(k, v); }
   const c = document.createElement('canvas'); c.width = c.height = s; c.getContext('2d').drawImage(v, 0, 0); return c;
 }
 
 /** Bewohner in Arbeitskleidung, Ursprung an den Füßen, Einheit 1 m. pose: 'geht','steht','sitzt','liegt','hand' */
-export function drawIndoor(c, p, { pose = 'steht', t = 0, face = 1 } = {}) {
+export function drawIndoor(c, p, { pose = 'steht', t = 0, face = 1, lit = studio } = {}) {
   const f = p?.face ?? { hair: P.sand1, skin: P.rost5, cut: 0 }, col = JOB[jobOf(p)], pant = P.petrol2; c.save(); if (face < 0) c.scale(-1, 1);
+  if (aktiv() && p?.face) { const [was, k] = { geht: ['gehen', t * 7 / TAU], sitzt: ['sitzen', 0], liegt: ['liegen', 0], hand: ['winken', t * 6 / TAU] }[pose] ?? ['ruhe', t * 2 / TAU]; if (male(c, mensch('bewohner', was, k, col, f), lit(gespiegelt(c)))) { c.restore(); return; } }
   if (pose === 'liegt') { c.translate(-0.8, -0.14); c.rotate(Math.PI / 2); c.translate(0, 0); }
   const sw = pose === 'geht' ? Math.sin(t * 7) : 0, sit = pose === 'sitzt', b = pose === 'liegt' ? 0 : Math.sin(t * 2) * 0.01, hy = sit ? -0.5 : -0.8;
   if (sit) { line(c, [[0, hy], [0.36, hy], [0.36, -0.06]], 0.19, pant); } else for (const k of [-1, 1]) line(c, [[0, hy], [k * sw * 0.28, -0.06]], 0.18, pant);

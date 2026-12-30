@@ -3,9 +3,11 @@
 // Art Rules (style-guide.md): Farben, Radien, Striche und Dauern kommen aus tokens.js. Verläufe nur für Licht, Himmel, Füllstand, nie als Schmuck.
 // Leuchten darf nur, was eingeschaltet ist. Teilchen brauchen eine Ursache, Details eine Funktion. Die Silhouette entscheidet. Symbole: 24er-Raster, 2 px, runde Enden.
 import { P, al, mix, kanal, schrift } from '../core/tokens.js';
-import { PARTS, CELL } from '../data/parts.js';
+import { PARTS, CELL, leer } from '../data/parts.js';
 import { TAU, clamp, lerp } from '../core/util.js';
 import { materials, relight, studio } from './material.js';
+import { aktiv, bild, dauerhaft, male, masstab, vorrat } from './atelier.js';
+import { bein, rover, teil } from './motive.js';
 
 export const INK = P.stahl1, CREAM = P.papier, ORANGE = P.rot3, TEAL = P.petrol3, STEEL = P.stahl4, DARK = P.stahl2, GOLD = P.gold3, BELL = P.stahl3, HOT = [mix(P.stahl3, P.rost3, 0.35), mix(P.stahl3, P.rost3, 0.6)];
 
@@ -164,8 +166,17 @@ function hold(c, w, h, name) { cradle(c, w, h); rect(c, 0.18, 0.24, w - 0.36, h 
 function hammer(c, x, y, s) { c.save(); c.translate(x, y); c.rotate(-0.7); rect(c, -s * 0.1, -s * 0.5, s * 0.2, s * 1.4, INK); rect(c, -s * 0.5, -s * 0.72, s, s * 0.42, INK); c.restore(); }
 for (const [id, col] of [['ts2', TEAL], ['ts4', TEAL], ['tm2', ORANGE], ['tm4', ORANGE], ['tm8', ORANGE], ['tl4', TEAL], ['tl8', TEAL]]) { const d = PARTS[id]; ART[id] = (c) => tank(c, d.w, d.h, d.name.replace('Tank ', ''), col); }
 
+/** Steht der Kontext gespiegelt? Dann scheint die Sonne im Bild von der anderen Seite. */
+export const gespiegelt = (c) => { const t = c.getTransform(); return t.a * t.d - t.b * t.c < 0; };
+/** Rover aus Blender. Zum Rollen wird der Ausschnitt um jede Achse gedreht. */
+function roverBild(c, spin, driver, squash, lit) {
+  c.save(); c.scale(1 / CELL, 1 / CELL); const e = bild(rover(), masstab(c), lit(gespiegelt(c))); c.restore(); if (!e) return false; const setze = () => c.drawImage(e.last, e.x / CELL, -e.y / CELL, e.b / CELL, e.t / CELL);
+  c.save(); c.translate(0, squash); setze(); if (driver) driver(c); c.restore(); if (!spin && !squash && !driver) return true;
+  for (const x of [-1.45, 1.45]) { c.save(); c.beginPath(); c.arc(x, 0, 0.86, 0, TAU); c.clip(); c.translate(x, 0); c.rotate(spin); c.translate(-x, 0); setze(); c.restore(); } return true;
+}
 /** Rover, Ursprung in der Mitte auf Höhe der Radachsen, Einheit = halber Meter. */
-export function roverArt(c, spin = 0, driver = null, squash = 0) {
+export function roverArt(c, spin = 0, driver = null, squash = 0, lit = studio) {
+  if (!MODE && aktiv() && roverBild(c, spin, driver, squash, lit)) return;
   c.save(); c.translate(0, squash);
   line(c, [[-1.9, -0.55], [1.9, -0.55]], 0.26, P.schiefer); poly(c, [[-2.1, -0.7], [-1.9, -1.35], [0.9, -1.35], [2.2, -0.8], [2.2, -0.5], [-2.1, -0.5]], ORANGE); poly(c, [[-2.1, -0.7], [-1.9, -1.35], [0.9, -1.35], [1.3, -1.18], [-1.95, -1.18]], tint(ORANGE, 0.3));
   rect(c, -2.3, -2, 0.9, 0.7, CREAM); rect(c, -2.3, -1.78, 0.9, 0.12, TEAL); line(c, [[-0.5, -1.35], [-0.62, -2.1]], 0.16, INK); line(c, [[1.2, -1.2], [0.75, -1.9]], 0.1, INK); disc(c, 2.12, -0.86, 0.16, P.gold5); line(c, [[-1.9, -2], [-1.9, -3.2]], 0.06, INK); disc(c, -1.9, -3.2, 0.12, ORANGE);
@@ -174,7 +185,8 @@ export function roverArt(c, spin = 0, driver = null, squash = 0) {
 }
 
 /** Landebein mit Ausfahrgrad k und Einfederung comp (m). Ursprung oben links am Bauteil. */
-export function legArt(c, d, k, comp = 0) {
+export function legArt(c, d, k, comp = 0, lit = studio) {
+  if (!MODE && aktiv()) { const oben = d.h * 0.18, lang = d.h + d.leg.ext - oben; c.save(); c.translate(0, oben); if (comp) c.scale(1, 1 - comp / CELL / lang); c.translate(0, d.h - oben); c.scale(1 / CELL, 1 / CELL); const ok = male(c, bein(d.id, k), lit(gespiegelt(c))); c.restore(); if (ok) return; }
   const { ext, out } = d.leg, h = d.h, e = clamp(k, 0, 1), q = 1 - (1 - e) ** 2, y1 = lerp(h * 0.96, h + ext - comp / CELL, q), x1 = lerp(0.55, out, q), s = h > 4 ? 1.35 : 1;
   rect(c, 0, h * 0.1, 0.3, h * 0.72, DARK);
   line(c, [[0.25, h * 0.72], [lerp(0.5, out * 0.62, q), lerp(h * 0.75, h + ext * 0.5 - comp / CELL * 0.6, q)]], 0.17 * s, P.stahl3);
@@ -188,7 +200,7 @@ const STEPS = [5, 10, 20, 40, 80, 120];
 const seedOf = (id) => { let s = 7; for (const k of id) s = (s * 31 + k.charCodeAt(0)) % 211; return s; };
 let left = Infinity, stored = 0;
 /** Wie viele Bauteile dürfen in diesem Bild neu beleuchtet werden? Der Rest zeigt so lange die vorige Beleuchtung. */
-export const budget = (n) => { left = n; };
+export const budget = (n) => { left = n; vorrat(n); };
 /** Dieselbe Zeichnung in einem der vier Durchgänge */
 function plate(d, q, variant, mode) {
   const c = document.createElement('canvas'); c.width = Math.ceil((d.w + PAD * 2) * q); c.height = Math.ceil((d.h + PAD * 2) * q); const x = c.getContext('2d'); if (mode > 1) { x.fillStyle = mode === 2 ? kanal(128, 0, 0) : kanal(0, 115, 0); x.fillRect(0, 0, c.width, c.height); }
@@ -213,6 +225,7 @@ export function sprite(id, s, variant = '', L = studio(false)) {
 
 /** Zeichnet ein Bauteil an Zellkoordinaten (y nach oben), ctx ist auf Zellen skaliert, Ursprung an x0/y0 der Rakete. lit(flip) liefert das Licht. */
 export function drawPart(c, d, x, y, flip, s, variant = '', lit = studio) {
+  if (aktiv()) { const id = d.hull ? d.modell : variant === 'leer' ? leer(d.id) : d.id; c.save(); c.translate(d.side ? (flip ? x + d.w : x) : x + d.w / 2, -y); c.scale(1 / CELL, 1 / CELL); const ok = male(c, teil(id, !!(flip && d.side)), lit(false), s / CELL); c.restore(); if (ok) return; }
   const v = sprite(d.id, s, variant, lit(!!flip)), w = d.w + 2 * PAD, h = d.h + 2 * PAD;
   if (flip) { c.save(); c.translate(x + d.w, -(y + d.h)); c.scale(-1, 1); c.drawImage(v, -PAD, -PAD, w, h); c.restore(); } else c.drawImage(v, x - PAD, -(y + d.h) - PAD, w, h);
 }
@@ -221,7 +234,7 @@ export function drawPart(c, d, x, y, flip, s, variant = '', lit = studio) {
 const HULLS = new Map();
 const max0 = (v) => Math.max(0, v);
 function hull(c, x, y, w, h) { cyl(c, x, y, w, h, P.fels5); for (let i = 0; i < 3; i++) seam(c, x, y + h * (i + 0.5) / 3, w, 0.05); for (let i = 0; i < 4; i++) joint(c, x + w * (i % 2 ? 0.3 : 0.7), y + (i ? h * (i - 0.5) / 3 + 0.08 : 0.5), i ? (i < 3 ? h / 3 - 0.08 : h / 6 - 0.08) : max0(h / 6 - 0.5)); for (let i = 0; i < w; i++) rect(c, x + i + 0.42, y + 0.14, 0.16, 0.3, al(P.kohle, 0.45)); }
-export function shroud(c, x, y, w, h, s = 40, lit = studio) { const id = `huelle${w}x${h.toFixed(2)}`; let d = HULLS.get(id); if (!d) HULLS.set(id, d = { id, w, h, hull: true }); drawPart(c, d, x, y, false, s, '', lit); }
+export function shroud(c, x, y, w, h, s = 40, lit = studio) { const id = `huelle${w}x${h.toFixed(2)}`; let d = HULLS.get(id); if (!d) HULLS.set(id, d = { id, w, h, hull: true, modell: `huelle${w}x${Math.ceil(h)}` }); drawPart(c, d, x, y, false, s, '', lit); }
 
 /** Ganzes Fahrzeug aus Entwurfszeilen oder Bauteil-Instanzen, auf Zellen skaliert, ohne Flammen. */
 export function drawRows(c, rows, s, lit = studio) {
@@ -233,9 +246,9 @@ export function drawRows(c, rows, s, lit = studio) {
 }
 /** Kleines Vorschaubild einer Rakete, passend in w x h. */
 export function thumb(rows, w, h, dpr = 1) {
-  const cv = document.createElement('canvas'); cv.width = w * dpr; cv.height = h * dpr; const c = cv.getContext('2d');
+  const cv = document.createElement('canvas'); cv.width = w * dpr; cv.height = h * dpr;
   let x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9; for (const r of rows) { const d = PARTS[r[0]]; if (!d) continue; x0 = Math.min(x0, r[1]); x1 = Math.max(x1, r[1] + d.w); y0 = Math.min(y0, r[2] - (d.fin ? 0.4 : 0)); y1 = Math.max(y1, r[2] + d.h); }
-  if (x1 < x0) return cv; const s = Math.min(w * dpr / (x1 - x0 + 0.6), h * dpr / (y1 - y0 + 0.6), 40 * dpr);
-  c.translate(w * dpr / 2 - (x0 + x1) / 2 * s, h * dpr / 2 + (y0 + y1) / 2 * s); c.scale(s, s); drawRows(c, rows, s); return cv;
+  if (x1 < x0) return cv; return dauerhaft(cv, (c) => { const s = Math.min(w * dpr / (x1 - x0 + 0.6), h * dpr / (y1 - y0 + 0.6), 40 * dpr);
+  c.translate(w * dpr / 2 - (x0 + x1) / 2 * s, h * dpr / 2 + (y0 + y1) / 2 * s); c.scale(s, s); drawRows(c, rows, s); });
 }
 export { cyl, round, rect, disc, line, poly, text, window1, foil, spark };

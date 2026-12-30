@@ -1,5 +1,6 @@
 // Modelle für Basen und Orbitalstation: Kennung, Maße in Rasterzellen zu 0,5 m, Vorlage in js/render/baseart.js. Aus dieser Liste lesen Blender-Skripte und Lader.
 import { MODULES } from './modules.js';
+import { CELL } from './parts.js';
 
 /** Vier Module sehen oben und unter Tage verschieden aus */
 export const ZWEIERLEI = ['lager', 'labor', 'gewaechs', 'raffinerie'];
@@ -23,3 +24,18 @@ neu('orbit_gang', 'Stationsgang', 1.2, 2.4, { orbit: true, vorlage: 'drawStation
 neu('orbit_licht', 'Positionslicht', 0.72, 0.72, { orbit: true, vorlage: 'drawStation(), Blinklicht' });
 neu('orbit_fluegel', 'Stationsflügel', 8.4, 22, { orbit: true, vorlage: 'drawStation(), Solarflügel' });
 neu('kleinsat', 'Kleinsatellit', 15.6, 5.84, { frei: true, vorlage: 'drawSat()' });
+
+/** Unterkante einer Ebene in Metern, 0 = Oberfläche. Zwischen Oberfläche und erster Sohle liegen 1,3 Zellen Erde, wie in baseart.js */
+export const sohle = (y) => (y === 0 ? 0 : -(1.3 + y * 8) * CELL);
+/** Aufbau der Orbitalstation wie drawStation(): Bauzeilen [Modell, Mitte x, Unterkante y, nach unten geklappt] in Metern, Achse auf 0, Andockstelle rechts bei 0 */
+export function stationsplan(lvl = 1) {
+  const aus = [['orbit_stutzen', -0.7, -0.65, false]], n = Math.min(Math.max(1, lvl) + 1, 5); let x = -1.4;
+  for (let i = 0; i < n; i++) { const d = BAUTEN['orbit' + (i + 1)], w = d.w * CELL; if (i % 2 === 0) for (const ab of [false, true]) aus.push(['orbit_fluegel', x - w / 2 - 0.2, 0, ab]); aus.push([d.id, x - w / 2, -d.h * CELL / 2, false]); x -= w; if (i < n - 1) { aus.push(['orbit_gang', x - 0.25, -0.6, false]); x -= 0.5; } } aus.push(['orbit_licht', x - 0.15, -0.18, false]); return aus;
+}
+/** Aufbau einer Basis aus ihrem Raster wie drawBase(): Bauzeilen [Modell, Mitte x, Unterkante y] in Metern, dazu das Modul */
+export function basisplan(raster) {
+  const aus = []; for (const [k, m] of Object.entries(raster)) {
+    const [x, y] = k.split(',').map(Number), X = x * 10 * CELL, Y = sohle(y); aus.push([bauId(m.m, y), X, Y, m]); if (m.t > 0) aus.push(['geruest', X, Y, m]);
+    if (raster[`${x + 1},${y}`]) aus.push(y === 0 ? ['gang', X + 5 * CELL, 0.25 * CELL] : ['gang_unten', X + 5 * CELL, Y + 0.7 * CELL]); if (raster[`${x},${y + 1}`]) aus.push(y === 0 ? ['schacht', X, -1.8 * CELL] : ['schacht_unten', X, Y - 0.5 * CELL]);
+  } return aus;
+}

@@ -8,6 +8,10 @@ import { MODULES } from '../data/modules.js';
 import { poly, disc, rect, line, tint, cyl, text, window1, foil, emblem, INK, CREAM, ORANGE, TEAL, STEEL, GOLD, roverArt } from './rocketart.js';
 import { drawIndoor } from './people.js';
 import { drawSample } from './itemart.js';
+import { light } from './material.js';
+import { aktiv, bild, dauerhaft, male, masstab } from './atelier.js';
+import { bau, stueck } from './motive.js';
+import { bauId, stationsplan } from '../data/bauten.js';
 import { SAMPLES_OF } from '../data/samples.js';
 
 export const CW = 10, CH = 8, GAP = 1.3; // GAP: Erdschicht zwischen Oberfläche und erster Ebene
@@ -63,18 +67,54 @@ const ART = {
 function dome(c, shell, wall, inner) { const g = CH; rr(c, 0.5, g - 0.45, 9, 0.45, 0.1, P.fels4); c.fillStyle = shell; c.beginPath(); c.arc(5, g - 0.4, 4.4, Math.PI, 0); c.fill(); c.save(); c.beginPath(); c.arc(5, g - 0.7, 3.8, Math.PI, 0); c.closePath(); c.fillStyle = wall; c.fill(); c.clip(); c.translate(1.2, 0.62); c.scale(0.76, 0.92); inner(); c.restore(); rect(c, 1.2, g - 0.95, 7.6, 0.3, P.schiefer); }
 function lab(c, o) { rect(c, 0.9, FL - 1.6, 5.2, 0.24, CREAM); rect(c, 1.1, FL - 1.4, 0.24, 1.4, STEEL); rect(c, 5.6, FL - 1.4, 0.24, 1.4, STEEL); for (const [x, col, k] of [[1.5, P.moos4, 0], [2.5, ORANGE, 1], [3.4, P.petrol5, 2]]) { poly(c, [[x, FL - 1.62], [x + 0.75, FL - 1.62], [x + 0.48, FL - 2.3], [x + 0.48, FL - 2.75], [x + 0.27, FL - 2.75], [x + 0.27, FL - 2.3]], al(P.see6, 0.75)); poly(c, [[x + 0.05, FL - 1.66], [x + 0.7, FL - 1.66], [x + 0.55, FL - 2], [x + 0.2, FL - 2]], col); if (o.on) { const q = (o.t * 0.6 + k / 3) % 1; c.globalAlpha = 1 - q; disc(c, x + 0.37, FL - 2.8 - q * 0.9, 0.08 + q * 0.12, col); c.globalAlpha = 1; } } line(c, [[4.9, FL - 1.6], [4.9, FL - 2.6], [5.4, FL - 2.9]], 0.16, INK); rect(c, 5.1, FL - 2.95, 0.6, 0.28, INK); screen(c, 6.6, 1.7, 2.3, 1.6, o, 2); console1(c, 6.6, FL, 2.3, o, 2); const s = SAMPLES_OF[o.body]?.[0]; if (s) { c.save(); c.translate(4.6, FL - 1.9); drawSample(c, s, 0.34); c.restore(); } }
 
+// ---------- Modelle aus Blender ----------
+/** Licht: draußen steht die Sonne halbhoch, unter Tage hängt die Lampe an der Decke */
+const DRAUSSEN = light(2.3, 0, 1), INNEN = { key: 'innen', l: [-0.24, 0.5, 0.83], up: [0, 1], air: 1 }, wache = (k) => (k < 0.5 ? k * 2 : 2 - k * 2);
+/** Bewegliche Knoten: [Name, x, y, Drehung, Breite, Höhe] in Metern und Bogenmaß im Uhrzeigersinn, dieselben Bewegungen wie in den Zeichnungen */
+const REGT = {
+  zentrale: (o) => [['schuessel', -0.95, 3.8, Math.sin(o.t * 0.12) * 0.35]],
+  solar: (o) => { const a = 0.3 - clamp((o.sun ?? 0.6) * 0.5, -0.5, 0.5); return [['tafel1', -1.25, 1.35, a], ['tafel2', 1.15, 1.35, a]]; },
+  eis: (o) => [['bohrer', 0, -0.8 * ((o.on ? Math.sin(o.t * 1.5) * 0.5 + 0.5 : 0.2) - 0.2)]],
+  mine: (o) => [['lore', (2 + 4 * wache(o.on ? (o.t * 0.12) % 1 : 0.3) - 4.4) / 2, 0]],
+  schmelze: (o) => [['druck', 1.05, 0.675, 0, 1, 2 * Math.max(0.03, o.on ? (o.t * 0.15) % 1 : 0.5)], ['kopf', o.on ? Math.sin(o.t * 2) * 0.45 : 0, 0]],
+};
+/** Besonderheiten des ruhenden Teils */
+const RUHT = {
+  garage: (o) => ({ fort: !!o.away }), mine: (o) => ({ fels: o.rock }), hotel: (o) => { let k = 0; for (let i = 0; i < 3; i++) if (hash2(i * 4, Math.floor(o.t / 9) + 2) > 0.35) k |= 1 << i; return o.on ? { lichter: k } : {}; },
+  lager_unten: (o) => ({ ohne: [1, 2, 3].filter((i) => i > Math.ceil((o.fill ?? 0.6) * 4)).map((i) => 'kisten' + i) }),
+};
+const dampf = (c, o, n, v, fn) => { for (let i = 0; i < n; i++) { const q = (o.t * v + i / n) % 1; c.save(); c.globalAlpha *= (1 - q) * 0.45; fn(q, i); c.restore(); } };
+/** Dampf, Funkeln und Schein davor, in Zellen */
+const WIRKT = {
+  zentrale(c, o) { if (blink(o.t) > 0.5) glow(c, 5, 1.05, 0.9, al(P.rot4, 0.9), 0.8); }, rampe(c, o) { if (blink(o.t, 2) > 0.5) glow(c, 7.75, CH - 6.5, 0.9, al(P.rot4, 0.9), 0.8); },
+  eis(c, o) { dampf(c, o, 4, 0.4, (q, i) => disc(c, 5 + Math.sin(i * 5) * q * 1.2, CH - 0.4 - q * 2, 0.2 + q * 0.5, P.creme)); }, helium(c, o) { const x = Math.sin(o.t * 0.4) * 0.7; dampf(c, o, 4, 0.7, (q) => disc(c, 9 + q * 0.7 + x, CH - 0.3 - q, 0.3 + q * 0.4, o.dust ?? P.stahl4)); },
+  raffinerie(c, o) { if (!o.y) dampf(c, o, 3, 0.5, (q) => disc(c, 6 + q * 0.8, CH - 5.4 - q * 1.8, 0.25 + q * 0.5, P.creme)); }, mine(c) { glow(c, 5, 1.7, 3.4, al(P.gold4, 0.9), 0.4); },
+  schmelze(c, o) { glow(c, 2.6, FL - 1.5, 3, al(P.rot4, 0.9), 0.4 * (0.75 + 0.25 * Math.sin(o.t * 6))); }, reaktor(c, o) { glow(c, 5, FL - 2.5, 3.6, al(P.petrol5, 0.9), 0.4 * (0.75 + 0.25 * Math.sin(o.t * 2))); },
+};
+/** Setzt ein Modul aus seinen Modellen zusammen. Fehlt noch eines, wird nichts gezeichnet und die alte Zeichnung springt ein. */
+function gebaut(c, id, o) {
+  if (!aktiv()) return false; const an = !!o.on, ID = bauId(id, o.y), regt = REGT[ID]?.(o) ?? [], ruht = RUHT[ID]?.(o) ?? {}, L = o.y > 0 ? INNEN : o.lit?.(false) ?? DRAUSSEN; c.save(); c.translate(CW / 2 + (id === 'helium' && an ? Math.sin(o.t * 0.4) * 0.7 : 0), CH); c.scale(2, 2); const s = masstab(c);
+  const lagen = [[bau(ID, { an, ...ruht, ...(regt.length ? { ohne: regt.map((q) => q[0]) } : {}) }), 0, 0], ...regt.map(([nur, ...q]) => [bau(ID, { an, nur }), ...q])].map(([m, ...q]) => [bild(m, s, L), ...q]), da = lagen.every((q) => q[0]);
+  if (da) for (const [e, x, y, w = 0, b = 1, h = 1] of lagen) { c.save(); c.translate(x, -y); if (w) c.rotate(w); if (b !== 1 || h !== 1) c.scale(b, h); c.drawImage(e.last, e.x, -e.y, e.b, e.t); c.restore(); } c.restore(); if (!da) return false;
+  if (an) { if (o.y > 0 && id !== 'mine') poly(c, [[CW / 2 - 0.7, 0.62], [CW / 2 + 0.7, 0.62], [CW / 2 + 3.2, CH - 0.9], [CW / 2 - 3.2, CH - 0.9]], al(P.gold5, 0.1)); WIRKT[id]?.(c, o); } return true;
+}
+/** Gerüst mit Fortschrittsbalken über einem Modul im Bau */
+function geruest(c, k) { if (!aktiv()) return false; c.save(); c.translate(CW / 2, CH); c.scale(2, 2); const s = masstab(c), a = bild(bau('geruest', { ohne: ['balken'] }), s, DRAUSSEN), b = bild(bau('geruest', { nur: 'balken' }), s, DRAUSSEN); if (a && b) { c.drawImage(a.last, a.x, -a.y, a.b, a.t); c.translate(-1.225, -2.2); c.scale(Math.max(0.01, k), 1); c.drawImage(b.last, b.x, -b.y, b.b, b.t); } c.restore(); return !!(a && b); }
+/** Gang oder Schacht, Mitte x und Unterkante y (nach unten) in Zellen */
+const verbindung = (c, id, x, y, L) => { if (!aktiv()) return false; c.save(); c.translate(x, y); c.scale(2, 2); const ok = male(c, stueck(id), L); c.restore(); return ok; };
+
 /** Ein Modul. o: { t, y, on, build 0..1 (1 = fertig), kaputt, seed, sun, body, rock, dust, away, fill } */
 export function drawModule(c, id, o) {
   if (o.build !== undefined && o.build < 1) { // Baustelle: Gerüst wächst mit dem Fortschritt
-    const g = CH; c.save(); c.globalAlpha = 0.28 + 0.4 * o.build; c.save(); c.beginPath(); c.rect(-1, g - (g + 2) * o.build, CW + 2, g + 3); c.clip(); ART[id]?.(c, { ...o, on: false }); c.restore(); c.restore();
+    const g = CH; c.save(); c.globalAlpha = 0.28 + 0.4 * o.build; c.save(); c.beginPath(); c.rect(-1, g - (g + 2) * o.build, CW + 2, g + 3); c.clip(); if (!gebaut(c, id, { ...o, on: false })) ART[id]?.(c, { ...o, on: false }); c.restore(); c.restore(); if (geruest(c, o.build)) return;
     c.strokeStyle = P.gold3; c.lineWidth = 0.13; for (const x of [0.6, 3.5, 6.5, 9.4]) { c.beginPath(); c.moveTo(x, g); c.lineTo(x, 0.8); c.stroke(); } for (const y of [1, 3.2, 5.4]) { c.beginPath(); c.moveTo(0.6, y); c.lineTo(9.4, y); c.stroke(); } c.beginPath(); c.moveTo(0.6, g); c.lineTo(3.5, 5.4); c.lineTo(6.5, g); c.lineTo(9.4, 5.4); c.stroke();
     rr(c, 2.4, 3.1, 5.2, 1, 0.2, INK); rr(c, 2.55, 3.25, 4.9, 0.7, 0.12, P.stahl1); rr(c, 2.55, 3.25, 4.9 * o.build, 0.7, 0.12, P.gold3); return;
   }
-  ART[id]?.(c, o);
+  if (!gebaut(c, id, o)) ART[id]?.(c, o);
   if (o.kaputt) { c.save(); c.globalAlpha = 0.45; rect(c, 0.3, 0.6, CW - 0.6, CH - 0.7, P.kohle); c.restore(); if (Math.sin(o.t * 21) > 0.6) for (let i = 0; i < 4; i++) line(c, [[5, 4], [5 + (hash2(i, o.t * 9 | 0) - 0.5) * 4, 4 + (hash2(i + 9, o.t * 9 | 0) - 0.5) * 3]], 0.1, P.gold5); poly(c, [[4, 5.6], [6, 5.6], [5, 3.8]], P.gold3); rect(c, 4.88, 4.4, 0.24, 0.7, INK); rect(c, 4.88, 5.2, 0.24, 0.22, INK); }
 }
 /** Miniatur für Baumenü und Hinweise. */
-export function moduleThumb(id, w, h, dpr = 1) { const cv = document.createElement('canvas'); cv.width = w * dpr; cv.height = h * dpr; const c = cv.getContext('2d'), s = Math.min(w * dpr / (CW + 0.6), h * dpr / (CH + 0.8)), m = MODULES[id]; c.translate((w * dpr - CW * s) / 2, (h * dpr - CH * s) / 2 + s * 0.1); c.scale(s, s); drawModule(c, id, { t: 1.2, y: m.ort === 'oben' ? 0 : 1, on: true, body: 'mond', seed: 1 }); return cv; }
+export function moduleThumb(id, w, h, dpr = 1) { const cv = document.createElement('canvas'); cv.width = w * dpr; cv.height = h * dpr; return dauerhaft(cv, (c) => { const s = Math.min(w * dpr / (CW + 0.6), h * dpr / (CH + 0.8)), m = MODULES[id]; c.translate((w * dpr - CW * s) / 2, (h * dpr - CH * s) / 2 + s * 0.1); c.scale(s, s); drawModule(c, id, { t: 1.2, y: m.ort === 'oben' ? 0 : 1, on: true, body: 'mond', seed: 1 }); }); }
 
 /** Ganze Basis. Ursprung: Bodenlinie unter der Zentrale. o: { t, S, sun, rock, dust, body, power } */
 export function drawBase(c, b, o) {
@@ -82,16 +122,16 @@ export function drawBase(c, b, o) {
   // Schächte und Gänge
   for (const m of list) {
     const l = (m.x - 0.5) * CW, tp = cellTop(m.y);
-    if (has(m.x, m.y + 1)) { const y0 = m.y === 0 ? -0.6 : tp + CH - 0.5, y1 = cellTop(m.y + 1) + 0.5; rect(c, l + CW / 2 - 0.9, y0, 1.8, y1 - y0, P.fels4); rect(c, l + CW / 2 - 0.65, y0, 1.3, y1 - y0, P.stahl1); }
-    if (has(m.x + 1, m.y)) { if (m.y === 0) { rect(c, l + CW - 1.2, -1.75, 2.4, 1.5, P.fels4); rect(c, l + CW - 1.2, -1.55, 2.4, 1.1, P.fels5); } else { rect(c, l + CW - 0.5, tp + CH - 3.6, 1, 2.9, P.fels4); rect(c, l + CW - 0.5, tp + CH - 3.35, 1, 2.45, P.stahl1); } }
+    if (has(m.x, m.y + 1) && !(m.y === 0 && verbindung(c, 'schacht', l + CW / 2, 1.8, DRAUSSEN))) { const y0 = m.y === 0 ? -0.6 : tp + CH - 0.5, y1 = cellTop(m.y + 1) + 0.5; rect(c, l + CW / 2 - 0.9, y0, 1.8, y1 - y0, P.fels4); rect(c, l + CW / 2 - 0.65, y0, 1.3, y1 - y0, P.stahl1); }
+    if (has(m.x + 1, m.y) && !verbindung(c, m.y ? 'gang_unten' : 'gang', l + CW, m.y ? tp + CH - 0.7 : -0.25, m.y ? INNEN : o.lit?.(false) ?? DRAUSSEN)) { if (m.y === 0) { rect(c, l + CW - 1.2, -1.75, 2.4, 1.5, P.fels4); rect(c, l + CW - 1.2, -1.55, 2.4, 1.1, P.fels5); } else { rect(c, l + CW - 0.5, tp + CH - 3.6, 1, 2.9, P.fels4); rect(c, l + CW - 0.5, tp + CH - 3.35, 1, 2.45, P.stahl1); } }
   }
   const fill = clamp((b.res.material + b.res.vorrat + b.res.erz) / 60, 0, 0.75);
   for (const m of list) {
     const d = MODULES[m.m]; c.save(); c.translate((m.x - 0.5) * CW, cellTop(m.y));
-    drawModule(c, m.m, { t: o.t, y: m.y, on: !m.off && !m.kaputt && o.power !== 0 && !(m.m === 'solar' && b.storm > 0), build: m.t > 0 ? 1 - m.t / d.days : undefined, kaputt: m.kaputt, seed: m.x * 7 + m.y, sun: o.sun, body: b.body, rock: o.rock, dust: o.dust, away: !!b.trip, fill }); c.restore();
+    drawModule(c, m.m, { t: o.t, y: m.y, on: !m.off && !m.kaputt && o.power !== 0 && !(m.m === 'solar' && b.storm > 0), build: m.t > 0 ? 1 - m.t / d.days : undefined, kaputt: m.kaputt, seed: m.x * 7 + m.y, sun: o.sun, body: b.body, rock: o.rock, dust: o.dust, away: !!b.trip, fill, lit: o.lit }); c.restore();
   }
   // Leitern liegen vor den Räumen, damit man sieht, wo es weitergeht
-  for (const m of list) if (has(m.x, m.y + 1) && m.y > 0) { const x = (m.x - 0.5) * CW + CW / 2, y0 = cellTop(m.y) + CH - 1, y1 = cellTop(m.y + 1) + 0.5; rect(c, x - 0.7, y0, 1.4, 0.24, P.stahl1); for (let y = y0; y < y1; y += 0.45) rect(c, x - 0.42, y, 0.84, 0.1, P.gold3); }
+  for (const m of list) if (has(m.x, m.y + 1) && m.y > 0 && !verbindung(c, 'schacht_unten', (m.x - 0.5) * CW + CW / 2, cellTop(m.y) + CH + 0.5, INNEN)) { const x = (m.x - 0.5) * CW + CW / 2, y0 = cellTop(m.y) + CH - 1, y1 = cellTop(m.y + 1) + 0.5; rect(c, x - 0.7, y0, 1.4, 0.24, P.stahl1); for (let y = y0; y < y1; y += 0.45) rect(c, x - 0.42, y, 0.84, 0.1, P.gold3); }
   if (o.S) people(c, b, list, o);
 }
 function people(c, b, list, o) {
@@ -105,7 +145,11 @@ function people(c, b, list, o) {
 }
 
 /** Orbitalstation, Einheit 1 m, Ursprung am Andockstutzen (rechts der Station), Station liegt links davon. */
-export function drawStation(c, st, t = 0) {
+export function drawStation(c, st, t = 0, lit = () => DRAUSSEN) {
+  if (aktiv()) {
+    const rang = (q) => (q[0] === 'orbit_fluegel' ? 0 : q[0] === 'orbit_licht' ? 3 : q[0] === 'orbit_gang' ? 1 : 2), s = masstab(c), L = lit(c), l = stationsplan(Math.max(1, st.lvl ?? 1)).sort((a, b) => rang(a) - rang(b)).map(([id, x, y, ab]) => [bild(stueck(id, ab, id !== 'orbit_licht' || Math.sin(t * 4) > 0), s, L), x, y]);
+    if (l.every((q) => q[0])) { for (const [e, x, y] of l) c.drawImage(e.last, x + e.x, -y - e.y, e.b, e.t); return; }
+  }
   const wing = (x, s) => { line(c, [[x, 0], [x, s * 11]], 0.35, P.stahl3); for (const k of [0, 1]) { const y = s * (2.4 + k * 4.4), h = 4.1; rect(c, x - 2.1, s > 0 ? y : y - h, 4.2, h, P.fels5); rect(c, x - 1.95, (s > 0 ? y : y - h) + 0.15, 3.9, h - 0.3, P.see3); for (let i = 1; i < 6; i++) rect(c, x - 1.95, (s > 0 ? y : y - h) + i * h / 6, 3.9, 0.06, P.see5); rect(c, x - 0.05, s > 0 ? y : y - h, 0.1, h, P.see5); } };
   const mod = (x, w, r, col) => { c.save(); c.translate(x, 0); c.rotate(Math.PI / 2); cyl(c, -r, 0, r * 2, w, P.stahl5); rect(c, -r, w * 0.42, r * 2, w * 0.14, col); cyl(c, -r, 0, r * 2, 0.35, STEEL); cyl(c, -r, w - 0.35, r * 2, 0.35, STEEL); c.restore(); };
   c.save(); c.translate(-1, 0); rect(c, -0.4, -0.65, 1.4, 1.3, P.stahl3); let x = -0.4; const lv = Math.max(1, st.lvl ?? 1);
@@ -113,4 +157,4 @@ export function drawStation(c, st, t = 0) {
   disc(c, x - 0.15, 0, 0.18, Math.sin(t * 4) > 0 ? P.rot3 : P.rost2); c.restore();
 }
 /** Kleiner Satellit, Einheit 1 m, Ursprung in der Mitte. */
-export function drawSat(c, t = 0) { for (const s of [-1, 1]) { rect(c, s > 0 ? 0.8 : -3.9, -0.55, 3.1, 1.1, P.see3); for (let i = 0; i < 6; i++) rect(c, (s > 0 ? 0.8 : -3.9) + i * 0.52, -0.55, 0.05, 1.1, P.see5); rect(c, s > 0 ? 0.5 : -0.8, -0.08, 0.3, 0.16, STEEL); } rect(c, -0.6, -0.75, 1.2, 1.5, GOLD); foil(c, -0.6, -0.75, 1.2, 1.5); c.fillStyle = CREAM; c.beginPath(); c.arc(0, 1, 0.65, 0, Math.PI); c.fill(); line(c, [[0, 1], [0, 1.9]], 0.07, INK); disc(c, 0, -0.9, 0.12, Math.sin(t * 5) > 0.3 ? P.moos4 : P.moos2); }
+export function drawSat(c, t = 0, lit = () => DRAUSSEN) { if (aktiv()) { c.save(); c.translate(0, 1.9); const ok = male(c, stueck('kleinsat', false, Math.sin(t * 5) > 0.3), lit(c)); c.restore(); if (ok) return; } for (const s of [-1, 1]) { rect(c, s > 0 ? 0.8 : -3.9, -0.55, 3.1, 1.1, P.see3); for (let i = 0; i < 6; i++) rect(c, (s > 0 ? 0.8 : -3.9) + i * 0.52, -0.55, 0.05, 1.1, P.see5); rect(c, s > 0 ? 0.5 : -0.8, -0.08, 0.3, 0.16, STEEL); } rect(c, -0.6, -0.75, 1.2, 1.5, GOLD); foil(c, -0.6, -0.75, 1.2, 1.5); c.fillStyle = CREAM; c.beginPath(); c.arc(0, 1, 0.65, 0, Math.PI); c.fill(); line(c, [[0, 1], [0, 1.9]], 0.07, INK); disc(c, 0, -0.9, 0.12, Math.sin(t * 5) > 0.3 ? P.moos4 : P.moos2); }

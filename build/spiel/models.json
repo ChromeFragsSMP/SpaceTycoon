@@ -1,0 +1,2810 @@
+{
+ "adler": {
+  "datei": "adler.glb",
+  "name": "Kapsel „Adler“",
+  "lod": [
+   [
+    "adler"
+   ]
+  ],
+  "mass": [
+   -1.498,
+   -1.498,
+   0.0,
+   1.498,
+   1.498,
+   2.5
+  ],
+  "kB": 352
+ },
+ "alm": {
+  "datei": "alm.glb",
+  "name": "Übergang L auf M",
+  "lod": [
+   [
+    "alm"
+   ]
+  ],
+  "mass": [
+   -1.497,
+   -1.497,
+   0.0,
+   1.497,
+   1.497,
+   1.0
+  ],
+  "kB": 255
+ },
+ "ams": {
+  "datei": "ams.glb",
+  "name": "Übergang M auf S",
+  "lod": [
+   [
+    "ams"
+   ]
+  ],
+  "mass": [
+   -0.997,
+   -0.997,
+   0.0,
+   0.997,
+   0.997,
+   1.0
+  ],
+  "kB": 174
+ },
+ "anzug": {
+  "datei": "anzug.glb",
+  "name": "Raumanzug",
+  "lod": [
+   [
+    "anzug_bau",
+    "anzug_farbe",
+    "anzug_licht"
+   ]
+  ],
+  "mass": [
+   -0.412,
+   -0.375,
+   0.0,
+   0.412,
+   0.568,
+   2.014
+  ],
+  "kB": 666
+ },
+ "basis": {
+  "datei": "basis.glb",
+  "name": "Basis-Bausatz",
+  "lod": [
+   [
+    "basis"
+   ]
+  ],
+  "mass": [
+   -1.0,
+   -1.08,
+   0.0,
+   1.0,
+   1.08,
+   2.5
+  ],
+  "kB": 407
+ },
+ "basis_leer": {
+  "datei": "basis_leer.glb",
+  "name": "Basis-Bausatz, leer",
+  "lod": [
+   [
+    "basis_leer"
+   ]
+  ],
+  "mass": [
+   -1.0,
+   -1.0,
+   0.0,
+   1.0,
+   1.0,
+   2.5
+  ],
+  "kB": 149
+ },
+ "beinl": {
+  "datei": "beinl.glb",
+  "name": "Schweres Landebein",
+  "lod": [
+   [
+    "bein_halter",
+    "bein_huelse",
+    "bein_mitte",
+    "bein_kolben",
+    "bein_stuetze",
+    "bein_stuetzkolben",
+    "bein_teller"
+   ]
+  ],
+  "mass": [
+   -0.031,
+   -0.514,
+   -2.814,
+   2.514,
+   0.514,
+   2.25
+  ],
+  "kB": 120
+ },
+ "beins": {
+  "datei": "beins.glb",
+  "name": "Landebein",
+  "lod": [
+   [
+    "bein_halter",
+    "bein_huelse",
+    "bein_mitte",
+    "bein_kolben",
+    "bein_stuetze",
+    "bein_stuetzkolben",
+    "bein_teller"
+   ]
+  ],
+  "mass": [
+   0.0,
+   -0.381,
+   -1.784,
+   1.681,
+   0.381,
+   1.35
+  ],
+  "kB": 104
+ },
+ "bewohner": {
+  "datei": "bewohner.glb",
+  "name": "Bewohner",
+  "lod": [
+   [
+    "bewohner_bau",
+    "bewohner_farbe",
+    "bewohner_haut",
+    "bewohner_haar0",
+    "bewohner_haar1",
+    "bewohner_haar2",
+    "bewohner_haar3",
+    "bewohner_haar4",
+    "bewohner_haar5",
+    "bewohner_braue0",
+    "bewohner_braue1",
+    "bewohner_braue2",
+    "bewohner_bart1",
+    "bewohner_bartmund",
+    "bewohner_bart2",
+    "bewohner_brille"
+   ]
+  ],
+  "mass": [
+   -0.307,
+   -0.252,
+   -0.002,
+   0.307,
+   0.268,
+   1.939
+  ],
+  "kB": 686
+ },
+ "biene": {
+  "datei": "biene.glb",
+  "name": "Landekabine „Biene“",
+  "lod": [
+   [
+    "biene"
+   ]
+  ],
+  "mass": [
+   -1.0,
+   -1.048,
+   0.0,
+   1.0,
+   1.048,
+   1.5
+  ],
+  "kB": 311
+ },
+ "biergarten": {
+  "datei": "biergarten.glb",
+  "name": "Biergarten",
+  "lod": [
+   [
+    "biergarten_bau",
+    "biergarten_licht",
+    "biergarten_glas"
+   ]
+  ],
+  "mass": [
+   -2.359,
+   -2.359,
+   -0.038,
+   2.359,
+   2.359,
+   2.972
+  ],
+  "kB": 450
+ },
+ "boden": {
+  "datei": "boden.glb",
+  "name": "Boden aus Trittblech",
+  "lod": [
+   [
+    "boden"
+   ]
+  ],
+  "mass": [
+   -1.42,
+   -1.45,
+   -1.2,
+   1.42,
+   1.75,
+   -1.2
+  ],
+  "kB": 321
+ },
+ "boeller": {
+  "datei": "boeller.glb",
+  "name": "Booster „Böller“",
+  "lod": [
+   [
+    "boeller"
+   ]
+  ],
+  "mass": [
+   -0.48,
+   -0.48,
+   -0.009,
+   0.48,
+   0.48,
+   4.0
+  ],
+  "kB": 134
+ },
+ "bohrer": {
+  "datei": "bohrer.glb",
+  "name": "Kernbohrer",
+  "lod": [
+   [
+    "bohrer"
+   ]
+  ],
+  "mass": [
+   0.0,
+   -0.154,
+   0.025,
+   0.4,
+   0.154,
+   1.45
+  ],
+  "kB": 74
+ },
+ "bora": {
+  "datei": "bora.glb",
+  "name": "Triebwerk „Bora“",
+  "lod": [
+   [
+    "bora"
+   ]
+  ],
+  "mass": [
+   -1.0,
+   -1.008,
+   -0.004,
+   1.0,
+   1.008,
+   2.0
+  ],
+  "kB": 682
+ },
+ "bordanzug": {
+  "datei": "bordanzug.glb",
+  "name": "Bordanzug mit offenem Helm",
+  "lod": [
+   [
+    "bordanzug_bau",
+    "bordanzug_helm",
+    "bordanzug_visier",
+    "bordanzug_haut",
+    "bordanzug_haar",
+    "bordanzug_bart1",
+    "bordanzug_bartmund",
+    "bordanzug_brille",
+    "bordanzug_arme",
+    "bordanzug_farbe_arme",
+    "bordanzug_farbe"
+   ]
+  ],
+  "mass": [
+   -0.295,
+   -0.588,
+   -0.002,
+   0.295,
+   0.271,
+   1.212
+  ],
+  "kB": 701
+ },
+ "bordwand": {
+  "datei": "bordwand.glb",
+  "name": "Seitenwände und Brüstung",
+  "lod": [
+   [
+    "bordwand"
+   ]
+  ],
+  "mass": [
+   -1.4,
+   -1.45,
+   -1.2,
+   1.401,
+   1.8,
+   0.98
+  ],
+  "kB": 181
+ },
+ "box": {
+  "datei": "box.glb",
+  "name": "Probentresor",
+  "lod": [
+   [
+    "box"
+   ]
+  ],
+  "mass": [
+   -1.0,
+   -1.0,
+   0.0,
+   1.0,
+   1.0,
+   0.5
+  ],
+  "kB": 220
+ },
+ "ceres": {
+  "datei": "ceres.glb",
+  "name": "Ceres",
+  "lod": [
+   [
+    "ceres_LOD0"
+   ],
+   [
+    "ceres_LOD1"
+   ],
+   [
+    "ceres_LOD2"
+   ]
+  ],
+  "mass": [
+   -1.008,
+   -1.006,
+   -1.008,
+   1.008,
+   1.007,
+   1.008
+  ],
+  "zusatz": [],
+  "kB": 1226
+ },
+ "decke": {
+  "datei": "decke.glb",
+  "name": "Decke und Dachschrägen",
+  "lod": [
+   [
+    "decke"
+   ]
+  ],
+  "mass": [
+   -1.12,
+   -1.45,
+   0.62,
+   1.12,
+   1.62,
+   1.02
+  ],
+  "kB": 93
+ },
+ "deckenpult": {
+  "datei": "deckenpult.glb",
+  "name": "Deckenpult",
+  "lod": [
+   [
+    "deckenpult"
+   ]
+  ],
+  "mass": [
+   -0.39,
+   -0.055,
+   0.906,
+   0.39,
+   0.591,
+   1.03
+  ],
+  "kB": 38
+ },
+ "deimos": {
+  "datei": "deimos.glb",
+  "name": "Deimos",
+  "lod": [
+   [
+    "deimos_LOD0"
+   ],
+   [
+    "deimos_LOD1"
+   ],
+   [
+    "deimos_LOD2"
+   ]
+  ],
+  "mass": [
+   -1.006,
+   -1.008,
+   -1.008,
+   1.008,
+   1.007,
+   1.007
+  ],
+  "zusatz": [],
+  "kB": 1168
+ },
+ "dl": {
+  "datei": "dl.glb",
+  "name": "Trennring L",
+  "lod": [
+   [
+    "dl"
+   ]
+  ],
+  "mass": [
+   -1.5,
+   -1.5,
+   0.0,
+   1.5,
+   1.5,
+   0.5
+  ],
+  "kB": 290
+ },
+ "dm": {
+  "datei": "dm.glb",
+  "name": "Trennring M",
+  "lod": [
+   [
+    "dm"
+   ]
+  ],
+  "mass": [
+   -1.0,
+   -1.0,
+   0.0,
+   1.0,
+   1.0,
+   0.5
+  ],
+  "kB": 196
+ },
+ "dr": {
+  "datei": "dr.glb",
+  "name": "Seitentrenner",
+  "lod": [
+   [
+    "dr"
+   ]
+  ],
+  "mass": [
+   0.0,
+   -0.168,
+   0.05,
+   0.5,
+   0.168,
+   0.95
+  ],
+  "kB": 44
+ },
+ "ds": {
+  "datei": "ds.glb",
+  "name": "Trennring S",
+  "lod": [
+   [
+    "ds"
+   ]
+  ],
+  "mass": [
+   -0.5,
+   -0.5,
+   0.0,
+   0.5,
+   0.5,
+   0.5
+  ],
+  "kB": 95
+ },
+ "eis": {
+  "datei": "eis.glb",
+  "name": "Eisbohrer",
+  "lod": [
+   [
+    "eis_bau",
+    "eis_bohrer"
+   ]
+  ],
+  "mass": [
+   -1.6,
+   -0.95,
+   -0.029,
+   2.162,
+   0.95,
+   3.79
+  ],
+  "kB": 237
+ },
+ "enceladus": {
+  "datei": "enceladus.glb",
+  "name": "Enceladus",
+  "lod": [
+   [
+    "enceladus_LOD0"
+   ],
+   [
+    "enceladus_LOD1"
+   ],
+   [
+    "enceladus_LOD2"
+   ]
+  ],
+  "mass": [
+   -1.006,
+   -1.005,
+   -1.005,
+   1.007,
+   1.008,
+   1.008
+  ],
+  "zusatz": [],
+  "kB": 1247
+ },
+ "erde": {
+  "datei": "erde.glb",
+  "name": "Erde",
+  "lod": [
+   [
+    "erde_LOD0"
+   ],
+   [
+    "erde_LOD1"
+   ],
+   [
+    "erde_LOD2"
+   ]
+  ],
+  "mass": [
+   -1.005,
+   -1.005,
+   -1.006,
+   1.006,
+   1.0,
+   1.009
+  ],
+  "zusatz": [
+   "erde_wolken"
+  ],
+  "kB": 1960
+ },
+ "europa": {
+  "datei": "europa.glb",
+  "name": "Europa",
+  "lod": [
+   [
+    "europa_LOD0"
+   ],
+   [
+    "europa_LOD1"
+   ],
+   [
+    "europa_LOD2"
+   ]
+  ],
+  "mass": [
+   -1.005,
+   -1.005,
+   -1.006,
+   1.006,
+   1.006,
+   1.009
+  ],
+  "zusatz": [],
+  "kB": 2090
+ },
+ "fink": {
+  "datei": "fink.glb",
+  "name": "Steuerring „Fink“",
+  "lod": [
+   [
+    "fink"
+   ]
+  ],
+  "mass": [
+   -1.0,
+   -1.011,
+   0.0,
+   1.0,
+   1.011,
+   0.5
+  ],
+  "kB": 193
+ },
+ "flosse": {
+  "datei": "flosse.glb",
+  "name": "Leitflosse",
+  "lod": [
+   [
+    "flosse"
+   ]
+  ],
+  "mass": [
+   0.0,
+   -0.1,
+   -0.2,
+   1.0,
+   0.1,
+   1.5
+  ],
+  "kB": 20
+ },
+ "foehn": {
+  "datei": "foehn.glb",
+  "name": "Triebwerk „Föhn“",
+  "lod": [
+   [
+    "foehn"
+   ]
+  ],
+  "mass": [
+   -1.0,
+   -1.0,
+   -0.01,
+   1.0,
+   1.0,
+   1.5
+  ],
+  "kB": 525
+ },
+ "gang": {
+  "datei": "gang.glb",
+  "name": "Verbindungsrohr",
+  "lod": [
+   [
+    "gang"
+   ]
+  ],
+  "mass": [
+   -0.6,
+   -0.375,
+   -0.0,
+   0.6,
+   0.375,
+   0.75
+  ],
+  "kB": 19
+ },
+ "gang_unten": {
+  "datei": "gang_unten.glb",
+  "name": "Durchgang unter Tage",
+  "lod": [
+   [
+    "gang_unten"
+   ]
+  ],
+  "mass": [
+   -0.25,
+   -1.28,
+   -0.0,
+   0.25,
+   0.62,
+   1.45
+  ],
+  "kB": 82
+ },
+ "ganymed": {
+  "datei": "ganymed.glb",
+  "name": "Ganymed",
+  "lod": [
+   [
+    "ganymed_LOD0"
+   ],
+   [
+    "ganymed_LOD1"
+   ],
+   [
+    "ganymed_LOD2"
+   ]
+  ],
+  "mass": [
+   -1.007,
+   -1.006,
+   -1.007,
+   1.007,
+   1.004,
+   1.008
+  ],
+  "zusatz": [],
+  "kB": 1770
+ },
+ "garage": {
+  "datei": "garage.glb",
+  "name": "Rover-Garage",
+  "lod": [
+   [
+    "garage_bau",
+    "garage_licht",
+    "garage_kiste"
+   ]
+  ],
+  "mass": [
+   -2.26,
+   -1.375,
+   0.0,
+   2.26,
+   1.3,
+   2.4
+  ],
+  "kB": 88
+ },
+ "geruest": {
+  "datei": "geruest.glb",
+  "name": "Baugerüst",
+  "lod": [
+   [
+    "geruest_bau",
+    "geruest_balken"
+   ]
+  ],
+  "mass": [
+   -2.3,
+   -1.485,
+   -0.025,
+   2.3,
+   1.3,
+   3.6
+  ],
+  "kB": 85
+ },
+ "gestell": {
+  "datei": "gestell.glb",
+  "name": "Leeres Gestell",
+  "lod": [
+   [
+    "gestell"
+   ]
+  ],
+  "mass": [
+   -1.0,
+   -1.0,
+   0.0,
+   1.0,
+   1.0,
+   1.5
+  ],
+  "kB": 107
+ },
+ "gewaechs": {
+  "datei": "gewaechs.glb",
+  "name": "Gewächshaus",
+  "lod": [
+   [
+    "gewaechs_bau",
+    "gewaechs_licht",
+    "gewaechs_glas"
+   ]
+  ],
+  "mass": [
+   -2.3,
+   -2.3,
+   0.0,
+   2.3,
+   2.3,
+   2.4
+  ],
+  "kB": 514
+ },
+ "gewaechs_unten": {
+  "datei": "gewaechs_unten.glb",
+  "name": "Gewächshaus unter Tage",
+  "lod": [
+   [
+    "gewaechs_unten_bau",
+    "gewaechs_unten_licht"
+   ]
+  ],
+  "mass": [
+   -2.44,
+   -1.25,
+   0.06,
+   2.44,
+   1.25,
+   3.94
+  ],
+  "kB": 361
+ },
+ "gitter": {
+  "datei": "gitter.glb",
+  "name": "Gitterträger",
+  "lod": [
+   [
+    "gitter"
+   ]
+  ],
+  "mass": [
+   -1.0,
+   -1.0,
+   0.0,
+   1.0,
+   1.0,
+   1.0
+  ],
+  "kB": 184
+ },
+ "gondeln": {
+  "datei": "gondeln.glb",
+  "name": "Triebwerksgondeln außen",
+  "lod": [
+   [
+    "gondeln"
+   ]
+  ],
+  "mass": [
+   -1.67,
+   2.636,
+   -0.594,
+   1.67,
+   3.27,
+   -0.32
+  ],
+  "kB": 76
+ },
+ "helium": {
+  "datei": "helium.glb",
+  "name": "Helium-3-Sammler",
+  "lod": [
+   [
+    "helium"
+   ]
+  ],
+  "mass": [
+   -1.75,
+   -0.85,
+   0.04,
+   2.32,
+   0.85,
+   2.73
+  ],
+  "kB": 254
+ },
+ "hotel": {
+  "datei": "hotel.glb",
+  "name": "Hotel „Zur Aussicht“",
+  "lod": [
+   [
+    "hotel_bau",
+    "hotel_licht1",
+    "hotel_licht2",
+    "hotel_licht3",
+    "hotel_glas"
+   ]
+  ],
+  "mass": [
+   -2.0,
+   -1.32,
+   0.0,
+   2.489,
+   1.05,
+   3.65
+  ],
+  "kB": 363
+ },
+ "huelle2x2": {
+  "datei": "huelle2x2.glb",
+  "name": "Verkleidung 2 × 2",
+  "lod": [
+   [
+    "huelle2x2"
+   ]
+  ],
+  "mass": [
+   -0.496,
+   -0.496,
+   0.0,
+   0.496,
+   0.496,
+   0.825
+  ],
+  "kB": 35
+ },
+ "huelle4x2": {
+  "datei": "huelle4x2.glb",
+  "name": "Verkleidung 4 × 2",
+  "lod": [
+   [
+    "huelle4x2"
+   ]
+  ],
+  "mass": [
+   -0.996,
+   -0.996,
+   0.0,
+   0.996,
+   0.996,
+   0.825
+  ],
+  "kB": 63
+ },
+ "huelle4x3": {
+  "datei": "huelle4x3.glb",
+  "name": "Verkleidung 4 × 3",
+  "lod": [
+   [
+    "huelle4x3"
+   ]
+  ],
+  "mass": [
+   -0.996,
+   -0.996,
+   0.0,
+   0.996,
+   0.996,
+   1.325
+  ],
+  "kB": 72
+ },
+ "huelle4x4": {
+  "datei": "huelle4x4.glb",
+  "name": "Verkleidung 4 × 4",
+  "lod": [
+   [
+    "huelle4x4"
+   ]
+  ],
+  "mass": [
+   -0.996,
+   -0.996,
+   0.0,
+   0.996,
+   0.996,
+   1.825
+  ],
+  "kB": 79
+ },
+ "huelle4x6": {
+  "datei": "huelle4x6.glb",
+  "name": "Verkleidung 4 × 6",
+  "lod": [
+   [
+    "huelle4x6"
+   ]
+  ],
+  "mass": [
+   -0.996,
+   -0.996,
+   0.0,
+   0.996,
+   0.996,
+   2.825
+  ],
+  "kB": 97
+ },
+ "huelle6x4": {
+  "datei": "huelle6x4.glb",
+  "name": "Verkleidung 6 × 4",
+  "lod": [
+   [
+    "huelle6x4"
+   ]
+  ],
+  "mass": [
+   -1.496,
+   -1.496,
+   0.0,
+   1.496,
+   1.496,
+   1.825
+  ],
+  "kB": 105
+ },
+ "huelle6x5": {
+  "datei": "huelle6x5.glb",
+  "name": "Verkleidung 6 × 5",
+  "lod": [
+   [
+    "huelle6x5"
+   ]
+  ],
+  "mass": [
+   -1.496,
+   -1.496,
+   0.0,
+   1.496,
+   1.496,
+   2.325
+  ],
+  "kB": 117
+ },
+ "io": {
+  "datei": "io.glb",
+  "name": "Io",
+  "lod": [
+   [
+    "io_LOD0"
+   ],
+   [
+    "io_LOD1"
+   ],
+   [
+    "io_LOD2"
+   ]
+  ],
+  "mass": [
+   -1.01,
+   -1.006,
+   -1.006,
+   1.009,
+   1.008,
+   1.007
+  ],
+  "zusatz": [],
+  "kB": 1809
+ },
+ "irrlicht": {
+  "datei": "irrlicht.glb",
+  "name": "Ionentriebwerk „Irrlicht“",
+  "lod": [
+   [
+    "irrlicht"
+   ]
+  ],
+  "mass": [
+   -1.0,
+   -1.0,
+   0.0,
+   1.0,
+   1.0,
+   1.0
+  ],
+  "kB": 204
+ },
+ "jupiter": {
+  "datei": "jupiter.glb",
+  "name": "Jupiter",
+  "lod": [
+   [
+    "jupiter_LOD0"
+   ],
+   [
+    "jupiter_LOD1"
+   ],
+   [
+    "jupiter_LOD2"
+   ]
+  ],
+  "mass": [
+   -1.0,
+   -1.0,
+   -1.0,
+   1.0,
+   1.0,
+   1.0
+  ],
+  "zusatz": [],
+  "kB": 246
+ },
+ "kallisto": {
+  "datei": "kallisto.glb",
+  "name": "Kallisto",
+  "lod": [
+   [
+    "kallisto_LOD0"
+   ],
+   [
+    "kallisto_LOD1"
+   ],
+   [
+    "kallisto_LOD2"
+   ]
+  ],
+  "mass": [
+   -1.005,
+   -1.004,
+   -1.006,
+   1.004,
+   1.008,
+   1.008
+  ],
+  "zusatz": [],
+  "kB": 1866
+ },
+ "kamera": {
+  "datei": "kamera.glb",
+  "name": "Kamera",
+  "lod": [
+   [
+    "kamera"
+   ]
+  ],
+  "mass": [
+   0.0,
+   -0.14,
+   0.07,
+   0.499,
+   0.14,
+   0.48
+  ],
+  "kB": 43
+ },
+ "kanone": {
+  "datei": "kanone.glb",
+  "name": "Booster „Kanonenschlag“",
+  "lod": [
+   [
+    "kanone"
+   ]
+  ],
+  "mass": [
+   -0.97,
+   -0.97,
+   -0.012,
+   0.97,
+   0.97,
+   7.0
+  ],
+  "kB": 291
+ },
+ "kanzel": {
+  "datei": "kanzel.glb",
+  "name": "Fensterrahmen der Kanzel",
+  "lod": [
+   [
+    "kanzel"
+   ]
+  ],
+  "mass": [
+   -1.438,
+   -0.195,
+   -0.381,
+   1.438,
+   1.841,
+   1.068
+  ],
+  "kB": 337
+ },
+ "kippschalter": {
+  "datei": "kippschalter.glb",
+  "name": "Kippschalter",
+  "lod": [
+   [
+    "kippschalter"
+   ]
+  ],
+  "mass": [
+   -0.005,
+   -0.005,
+   -0.015,
+   0.005,
+   0.005,
+   0.015
+  ],
+  "kB": 9
+ },
+ "kiste": {
+  "datei": "kiste.glb",
+  "name": "Frachtmodul Baumaterial",
+  "lod": [
+   [
+    "kiste"
+   ]
+  ],
+  "mass": [
+   -1.0,
+   -1.0,
+   0.0,
+   1.0,
+   1.0,
+   2.0
+  ],
+  "kB": 253
+ },
+ "kiste_leer": {
+  "datei": "kiste_leer.glb",
+  "name": "Frachtmodul Baumaterial, leer",
+  "lod": [
+   [
+    "kiste_leer"
+   ]
+  ],
+  "mass": [
+   -1.0,
+   -1.0,
+   0.0,
+   1.0,
+   1.0,
+   2.0
+  ],
+  "kB": 147
+ },
+ "kleinsat": {
+  "datei": "kleinsat.glb",
+  "name": "Kleinsatellit",
+  "lod": [
+   [
+    "kleinsat_bus",
+    "kleinsat_licht"
+   ]
+  ],
+  "mass": [
+   -3.9,
+   -0.65,
+   0.0,
+   3.9,
+   0.65,
+   2.917
+  ],
+  "kB": 70
+ },
+ "kommandantensitz": {
+  "datei": "kommandantensitz.glb",
+  "name": "Sitz des Kommandanten",
+  "lod": [
+   [
+    "kommandantensitz"
+   ]
+  ],
+  "mass": [
+   -0.425,
+   -0.459,
+   -1.2,
+   0.425,
+   0.67,
+   0.006
+  ],
+  "kB": 244
+ },
+ "labor": {
+  "datei": "labor.glb",
+  "name": "Labor",
+  "lod": [
+   [
+    "labor_bau",
+    "labor_licht",
+    "labor_glas"
+   ]
+  ],
+  "mass": [
+   -2.25,
+   -2.25,
+   0.0,
+   2.25,
+   2.25,
+   2.4
+  ],
+  "kB": 259
+ },
+ "labor_unten": {
+  "datei": "labor_unten.glb",
+  "name": "Labor unter Tage",
+  "lod": [
+   [
+    "labor_unten_bau",
+    "labor_unten_licht",
+    "labor_unten_glas"
+   ]
+  ],
+  "mass": [
+   -2.44,
+   -1.25,
+   0.06,
+   2.44,
+   1.25,
+   3.94
+  ],
+  "kB": 217
+ },
+ "lager": {
+  "datei": "lager.glb",
+  "name": "Lager",
+  "lod": [
+   [
+    "lager_bau",
+    "lager_kisten1"
+   ]
+  ],
+  "mass": [
+   -2.2,
+   -1.54,
+   0.0,
+   2.2,
+   1.5,
+   3.4
+  ],
+  "kB": 158
+ },
+ "lager_unten": {
+  "datei": "lager_unten.glb",
+  "name": "Lager unter Tage",
+  "lod": [
+   [
+    "lager_unten_bau",
+    "lager_unten_licht",
+    "lager_unten_kisten1",
+    "lager_unten_kisten2",
+    "lager_unten_kisten3"
+   ]
+  ],
+  "mass": [
+   -2.44,
+   -1.25,
+   0.06,
+   2.44,
+   1.25,
+   3.94
+  ],
+  "kB": 298
+ },
+ "leitungen": {
+  "datei": "leitungen.glb",
+  "name": "Leitungen und Haltegriffe",
+  "lod": [
+   [
+    "leitungen"
+   ]
+  ],
+  "mass": [
+   -1.401,
+   -1.414,
+   -0.545,
+   1.401,
+   1.016,
+   0.263
+  ],
+  "kB": 88
+ },
+ "leitwerk": {
+  "datei": "leitwerk.glb",
+  "name": "Steuerflosse",
+  "lod": [
+   [
+    "leitwerk"
+   ]
+  ],
+  "mass": [
+   0.0,
+   -0.11,
+   -0.2,
+   1.5,
+   0.11,
+   2.0
+  ],
+  "kB": 35
+ },
+ "luke": {
+  "datei": "luke.glb",
+  "name": "Rundluke mit Handrad",
+  "lod": [
+   [
+    "luke.001",
+    "luke_rad"
+   ]
+  ],
+  "mass": [
+   -0.503,
+   -1.463,
+   -0.623,
+   0.503,
+   -1.322,
+   0.383
+  ],
+  "kB": 94
+ },
+ "mars": {
+  "datei": "mars.glb",
+  "name": "Mars",
+  "lod": [
+   [
+    "mars_LOD0"
+   ],
+   [
+    "mars_LOD1"
+   ],
+   [
+    "mars_LOD2"
+   ]
+  ],
+  "mass": [
+   -1.005,
+   -1.006,
+   -1.006,
+   1.006,
+   1.006,
+   1.005
+  ],
+  "zusatz": [],
+  "kB": 1747
+ },
+ "meldelampe": {
+  "datei": "meldelampe.glb",
+  "name": "Meldelampe",
+  "lod": [
+   [
+    "meldelampe"
+   ]
+  ],
+  "mass": [
+   -0.01,
+   -0.004,
+   -0.007,
+   0.01,
+   0.004,
+   0.007
+  ],
+  "kB": 7
+ },
+ "merkur": {
+  "datei": "merkur.glb",
+  "name": "Merkur",
+  "lod": [
+   [
+    "merkur_LOD0"
+   ],
+   [
+    "merkur_LOD1"
+   ],
+   [
+    "merkur_LOD2"
+   ]
+  ],
+  "mass": [
+   -1.005,
+   -1.007,
+   -1.005,
+   1.007,
+   1.007,
+   1.005
+  ],
+  "zusatz": [],
+  "kB": 1866
+ },
+ "mine": {
+  "datei": "mine.glb",
+  "name": "Erzmine",
+  "lod": [
+   [
+    "mine_fels",
+    "mine_bau",
+    "mine_lore",
+    "mine_licht"
+   ]
+  ],
+  "mass": [
+   -2.528,
+   -1.25,
+   0.149,
+   2.457,
+   1.313,
+   3.818
+  ],
+  "kB": 399
+ },
+ "miranda": {
+  "datei": "miranda.glb",
+  "name": "Miranda",
+  "lod": [
+   [
+    "miranda_LOD0"
+   ],
+   [
+    "miranda_LOD1"
+   ],
+   [
+    "miranda_LOD2"
+   ]
+  ],
+  "mass": [
+   -1.007,
+   -1.003,
+   -1.006,
+   1.008,
+   1.005,
+   1.006
+  ],
+  "zusatz": [],
+  "kB": 1287
+ },
+ "mistral": {
+  "datei": "mistral.glb",
+  "name": "Triebwerk „Mistral“",
+  "lod": [
+   [
+    "mistral"
+   ]
+  ],
+  "mass": [
+   -1.0,
+   -1.0,
+   -0.011,
+   1.0,
+   1.0,
+   1.5
+  ],
+  "kB": 647
+ },
+ "mond": {
+  "datei": "mond.glb",
+  "name": "Mond",
+  "lod": [
+   [
+    "mond_LOD0"
+   ],
+   [
+    "mond_LOD1"
+   ],
+   [
+    "mond_LOD2"
+   ]
+  ],
+  "mass": [
+   -1.006,
+   -1.006,
+   -1.006,
+   1.009,
+   1.008,
+   1.005
+  ],
+  "zusatz": [],
+  "kB": 1848
+ },
+ "nasel": {
+  "datei": "nasel.glb",
+  "name": "Spitze L",
+  "lod": [
+   [
+    "nasel"
+   ]
+  ],
+  "mass": [
+   -1.499,
+   -1.499,
+   0.0,
+   1.499,
+   1.499,
+   2.0
+  ],
+  "kB": 148
+ },
+ "nasem": {
+  "datei": "nasem.glb",
+  "name": "Spitze M",
+  "lod": [
+   [
+    "nasem"
+   ]
+  ],
+  "mass": [
+   -0.999,
+   -0.999,
+   0.0,
+   0.999,
+   0.999,
+   1.5
+  ],
+  "kB": 108
+ },
+ "nases": {
+  "datei": "nases.glb",
+  "name": "Spitze S",
+  "lod": [
+   [
+    "nases"
+   ]
+  ],
+  "mass": [
+   -0.499,
+   -0.499,
+   0.0,
+   0.499,
+   0.499,
+   1.0
+  ],
+  "kB": 62
+ },
+ "neptun": {
+  "datei": "neptun.glb",
+  "name": "Neptun",
+  "lod": [
+   [
+    "neptun_LOD0"
+   ],
+   [
+    "neptun_LOD1"
+   ],
+   [
+    "neptun_LOD2"
+   ]
+  ],
+  "mass": [
+   -1.0,
+   -1.0,
+   -1.0,
+   1.0,
+   1.0,
+   1.0
+  ],
+  "zusatz": [],
+  "kB": 226
+ },
+ "notkasten": {
+  "datei": "notkasten.glb",
+  "name": "Notfallkasten und Bordapotheke",
+  "lod": [
+   [
+    "notkasten"
+   ]
+  ],
+  "mass": [
+   -1.32,
+   -1.32,
+   -0.01,
+   1.32,
+   -0.9,
+   0.25
+  ],
+  "kB": 23
+ },
+ "orbit1": {
+  "datei": "orbit1.glb",
+  "name": "Stationsmodul 1",
+  "lod": [
+   [
+    "orbit1"
+   ]
+  ],
+  "mass": [
+   -1.7,
+   -1.452,
+   -0.0,
+   1.7,
+   1.452,
+   2.7
+  ],
+  "kB": 205
+ },
+ "orbit2": {
+  "datei": "orbit2.glb",
+  "name": "Stationsmodul 2",
+  "lod": [
+   [
+    "orbit2"
+   ]
+  ],
+  "mass": [
+   -2.3,
+   -1.826,
+   -0.0,
+   2.3,
+   1.826,
+   3.5
+  ],
+  "kB": 249
+ },
+ "orbit3": {
+  "datei": "orbit3.glb",
+  "name": "Stationsmodul 3",
+  "lod": [
+   [
+    "orbit3"
+   ]
+  ],
+  "mass": [
+   -1.7,
+   -1.452,
+   -0.0,
+   1.7,
+   1.452,
+   2.7
+  ],
+  "kB": 204
+ },
+ "orbit4": {
+  "datei": "orbit4.glb",
+  "name": "Stationsmodul 4",
+  "lod": [
+   [
+    "orbit4"
+   ]
+  ],
+  "mass": [
+   -2.3,
+   -1.826,
+   -0.0,
+   2.3,
+   1.826,
+   3.5
+  ],
+  "kB": 249
+ },
+ "orbit5": {
+  "datei": "orbit5.glb",
+  "name": "Stationsmodul 5",
+  "lod": [
+   [
+    "orbit5"
+   ]
+  ],
+  "mass": [
+   -1.7,
+   -1.452,
+   -0.0,
+   1.7,
+   1.452,
+   2.7
+  ],
+  "kB": 207
+ },
+ "orbit_fluegel": {
+  "datei": "orbit_fluegel.glb",
+  "name": "Stationsflügel",
+  "lod": [
+   [
+    "orbit_fluegel"
+   ]
+  ],
+  "mass": [
+   -2.1,
+   -0.315,
+   0.0,
+   2.1,
+   0.24,
+   11.0
+  ],
+  "kB": 164
+ },
+ "orbit_gang": {
+  "datei": "orbit_gang.glb",
+  "name": "Stationsgang",
+  "lod": [
+   [
+    "orbit_gang"
+   ]
+  ],
+  "mass": [
+   -0.3,
+   -0.6,
+   0.0,
+   0.3,
+   0.6,
+   1.2
+  ],
+  "kB": 14
+ },
+ "orbit_licht": {
+  "datei": "orbit_licht.glb",
+  "name": "Positionslicht",
+  "lod": [
+   [
+    "orbit_licht"
+   ]
+  ],
+  "mass": [
+   -0.177,
+   -0.177,
+   0.0,
+   0.177,
+   0.177,
+   0.36
+  ],
+  "kB": 6
+ },
+ "orbit_stutzen": {
+  "datei": "orbit_stutzen.glb",
+  "name": "Andockstutzen",
+  "lod": [
+   [
+    "orbit_stutzen"
+   ]
+  ],
+  "mass": [
+   -0.7,
+   -0.65,
+   -0.0,
+   0.7,
+   0.65,
+   1.3
+  ],
+  "kB": 46
+ },
+ "orkan": {
+  "datei": "orkan.glb",
+  "name": "Triebwerk „Orkan“",
+  "lod": [
+   [
+    "orkan"
+   ]
+  ],
+  "mass": [
+   -1.5,
+   -1.5,
+   -0.003,
+   1.5,
+   1.5,
+   2.5
+  ],
+  "kB": 1151
+ },
+ "passat": {
+  "datei": "passat.glb",
+  "name": "Triebwerk „Passat“",
+  "lod": [
+   [
+    "passat"
+   ]
+  ],
+  "mass": [
+   -1.5,
+   -1.5,
+   -0.013,
+   1.5,
+   1.5,
+   2.0
+  ],
+  "kB": 1137
+ },
+ "phobos": {
+  "datei": "phobos.glb",
+  "name": "Phobos",
+  "lod": [
+   [
+    "phobos_LOD0"
+   ],
+   [
+    "phobos_LOD1"
+   ],
+   [
+    "phobos_LOD2"
+   ]
+  ],
+  "mass": [
+   -1.012,
+   -1.006,
+   -1.005,
+   1.007,
+   1.008,
+   1.009
+  ],
+  "zusatz": [],
+  "kB": 1276
+ },
+ "pilotensitz": {
+  "datei": "pilotensitz.glb",
+  "name": "Pilotensitz",
+  "lod": [
+   [
+    "pilotensitz"
+   ]
+  ],
+  "mass": [
+   -0.237,
+   -0.255,
+   0.0,
+   0.237,
+   0.378,
+   1.172
+  ],
+  "kB": 161
+ },
+ "pluto": {
+  "datei": "pluto.glb",
+  "name": "Pluto",
+  "lod": [
+   [
+    "pluto_LOD0"
+   ],
+   [
+    "pluto_LOD1"
+   ],
+   [
+    "pluto_LOD2"
+   ]
+  ],
+  "mass": [
+   -1.008,
+   -1.007,
+   -1.008,
+   1.003,
+   1.008,
+   1.004
+  ],
+  "zusatz": [],
+  "kB": 1763
+ },
+ "polarlicht": {
+  "datei": "polarlicht.glb",
+  "name": "Atomtriebwerk „Polarlicht“",
+  "lod": [
+   [
+    "polarlicht"
+   ]
+  ],
+  "mass": [
+   -1.0,
+   -1.0,
+   -0.008,
+   1.0,
+   1.0,
+   3.0
+  ],
+  "kB": 781
+ },
+ "pult": {
+  "datei": "pult.glb",
+  "name": "Hauptpult",
+  "lod": [
+   [
+    "pult.001",
+    "pult_knopf"
+   ]
+  ],
+  "mass": [
+   -0.68,
+   0.908,
+   -1.208,
+   0.68,
+   1.74,
+   -0.273
+  ],
+  "kB": 221
+ },
+ "pultschilder": {
+  "datei": "pultschilder.glb",
+  "name": "Gravuren am Pult",
+  "lod": [
+   [
+    "pultschilder"
+   ]
+  ],
+  "mass": [
+   -0.614,
+   0.963,
+   -0.651,
+   0.633,
+   1.032,
+   -0.518
+  ],
+  "kB": 34
+ },
+ "quartier": {
+  "datei": "quartier.glb",
+  "name": "Wohnquartier",
+  "lod": [
+   [
+    "quartier_bau",
+    "quartier_licht"
+   ]
+  ],
+  "mass": [
+   -2.44,
+   -1.25,
+   0.06,
+   2.44,
+   1.25,
+   3.94
+  ],
+  "kB": 321
+ },
+ "raffinerie": {
+  "datei": "raffinerie.glb",
+  "name": "Raffinerie",
+  "lod": [
+   [
+    "raffinerie_bau",
+    "raffinerie_licht"
+   ]
+  ],
+  "mass": [
+   -2.3,
+   -1.2,
+   -0.009,
+   2.3,
+   1.2,
+   2.6
+  ],
+  "kB": 190
+ },
+ "raffinerie_unten": {
+  "datei": "raffinerie_unten.glb",
+  "name": "Raffinerie unter Tage",
+  "lod": [
+   [
+    "raffinerie_unten_bau",
+    "raffinerie_unten_licht"
+   ]
+  ],
+  "mass": [
+   -2.44,
+   -1.25,
+   0.06,
+   2.44,
+   1.25,
+   3.94
+  ],
+  "kB": 262
+ },
+ "rampe": {
+  "datei": "rampe.glb",
+  "name": "Startrampe",
+  "lod": [
+   [
+    "rampe_bau",
+    "rampe_licht"
+   ]
+  ],
+  "mass": [
+   -2.286,
+   -1.21,
+   0.0,
+   2.286,
+   1.2,
+   3.346
+  ],
+  "kB": 155
+ },
+ "reaktor": {
+  "datei": "reaktor.glb",
+  "name": "Kernreaktor",
+  "lod": [
+   [
+    "reaktor_bau",
+    "reaktor_licht"
+   ]
+  ],
+  "mass": [
+   -2.44,
+   -1.25,
+   0.06,
+   2.44,
+   1.25,
+   3.94
+  ],
+  "kB": 234
+ },
+ "rover": {
+  "datei": "rover.glb",
+  "name": "Rover „Käfer“",
+  "lod": [
+   [
+    "rover_gestell",
+    "rover_wagen"
+   ]
+  ],
+  "mass": [
+   -1.0,
+   -1.0,
+   0.0,
+   1.0,
+   1.0,
+   1.5
+  ],
+  "kB": 554
+ },
+ "sat": {
+  "datei": "sat.glb",
+  "name": "Satellit",
+  "lod": [
+   [
+    "sat"
+   ]
+  ],
+  "mass": [
+   -1.0,
+   -1.0,
+   0.0,
+   1.0,
+   1.0,
+   1.5
+  ],
+  "kB": 290
+ },
+ "saturn": {
+  "datei": "saturn.glb",
+  "name": "Saturn",
+  "lod": [
+   [
+    "saturn_LOD0"
+   ],
+   [
+    "saturn_LOD1"
+   ],
+   [
+    "saturn_LOD2"
+   ]
+  ],
+  "mass": [
+   -1.0,
+   -1.0,
+   -1.0,
+   1.0,
+   1.0,
+   1.0
+  ],
+  "zusatz": [
+   "saturn_ring"
+  ],
+  "kB": 185
+ },
+ "schacht": {
+  "datei": "schacht.glb",
+  "name": "Einstiegsschacht",
+  "lod": [
+   [
+    "schacht"
+   ]
+  ],
+  "mass": [
+   -0.45,
+   -0.6,
+   0.0,
+   0.45,
+   0.5,
+   1.2
+  ],
+  "kB": 31
+ },
+ "schacht_unten": {
+  "datei": "schacht_unten.glb",
+  "name": "Schacht mit Leiter",
+  "lod": [
+   [
+    "schacht_unten"
+   ]
+  ],
+  "mass": [
+   -0.45,
+   -1.29,
+   0.0,
+   0.45,
+   -0.5,
+   0.75
+  ],
+  "kB": 32
+ },
+ "scheiben": {
+  "datei": "scheiben.glb",
+  "name": "Scheiben der Kanzel",
+  "lod": [
+   [
+    "scheiben"
+   ]
+  ],
+  "mass": [
+   -1.4,
+   -0.15,
+   -0.34,
+   1.4,
+   1.8,
+   1.02
+  ],
+  "kB": 6
+ },
+ "schildl": {
+  "datei": "schildl.glb",
+  "name": "Hitzeschild L",
+  "lod": [
+   [
+    "schildl"
+   ]
+  ],
+  "mass": [
+   -1.5,
+   -1.5,
+   0.0,
+   1.5,
+   1.5,
+   0.5
+  ],
+  "kB": 196
+ },
+ "schildm": {
+  "datei": "schildm.glb",
+  "name": "Hitzeschild M",
+  "lod": [
+   [
+    "schildm"
+   ]
+  ],
+  "mass": [
+   -1.0,
+   -1.0,
+   0.0,
+   1.0,
+   1.0,
+   0.5
+  ],
+  "kB": 123
+ },
+ "schirm": {
+  "datei": "schirm.glb",
+  "name": "Fallschirm",
+  "lod": [
+   [
+    "schirm"
+   ]
+  ],
+  "mass": [
+   -0.5,
+   -0.5,
+   0.0,
+   0.5,
+   0.5,
+   0.5
+  ],
+  "kB": 41
+ },
+ "schirmg": {
+  "datei": "schirmg.glb",
+  "name": "Großfallschirm",
+  "lod": [
+   [
+    "schirmg"
+   ]
+  ],
+  "mass": [
+   -0.5,
+   -0.5,
+   0.0,
+   0.5,
+   0.5,
+   1.0
+  ],
+  "kB": 50
+ },
+ "schirmr": {
+  "datei": "schirmr.glb",
+  "name": "Seitenfallschirm",
+  "lod": [
+   [
+    "schirmr"
+   ]
+  ],
+  "mass": [
+   0.0,
+   -0.208,
+   0.125,
+   0.468,
+   0.208,
+   1.0
+  ],
+  "kB": 42
+ },
+ "schmelze": {
+  "datei": "schmelze.glb",
+  "name": "Schmelze und Druckerei",
+  "lod": [
+   [
+    "schmelze_bau",
+    "schmelze_licht",
+    "schmelze_kopf",
+    "schmelze_druck"
+   ]
+  ],
+  "mass": [
+   -2.44,
+   -1.25,
+   0.06,
+   2.44,
+   1.25,
+   3.94
+  ],
+  "kB": 276
+ },
+ "schott": {
+  "datei": "schott.glb",
+  "name": "Rückwand",
+  "lod": [
+   [
+    "schott"
+   ]
+  ],
+  "mass": [
+   -1.42,
+   -1.452,
+   -1.2,
+   1.42,
+   -1.434,
+   1.02
+  ],
+  "kB": 74
+ },
+ "schubhebel": {
+  "datei": "schubhebel.glb",
+  "name": "Schubhebel mit Handschuh",
+  "lod": [
+   [
+    "schubhebel.001",
+    "schubhebel_hebel",
+    "schubhebel_hand"
+   ]
+  ],
+  "mass": [
+   -0.446,
+   0.224,
+   -0.649,
+   -0.298,
+   0.686,
+   -0.434
+  ],
+  "kB": 75
+ },
+ "seitenpulte": {
+  "datei": "seitenpulte.glb",
+  "name": "Seitenpulte",
+  "lod": [
+   [
+    "seitenpulte"
+   ]
+  ],
+  "mass": [
+   -1.331,
+   1.22,
+   -1.2,
+   1.331,
+   1.78,
+   -0.342
+  ],
+  "kB": 95
+ },
+ "solar": {
+  "datei": "solar.glb",
+  "name": "Solarfeld",
+  "lod": [
+   [
+    "solar_bau",
+    "solar_tafel1",
+    "solar_tafel2"
+   ]
+  ],
+  "mass": [
+   -2.253,
+   -1.15,
+   0.0,
+   2.177,
+   1.15,
+   1.798
+  ],
+  "kB": 83
+ },
+ "spatz": {
+  "datei": "spatz.glb",
+  "name": "Kapsel „Spatz“",
+  "lod": [
+   [
+    "spatz"
+   ]
+  ],
+  "mass": [
+   -0.999,
+   -0.999,
+   0.0,
+   0.999,
+   0.999,
+   1.5
+  ],
+  "kB": 239
+ },
+ "spektro": {
+  "datei": "spektro.glb",
+  "name": "Spektrometer",
+  "lod": [
+   [
+    "spektro"
+   ]
+  ],
+  "mass": [
+   0.0,
+   -0.182,
+   0.1,
+   0.509,
+   0.182,
+   0.85
+  ],
+  "kB": 39
+ },
+ "station": {
+  "datei": "station.glb",
+  "name": "Stationskern „Nest“",
+  "lod": [
+   [
+    "station"
+   ]
+  ],
+  "mass": [
+   -1.0,
+   -1.075,
+   0.0,
+   1.0,
+   1.075,
+   3.0
+  ],
+  "kB": 337
+ },
+ "station_leer": {
+  "datei": "station_leer.glb",
+  "name": "Stationskern „Nest“, leer",
+  "lod": [
+   [
+    "station_leer"
+   ]
+  ],
+  "mass": [
+   -1.0,
+   -1.0,
+   0.0,
+   1.0,
+   1.0,
+   3.0
+  ],
+  "kB": 154
+ },
+ "staufaecher": {
+  "datei": "staufaecher.glb",
+  "name": "Staufächer",
+  "lod": [
+   [
+    "staufaecher"
+   ]
+  ],
+  "mass": [
+   -1.38,
+   -1.4,
+   -1.17,
+   1.38,
+   -0.1,
+   -0.67
+  ],
+  "kB": 76
+ },
+ "steuerknueppel": {
+  "datei": "steuerknueppel.glb",
+  "name": "Steuerknüppel mit Handschuh",
+  "lod": [
+   [
+    "steuerknueppel_hebel",
+    "steuerknueppel_hand"
+   ]
+  ],
+  "mass": [
+   0.298,
+   0.224,
+   -0.649,
+   0.446,
+   0.686,
+   -0.434
+  ],
+  "kB": 69
+ },
+ "thermo": {
+  "datei": "thermo.glb",
+  "name": "Thermometer",
+  "lod": [
+   [
+    "thermo"
+   ]
+  ],
+  "mass": [
+   0.0,
+   -0.166,
+   0.05,
+   0.4,
+   0.166,
+   0.45
+  ],
+  "kB": 40
+ },
+ "titan": {
+  "datei": "titan.glb",
+  "name": "Titan",
+  "lod": [
+   [
+    "titan_LOD0"
+   ],
+   [
+    "titan_LOD1"
+   ],
+   [
+    "titan_LOD2"
+   ]
+  ],
+  "mass": [
+   -1.007,
+   -1.007,
+   -1.006,
+   1.008,
+   1.0,
+   1.005
+  ],
+  "zusatz": [],
+  "kB": 1161
+ },
+ "tl4": {
+  "datei": "tl4.glb",
+  "name": "Tank L-4",
+  "lod": [
+   [
+    "tl4"
+   ]
+  ],
+  "mass": [
+   -1.5,
+   -1.5,
+   0.0,
+   1.5,
+   1.5,
+   2.0
+  ],
+  "kB": 289
+ },
+ "tl8": {
+  "datei": "tl8.glb",
+  "name": "Tank L-8",
+  "lod": [
+   [
+    "tl8"
+   ]
+  ],
+  "mass": [
+   -1.5,
+   -1.5,
+   0.0,
+   1.5,
+   1.5,
+   4.0
+  ],
+  "kB": 349
+ },
+ "tm2": {
+  "datei": "tm2.glb",
+  "name": "Tank M-2",
+  "lod": [
+   [
+    "tm2"
+   ]
+  ],
+  "mass": [
+   -1.0,
+   -1.0,
+   0.0,
+   1.0,
+   1.0,
+   1.0
+  ],
+  "kB": 180
+ },
+ "tm4": {
+  "datei": "tm4.glb",
+  "name": "Tank M-4",
+  "lod": [
+   [
+    "tm4"
+   ]
+  ],
+  "mass": [
+   -1.0,
+   -1.0,
+   0.0,
+   1.0,
+   1.0,
+   2.0
+  ],
+  "kB": 213
+ },
+ "tm8": {
+  "datei": "tm8.glb",
+  "name": "Tank M-8",
+  "lod": [
+   [
+    "tm8"
+   ]
+  ],
+  "mass": [
+   -1.0,
+   -1.0,
+   0.0,
+   1.0,
+   1.0,
+   4.0
+  ],
+  "kB": 277
+ },
+ "triton": {
+  "datei": "triton.glb",
+  "name": "Triton",
+  "lod": [
+   [
+    "triton_LOD0"
+   ],
+   [
+    "triton_LOD1"
+   ],
+   [
+    "triton_LOD2"
+   ]
+  ],
+  "mass": [
+   -1.006,
+   -1.006,
+   -1.009,
+   1.009,
+   1.005,
+   1.006
+  ],
+  "zusatz": [],
+  "kB": 1627
+ },
+ "ts2": {
+  "datei": "ts2.glb",
+  "name": "Tank S-2",
+  "lod": [
+   [
+    "ts2"
+   ]
+  ],
+  "mass": [
+   -0.5,
+   -0.5,
+   0.0,
+   0.5,
+   0.5,
+   1.0
+  ],
+  "kB": 86
+ },
+ "ts4": {
+  "datei": "ts4.glb",
+  "name": "Tank S-4",
+  "lod": [
+   [
+    "ts4"
+   ]
+  ],
+  "mass": [
+   -0.5,
+   -0.5,
+   0.0,
+   0.5,
+   0.5,
+   2.0
+  ],
+  "kB": 102
+ },
+ "uranus": {
+  "datei": "uranus.glb",
+  "name": "Uranus",
+  "lod": [
+   [
+    "uranus_LOD0"
+   ],
+   [
+    "uranus_LOD1"
+   ],
+   [
+    "uranus_LOD2"
+   ]
+  ],
+  "mass": [
+   -1.0,
+   -1.0,
+   -1.0,
+   1.0,
+   1.0,
+   1.0
+  ],
+  "zusatz": [],
+  "kB": 145
+ },
+ "venus": {
+  "datei": "venus.glb",
+  "name": "Venus",
+  "lod": [
+   [
+    "venus_LOD0"
+   ],
+   [
+    "venus_LOD1"
+   ],
+   [
+    "venus_LOD2"
+   ]
+  ],
+  "mass": [
+   -1.007,
+   -1.006,
+   -1.006,
+   1.008,
+   1.007,
+   1.007
+  ],
+  "zusatz": [],
+  "kB": 1325
+ },
+ "vorrat": {
+  "datei": "vorrat.glb",
+  "name": "Frachtmodul Vorräte",
+  "lod": [
+   [
+    "vorrat"
+   ]
+  ],
+  "mass": [
+   -1.0,
+   -1.0,
+   0.0,
+   1.0,
+   1.0,
+   1.5
+  ],
+  "kB": 242
+ },
+ "vorrat_leer": {
+  "datei": "vorrat_leer.glb",
+  "name": "Frachtmodul Vorräte, leer",
+  "lod": [
+   [
+    "vorrat_leer"
+   ]
+  ],
+  "mass": [
+   -1.0,
+   -1.0,
+   0.0,
+   1.0,
+   1.0,
+   1.5
+  ],
+  "kB": 144
+ },
+ "zentrale": {
+  "datei": "zentrale.glb",
+  "name": "Kommandozentrale",
+  "lod": [
+   [
+    "zentrale_bau",
+    "zentrale_schuessel",
+    "zentrale_licht"
+   ]
+  ],
+  "mass": [
+   -2.25,
+   -2.25,
+   0.0,
+   2.25,
+   2.25,
+   4.274
+  ],
+  "kB": 294
+ },
+ "zephir": {
+  "datei": "zephir.glb",
+  "name": "Triebwerk „Zephir“",
+  "lod": [
+   [
+    "zephir"
+   ]
+  ],
+  "mass": [
+   -0.5,
+   -0.5,
+   -0.008,
+   0.5,
+   0.5,
+   1.0
+  ],
+  "kB": 213
+ }
+}

@@ -15,6 +15,8 @@ import { Starfield, patch } from './starfield.js';
 import { Motion } from './autopilot.js';
 import { Crew } from './crew.js';
 import { Screens, Hud } from './hud-display.js';
+import { Modelle, SPIEL } from '../render/modelle.js';
+import { aktiv } from '../render/atelier.js';
 
 /** Tastpunkte einer Fingerkuppe in Bildpunkten */
 const TIP = [[0, 0], [0, 18], [0, -18], [18, 0], [-18, 0]];
@@ -23,6 +25,8 @@ const RAD = Math.PI / 180, FOV = 70, LOOK = { yaw: 150 * RAD, up: 62 * RAD, down
 const REST = -7.5 * RAD;
 const tint = (hex, k) => new Color(hex).multiplyScalar(k), SPACE = new Color(P.see6), DUSK = new Color(P.rost4), PLASMA = new Color(P.rost4), SKYLIGHT = new Color(P.see5);
 const wait = () => new Promise((r) => setTimeout(r, 0));
+/** So lange darf das Laden der Modelle dauern, danach entsteht der Raum aus den eingebauten Netzen */
+const GEDULD = 20000;
 
 /** Eckpunkte der Kanzel, rechte Seite. Links entsteht durch Spiegeln. */
 const A = [0.62, -0.34, -1.8], B = [0.56, 0.62, -1.62], C = [1.3, -0.3, -1.15], D = [1.12, 0.72, -0.95], E = [0.46, 1.02, -0.7], F = [1, 0.98, -0.35], G = [1.4, -0.25, 0.15], H = [1.16, 0.8, 0.15];
@@ -40,13 +44,30 @@ export class Cockpit {
   async build() {
     const canvas = this.canvas = document.createElement('canvas'); canvas.className = 'egobild'; canvas.setAttribute('aria-label', 'Blick aus dem Cockpit'); this.layer.append(canvas);
     const R = this.renderer = new WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance', stencil: false }); R.outputColorSpace = SRGBColorSpace; R.toneMapping = ACESFilmicToneMapping; R.toneMappingExposure = LICHT3D.belichtung; R.shadowMap.enabled = this.tier === 0; R.shadowMap.type = PCFShadowMap; R.shadowMap.autoUpdate = false; R.info.autoReset = false; this.listen(canvas, 'webglcontextlost', (e) => { e.preventDefault(); if (!this.dead) this.onLost(); });
-    this.scene = new Scene(); this.camera = new PerspectiveCamera(FOV, 1.6, 0.03, 3000); this.camera.rotation.order = 'YXZ'; this.scene.add(this.camera); const fine = R.capabilities.getMaxAnisotropy(), steps = [() => { this.mats = makeMaterials(this.bin, fine); }, () => { this.sky = new Starfield(R, this.bin, { rich: this.rich, anisotropy: fine }); this.scene.add(this.sky.build()); }, () => { this.motion = new Motion(this.bin, this.calm); this.motion.podMeshes(this.mats); this.scene.add(this.motion.outside); this.buildRoom(); }, () => { this.screens = new Screens(this.bin, this.bridge, fine, this.mats); this.buildDash(); }, () => { this.crew = new Crew(this.bin, this.mats); this.scene.add(this.crew.group); this.crew.sync(this.bridge.state); }, () => this.buildLight(), () => this.buildComposer()];
-    for (const s of steps) { s(); await wait(); if (this.dead) return; }
+    this.scene = new Scene(); this.camera = new PerspectiveCamera(FOV, 1.6, 0.03, 3000); this.camera.rotation.order = 'YXZ'; this.scene.add(this.camera); const fine = R.capabilities.getMaxAnisotropy(), models = this.fetchModels(Math.min(8, fine)), steps = [() => { this.mats = makeMaterials(this.bin, fine); }, async () => { this.cabin = await models; }, () => { this.sky = new Starfield(R, this.bin, { rich: this.rich, anisotropy: fine, models: this.cabin && this.models }); this.scene.add(this.sky.build()); }, () => { this.motion = new Motion(this.bin, this.calm); if (this.cabin) this.motion.outside.add(this.cabin.getObjectByName('gondeln')); else this.motion.podMeshes(this.mats); this.scene.add(this.motion.outside); this.buildRoom(); }, () => { this.screens = new Screens(this.bin, this.bridge, fine, this.mats); this.buildDash(); }, () => { this.crew = new Crew(this.bin, this.mats, this.cabin && this.models); this.scene.add(this.crew.group); this.crew.sync(this.bridge.state); }, () => this.buildLight(), () => this.buildComposer()];
+    for (const s of steps) { await s(); await wait(); if (this.dead) return; }
     this.hud = new Hud(this.layer, this.bridge, this.leave, /[?&]debug\b/.test(location.search)); if (this.touch) this.hud.finger(); this.bindInput(); const s = this.bridge.read(); this.motion.update(0.016, s); this.sky.update(0.016, s, this.motion.view, this.camera); this.sky.worlds.update(true); await this.renderer.compileAsync(this.scene, this.camera); if (!this.dead) this.resize();
+  }
+
+  // ---------- Modelle aus Blender ----------
+  /** Lädt Raum und, falls jemand mitfliegt, die Mannschaft. Klappt das nicht, liefert es null und der Raum entsteht wie früher aus eigenen Netzen. */
+  async fetchModels(anisotropy) {
+    if (!aktiv()) return null; const M = this.models = new Modelle(anisotropy, SPIEL, this.tier ? 1024 : 0); let late; const timeout = new Promise((_, no) => { late = setTimeout(() => no(new Error('Zeit abgelaufen')), GEDULD); });
+    try { const [g] = await Promise.race([Promise.all([M.kabine(), this.bridge.read().crew.length > 1 ? M.lade(['bordanzug', 'pilotensitz']) : null]), timeout]); return g; } catch (e) { if (!this.dead) console.warn('Cockpit ohne Modelle: ' + e.message); this.models = null; M.dispose(); return null; } finally { clearTimeout(late); }
+  }
+  /** Stellt den fertigen Raum auf. Alle Teile haben das Auge des Piloten als Ursprung. */
+  furnish() {
+    const g = this.room = this.cabin, seen = new Set(); this.scene.add(g); g.traverse((o) => { if (!o.isMesh) return; const m = o.material, glass = m.name === 'glas'; if (glass) { o.material = this.mats.glass; return; } if (o === g.userData.lampen) return; o.castShadow = o.receiveShadow = true; if (!seen.has(m)) { seen.add(m); m.envMapIntensity = LICHT3D.reflexion; } });
+  }
+  /** Knopf und Hebel des Modells übernehmen die Aufgaben der eingebauten */
+  takeControls() {
+    const g = this.cabin, knob = this.knob = g.getObjectByName('pult_knopf'), pivot = (n) => ({ p: g.getObjectByName(n + '_hebel') }); this.lever = pivot('schubhebel'); this.stick = pivot('steuerknueppel'); this.targets = [this.display];
+    knob.traverse((o) => { if (!o.isMesh) return; this.stageMat = o.material = this.bin.add(o.material.clone()); this.stageMat.emissive.copy(this.mats.knopf.emissive); o.userData.act = 'stage'; this.targets.push(o); });
   }
 
   // ---------- Raum ----------
   buildRoom() {
+    if (this.cabin) { this.furnish(); return; }
     const k = new Kit(), g = this.room = new Group(); this.scene.add(g);
     // Beide Seiten in einem Zug. Beim Spiegeln tauschen die Ecken, damit jede Fläche nach innen zeigt.
     const both = (fn) => { for (const s of [1, -1]) { const m = s > 0 ? (p) => p : mir, c = (a, b, d, e) => (s > 0 ? [a, b, d, e] : [b, a, e, d]).map(m); fn(m, s, (mat, ...p) => k.quad(mat, ...c(...p)), (mat, o, ...p) => k.cover(mat, c(...p), o)); } };
@@ -78,7 +99,20 @@ export class Cockpit {
 
   // ---------- Armaturen ----------
   buildDash() {
-    const k = new Kit(), g = new Group(); this.scene.add(g); const face = (x, v, lift = 0) => [x, -0.3 - v * Math.cos(TILT) + lift * Math.sin(TILT), -1.15 + v * Math.sin(TILT) + lift * Math.cos(TILT)];
+    const g = new Group(); this.scene.add(g); const face = (x, v, lift = 0) => [x, -0.3 - v * Math.cos(TILT) + lift * Math.sin(TILT), -1.15 + v * Math.sin(TILT) + lift * Math.cos(TILT)]; if (!this.cabin) this.dashBody(g, face);
+    const place = (m, x, v) => { m.position.set(...face(x, v, 0.012)); m.rotation.x = -TILT; g.add(m); return m; }; this.display = place(this.screens.mesh('chart', 0.7, 0.4375), 0, 0.24); this.display.userData.act = 'autopilot'; place(this.screens.mesh('left', 0.244, 0.183), -0.515, 0.13); place(this.screens.mesh('right', 0.244, 0.183), 0.515, 0.13); for (const s of [-1, 1]) { const m = this.screens.mesh('wing', 0.22, 0.15); m.position.set(s * 1.024, -0.425, -1.56); m.rotation.set(-0.3, -s * 0.5, 0, 'YXZ'); g.add(m); }
+    this.buildLamps(g, face); if (this.cabin) { this.takeControls(); return; }
+    // Großer roter Knopf: nächster Schritt der Rakete
+    this.stageMat = this.mats.knopf; const knob = this.knob = new Mesh(this.bin.add(lathe([[0, -0.013], [0.038, -0.013], [0.035, 0.009], [0.03, 0.013], [0.022, 0.011], [0, 0.0105]], 40, 0.0025)), this.mats.knopf), kp = face(0.515, 0.33, 0.014); knob.position.set(...kp); knob.rotation.x = Math.PI / 2 - TILT; knob.userData.act = 'stage'; const seat = new Mesh(this.bin.add(weld([put(ring(0.046, 0.008, Math.PI * 2, 44))])), this.mats.brass); seat.position.copy(knob.position); seat.rotation.x = -TILT; g.add(knob, seat);
+    // Schubhebel und Knüppel mit den eigenen Handschuhen
+    const group = (parent, parts) => { for (const [n, l] of Object.entries(parts)) { const m = new Mesh(this.bin.add(weld(l)), this.mats[n]); m.castShadow = m.receiveShadow = true; parent.add(m); } };
+    const hand = (s) => ({ rubber: [put(ball(0.046), 0, 0, 0, 0, 0, 0, new Vector3(1, 0.72, 1.2)), ...[0, 1, 2, 3].flatMap((i) => [put(capsule(0.0125, 0.026), (i - 1.5) * 0.023, 0.003, -0.05, 1.25), put(capsule(0.0118, 0.022), (i - 1.5) * 0.023, -0.018, -0.068, 0.35)]), put(capsule(0.0125, 0.03), -s * 0.046, -0.012, -0.018, 1.0, 0, -s * 0.35)], suit: [put(cylinder(0.046, 0.062, 0.34, 28), s * 0.02, -0.022, 0.2, 1.42, 0, -s * 0.12)], orange: [put(ring(0.05, 0.01), 0, -0.008, 0.05)] });
+    const pivot = (x, s) => { const p = new Group(), grip = new Group(), a = new Group(); p.position.set(x, -0.645, -0.6); grip.position.y = 0.135; a.position.y = 0.024; group(p, { metal: [put(lathe([[0, -0.004], [0.022, -0.004], [0.022, 0.004], [0.012, 0.012], [0.009, 0.12], [0, 0.12]], 24))] }); group(grip, { orange: [box(0.075, 0.034, 0.034, 0.012)].map((q) => put(q)) }); group(a, hand(s)); grip.add(a); p.add(grip); g.add(p); return { p, grip }; }; this.lever = pivot(-0.36, -1); this.stick = pivot(0.36, 1);
+    this.targets = [this.display, knob]; this.buildSwitches(g, face); this.buildSigns(g, face);
+  }
+  /** Pult, Seitenpulte und eigener Sitz aus eingebauten Netzen */
+  dashBody(g, face) {
+    const k = new Kit();
     // Pultkörper: Blendschutz oben, schräge Front, Sockel
     k.quad('dark', [-0.66, -0.285, -1.13], [0.66, -0.285, -1.13], [0.62, -0.35, -1.74], [-0.62, -0.35, -1.74]).box('rubber', 1.36, 0.03, 0.05, 0, -0.288, -1.12, 0, 0, 0, 0.014).quad('teal', [-0.66, -0.74, -0.92], [0.66, -0.74, -0.92], [0.66, -0.3, -1.15], [-0.66, -0.3, -1.15]).quad('dark', [-0.66, -1.2, -1.0], [0.66, -1.2, -1.0], [0.66, -0.74, -0.92], [-0.66, -0.74, -0.92]);
     for (const s of [-1, 1]) { const q = [[s * 0.66, -1.2, -1.0], [s * 0.66, -0.74, -0.92], [s * 0.66, -0.3, -1.15], [s * 0.62, -0.35, -1.74]]; k.quad('teal', ...(s < 0 ? q : [q[1], q[0], q[3], q[2]])); }
@@ -91,14 +125,6 @@ export class Cockpit {
     // Eigene Armlehnen mit Schubhebel und Steuerknüppel
     for (const s of [-1, 1]) k.box('dark', 0.13, 0.07, 0.5, s * 0.36, -0.68, -0.42).box('seat', 0.115, 0.03, 0.3, s * 0.36, -0.632, -0.3, 0, 0, 0, 0.013).box('frame', 0.05, 0.5, 0.06, s * 0.36, -0.95, -0.35); for (const s of [-1, 1]) k.box('seat', 0.08, 0.1, 0.5, s * 0.22, -0.86, 0.05, 0, 0, 0, 0.022).box('seat', 0.07, 0.85, 0.1, s * 0.215, -0.42, 0.36, -0.1, 0, 0, 0.022); for (const c of [0, 1, 2]) k.box('seat', 0.36, 0.09, 0.164, 0, -0.86, -0.115 + c * 0.165, 0, 0, 0, 0.018); for (const c of [0, 1, 2, 3]) { const y = -0.318 + c * 0.212; k.box('seat', 0.36, 0.211, 0.088, 0, -0.42 + y * 0.995, 0.36 - y * 0.0998, -0.1, 0, 0, 0.018); } k.box('metal', 0.09, 0.012, 0.16, -0.36, -0.64, -0.6);
     k.finish(this.bin, this.mats, g, BLOCKS); this.rivets(k.rivets, g);
-    const place = (m, x, v) => { m.position.set(...face(x, v, 0.012)); m.rotation.x = -TILT; g.add(m); return m; }; this.display = place(this.screens.mesh('chart', 0.7, 0.4375), 0, 0.24); this.display.userData.act = 'autopilot'; place(this.screens.mesh('left', 0.244, 0.183), -0.515, 0.13); place(this.screens.mesh('right', 0.244, 0.183), 0.515, 0.13); for (const s of [-1, 1]) { const m = this.screens.mesh('wing', 0.22, 0.15); m.position.set(s * 1.024, -0.425, -1.56); m.rotation.set(-0.3, -s * 0.5, 0, 'YXZ'); g.add(m); }
-    // Großer roter Knopf: nächster Schritt der Rakete
-    this.stageMat = this.mats.knopf; const knob = this.knob = new Mesh(this.bin.add(lathe([[0, -0.013], [0.038, -0.013], [0.035, 0.009], [0.03, 0.013], [0.022, 0.011], [0, 0.0105]], 40, 0.0025)), this.mats.knopf), kp = face(0.515, 0.33, 0.014); knob.position.set(...kp); knob.rotation.x = Math.PI / 2 - TILT; knob.userData.act = 'stage'; const seat = new Mesh(this.bin.add(weld([put(ring(0.046, 0.008, Math.PI * 2, 44))])), this.mats.brass); seat.position.copy(knob.position); seat.rotation.x = -TILT; g.add(knob, seat);
-    // Schubhebel und Knüppel mit den eigenen Handschuhen
-    const group = (parent, parts) => { for (const [n, l] of Object.entries(parts)) { const m = new Mesh(this.bin.add(weld(l)), this.mats[n]); m.castShadow = m.receiveShadow = true; parent.add(m); } };
-    const hand = (s) => ({ rubber: [put(ball(0.046), 0, 0, 0, 0, 0, 0, new Vector3(1, 0.72, 1.2)), ...[0, 1, 2, 3].flatMap((i) => [put(capsule(0.0125, 0.026), (i - 1.5) * 0.023, 0.003, -0.05, 1.25), put(capsule(0.0118, 0.022), (i - 1.5) * 0.023, -0.018, -0.068, 0.35)]), put(capsule(0.0125, 0.03), -s * 0.046, -0.012, -0.018, 1.0, 0, -s * 0.35)], suit: [put(cylinder(0.046, 0.062, 0.34, 28), s * 0.02, -0.022, 0.2, 1.42, 0, -s * 0.12)], orange: [put(ring(0.05, 0.01), 0, -0.008, 0.05)] });
-    const pivot = (x, s) => { const p = new Group(), grip = new Group(), a = new Group(); p.position.set(x, -0.645, -0.6); grip.position.y = 0.135; a.position.y = 0.024; group(p, { metal: [put(lathe([[0, -0.004], [0.022, -0.004], [0.022, 0.004], [0.012, 0.012], [0.009, 0.12], [0, 0.12]], 24))] }); group(grip, { orange: [box(0.075, 0.034, 0.034, 0.012)].map((q) => put(q)) }); group(a, hand(s)); grip.add(a); p.add(grip); g.add(p); return { p, grip }; }; this.lever = pivot(-0.36, -1); this.stick = pivot(0.36, 1);
-    this.buildLamps(g, face); this.targets = [this.display, knob]; this.buildSwitches(g, face); this.buildSigns(g, face);
   }
   /** Gravuren am Pult: Was eine Lampe meldet, steht daneben. Alle Schilder liegen auf dem gemeinsamen Bogen. */
   buildSigns(g, face) {
@@ -114,6 +140,7 @@ export class Cockpit {
     for (let r = 0; r < 5; r++) for (let c = 0; c < 9; c++) { const on = hash2(r * 9 + c, 9) < 0.6 ? 5 : 0; add(() => on, (c - 4) * 0.072, 0.934 - (r - 2) * 0.009, -0.28 + (r - 2) * 0.09, 1.67, 0); }
     // aus, Hellpetrol, Grün, Bernstein, Rot, gedämpftes Grün. Über 1 glimmt eine Lampe im Bloom.
     this.ledPalette = [tint(P.stahl2, 0.5), tint(P.petrol5, 1.2), tint(P.moos4, 1.3), tint(P.gold3, 1.7), tint(P.rot3, 2.4), tint(P.moos4, 0.5)]; this.ledKind = new Int8Array(spots.length).fill(-1);
+    if (this.cabin) { this.leds = this.cabin.userData.lampen; this.light(this.bridge.state); return; }
     const m = this.leds = this.bin.add(new InstancedMesh(this.bin.add(box(0.02, 0.013, 0.008, 0.003, 1)), this.mats.lampe, spots.length)), o = new Group(); spots.forEach(([x, y, z, rx, ry], i) => { o.position.set(x, y, z); o.rotation.set(rx, ry, 0, 'YXZ'); o.updateMatrix(); m.setMatrixAt(i, o.matrix); }); this.light(this.bridge.state); g.add(m);
   }
   /** Schaltet nur Lampen um, deren Zustand sich geändert hat */
@@ -182,6 +209,6 @@ export class Cockpit {
   dispose() {
     if (this.dead) return; this.dead = true; for (const o of this.offs) o(); this.offs.length = 0; this.watch?.disconnect(); if (document.pointerLockElement === this.canvas) document.exitPointerLock(); this.hud?.destroy(); this.scene?.traverse((o) => { if (o.isMesh || o.isPoints || o.isSprite) { o.geometry?.dispose(); } }); if (this.scene) { this.scene.environment = null; this.scene.clear(); } const R = this.renderer; if (R && this.mats) { // Three.js legt für Standardmaterialien eine eigene Nachschlagetabelle an, die sonst liegen bliebe
       R.properties.get(this.mats.hull).uniforms?.dfgLUT?.value?.dispose(); }
-    this.bin.dispose(); if (R) { R.renderLists?.dispose(); Cockpit.leftover = { ...R.info.memory }; R.dispose(); R.forceContextLoss(); } this.canvas?.remove(); this.composer = this.renderer = this.scene = null;
+    this.bin.dispose(); this.models?.dispose(); if (R) { R.renderLists?.dispose(); Cockpit.leftover = { ...R.info.memory }; R.dispose(); R.forceContextLoss(); } this.canvas?.remove(); this.composer = this.renderer = this.scene = null;
   }
 }

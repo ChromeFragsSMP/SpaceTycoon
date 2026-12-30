@@ -16,6 +16,7 @@ import { Museum } from './ui/museum.js';
 import { Crew } from './ui/crew.js';
 import { FlightRoom } from './ui/flight.js';
 import { settings } from './ui/settings.js';
+import { einrichten } from './render/atelier.js';
 import { Konto } from './ui/konto.js';
 
 const ROOMS = { titel: Title, zentrum: Hub, halle: Hangar, labor: Lab, auftraege: Orders, kontrolle: Control, basis: BaseRoom, museum: Museum, crew: Crew, flug: FlightRoom };
@@ -32,9 +33,12 @@ class App extends Emitter {
     window.addEventListener('resize', () => this.room?.resize?.()); window.addEventListener('blur', () => this.room?.blur?.());
     document.addEventListener('visibilitychange', () => { if (document.hidden) { this.g?.save(); this.konto.eilig(); ambience({}); this.room?.blur?.(); } else this.konto.gleiche(); });
     window.addEventListener('pagehide', () => { this.g?.save(); this.konto.eilig(); }); window.addEventListener('online', () => this.konto.gleiche());
-    const kept = this.saved?.set; if (kept) setVolume(kept); // wer die Musik abgestellt hat, will sie auch auf dem Titelbild nicht hören
+    const kept = this.saved?.set; this.modelle(kept?.grafik); if (kept) setVolume(kept); // wer die Musik abgestellt hat, will sie auch auf dem Titelbild nicht hören
     this.last = performance.now(); this.go('titel'); this.konto.gleiche(); requestAnimationFrame(this.tick);
   }
+
+  /** Modelle aus Blender einschalten, „sparsam“ bleibt bei den Zeichnungen und lädt nichts nach */
+  modelle(grafik = 'hoch') { einrichten(grafik, matchMedia('(pointer: coarse)').matches); }
 
   // ---------- Spielstand ----------
   get saved() { return load(); }
@@ -66,7 +70,7 @@ class App extends Emitter {
   // ---------- Räume ----------
   go(name, arg) {
     closeAll(); hideTip(); this.konrad.clear(); this.konrad.place = ''; ambience({}); this.room?.destroy?.(); this.clock = 0; this.barEl = null;
-    const r = new ROOMS[name](this, arg); this.room = r; this.name = name; this.root.replaceChildren(r.el); setMood(MUSIC[name] ?? 'zentrum'); r.shown?.(); this.g?.save();
+    if (this.g) this.modelle(this.g.S.set.grafik); const r = new ROOMS[name](this, arg); this.room = r; this.name = name; this.root.replaceChildren(r.el); setMood(MUSIC[name] ?? 'zentrum'); r.shown?.(); this.g?.save();
   }
   /** Kopfleiste mit Rückweg, Datum, Forschungspunkten und Kasse */
   bar(title, { ic, back = 'zentrum', clock = false, extra = [] } = {}) {

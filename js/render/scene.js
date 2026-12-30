@@ -13,6 +13,7 @@ import { drawPart, legArt, shroud, budget, tint, disc, roverArt, CREAM, ORANGE }
 import { drawSuit, JOB, jobOf } from './people.js';
 import { drawSample, drawFind } from './itemart.js';
 import { drawBase, drawStation, drawSat, CW } from './baseart.js';
+import { neigung } from './atelier.js';
 import * as P from './spaceport.js';
 import { light, lampAngle, pattern } from './material.js';
 import { Film, LEVEL, tuning, veil } from './film.js';
@@ -58,7 +59,7 @@ function shapeBeam(c, x, y, w, L, f) { const g = c.createLinearGradient(0, y, 0,
 /** Fahrzeug ohne Flammen, ctx auf Zellen skaliert mit Ursprung im Schwerpunkt. */
 export function drawCraftBody(c, v, s, comp = true, lit = undefined) {
   const live = v.live;
-  for (const p of live) if (p.d.leg) { c.save(); c.translate(p.flip ? p.x + p.d.w : p.x, -(p.y + p.d.h)); if (p.flip) c.scale(-1, 1); legArt(c, p.d, p.dep, comp ? p.comp ?? 0 : 0); c.restore(); }
+  for (const p of live) if (p.d.leg) { c.save(); c.translate(p.flip ? p.x + p.d.w : p.x, -(p.y + p.d.h)); if (p.flip) c.scale(-1, 1); legArt(c, p.d, p.dep, comp ? p.comp ?? 0 : 0, lit); c.restore(); }
   for (const p of live) if (p.d.side && !p.d.leg) drawPart(c, p.d, p.x, p.y, p.flip, s, '', lit);
   for (const p of live) if (!p.d.side) { if (p.d.chute && p.chute >= 2 && p.chute < 4) { c.save(); c.globalAlpha = 0.55; drawPart(c, p.d, p.x, p.y, p.flip, s, '', lit); c.restore(); continue; } drawPart(c, p.d, p.x, p.y, p.flip, s, p.d.load && !p.load ? 'leer' : '', lit); }
   for (const p of live) if (p.d.eng && !p.d.eng.solid && !p.on && v.blocked(p)) shroud(c, p.x, p.y, p.d.w, p.d.h - 0.35, s, lit);
@@ -76,6 +77,9 @@ export class FlightView {
     this.tc = new Map(); this.tcKey = ''; this.ships = new Map(); this.em = 0; this.dark = 0; this.flash = 0; this.arm = mission.f.craft.landed && mission.f.craft.body.id === 'erde' ? 1 : 0; this.gone = null;
     this.wire(); this.resize();
   }
+  /** Sonnenlicht für alles, was aufrecht am Boden steht, und für frei Schwebendes nach seiner Lage im Bild */
+  lit = (flip = false) => light(this.sunLit ?? 2.15, 0, (this.air ?? 1) * (this.day ?? 1), flip);
+  frei = (c) => light(this.sunLit ?? 2.15, neigung(c), 0);
   destroy() { for (const o of this.off) o(); this.skyCv.remove(); this.cv.remove(); const e = this.sky.gl?.getExtension('WEBGL_lose_context'); this.sky.dead = true; e?.loseContext(); }
   resize() { const d = min(window.devicePixelRatio || 1, 2), w = this.root.clientWidth || 1, h = this.root.clientHeight || 1; this.dpr = d; this.cv.width = Math.round(w * d); this.cv.height = Math.round(h * d); this.view.w = this.cv.width; this.view.h = this.cv.height; }
 
@@ -253,10 +257,10 @@ export class FlightView {
       else if (!site && q < 0.5) { const R = 0.18 + 1.5 * big ** 5 + (big > 0.985 ? 1.6 : 0); if (R * V.z > 2) this.place(th, r - R * 0.05, (x) => P.boulder(x, R, k, tint(bio.col[0], 0.05), bio.col[1], tint(bio.col[2], 0.05)), slope(b, th, 1)); }
     }
     // Basen mit Blick ins Untergeschoss
-    for (const x of S.bases) if (x.body === b.id) { const r = b.R + surface(b, x.th); if (this.seen(x.th, r, 90)) this.place(x.th, r, (q) => { q.scale(0.8, 0.8); drawBase(q, x, { t: this.t, S, sun: 0.7, rock: this.gcol?.[1], dust: this.gcol?.[0] }); }); }
+    for (const x of S.bases) if (x.body === b.id) { const r = b.R + surface(b, x.th); if (this.seen(x.th, r, 90)) this.place(x.th, r, (q) => { q.scale(0.8, 0.8); drawBase(q, x, { t: this.t, S, lit: this.lit, sun: 0.7, rock: this.gcol?.[1], dust: this.gcol?.[0] }); }); }
     for (const s of S.ships) if (s.landed && s.body === b.id && this.seen(s.landed.th, b.R + surface(b, s.landed.th), 50)) { let v = this.ships.get(s.id); if (!v) this.ships.set(s.id, v = unpackCraft(s, this.m.f.ut)); this.craft(v, 0); }
     for (const w of S.flags) if (w.body === b.id && zz > 1.4) { const r = b.R + surface(b, w.th); if (this.seen(w.th, r, 6)) this.place(w.th, r, (q) => P.flag(q, 2.5, this.t, b.atmo ? 1 : 0.12, w.client)); }
-    for (const w of S.rovers) if (w.body === b.id && !(this.m.rover?.ref === w)) { const r = b.R + surface(b, w.th); if (this.seen(w.th, r, 6)) this.place(w.th, r + 0.42, (q) => { q.scale(0.5, 0.5); roverArt(q); }, slope(b, w.th, 1.5)); }
+    for (const w of S.rovers) if (w.body === b.id && !(this.m.rover?.ref === w)) { const r = b.R + surface(b, w.th); if (this.seen(w.th, r, 6)) this.place(w.th, r + 0.42, (q) => { q.scale(0.5, 0.5); roverArt(q, 0, null, 0, this.lit); }, slope(b, w.th, 1.5)); }
     // Proben und Fundstücke
     if (zz > 6) { const list = rocksNear(b, V.th, half + 6, S.taken?.[b.id]); for (const q of list) if (!q.wet) this.place(q.th, b.R + surface(b, q.th) + q.size * 0.55, (x) => drawSample(x, q.s, q.size), slope(b, q.th, 1)); }
     const fd = findNear(b, V.th, half + 8, { finds: S.finds, held: this.m.held }); if (fd && zz > 2) this.place(fd.th, b.R + surface(b, fd.th) + 0.85, (x) => drawFind(x, fd.find.form, 0.95));
@@ -310,15 +314,15 @@ export class FlightView {
 
   orbitThings(cr, b, S, dt) {
     const c = this.c, V = this.view;
-    if (this.m.docked && !cr.landed) { c.save(); const q = cr.at(0, cr.box.y1), a = wrapPi(cr.dir - V.th); c.translate(this.X(q.x, q.y), this.Y(q.x, q.y)); c.rotate(a + PI / 2); c.scale(V.z, V.z); drawStation(c, this.m.docked, this.t); c.restore(); }
-    if (this.sat) { const s = this.sat; s.age += dt * min(4, this.warp); if (s.age > 40 || this.warp > 60 || cr.landed) this.sat = null; else { c.save(); c.translate(this.X(cr.x + s.ox + s.dx * s.age, cr.y + s.oy + s.dy * s.age), this.Y(cr.x + s.ox + s.dx * s.age, cr.y + s.oy + s.dy * s.age)); c.rotate(s.age * 0.05); c.scale(V.z, V.z); drawSat(c, this.t); c.restore(); } }
+    if (this.m.docked && !cr.landed) { c.save(); const q = cr.at(0, cr.box.y1), a = wrapPi(cr.dir - V.th); c.translate(this.X(q.x, q.y), this.Y(q.x, q.y)); c.rotate(a + PI / 2); c.scale(V.z, V.z); drawStation(c, this.m.docked, this.t, this.frei); c.restore(); }
+    if (this.sat) { const s = this.sat; s.age += dt * min(4, this.warp); if (s.age > 40 || this.warp > 60 || cr.landed) this.sat = null; else { c.save(); c.translate(this.X(cr.x + s.ox + s.dx * s.age, cr.y + s.oy + s.dy * s.age), this.Y(cr.x + s.ox + s.dx * s.age, cr.y + s.oy + s.dy * s.age)); c.rotate(s.age * 0.05); c.scale(V.z, V.z); drawSat(c, this.t, this.frei); c.restore(); } }
   }
 
   // ---------- Leute draußen ----------
   people(b) {
     const w = this.m.walk, ro = this.m.rover, p = this.g.person(w.who), col = JOB[jobOf(p)], r = b.R + surface(b, w.th);
-    if (ro) { this.place(ro.th, b.R + surface(b, ro.th) + ro.h + 0.42, (c) => { c.rotate(-ro.rot + 0); c.scale(0.5, 0.5); roverArt(c, ro.spin, (q) => { q.save(); q.translate(0.05, -0.5); q.scale(1.75, 1.75); drawSuit(q, { sit: true, col, t: this.t }); q.restore(); }, ro.squash); }); return; }
-    this.place(w.th, r + w.h, (c) => drawSuit(c, { step: w.step, ground: w.ground, face: w.face, act: w.act > 0 ? w.act : 0, jet: w.jetOn ? 1 : 0, vy: w.vy, col, t: this.t }), w.ground ? w.tilt * 0.35 : 0);
+    if (ro) { this.place(ro.th, b.R + surface(b, ro.th) + ro.h + 0.42, (c) => { c.rotate(-ro.rot + 0); c.scale(0.5, 0.5); roverArt(c, ro.spin, (q) => { q.save(); q.translate(0.05, -0.5); q.scale(1.75, 1.75); drawSuit(q, { sit: true, col, t: this.t, lit: this.lit }); q.restore(); }, ro.squash, this.lit); }); return; }
+    this.place(w.th, r + w.h, (c) => drawSuit(c, { step: w.step, ground: w.ground, face: w.face, act: w.act > 0 ? w.act : 0, jet: w.jetOn ? 1 : 0, vy: w.vy, col, t: this.t, lit: this.lit }), w.ground ? w.tilt * 0.35 : 0);
     if (w.ground && abs(w.vx) > 1.2 && Math.random() < 0.3) { const rr = r; this.fx.add({ k: 'puff', col: this.gcol?.[0] ?? FARBE.fels5, x: rr * cos(w.th), y: rr * sin(w.th), vx: V0(w, -0.4)[0], vy: V0(w, -0.4)[1], life: 0.7, r0: 0.08, r1: 0.34, g: b.atmo ? 0 : 0.6, a: 0.6 }); }
   }
 

@@ -2,7 +2,7 @@
 // Besatzungsmitglieds, die übrigen sitzen ringsum. Ein kleiner Zustandsautomat lässt sie arbeiten, schauen und sich umdrehen.
 // Art Rules (style-guide.md): Farben, Radien, Striche und Dauern kommen aus tokens.js. Verläufe nur für Licht, Himmel, Füllstand, nie als Schmuck.
 // Leuchten darf nur, was eingeschaltet ist. Teilchen brauchen eine Ursache, Details eine Funktion. Die Silhouette entscheidet. Symbole: 24er-Raster, 2 px, runde Enden.
-import { FASE } from '../core/tokens.js';
+import { FASE, P } from '../core/tokens.js';
 import { Group, Mesh, PlaneGeometry, SphereGeometry, Vector3 } from './vendor/three.js';
 import { clamp } from '../core/util.js';
 import { ball, box, capsule, cylinder, hose, lathe, panel, put, ring, slots, weld } from './kit.js';
@@ -53,15 +53,28 @@ export function glide(m, i, goal, time, dt) { const w = 2 / time, x = w * dt, e 
 const wave = (x) => 0.5 - 0.5 * Math.cos(x), HEAD_TIME = 0.6, ARM_TIME = 0.45;
 
 export class Crew {
-  constructor(bin, mats) { this.bin = bin; this.mats = mats; this.group = new Group(); this.members = []; this.key = null; this.own = null; }
+  /** models: Lader mit den Modellen aus Blender oder null, dann entstehen alle aus den Körpern hier */
+  constructor(bin, mats, models = null) { this.models = models; this.bin = bin; this.mats = mats; this.group = new Group(); this.members = []; this.key = null; this.own = null; }
 
   mesh(parent, geos, mat, shade) { const m = new Mesh(this.own.add(weld(geos, shade)), mat); m.castShadow = m.receiveShadow = true; parent.add(m); return m; }
 
   /** Nach dem Spielstand besetzen. Baut nur um, wenn sich die Mannschaft geändert hat. */
   sync(s) {
-    if (s.crewKey === this.key) return false; this.key = s.crewKey; this.clear(); this.own = this.bin.child(); s.crew.slice(1, 1 + SEATS.length).forEach((p, i) => this.members.push(this.person(p, SEATS[i], i))); return true;
+    if (s.crewKey === this.key) { const a = this.arrived; this.arrived = false; return !!a; } this.key = s.crewKey; this.clear(); this.own = this.bin.child(); s.crew.slice(1, 1 + SEATS.length).forEach((p, i) => this.members.push(this[this.models ? 'figure' : 'person'](p, SEATS[i], i))); return true;
   }
-  clear() { for (const m of this.members) { this.group.remove(m.root); this.mats.signs.release(m.sign); } this.members.length = 0; if (this.own) { this.bin.free(this.own); this.own = null; } }
+  clear() { for (const m of this.members) { this.group.remove(m.root); m.gone = true; m.figure?.userData.frei(); this.mats.signs.release(m.sign); } this.members.length = 0; if (this.own) { this.bin.free(this.own); this.own = null; } }
+
+  /** Dieselbe Person als Modell. Gelenke und Maße sind gleich, darum bewegt update() die Knochen wie sonst die eigenen Körper. */
+  figure(p, seat, i) {
+    const T = this.mats, root = new Group(), still = () => ({ rotation: { set() {} } }), sign = T.signs.write(p.name.split(' ').at(-1).toUpperCase(), true); root.position.set(seat.x, -0.06, seat.z); root.scale.setScalar(MASS.scale); root.rotation.y = seat.yaw; this.group.add(root);
+    const arm = (s) => ({ a: still(), e: still(), s, p: [...RUHE], v: [0, 0, 0, 0] }), m = { root, head: still(), eyes: { scale: {} }, sign, r: arm(1), l: arm(-1), mind: new Mind(), p: [0, 0.1, 0, 0], v: [0, 0, 0, 0], blink: 2 + i, side: Math.sign(seat.x), back: seat.z > 0, phase: i * 2.1, name: p.name, turned: -1 };
+    const body = new Group(); body.rotation.y = Math.PI; body.position.y = -1.19; body.scale.setScalar(1 / MASS.scale); root.add(body); const shown = (o) => { o.traverse((q) => { if (!q.isMesh) return; const see = q.material.transparent; q.castShadow = !see; q.receiveShadow = !see; }); body.add(o); };
+    Promise.all([this.models.figur('bordanzug', { farbe: i % 2 ? P.petrol3 : P.rot3, face: p.face }), this.models.lade(['pilotensitz']).then((M) => M.teil('pilotensitz'))]).then(([f, chair]) => {
+      if (m.gone) { f.userData.frei(); return; } const b = f.userData.knochen; m.figure = f; m.head = b.kopf; m.eyes = b.augen; m.r.a = b.oberarm_r; m.r.e = b.unterarm_r; m.l.a = b.oberarm_l; m.l.e = b.unterarm_l; shown(f); shown(chair);
+      this.mesh(root, [[0.26, 0, -0.27, 0.394, -0.1, 0], [0.15, 0, -0.31, -0.18, -0.12, Math.PI]].map(([w, X, Y, Z, rx, ry]) => put(T.signs.map(new PlaneGeometry(w, w / 8), sign), X, Y, Z, rx, ry)), T.schild).castShadow = false; this.arrived = true;
+    }).catch((e) => { if (m.gone) return; console.warn('Besatzung ohne Modell: ' + e.message); this.group.remove(root); const old = this.person(p, seat, i); this.members[this.members.indexOf(m)] = old; });
+    return m;
+  }
 
   /** Vorn sitzt man im Blickfeld, dort ist die Teilung fein. Hinten genügt die halbe. */
   person(p, seat, i) {
@@ -101,9 +114,10 @@ export class Crew {
     for (const m of this.members) {
       const state = m.mind.update(dt, strain), q = POSE[state]; m.phase += dt; const t = m.phase, tap = glide(m, 2, state === 'tippen' ? 1 : 0, ARM_TIME, dt) * wave(t * 9) * 0.07, flip = glide(m, 3, state === 'schalter' ? 1 : 0, ARM_TIME, dt) * wave(t * 3.4) ** 2 * 0.1;
       // Zum Spieler schaut, wer vorn sitzt, nach innen und hinten. Wer hinten sitzt, nach vorn.
-      const goal = state === 'spieler' ? (m.back ? m.side * 0.5 : m.side * 1.5) : state === 'fenster' ? -m.side * q.yaw : q.yaw, yaw = glide(m, 0, goal + Math.sin(t * 0.5) * 0.05, HEAD_TIME, dt), nod = glide(m, 1, q.nod + Math.sin(t * 0.83) * 0.02, HEAD_TIME, dt); m.head.rotation.set(-nod, clamp(yaw, -1.5, 1.5), 0); m.root.rotation.y = m.side * 0.16 + yaw * (m.back ? 0.06 : 0.36); m.root.position.y = -0.06 + Math.sin(t * 1.5) * 0.0025 + shake * Math.sin(t * 33) * 0.0025;
+      const goal = state === 'spieler' ? (m.back ? m.side * 0.5 : m.side * 1.5) : state === 'fenster' ? -m.side * q.yaw : q.yaw, yaw = glide(m, 0, goal + Math.sin(t * 0.5) * 0.05, HEAD_TIME, dt), nod = glide(m, 1, q.nod + Math.sin(t * 0.83) * 0.02, HEAD_TIME, dt); const w0 = m.turned ?? 1; m.head.rotation.set(-nod * w0, clamp(yaw, -1.5, 1.5), 0); // das Modell schaut nach +z, dort drehen x und z andersherum
+      m.root.rotation.y = m.side * 0.16 + yaw * (m.back ? 0.06 : 0.36); m.root.position.y = -0.06 + Math.sin(t * 1.5) * 0.0025 + shake * Math.sin(t * 33) * 0.0025;
       if ((m.blink -= dt) < 0) m.blink = 2.4 + (t * 7.3) % 3; m.eyes.scale.y = m.blink < 0.16 ? 1 - 0.9 * wave(m.blink / 0.16 * Math.PI * 2) : 1;
-      for (const a of [m.r, m.l]) { const w = a.s > 0 ? q.r : q.l; for (let i = 0; i < 4; i++) glide(a, i, w[i], ARM_TIME, dt); const v = a.p; a.a.rotation.set(v[0] + (a.s > 0 ? tap * 0.5 : flip), 0, v[1] * a.s); a.e.rotation.set(v[2] + (a.s > 0 ? tap : 0), 0, -v[3] * a.s); }
+      for (const a of [m.r, m.l]) { const w = a.s > 0 ? q.r : q.l; for (let i = 0; i < 4; i++) glide(a, i, w[i], ARM_TIME, dt); const v = a.p; a.a.rotation.set((v[0] + (a.s > 0 ? tap * 0.5 : flip)) * w0, 0, v[1] * a.s * w0); a.e.rotation.set((v[2] + (a.s > 0 ? tap : 0)) * w0, 0, -v[3] * a.s * w0); }
     }
   }
 }

@@ -2,8 +2,8 @@
 // Art Rules (style-guide.md): Farben, Werkstoffklassen und Maße stecken bereits im Modell und stammen aus tokens.js. Umgefärbt wird nur, was hell gebacken ist: Haut, Haare und Berufsfarbe.
 // Leuchten darf nur, was eingeschaltet ist: Knoten auf _licht tragen alles, was dann strahlt. Ausgeschaltet werden sie dunkel.
 import { AddEquation, AnimationMixer, BackSide, Color, CustomBlending, DRACOLoader, GLTFLoader, Group, InstancedMesh, LOD, Mesh, MeshBasicMaterial, OneFactor, ShaderMaterial, Vector3, ZeroFactor } from '../ego/vendor/three.js';
-import { CELL, PARTS } from '../data/parts.js';
-import { BAUTEN, bauId } from '../data/bauten.js';
+import { CELL, PARTS, leer } from '../data/parts.js';
+import { BAUTEN, basisplan, sohle, stationsplan } from '../data/bauten.js';
 import { FIGUREN } from '../data/figuren.js';
 import { PLANETEN } from '../data/planeten.js';
 import { KABINE, lampen, schalter } from '../data/kabine.js';
@@ -12,12 +12,13 @@ import { AIR, LUFT, LUFT_KOPF, SHELL_VS, hex, seedOf } from '../ego/planet.js';
 import { P, PLANET } from '../core/tokens.js';
 import { hash2 } from '../core/util.js';
 
-const ORT = new URL('../../build/models/', import.meta.url), DRACO = new URL('../ego/vendor/draco/', import.meta.url).href;
+/** Vorlage mit PNG-Karten für die Vergleichsseite, dieselben Modelle mit WebP-Karten fürs Spiel */
+export const ORT = new URL('../../build/models/', import.meta.url), SPIEL = new URL('../../build/spiel/', import.meta.url);
+export { basisplan, leer, sohle, stationsplan };
+const DRACO = new URL('../ego/vendor/draco/', import.meta.url).href;
 
 /** Der Luftsaum gibt Licht dazu und deckt nichts ab, auch nicht in einem Bild mit durchsichtigem Grund */
 export const NUR_LICHT = { blending: CustomBlending, blendEquation: AddEquation, blendSrc: OneFactor, blendDst: OneFactor, blendSrcAlpha: ZeroFactor, blendDstAlpha: OneFactor };
-/** Modell einer abgeladenen Nutzlast. Satellit und Rover lassen dasselbe offene Gestell zurück. */
-export const leer = (id) => (id === 'sat' || id === 'rover' ? 'gestell' : id + '_leer');
 /** Kenndaten zu einem Modell: Welt, Figur, Teil des Cockpits, Gebäude, Bauteil, leere Nutzlast oder Verkleidung um ein Triebwerk (0,35 Zellen niedriger als dieses, wie in scene.js) */
 export function bauteil(id) {
   if (PARTS[id]) return PARTS[id]; if (BAUTEN[id]) return { ...BAUTEN[id], bau: true }; if (FIGUREN[id]) return FIGUREN[id]; if (PLANETEN[id]) return PLANETEN[id]; if (KABINE[id]) return KABINE[id]; const m = /^huelle(\d+)x(\d+)$/.exec(id); if (m) return { id, w: +m[1], h: m[2] - 0.35, huelle: true };
@@ -25,21 +26,6 @@ export function bauteil(id) {
 }
 /** Triebwerke, unter denen noch etwas hängt, bekommen eine Verkleidung: Bauzeilen dafür */
 export const verkleidungen = (rows) => rows.filter(([id, x, y]) => { const d = bauteil(id); return d.eng && !d.eng.solid && !d.side && rows.some(([q, qx, qy]) => { const k = bauteil(q); return !k.side && qy + k.h === y && qx < x + d.w && qx + k.w > x; }); }).map(([id, x, y]) => [`huelle${PARTS[id].w}x${PARTS[id].h}`, x, y, false]);
-
-/** Unterkante einer Ebene in Metern, 0 = Oberfläche. Zwischen Oberfläche und erster Sohle liegen 1,3 Zellen Erde, wie in baseart.js */
-export const sohle = (y) => (y === 0 ? 0 : -(1.3 + y * 8) * CELL);
-/** Aufbau der Orbitalstation wie drawStation(): Bauzeilen [Modell, Mitte x, Unterkante y, nach unten geklappt] in Metern, Achse auf 0, Andockstelle rechts bei 0 */
-export function stationsplan(lvl = 1) {
-  const aus = [['orbit_stutzen', -0.7, -0.65, false]], n = Math.min(Math.max(1, lvl) + 1, 5); let x = -1.4;
-  for (let i = 0; i < n; i++) { const d = BAUTEN['orbit' + (i + 1)], w = d.w * CELL; if (i % 2 === 0) for (const ab of [false, true]) aus.push(['orbit_fluegel', x - w / 2 - 0.2, 0, ab]); aus.push([d.id, x - w / 2, -d.h * CELL / 2, false]); x -= w; if (i < n - 1) { aus.push(['orbit_gang', x - 0.25, -0.6, false]); x -= 0.5; } } aus.push(['orbit_licht', x - 0.15, -0.18, false]); return aus;
-}
-/** Aufbau einer Basis aus ihrem Raster wie drawBase(): Bauzeilen [Modell, Mitte x, Unterkante y] in Metern, dazu das Modul */
-export function basisplan(raster) {
-  const aus = []; for (const [k, m] of Object.entries(raster)) {
-    const [x, y] = k.split(',').map(Number), X = x * 10 * CELL, Y = sohle(y); aus.push([bauId(m.m, y), X, Y, m]); if (m.t > 0) aus.push(['geruest', X, Y, m]);
-    if (raster[`${x + 1},${y}`]) aus.push(y === 0 ? ['gang', X + 5 * CELL, 0.25 * CELL] : ['gang_unten', X + 5 * CELL, Y + 0.7 * CELL]); if (raster[`${x},${y + 1}`]) aus.push(y === 0 ? ['schacht', X, -1.8 * CELL] : ['schacht_unten', X, Y - 0.5 * CELL]);
-  } return aus;
-}
 
 /** Name eines Netzes ohne Modellkennung. Hat ein Knoten mehrere Werkstoffe, hängen seine Netze darunter. */
 const kurz = (id, n) => (n.name.startsWith(id + '_') ? n.name : n.parent?.name ?? '').slice(id.length + 1).replace(/_\d+$/, '');
@@ -49,14 +35,17 @@ export const sichtbar = (teil, face, helm) => { const m = /^(haar|braue|bart)(\d
 export const farbeVon = (teil, face, farbe) => (/^farbe/.test(teil) ? farbe : teil === 'haut' ? face.skin : /^(haar|braue\d|bart\d)/.test(teil) ? face.hair : null);
 
 export class Modelle {
-  constructor(aniso = 8) { this.aniso = aniso; this.draco = new DRACOLoader().setDecoderPath(DRACO); this.loader = new GLTFLoader().setDRACOLoader(this.draco); this.da = new Map(); this.liste = null; this.licht = new Map(); this.skelette = new Set(); this.viele = new Set(); }
-  async verzeichnis() { if (!this.liste) { const r = await fetch(new URL('models.json', ORT)); if (!r.ok) throw new Error('models.json fehlt'); this.liste = await r.json(); } return this.liste; }
+  /** kante: Karten größer als das werden beim Laden verkleinert, 0 lässt sie, wie sie sind */
+  constructor(aniso = 8, ort = ORT, kante = 0) { this.aniso = aniso; this.ort = ort; this.kante = kante; this.draco = new DRACOLoader().setDecoderPath(DRACO); this.loader = new GLTFLoader().setDRACOLoader(this.draco); this.da = new Map(); this.liste = null; this.licht = new Map(); this.skelette = new Set(); this.viele = new Set(); }
+  async verzeichnis() { if (!this.liste) { const r = await fetch(new URL('models.json', this.ort)); if (!r.ok) throw new Error('models.json fehlt'); this.liste = await r.json(); } return this.liste; }
   /** Lädt Bauteile, jedes nur einmal. Farbräume setzt der Loader selbst: Farbe sRGB, Normalen und Verdeckung linear. */
   async lade(ids) {
     const l = await this.verzeichnis();
-    await Promise.all([...new Set(ids)].map((id) => { if (!l[id]) return null; let p = this.da.get(id); if (!p) this.da.set(id, p = this.loader.loadAsync(new URL(l[id].datei, ORT).href).then((g) => { for (const t of karten(g.scene)) t.anisotropy = this.aniso; return g; })); return p; }));
+    await Promise.all([...new Set(ids)].map((id) => { if (!l[id]) return null; let p = this.da.get(id); if (!p) this.da.set(id, p = this.loader.loadAsync(new URL(l[id].datei, this.ort).href).then(async (g) => { for (const t of karten(g.scene)) { t.anisotropy = this.aniso; if (this.kante) await verkleinere(t, this.kante); } return g; })); p.catch(() => { if (this.da.get(id) === p) this.da.delete(id); }); return p; }));
     return this;
   }
+  /** Gibt ein einzelnes Modell frei. Wer es noch zeigt, muss es vorher weglegen. */
+  async vergiss(id) { const p = this.da.get(id); if (!p) return; this.da.delete(id); try { leere(await p); } catch { /* war nie da */ } }
   /** Eigene Instanz eines geladenen Bauteils, Netze und Karten werden geteilt */
   async teil(id) { const g = await this.da.get(id), o = g.scene.clone(); if (g.animations.length) { const m = new AnimationMixer(o); m.clipAction(g.animations[0]).play(); const dauer = g.animations[0].duration; o.userData.stelle = (k) => m.setTime(Math.min(0.9999, Math.max(0, k)) * dauer); o.userData.stelle(0); } return o; }
   /** Rakete aus Bauzeilen [id, x, y, gespiegelt], Ursprung unten in der Mitte, 1 Einheit = 1 m */
@@ -111,6 +100,11 @@ export class Modelle {
     let saum = null; if (b.atmo) { const m = new ShaderMaterial({ vertexShader: SHELL_VS, fragmentShader: AIR, uniforms: u, side: BackSide, ...NUR_LICHT, transparent: true, depthWrite: false }); saum = new Mesh(lod.levels[1].object.geometry, m); this.licht.set('saum' + o.uuid, m); saum.scale.setScalar(PLANET.saum); saum.renderOrder = 2; o.add(saum); }
     Object.assign(o.userData, { lod, wolken, ring, saum, stelle: (sonne, drehung = 0) => { o.updateWorldMatrix(true, false); u.uPos.value.setFromMatrixPosition(o.matrixWorld); u.uSun.value.copy(sonne); if (wolken) wolken.rotation.z = drehung; }, stufe: (k) => { lod.autoUpdate = k === null; if (k !== null) lod.levels.forEach((l, i) => { l.object.visible = i === k; }); } }); return o;
   }
+  /** Netze und Karten einer Welt für die eigenen Shader in js/ego/planet.js, gedreht in die Achsen des Spiels */
+  async welt(id) {
+    await this.lade([id]); const e = this.liste[id], g = (await this.da.get(id)).scene, eigen = [], hole = (n) => { const q = g.getObjectByName(n); if (!q) return null; const geo = q.geometry.clone().rotateX(Math.PI / 2), m = q.material; eigen.push(geo); return { geo, map: m.map, normal: m.normalMap, rau: m.roughnessMap }; };
+    return { id, stufen: e.lod.map(([n]) => hole(n)), wolken: hole(id + '_wolken'), ring: hole(id + '_ring'), frei: () => { for (const q of eigen) q.dispose(); return this.vergiss(id); } };
+  }
   /** Boden mit Dunst zum Rand und Schein der Nachtseite, beides hängt vom Blick ab */
   luftig(alt, u, nacht) {
     const m = alt.clone(); this.licht.set('luft' + m.uuid, m); m.customProgramCacheKey = () => 'welt' + nacht;
@@ -128,8 +122,11 @@ export class Modelle {
     o.traverse((n) => { if (!/_licht\d*$/.test(n.name)) return; n.traverse((k) => { if (!k.isMesh) return; const m = k.userData.stoff ??= k.material, name = m.uuid + an; let q = this.licht.get(name); if (!q) { q = m.clone(); if (an) { q.emissive.setScalar(0.85); q.emissiveMap = q.map; } else q.color.setScalar(0.12); this.licht.set(name, q); } k.material = q; }); }); return o;
   }
   /** Beim Szenenwechsel: alles freigeben */
-  async dispose() { for (const s of this.skelette) s.dispose(); this.skelette.clear(); for (const m of [...this.viele, this.scheibe, this.linse]) m?.dispose(); this.viele.clear(); this.scheibe = this.linse = null; for (const m of this.licht.values()) m.dispose(); this.licht.clear(); for (const p of this.da.values()) { const g = await p; for (const t of karten(g.scene)) t.dispose(); g.scene.traverse((o) => { o.geometry?.dispose(); if (o.isMesh) for (const m of [o.material].flat()) m.dispose(); }); } this.da.clear(); this.draco.dispose(); }
+  async dispose() { for (const s of this.skelette) s.dispose(); this.skelette.clear(); for (const m of [...this.viele, this.scheibe, this.linse]) m?.dispose(); this.viele.clear(); this.scheibe = this.linse = null; for (const m of this.licht.values()) m.dispose(); this.licht.clear(); const alle = [...this.da.values()]; this.da.clear(); for (const p of alle) try { leere(await p); } catch { /* war nie da */ } this.draco.dispose(); }
 }
+/** Netze, Werkstoffe und Karten freigeben. Entpackte Bilder liegen außerhalb der Speicherbereinigung und werden eigens geschlossen. */
+function leere(g) { for (const t of karten(g.scene)) { t.dispose(); t.source.data?.close?.(); } g.scene.traverse((o) => { o.geometry?.dispose(); if (o.isMesh) for (const m of [o.material].flat()) m.dispose(); }); }
+async function verkleinere(t, kante) { const b = t.image, k = kante / Math.max(b.width, b.height); if (k >= 1 || t.source.klein || typeof createImageBitmap !== 'function') return; t.source.klein = true; try { t.source.data = await createImageBitmap(b, { resizeWidth: Math.round(b.width * k), resizeHeight: Math.round(b.height * k), resizeQuality: 'high' }); b.close?.(); t.needsUpdate = true; } catch { /* dann in voller Größe */ } }
 export function karten(o) { const s = new Set(); o.traverse((n) => { if (n.isMesh) for (const m of [n.material].flat()) for (const k of ['map', 'normalMap', 'aoMap', 'roughnessMap', 'metalnessMap']) if (m[k]) s.add(m[k]); }); return s; }
 /** Gezeichnete Dreiecke, Ausgeblendetes zählt nicht */
 export const dreiecke = (o) => { let n = 0; o.traverseVisible((q) => { if (q.isMesh) n += (q.geometry.index?.count ?? q.geometry.attributes.position.count) / 3 * (q.isInstancedMesh ? q.count : 1); }); return n; };

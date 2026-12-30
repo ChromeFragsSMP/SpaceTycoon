@@ -97,3 +97,5 @@ export const PART_LIST = LIST;
 
 /** Gesamtmasse eines vollen Teils. */
 export const wetMass = (d) => d.m + (d.fuel ?? 0) + (d.lm ?? 0);
+/** Modell einer abgeladenen Nutzlast. Satellit und Rover lassen dasselbe offene Gestell zurück. */
+export const leer = (id) => (id === 'sat' || id === 'rover' ? 'gestell' : id + '_leer');

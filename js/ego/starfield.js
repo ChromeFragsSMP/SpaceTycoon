@@ -11,7 +11,7 @@ import {
   AddEquation, AdditiveBlending, BackSide, BufferAttribute, BufferGeometry, CanvasTexture, ClampToEdgeWrapping, Color, CustomBlending, DstAlphaFactor, Group, LinearFilter, Mesh,
   OrthographicCamera, PlaneGeometry, Points, PointsMaterial, RepeatWrapping, Scene, ShaderMaterial, SphereGeometry, Sprite, SpriteMaterial, SRGBColorSpace, Vector2, Vector3, Vector4, WebGLRenderTarget, OneFactor, ZeroFactor,
 } from './vendor/three.js';
-import { NOISE, Planet, PlanetParts, Worlds, hex } from './planet.js';
+import { NOISE, Planet, PlanetParts, Weltmodelle, Worlds, hex } from './planet.js';
 import { FEAT } from '../render/skygl.js';
 import { BODIES, BODY_LIST, bodyAbs, biomeAt, isWater } from '../data/bodies.js';
 import { clamp, lerp, smooth, rng, hash2 } from '../core/util.js';
@@ -110,7 +110,8 @@ const skyOnly = (s) => { s.fragmentShader = patch(s.fragmentShader, '#include <f
 const dot = (size, stops) => { const c = document.createElement('canvas'); c.width = c.height = size; const x = c.getContext('2d'), g = x.createRadialGradient(size / 2, size / 2, 0, size / 2, size / 2, size / 2); for (const [p, a] of stops) g.addColorStop(p, a); x.fillStyle = g; x.fillRect(0, 0, size, size); return c; };
 
 export class Starfield {
-  constructor(renderer, bin, { rich = true, anisotropy = 4 } = {}) {
+  constructor(renderer, bin, { rich = true, anisotropy = 4, models = null } = {}) {
+    this.models = models;
     this.renderer = renderer; this.anisotropy = anisotropy; this.bin = bin; this.rich = rich; this.space = new Group(); this.time = { value: 0 }; this.layers = []; this.color = new Color(); this.v = new Vector3(); this.w = new Vector3(); this.q = { x: 0, y: 0 }; this.sun = new Vector3(0, 0, 1); this.mainId = null; this.slots = []; this.drift = new Vector3(); this.plasma = 0;
     this.block = { value: new Vector4(0, -1, 0, 2) }; // Richtung zum nahen Körper und Kosinus seines Sehwinkels: Dahinter leuchtet kein Stern
   }
@@ -163,7 +164,7 @@ export class Starfield {
 
   // ---------- Ferne Planeten ----------
   buildPlanets() {
-    const parts = new PlanetParts(this.bin, this.anisotropy), planet = (order) => { const p = new Planet(parts, this.worlds, order); this.space.add(p.root); return p; }; this.near = planet(8); this.near.lod.name = 'nah'; for (let i = 0; i < FAR_PLANETS; i++) this.slots.push(planet(8));
+    const parts = new PlanetParts(this.bin, this.anisotropy), source = this.models ? new Weltmodelle(this.models) : null, planet = (order) => { const p = new Planet(parts, this.worlds, order, source); this.space.add(p.root); return p; }; this.near = planet(8); this.near.lod.name = 'nah'; for (let i = 0; i < FAR_PLANETS; i++) this.slots.push(planet(8));
   }
   /** Die zwei auffälligsten Nachbarn: das Reiseziel zuerst, dann was am größten erscheint */
   chooseFar(s) {
