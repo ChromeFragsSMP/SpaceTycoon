@@ -1,4 +1,52 @@
 {
+ "adler": {
+  "datei": "adler.glb",
+  "name": "Kapsel „Adler“",
+  "lod": [
+   [
+    "adler"
+   ]
+  ],
+  "klassen": [
+   "glas",
+   "gummi",
+   "kunststoff",
+   "lack",
+   "metall"
+  ],
+  "ersetzt": "js/render/rocketart.js: adler",
+  "dreiecke": 7238,
+  "vielecke": 0,
+  "uv_doppelt": 0,
+  "mass": [
+   -1.498,
+   -1.498,
+   0.0,
+   1.498,
+   1.498,
+   2.5
+  ],
+  "karten": {
+   "farbe": [
+    2048,
+    2048
+   ],
+   "normal": [
+    2048,
+    2048
+   ],
+   "ao": [
+    1024,
+    1024
+   ]
+  },
+  "dichte": 200,
+  "kB": 1056,
+  "draco": true,
+  "animationen": [],
+  "blender": "4.5.18 LTS",
+  "bemerkung": "Zwei Fenster mit Rahmen, Scheibe und Helm; Luke auf der Rückseite"
+ },
  "alm": {
   "datei": "alm.glb",
   "name": "Übergang L auf M",
@@ -43,6 +91,194 @@
   "animationen": [],
   "blender": "4.5.18 LTS",
   "bemerkung": "Kegelstumpf aus acht Blechen"
+ },
+ "ams": {
+  "datei": "ams.glb",
+  "name": "Übergang M auf S",
+  "lod": [
+   [
+    "ams"
+   ]
+  ],
+  "klassen": [
+   "lack",
+   "metall"
+  ],
+  "ersetzt": "js/render/rocketart.js: ams",
+  "dreiecke": 2100,
+  "vielecke": 0,
+  "uv_doppelt": 0,
+  "mass": [
+   -0.997,
+   -0.997,
+   0.0,
+   0.997,
+   0.997,
+   1.0
+  ],
+  "karten": {
+   "farbe": [
+    2048,
+    1024
+   ],
+   "normal": [
+    2048,
+    1024
+   ],
+   "ao": [
+    1024,
+    512
+   ]
+  },
+  "dichte": 200,
+  "kB": 533,
+  "draco": true,
+  "animationen": [],
+  "blender": "4.5.18 LTS",
+  "bemerkung": "Kegelstumpf aus acht Blechen"
+ },
+ "basis": {
+  "datei": "basis.glb",
+  "name": "Basis-Bausatz",
+  "lod": [
+   [
+    "basis"
+   ]
+  ],
+  "klassen": [
+   "lack",
+   "metall"
+  ],
+  "ersetzt": "js/render/rocketart.js: basis",
+  "dreiecke": 3228,
+  "vielecke": 0,
+  "uv_doppelt": 0,
+  "mass": [
+   -1.0,
+   -1.08,
+   0.0,
+   1.0,
+   1.08,
+   2.5
+  ],
+  "karten": {
+   "farbe": [
+    2048,
+    2048
+   ],
+   "normal": [
+    2048,
+    2048
+   ],
+   "ao": [
+    1024,
+    1024
+   ]
+  },
+  "dichte": 200,
+  "kB": 1183,
+  "draco": true,
+  "animationen": [],
+  "blender": "4.5.18 LTS",
+  "bemerkung": "Schleuse und Klammern als Geometrie. Leer: basis_leer.glb"
+ },
+ "basis_leer": {
+  "datei": "basis_leer.glb",
+  "name": "Basis-Bausatz, leer",
+  "lod": [
+   [
+    "basis_leer"
+   ]
+  ],
+  "klassen": [
+   "metall"
+  ],
+  "ersetzt": "js/render/rocketart.js: basis, leer",
+  "dreiecke": 1672,
+  "vielecke": 0,
+  "uv_doppelt": 0,
+  "mass": [
+   -1.0,
+   -1.0,
+   0.0,
+   1.0,
+   1.0,
+   2.5
+  ],
+  "karten": {
+   "farbe": [
+    2048,
+    2048
+   ],
+   "normal": [
+    2048,
+    2048
+   ],
+   "ao": [
+    1024,
+    1024
+   ]
+  },
+  "dichte": 200,
+  "kB": 521,
+  "draco": true,
+  "animationen": [],
+  "blender": "4.5.18 LTS",
+  "bemerkung": "Zustand nach dem Abladen"
+ },
+ "beinl": {
+  "datei": "beinl.glb",
+  "name": "Schweres Landebein",
+  "lod": [
+   [
+    "bein_halter",
+    "bein_huelse",
+    "bein_mitte",
+    "bein_kolben",
+    "bein_stuetze",
+    "bein_stuetzkolben",
+    "bein_teller"
+   ]
+  ],
+  "klassen": [
+   "gummi",
+   "lack",
+   "metall"
+  ],
+  "ersetzt": "js/render/rocketart.js: beinl",
+  "dreiecke": 3020,
+  "vielecke": 0,
+  "uv_doppelt": 0,
+  "mass": [
+   -0.031,
+   -0.514,
+   -2.814,
+   2.514,
+   0.514,
+   2.25
+  ],
+  "karten": {
+   "farbe": [
+    1024,
+    1024
+   ],
+   "normal": [
+    1024,
+    1024
+   ],
+   "ao": [
+    512,
+    512
+   ]
+  },
+  "dichte": 200,
+  "kB": 343,
+  "draco": true,
+  "animationen": [
+   "ausfahren"
+  ],
+  "blender": "4.5.18 LTS",
+  "bemerkung": "Drei Rohre ineinander, damit das Bein wirklich in seine Länge passt. Animation: ausfahren"
  },
  "beins": {
   "datei": "beins.glb",
@@ -90,13 +326,286 @@
    ]
   },
   "dichte": 200,
-  "kB": 276,
+  "kB": 275,
   "draco": true,
   "animationen": [
    "ausfahren"
   ],
   "blender": "4.5.18 LTS",
   "bemerkung": "Drei Rohre ineinander, damit das Bein wirklich in seine Länge passt. Animation: ausfahren"
+ },
+ "biene": {
+  "datei": "biene.glb",
+  "name": "Landekabine „Biene“",
+  "lod": [
+   [
+    "biene"
+   ]
+  ],
+  "klassen": [
+   "glas",
+   "gummi",
+   "kunststoff",
+   "lack",
+   "metall"
+  ],
+  "ersetzt": "js/render/rocketart.js: biene",
+  "dreiecke": 4528,
+  "vielecke": 0,
+  "uv_doppelt": 0,
+  "mass": [
+   -1.0,
+   -1.048,
+   0.0,
+   1.0,
+   1.048,
+   1.5
+  ],
+  "karten": {
+   "farbe": [
+    2048,
+    1024
+   ],
+   "normal": [
+    2048,
+    1024
+   ],
+   "ao": [
+    1024,
+    512
+   ]
+  },
+  "dichte": 200,
+  "kB": 970,
+  "draco": true,
+  "animationen": [],
+  "blender": "4.5.18 LTS",
+  "bemerkung": "Goldfolie zerknittert gebacken, Dreieckfenster und Luke als Geometrie"
+ },
+ "boeller": {
+  "datei": "boeller.glb",
+  "name": "Booster „Böller“",
+  "lod": [
+   [
+    "boeller"
+   ]
+  ],
+  "klassen": [
+   "lack",
+   "metall"
+  ],
+  "ersetzt": "js/render/rocketart.js: boeller",
+  "dreiecke": 2004,
+  "vielecke": 0,
+  "uv_doppelt": 0,
+  "mass": [
+   -0.48,
+   -0.48,
+   -0.009,
+   0.48,
+   0.48,
+   4.0
+  ],
+  "karten": {
+   "farbe": [
+    1024,
+    1024
+   ],
+   "normal": [
+    1024,
+    1024
+   ],
+   "ao": [
+    512,
+    512
+   ]
+  },
+  "dichte": 200,
+  "kB": 408,
+  "draco": true,
+  "animationen": [],
+  "blender": "4.5.18 LTS",
+  "bemerkung": "Bänder, Feld, Funke und Schrift gebacken, Düse hohl"
+ },
+ "bohrer": {
+  "datei": "bohrer.glb",
+  "name": "Kernbohrer",
+  "lod": [
+   [
+    "bohrer"
+   ]
+  ],
+  "klassen": [
+   "lack",
+   "metall"
+  ],
+  "ersetzt": "js/render/rocketart.js: bohrer",
+  "dreiecke": 1276,
+  "vielecke": 0,
+  "uv_doppelt": 0,
+  "mass": [
+   0.0,
+   -0.154,
+   0.025,
+   0.4,
+   0.154,
+   1.45
+  ],
+  "karten": {
+   "farbe": [
+    512,
+    512
+   ],
+   "normal": [
+    512,
+    512
+   ],
+   "ao": [
+    256,
+    256
+   ]
+  },
+  "dichte": 200,
+  "kB": 180,
+  "draco": true,
+  "animationen": [],
+  "blender": "4.5.18 LTS",
+  "bemerkung": "Wendel als echte Schraubenfläche"
+ },
+ "bora": {
+  "datei": "bora.glb",
+  "name": "Triebwerk „Bora“",
+  "lod": [
+   [
+    "bora"
+   ]
+  ],
+  "klassen": [
+   "lack",
+   "metall"
+  ],
+  "ersetzt": "js/render/rocketart.js: bora",
+  "dreiecke": 7334,
+  "vielecke": 0,
+  "uv_doppelt": 0,
+  "mass": [
+   -1.0,
+   -1.008,
+   -0.004,
+   1.0,
+   1.008,
+   2.0
+  ],
+  "karten": {
+   "farbe": [
+    2048,
+    2048
+   ],
+   "normal": [
+    2048,
+    2048
+   ],
+   "ao": [
+    1024,
+    1024
+   ]
+  },
+  "dichte": 200,
+  "kB": 1868,
+  "draco": true,
+  "animationen": [],
+  "blender": "4.5.18 LTS",
+  "bemerkung": "Zwei Glocken, Pumpe und Leitungen dazwischen als Geometrie"
+ },
+ "box": {
+  "datei": "box.glb",
+  "name": "Probentresor",
+  "lod": [
+   [
+    "box"
+   ]
+  ],
+  "klassen": [
+   "lack",
+   "metall"
+  ],
+  "ersetzt": "js/render/rocketart.js: box",
+  "dreiecke": 3508,
+  "vielecke": 0,
+  "uv_doppelt": 0,
+  "mass": [
+   -1.0,
+   -1.0,
+   0.0,
+   1.0,
+   1.0,
+   0.5
+  ],
+  "karten": {
+   "farbe": [
+    2048,
+    1024
+   ],
+   "normal": [
+    2048,
+    1024
+   ],
+   "ao": [
+    1024,
+    512
+   ]
+  },
+  "dichte": 200,
+  "kB": 601,
+  "draco": true,
+  "animationen": [],
+  "blender": "4.5.18 LTS",
+  "bemerkung": "Deckel mit Griffkreuz als Geometrie, vorn und hinten gleich"
+ },
+ "dl": {
+  "datei": "dl.glb",
+  "name": "Trennring L",
+  "lod": [
+   [
+    "dl"
+   ]
+  ],
+  "klassen": [
+   "lack",
+   "metall"
+  ],
+  "ersetzt": "js/render/rocketart.js: dl",
+  "dreiecke": 2764,
+  "vielecke": 0,
+  "uv_doppelt": 0,
+  "mass": [
+   -1.5,
+   -1.5,
+   0.0,
+   1.5,
+   1.5,
+   0.5
+  ],
+  "karten": {
+   "farbe": [
+    2048,
+    2048
+   ],
+   "normal": [
+    2048,
+    2048
+   ],
+   "ao": [
+    1024,
+    1024
+   ]
+  },
+  "dichte": 200,
+  "kB": 826,
+  "draco": true,
+  "animationen": [],
+  "blender": "4.5.18 LTS",
+  "bemerkung": "Warnband gebacken, 12 Sprengbolzen als Geometrie"
  },
  "dm": {
   "datei": "dm.glb",
@@ -141,7 +650,859 @@
   "draco": true,
   "animationen": [],
   "blender": "4.5.18 LTS",
-  "bemerkung": "Warnband gebacken, acht Sprengbolzen als Geometrie"
+  "bemerkung": "Warnband gebacken, 8 Sprengbolzen als Geometrie"
+ },
+ "dr": {
+  "datei": "dr.glb",
+  "name": "Seitentrenner",
+  "lod": [
+   [
+    "dr"
+   ]
+  ],
+  "klassen": [
+   "lack",
+   "metall"
+  ],
+  "ersetzt": "js/render/rocketart.js: dr",
+  "dreiecke": 876,
+  "vielecke": 0,
+  "uv_doppelt": 0,
+  "mass": [
+   0.0,
+   -0.168,
+   0.05,
+   0.5,
+   0.168,
+   0.95
+  ],
+  "karten": {
+   "farbe": [
+    512,
+    512
+   ],
+   "normal": [
+    512,
+    512
+   ],
+   "ao": [
+    256,
+    256
+   ]
+  },
+  "dichte": 200,
+  "kB": 132,
+  "draco": true,
+  "animationen": [],
+  "blender": "4.5.18 LTS",
+  "bemerkung": "Zwei Schienen, dazwischen die Trennplatte mit vier Bolzen"
+ },
+ "ds": {
+  "datei": "ds.glb",
+  "name": "Trennring S",
+  "lod": [
+   [
+    "ds"
+   ]
+  ],
+  "klassen": [
+   "lack",
+   "metall"
+  ],
+  "ersetzt": "js/render/rocketart.js: ds",
+  "dreiecke": 1452,
+  "vielecke": 0,
+  "uv_doppelt": 0,
+  "mass": [
+   -0.5,
+   -0.5,
+   0.0,
+   0.5,
+   0.5,
+   0.5
+  ],
+  "karten": {
+   "farbe": [
+    1024,
+    512
+   ],
+   "normal": [
+    1024,
+    512
+   ],
+   "ao": [
+    512,
+    256
+   ]
+  },
+  "dichte": 200,
+  "kB": 266,
+  "draco": true,
+  "animationen": [],
+  "blender": "4.5.18 LTS",
+  "bemerkung": "Warnband gebacken, 4 Sprengbolzen als Geometrie"
+ },
+ "fink": {
+  "datei": "fink.glb",
+  "name": "Steuerring „Fink“",
+  "lod": [
+   [
+    "fink"
+   ]
+  ],
+  "klassen": [
+   "kunststoff",
+   "metall"
+  ],
+  "ersetzt": "js/render/rocketart.js: fink",
+  "dreiecke": 3324,
+  "vielecke": 0,
+  "uv_doppelt": 0,
+  "mass": [
+   -1.0,
+   -1.011,
+   0.0,
+   1.0,
+   1.011,
+   0.5
+  ],
+  "karten": {
+   "farbe": [
+    2048,
+    1024
+   ],
+   "normal": [
+    2048,
+    1024
+   ],
+   "ao": [
+    1024,
+    512
+   ]
+  },
+  "dichte": 200,
+  "kB": 538,
+  "draco": true,
+  "animationen": [],
+  "blender": "4.5.18 LTS",
+  "bemerkung": "Lampen und Anzeige als Geometrie, vorn und hinten gleich"
+ },
+ "flosse": {
+  "datei": "flosse.glb",
+  "name": "Leitflosse",
+  "lod": [
+   [
+    "flosse"
+   ]
+  ],
+  "klassen": [
+   "lack",
+   "metall"
+  ],
+  "ersetzt": "js/render/rocketart.js: flosse",
+  "dreiecke": 268,
+  "vielecke": 0,
+  "uv_doppelt": 0,
+  "mass": [
+   0.0,
+   -0.1,
+   -0.2,
+   1.0,
+   0.1,
+   1.5
+  ],
+  "karten": {
+   "farbe": [
+    512,
+    512
+   ],
+   "normal": [
+    512,
+    512
+   ],
+   "ao": [
+    256,
+    256
+   ]
+  },
+  "dichte": 200,
+  "kB": 64,
+  "draco": true,
+  "animationen": [],
+  "blender": "4.5.18 LTS",
+  "bemerkung": "Eine Hälfte gebaut, gespiegelt. Starr, ohne Ruder"
+ },
+ "foehn": {
+  "datei": "foehn.glb",
+  "name": "Triebwerk „Föhn“",
+  "lod": [
+   [
+    "foehn"
+   ]
+  ],
+  "klassen": [
+   "metall"
+  ],
+  "ersetzt": "js/render/rocketart.js: foehn",
+  "dreiecke": 5286,
+  "vielecke": 0,
+  "uv_doppelt": 0,
+  "mass": [
+   -1.0,
+   -1.0,
+   -0.01,
+   1.0,
+   1.0,
+   1.5
+  ],
+  "karten": {
+   "farbe": [
+    2048,
+    1024
+   ],
+   "normal": [
+    2048,
+    1024
+   ],
+   "ao": [
+    1024,
+    512
+   ]
+  },
+  "dichte": 200,
+  "kB": 1446,
+  "draco": true,
+  "animationen": [],
+  "blender": "4.5.18 LTS",
+  "bemerkung": "Turbopumpen und Leitungen als Geometrie"
+ },
+ "gestell": {
+  "datei": "gestell.glb",
+  "name": "Leeres Gestell",
+  "lod": [
+   [
+    "gestell"
+   ]
+  ],
+  "klassen": [
+   "metall"
+  ],
+  "ersetzt": "js/render/rocketart.js: sat und rover, leer",
+  "dreiecke": 1576,
+  "vielecke": 0,
+  "uv_doppelt": 0,
+  "mass": [
+   -1.0,
+   -1.0,
+   0.0,
+   1.0,
+   1.0,
+   1.5
+  ],
+  "karten": {
+   "farbe": [
+    2048,
+    1024
+   ],
+   "normal": [
+    2048,
+    1024
+   ],
+   "ao": [
+    1024,
+    512
+   ]
+  },
+  "dichte": 200,
+  "kB": 340,
+  "draco": true,
+  "animationen": [],
+  "blender": "4.5.18 LTS",
+  "bemerkung": "Zustand nach dem Abladen"
+ },
+ "gitter": {
+  "datei": "gitter.glb",
+  "name": "Gitterträger",
+  "lod": [
+   [
+    "gitter"
+   ]
+  ],
+  "klassen": [
+   "metall"
+  ],
+  "ersetzt": "js/render/rocketart.js: gitter",
+  "dreiecke": 3088,
+  "vielecke": 0,
+  "uv_doppelt": 0,
+  "mass": [
+   -1.0,
+   -1.0,
+   0.0,
+   1.0,
+   1.0,
+   1.0
+  ],
+  "karten": {
+   "farbe": [
+    2048,
+    1024
+   ],
+   "normal": [
+    2048,
+    1024
+   ],
+   "ao": [
+    1024,
+    512
+   ]
+  },
+  "dichte": 200,
+  "kB": 590,
+  "draco": true,
+  "animationen": [],
+  "blender": "4.5.18 LTS",
+  "bemerkung": "Offenes Fachwerk aus vier Pfosten und acht Streben"
+ },
+ "huelle2x2": {
+  "datei": "huelle2x2.glb",
+  "name": "Verkleidung 2 × 2",
+  "lod": [
+   [
+    "huelle2x2"
+   ]
+  ],
+  "klassen": [
+   "lack",
+   "metall"
+  ],
+  "ersetzt": "js/render/rocketart.js: shroud()",
+  "dreiecke": 256,
+  "vielecke": 0,
+  "uv_doppelt": 0,
+  "mass": [
+   -0.496,
+   -0.496,
+   0.0,
+   0.496,
+   0.496,
+   0.825
+  ],
+  "karten": {
+   "farbe": [
+    1024,
+    512
+   ],
+   "normal": [
+    1024,
+    512
+   ],
+   "ao": [
+    512,
+    256
+   ]
+  },
+  "dichte": 200,
+  "kB": 78,
+  "draco": true,
+  "animationen": [],
+  "blender": "4.5.18 LTS",
+  "bemerkung": "Bleche, Fugen und Schlitze gebacken, innen offen"
+ },
+ "huelle4x2": {
+  "datei": "huelle4x2.glb",
+  "name": "Verkleidung 4 × 2",
+  "lod": [
+   [
+    "huelle4x2"
+   ]
+  ],
+  "klassen": [
+   "lack",
+   "metall"
+  ],
+  "ersetzt": "js/render/rocketart.js: shroud()",
+  "dreiecke": 384,
+  "vielecke": 0,
+  "uv_doppelt": 0,
+  "mass": [
+   -0.996,
+   -0.996,
+   0.0,
+   0.996,
+   0.996,
+   0.825
+  ],
+  "karten": {
+   "farbe": [
+    2048,
+    1024
+   ],
+   "normal": [
+    2048,
+    1024
+   ],
+   "ao": [
+    1024,
+    512
+   ]
+  },
+  "dichte": 200,
+  "kB": 140,
+  "draco": true,
+  "animationen": [],
+  "blender": "4.5.18 LTS",
+  "bemerkung": "Bleche, Fugen und Schlitze gebacken, innen offen"
+ },
+ "huelle4x3": {
+  "datei": "huelle4x3.glb",
+  "name": "Verkleidung 4 × 3",
+  "lod": [
+   [
+    "huelle4x3"
+   ]
+  ],
+  "klassen": [
+   "lack",
+   "metall"
+  ],
+  "ersetzt": "js/render/rocketart.js: shroud()",
+  "dreiecke": 384,
+  "vielecke": 0,
+  "uv_doppelt": 0,
+  "mass": [
+   -0.996,
+   -0.996,
+   0.0,
+   0.996,
+   0.996,
+   1.325
+  ],
+  "karten": {
+   "farbe": [
+    2048,
+    1024
+   ],
+   "normal": [
+    2048,
+    1024
+   ],
+   "ao": [
+    1024,
+    512
+   ]
+  },
+  "dichte": 200,
+  "kB": 166,
+  "draco": true,
+  "animationen": [],
+  "blender": "4.5.18 LTS",
+  "bemerkung": "Bleche, Fugen und Schlitze gebacken, innen offen"
+ },
+ "huelle4x4": {
+  "datei": "huelle4x4.glb",
+  "name": "Verkleidung 4 × 4",
+  "lod": [
+   [
+    "huelle4x4"
+   ]
+  ],
+  "klassen": [
+   "lack",
+   "metall"
+  ],
+  "ersetzt": "js/render/rocketart.js: shroud()",
+  "dreiecke": 384,
+  "vielecke": 0,
+  "uv_doppelt": 0,
+  "mass": [
+   -0.996,
+   -0.996,
+   0.0,
+   0.996,
+   0.996,
+   1.825
+  ],
+  "karten": {
+   "farbe": [
+    2048,
+    1024
+   ],
+   "normal": [
+    2048,
+    1024
+   ],
+   "ao": [
+    1024,
+    512
+   ]
+  },
+  "dichte": 200,
+  "kB": 194,
+  "draco": true,
+  "animationen": [],
+  "blender": "4.5.18 LTS",
+  "bemerkung": "Bleche, Fugen und Schlitze gebacken, innen offen"
+ },
+ "huelle4x6": {
+  "datei": "huelle4x6.glb",
+  "name": "Verkleidung 4 × 6",
+  "lod": [
+   [
+    "huelle4x6"
+   ]
+  ],
+  "klassen": [
+   "lack",
+   "metall"
+  ],
+  "ersetzt": "js/render/rocketart.js: shroud()",
+  "dreiecke": 384,
+  "vielecke": 0,
+  "uv_doppelt": 0,
+  "mass": [
+   -0.996,
+   -0.996,
+   0.0,
+   0.996,
+   0.996,
+   2.825
+  ],
+  "karten": {
+   "farbe": [
+    2048,
+    2048
+   ],
+   "normal": [
+    2048,
+    2048
+   ],
+   "ao": [
+    1024,
+    1024
+   ]
+  },
+  "dichte": 200,
+  "kB": 269,
+  "draco": true,
+  "animationen": [],
+  "blender": "4.5.18 LTS",
+  "bemerkung": "Bleche, Fugen und Schlitze gebacken, innen offen"
+ },
+ "huelle6x4": {
+  "datei": "huelle6x4.glb",
+  "name": "Verkleidung 6 × 4",
+  "lod": [
+   [
+    "huelle6x4"
+   ]
+  ],
+  "klassen": [
+   "lack",
+   "metall"
+  ],
+  "ersetzt": "js/render/rocketart.js: shroud()",
+  "dreiecke": 448,
+  "vielecke": 0,
+  "uv_doppelt": 0,
+  "mass": [
+   -1.496,
+   -1.496,
+   0.0,
+   1.496,
+   1.496,
+   1.825
+  ],
+  "karten": {
+   "farbe": [
+    2048,
+    1024
+   ],
+   "normal": [
+    2048,
+    1024
+   ],
+   "ao": [
+    1024,
+    512
+   ]
+  },
+  "dichte": 200,
+  "kB": 267,
+  "draco": true,
+  "animationen": [],
+  "blender": "4.5.18 LTS",
+  "bemerkung": "Bleche, Fugen und Schlitze gebacken, innen offen"
+ },
+ "huelle6x5": {
+  "datei": "huelle6x5.glb",
+  "name": "Verkleidung 6 × 5",
+  "lod": [
+   [
+    "huelle6x5"
+   ]
+  ],
+  "klassen": [
+   "lack",
+   "metall"
+  ],
+  "ersetzt": "js/render/rocketart.js: shroud()",
+  "dreiecke": 448,
+  "vielecke": 0,
+  "uv_doppelt": 0,
+  "mass": [
+   -1.496,
+   -1.496,
+   0.0,
+   1.496,
+   1.496,
+   2.325
+  ],
+  "karten": {
+   "farbe": [
+    2048,
+    2048
+   ],
+   "normal": [
+    2048,
+    2048
+   ],
+   "ao": [
+    1024,
+    1024
+   ]
+  },
+  "dichte": 200,
+  "kB": 354,
+  "draco": true,
+  "animationen": [],
+  "blender": "4.5.18 LTS",
+  "bemerkung": "Bleche, Fugen und Schlitze gebacken, innen offen"
+ },
+ "irrlicht": {
+  "datei": "irrlicht.glb",
+  "name": "Ionentriebwerk „Irrlicht“",
+  "lod": [
+   [
+    "irrlicht"
+   ]
+  ],
+  "klassen": [
+   "kunststoff",
+   "lack",
+   "metall"
+  ],
+  "ersetzt": "js/render/rocketart.js: irrlicht",
+  "dreiecke": 2918,
+  "vielecke": 0,
+  "uv_doppelt": 0,
+  "mass": [
+   -1.0,
+   -1.0,
+   0.0,
+   1.0,
+   1.0,
+   1.0
+  ],
+  "karten": {
+   "farbe": [
+    2048,
+    1024
+   ],
+   "normal": [
+    2048,
+    1024
+   ],
+   "ao": [
+    1024,
+    512
+   ]
+  },
+  "dichte": 200,
+  "kB": 603,
+  "draco": true,
+  "animationen": [],
+  "blender": "4.5.18 LTS",
+  "bemerkung": "Düsenkranz als Geometrie. Das Blau ist Lack, leuchten lässt es erst das Spiel"
+ },
+ "kamera": {
+  "datei": "kamera.glb",
+  "name": "Kamera",
+  "lod": [
+   [
+    "kamera"
+   ]
+  ],
+  "klassen": [
+   "kunststoff",
+   "metall"
+  ],
+  "ersetzt": "js/render/rocketart.js: kamera",
+  "dreiecke": 2160,
+  "vielecke": 0,
+  "uv_doppelt": 0,
+  "mass": [
+   0.0,
+   -0.14,
+   0.07,
+   0.499,
+   0.14,
+   0.48
+  ],
+  "karten": {
+   "farbe": [
+    512,
+    256
+   ],
+   "normal": [
+    512,
+    256
+   ],
+   "ao": [
+    256,
+    128
+   ]
+  },
+  "dichte": 200,
+  "kB": 101,
+  "draco": true,
+  "animationen": [],
+  "blender": "4.5.18 LTS",
+  "bemerkung": "Kugelkopf mit Linse nach vorn und hinten, damit sie an beiden Raketenseiten zu sehen ist"
+ },
+ "kanone": {
+  "datei": "kanone.glb",
+  "name": "Booster „Kanonenschlag“",
+  "lod": [
+   [
+    "kanone"
+   ]
+  ],
+  "klassen": [
+   "lack",
+   "metall"
+  ],
+  "ersetzt": "js/render/rocketart.js: kanone",
+  "dreiecke": 2956,
+  "vielecke": 0,
+  "uv_doppelt": 0,
+  "mass": [
+   -0.97,
+   -0.97,
+   -0.012,
+   0.97,
+   0.97,
+   7.0
+  ],
+  "karten": {
+   "farbe": [
+    2048,
+    2048
+   ],
+   "normal": [
+    2048,
+    2048
+   ],
+   "ao": [
+    1024,
+    1024
+   ]
+  },
+  "dichte": 200,
+  "kB": 886,
+  "draco": true,
+  "animationen": [],
+  "blender": "4.5.18 LTS",
+  "bemerkung": "Bänder, Feld, Funke und Schrift gebacken, Düse hohl"
+ },
+ "kiste": {
+  "datei": "kiste.glb",
+  "name": "Frachtmodul Baumaterial",
+  "lod": [
+   [
+    "kiste"
+   ]
+  ],
+  "klassen": [
+   "lack",
+   "metall"
+  ],
+  "ersetzt": "js/render/rocketart.js: kiste",
+  "dreiecke": 2772,
+  "vielecke": 0,
+  "uv_doppelt": 0,
+  "mass": [
+   -1.0,
+   -1.0,
+   0.0,
+   1.0,
+   1.0,
+   2.0
+  ],
+  "karten": {
+   "farbe": [
+    2048,
+    1024
+   ],
+   "normal": [
+    2048,
+    1024
+   ],
+   "ao": [
+    1024,
+    512
+   ]
+  },
+  "dichte": 200,
+  "kB": 727,
+  "draco": true,
+  "animationen": [],
+  "blender": "4.5.18 LTS",
+  "bemerkung": "Feld mit Hammer als Schild, Griffe und Verschlüsse als Geometrie. Leer: kiste_leer.glb"
+ },
+ "kiste_leer": {
+  "datei": "kiste_leer.glb",
+  "name": "Frachtmodul Baumaterial, leer",
+  "lod": [
+   [
+    "kiste_leer"
+   ]
+  ],
+  "klassen": [
+   "metall"
+  ],
+  "ersetzt": "js/render/rocketart.js: kiste, leer",
+  "dreiecke": 1672,
+  "vielecke": 0,
+  "uv_doppelt": 0,
+  "mass": [
+   -1.0,
+   -1.0,
+   0.0,
+   1.0,
+   1.0,
+   2.0
+  ],
+  "karten": {
+   "farbe": [
+    2048,
+    2048
+   ],
+   "normal": [
+    2048,
+    2048
+   ],
+   "ao": [
+    1024,
+    1024
+   ]
+  },
+  "dichte": 200,
+  "kB": 503,
+  "draco": true,
+  "animationen": [],
+  "blender": "4.5.18 LTS",
+  "bemerkung": "Zustand nach dem Abladen"
  },
  "leitwerk": {
   "datei": "leitwerk.glb",
@@ -182,7 +1543,7 @@
    ]
   },
   "dichte": 200,
-  "kB": 115,
+  "kB": 118,
   "draco": true,
   "animationen": [],
   "blender": "4.5.18 LTS",
@@ -200,7 +1561,7 @@
    "metall"
   ],
   "ersetzt": "js/render/rocketart.js: mistral",
-  "dreiecke": 7248,
+  "dreiecke": 7294,
   "vielecke": 0,
   "uv_doppelt": 0,
   "mass": [
@@ -226,11 +1587,146 @@
    ]
   },
   "dichte": 200,
-  "kB": 1719,
+  "kB": 1722,
   "draco": true,
   "animationen": [],
   "blender": "4.5.18 LTS",
   "bemerkung": "Kühlröhrchen gebacken, Spannringe und sechs Streben als Geometrie"
+ },
+ "nasel": {
+  "datei": "nasel.glb",
+  "name": "Spitze L",
+  "lod": [
+   [
+    "nasel"
+   ]
+  ],
+  "klassen": [
+   "lack",
+   "metall"
+  ],
+  "ersetzt": "js/render/rocketart.js: nasel",
+  "dreiecke": 2684,
+  "vielecke": 0,
+  "uv_doppelt": 0,
+  "mass": [
+   -1.499,
+   -1.499,
+   0.0,
+   1.499,
+   1.499,
+   2.0
+  ],
+  "karten": {
+   "farbe": [
+    2048,
+    1024
+   ],
+   "normal": [
+    2048,
+    1024
+   ],
+   "ao": [
+    1024,
+    512
+   ]
+  },
+  "dichte": 200,
+  "kB": 475,
+  "draco": true,
+  "animationen": [],
+  "blender": "4.5.18 LTS",
+  "bemerkung": "Farbgrenze, Fugen und Nieten gebacken, Fußring als Geometrie"
+ },
+ "nasem": {
+  "datei": "nasem.glb",
+  "name": "Spitze M",
+  "lod": [
+   [
+    "nasem"
+   ]
+  ],
+  "klassen": [
+   "lack",
+   "metall"
+  ],
+  "ersetzt": "js/render/rocketart.js: nasem",
+  "dreiecke": 2300,
+  "vielecke": 0,
+  "uv_doppelt": 0,
+  "mass": [
+   -0.999,
+   -0.999,
+   0.0,
+   0.999,
+   0.999,
+   1.5
+  ],
+  "karten": {
+   "farbe": [
+    2048,
+    1024
+   ],
+   "normal": [
+    2048,
+    1024
+   ],
+   "ao": [
+    1024,
+    512
+   ]
+  },
+  "dichte": 200,
+  "kB": 346,
+  "draco": true,
+  "animationen": [],
+  "blender": "4.5.18 LTS",
+  "bemerkung": "Farbgrenze, Fugen und Nieten gebacken, Fußring als Geometrie"
+ },
+ "nases": {
+  "datei": "nases.glb",
+  "name": "Spitze S",
+  "lod": [
+   [
+    "nases"
+   ]
+  ],
+  "klassen": [
+   "lack",
+   "metall"
+  ],
+  "ersetzt": "js/render/rocketart.js: nases",
+  "dreiecke": 1468,
+  "vielecke": 0,
+  "uv_doppelt": 0,
+  "mass": [
+   -0.499,
+   -0.499,
+   0.0,
+   0.499,
+   0.499,
+   1.0
+  ],
+  "karten": {
+   "farbe": [
+    1024,
+    512
+   ],
+   "normal": [
+    1024,
+    512
+   ],
+   "ao": [
+    512,
+    256
+   ]
+  },
+  "dichte": 200,
+  "kB": 182,
+  "draco": true,
+  "animationen": [],
+  "blender": "4.5.18 LTS",
+  "bemerkung": "Farbgrenze, Fugen und Nieten gebacken, Fußring als Geometrie"
  },
  "orkan": {
   "datei": "orkan.glb",
@@ -244,7 +1740,7 @@
    "metall"
   ],
   "ersetzt": "js/render/rocketart.js: orkan",
-  "dreiecke": 10266,
+  "dreiecke": 10136,
   "vielecke": 0,
   "uv_doppelt": 0,
   "mass": [
@@ -270,11 +1766,239 @@
    ]
   },
   "dichte": 170,
-  "kB": 3001,
+  "kB": 3030,
   "draco": true,
   "animationen": [],
   "blender": "4.5.18 LTS",
   "bemerkung": "Vier Glocken im Kreuz: links und rechts die großen, vorn und hinten die kürzeren aus der Mitte der Vorlage"
+ },
+ "passat": {
+  "datei": "passat.glb",
+  "name": "Triebwerk „Passat“",
+  "lod": [
+   [
+    "passat"
+   ]
+  ],
+  "klassen": [
+   "metall"
+  ],
+  "ersetzt": "js/render/rocketart.js: passat",
+  "dreiecke": 8822,
+  "vielecke": 0,
+  "uv_doppelt": 0,
+  "mass": [
+   -1.5,
+   -1.5,
+   -0.013,
+   1.5,
+   1.5,
+   2.0
+  ],
+  "karten": {
+   "farbe": [
+    2048,
+    2048
+   ],
+   "normal": [
+    2048,
+    2048
+   ],
+   "ao": [
+    1024,
+    1024
+   ]
+  },
+  "dichte": 200,
+  "kB": 3065,
+  "draco": true,
+  "animationen": [],
+  "blender": "4.5.18 LTS",
+  "bemerkung": "Kugeltanks und acht Streben als Geometrie"
+ },
+ "polarlicht": {
+  "datei": "polarlicht.glb",
+  "name": "Atomtriebwerk „Polarlicht“",
+  "lod": [
+   [
+    "polarlicht"
+   ]
+  ],
+  "klassen": [
+   "lack",
+   "metall"
+  ],
+  "ersetzt": "js/render/rocketart.js: polarlicht",
+  "dreiecke": 6076,
+  "vielecke": 0,
+  "uv_doppelt": 0,
+  "mass": [
+   -1.0,
+   -1.0,
+   -0.008,
+   1.0,
+   1.0,
+   3.0
+  ],
+  "karten": {
+   "farbe": [
+    2048,
+    2048
+   ],
+   "normal": [
+    2048,
+    2048
+   ],
+   "ao": [
+    1024,
+    1024
+   ]
+  },
+  "dichte": 200,
+  "kB": 2141,
+  "draco": true,
+  "animationen": [],
+  "blender": "4.5.18 LTS",
+  "bemerkung": "Reaktor und Kühlrippen als Geometrie"
+ },
+ "rover": {
+  "datei": "rover.glb",
+  "name": "Rover „Käfer“",
+  "lod": [
+   [
+    "rover_gestell",
+    "rover_wagen"
+   ]
+  ],
+  "klassen": [
+   "gummi",
+   "kunststoff",
+   "lack",
+   "metall"
+  ],
+  "ersetzt": "js/render/rocketart.js: rover",
+  "dreiecke": 8504,
+  "vielecke": 0,
+  "uv_doppelt": 0,
+  "mass": [
+   -1.0,
+   -1.0,
+   0.0,
+   1.0,
+   1.0,
+   1.5
+  ],
+  "karten": {
+   "farbe": [
+    2048,
+    2048
+   ],
+   "normal": [
+    2048,
+    2048
+   ],
+   "ao": [
+    1024,
+    1024
+   ]
+  },
+  "dichte": 200,
+  "kB": 1515,
+  "draco": true,
+  "animationen": [],
+  "blender": "4.5.18 LTS",
+  "bemerkung": "Rover als eigener Knoten. Steht 0,1 m höher als gezeichnet, damit die Räder auf dem Boden stehen. Leer bleibt gestell.glb zurück"
+ },
+ "sat": {
+  "datei": "sat.glb",
+  "name": "Satellit",
+  "lod": [
+   [
+    "sat"
+   ]
+  ],
+  "klassen": [
+   "kunststoff",
+   "lack",
+   "metall"
+  ],
+  "ersetzt": "js/render/rocketart.js: sat",
+  "dreiecke": 3148,
+  "vielecke": 0,
+  "uv_doppelt": 0,
+  "mass": [
+   -1.0,
+   -1.0,
+   0.0,
+   1.0,
+   1.0,
+   1.5
+  ],
+  "karten": {
+   "farbe": [
+    2048,
+    1024
+   ],
+   "normal": [
+    2048,
+    1024
+   ],
+   "ao": [
+    1024,
+    512
+   ]
+  },
+  "dichte": 200,
+  "kB": 982,
+  "draco": true,
+  "animationen": [],
+  "blender": "4.5.18 LTS",
+  "bemerkung": "Folie zerknittert gebacken, Zellen der Solarflügel gebacken. Leer bleibt gestell.glb zurück"
+ },
+ "schildl": {
+  "datei": "schildl.glb",
+  "name": "Hitzeschild L",
+  "lod": [
+   [
+    "schildl"
+   ]
+  ],
+  "klassen": [
+   "gummi",
+   "metall"
+  ],
+  "ersetzt": "js/render/rocketart.js: schildl",
+  "dreiecke": 2012,
+  "vielecke": 0,
+  "uv_doppelt": 0,
+  "mass": [
+   -1.5,
+   -1.5,
+   0.0,
+   1.5,
+   1.5,
+   0.5
+  ],
+  "karten": {
+   "farbe": [
+    2048,
+    1024
+   ],
+   "normal": [
+    2048,
+    1024
+   ],
+   "ao": [
+    1024,
+    512
+   ]
+  },
+  "dichte": 200,
+  "kB": 665,
+  "draco": true,
+  "animationen": [],
+  "blender": "4.5.18 LTS",
+  "bemerkung": "Kacheln gebacken, Schale als Geometrie"
  },
  "schildm": {
   "datei": "schildm.glb",
@@ -315,11 +2039,11 @@
    ]
   },
   "dichte": 200,
-  "kB": 411,
+  "kB": 410,
   "draco": true,
   "animationen": [],
   "blender": "4.5.18 LTS",
-  "bemerkung": "Vier Kränze aus Kacheln gebacken, Schale als Geometrie"
+  "bemerkung": "Kacheln gebacken, Schale als Geometrie"
  },
  "schirm": {
   "datei": "schirm.glb",
@@ -360,11 +2084,101 @@
    ]
   },
   "dichte": 200,
-  "kB": 114,
+  "kB": 116,
   "draco": true,
   "animationen": [],
   "blender": "4.5.18 LTS",
   "bemerkung": "Zwölf Bahnen, abwechselnd rot und creme, Nähte gebacken"
+ },
+ "schirmg": {
+  "datei": "schirmg.glb",
+  "name": "Großfallschirm",
+  "lod": [
+   [
+    "schirmg"
+   ]
+  ],
+  "klassen": [
+   "metall",
+   "stoff"
+  ],
+  "ersetzt": "js/render/rocketart.js: schirmg",
+  "dreiecke": 1554,
+  "vielecke": 0,
+  "uv_doppelt": 0,
+  "mass": [
+   -0.5,
+   -0.5,
+   0.0,
+   0.5,
+   0.5,
+   1.0
+  ],
+  "karten": {
+   "farbe": [
+    1024,
+    512
+   ],
+   "normal": [
+    1024,
+    512
+   ],
+   "ao": [
+    512,
+    256
+   ]
+  },
+  "dichte": 200,
+  "kB": 135,
+  "draco": true,
+  "animationen": [],
+  "blender": "4.5.18 LTS",
+  "bemerkung": "Zwölf Bahnen, abwechselnd rot und creme, Nähte gebacken"
+ },
+ "schirmr": {
+  "datei": "schirmr.glb",
+  "name": "Seitenfallschirm",
+  "lod": [
+   [
+    "schirmr"
+   ]
+  ],
+  "klassen": [
+   "lack",
+   "metall"
+  ],
+  "ersetzt": "js/render/rocketart.js: schirmr",
+  "dreiecke": 1536,
+  "vielecke": 0,
+  "uv_doppelt": 0,
+  "mass": [
+   0.0,
+   -0.208,
+   0.125,
+   0.468,
+   0.208,
+   1.0
+  ],
+  "karten": {
+   "farbe": [
+    512,
+    512
+   ],
+   "normal": [
+    512,
+    512
+   ],
+   "ao": [
+    256,
+    256
+   ]
+  },
+  "dichte": 200,
+  "kB": 104,
+  "draco": true,
+  "animationen": [],
+  "blender": "4.5.18 LTS",
+  "bemerkung": "Trommel mit Klappdeckel, Spannband und Halter"
  },
  "spatz": {
   "datei": "spatz.glb",
@@ -414,6 +2228,145 @@
   "blender": "4.5.18 LTS",
   "bemerkung": "Fenster mit echtem Rahmen, Scheibe und Helm dahinter; Luke auf der Rückseite"
  },
+ "spektro": {
+  "datei": "spektro.glb",
+  "name": "Spektrometer",
+  "lod": [
+   [
+    "spektro"
+   ]
+  ],
+  "klassen": [
+   "glas",
+   "kunststoff",
+   "lack",
+   "metall"
+  ],
+  "ersetzt": "js/render/rocketart.js: spektro",
+  "dreiecke": 846,
+  "vielecke": 0,
+  "uv_doppelt": 0,
+  "mass": [
+   0.0,
+   -0.182,
+   0.1,
+   0.509,
+   0.182,
+   0.85
+  ],
+  "karten": {
+   "farbe": [
+    512,
+    512
+   ],
+   "normal": [
+    512,
+    512
+   ],
+   "ao": [
+    256,
+    256
+   ]
+  },
+  "dichte": 200,
+  "kB": 115,
+  "draco": true,
+  "animationen": [],
+  "blender": "4.5.18 LTS",
+  "bemerkung": "Goldfolie zerknittert gebacken, Trichter hohl"
+ },
+ "station": {
+  "datei": "station.glb",
+  "name": "Stationskern „Nest“",
+  "lod": [
+   [
+    "station"
+   ]
+  ],
+  "klassen": [
+   "glas",
+   "gummi",
+   "kunststoff",
+   "lack",
+   "metall"
+  ],
+  "ersetzt": "js/render/rocketart.js: station",
+  "dreiecke": 9052,
+  "vielecke": 0,
+  "uv_doppelt": 0,
+  "mass": [
+   -1.0,
+   -1.075,
+   0.0,
+   1.0,
+   1.075,
+   3.0
+  ],
+  "karten": {
+   "farbe": [
+    2048,
+    2048
+   ],
+   "normal": [
+    2048,
+    2048
+   ],
+   "ao": [
+    1024,
+    1024
+   ]
+  },
+  "dichte": 200,
+  "kB": 936,
+  "draco": true,
+  "animationen": [],
+  "blender": "4.5.18 LTS",
+  "bemerkung": "Acht Fenster mit Rahmen, Kupplung oben. Leer: station_leer.glb"
+ },
+ "station_leer": {
+  "datei": "station_leer.glb",
+  "name": "Stationskern „Nest“, leer",
+  "lod": [
+   [
+    "station_leer"
+   ]
+  ],
+  "klassen": [
+   "metall"
+  ],
+  "ersetzt": "js/render/rocketart.js: station, leer",
+  "dreiecke": 1672,
+  "vielecke": 0,
+  "uv_doppelt": 0,
+  "mass": [
+   -1.0,
+   -1.0,
+   0.0,
+   1.0,
+   1.0,
+   3.0
+  ],
+  "karten": {
+   "farbe": [
+    2048,
+    2048
+   ],
+   "normal": [
+    2048,
+    2048
+   ],
+   "ao": [
+    1024,
+    1024
+   ]
+  },
+  "dichte": 200,
+  "kB": 546,
+  "draco": true,
+  "animationen": [],
+  "blender": "4.5.18 LTS",
+  "bemerkung": "Zustand nach dem Abladen"
+ },
  "thermo": {
   "datei": "thermo.glb",
   "name": "Thermometer",
@@ -459,6 +2412,51 @@
   "animationen": [],
   "blender": "4.5.18 LTS",
   "bemerkung": "Skala und Säule auf beiden Seiten"
+ },
+ "tl4": {
+  "datei": "tl4.glb",
+  "name": "Tank L-4",
+  "lod": [
+   [
+    "tl4"
+   ]
+  ],
+  "klassen": [
+   "lack",
+   "metall"
+  ],
+  "ersetzt": "js/render/rocketart.js: tl4",
+  "dreiecke": 3188,
+  "vielecke": 0,
+  "uv_doppelt": 0,
+  "mass": [
+   -1.5,
+   -1.5,
+   0.0,
+   1.5,
+   1.5,
+   2.0
+  ],
+  "karten": {
+   "farbe": [
+    2048,
+    2048
+   ],
+   "normal": [
+    2048,
+    2048
+   ],
+   "ao": [
+    1024,
+    1024
+   ]
+  },
+  "dichte": 200,
+  "kB": 875,
+  "draco": true,
+  "animationen": [],
+  "blender": "4.5.18 LTS",
+  "bemerkung": "Nieten, Fugen, Schrift und Lamellen gebacken; Ringe, Leitung und Klappen als Geometrie"
  },
  "tl8": {
   "datei": "tl8.glb",
@@ -594,5 +2592,273 @@
   "animationen": [],
   "blender": "4.5.18 LTS",
   "bemerkung": "Nieten, Fugen, Schrift und Lamellen gebacken; Ringe, Leitung und Klappen als Geometrie"
+ },
+ "tm8": {
+  "datei": "tm8.glb",
+  "name": "Tank M-8",
+  "lod": [
+   [
+    "tm8"
+   ]
+  ],
+  "klassen": [
+   "lack",
+   "metall"
+  ],
+  "ersetzt": "js/render/rocketart.js: tm8",
+  "dreiecke": 3196,
+  "vielecke": 0,
+  "uv_doppelt": 0,
+  "mass": [
+   -1.0,
+   -1.0,
+   0.0,
+   1.0,
+   1.0,
+   4.0
+  ],
+  "karten": {
+   "farbe": [
+    2048,
+    2048
+   ],
+   "normal": [
+    2048,
+    2048
+   ],
+   "ao": [
+    1024,
+    1024
+   ]
+  },
+  "dichte": 200,
+  "kB": 844,
+  "draco": true,
+  "animationen": [],
+  "blender": "4.5.18 LTS",
+  "bemerkung": "Nieten, Fugen, Schrift und Lamellen gebacken; Ringe, Leitung und Klappen als Geometrie"
+ },
+ "ts2": {
+  "datei": "ts2.glb",
+  "name": "Tank S-2",
+  "lod": [
+   [
+    "ts2"
+   ]
+  ],
+  "klassen": [
+   "lack",
+   "metall"
+  ],
+  "ersetzt": "js/render/rocketart.js: ts2",
+  "dreiecke": 1404,
+  "vielecke": 0,
+  "uv_doppelt": 0,
+  "mass": [
+   -0.5,
+   -0.5,
+   0.0,
+   0.5,
+   0.5,
+   1.0
+  ],
+  "karten": {
+   "farbe": [
+    1024,
+    512
+   ],
+   "normal": [
+    1024,
+    512
+   ],
+   "ao": [
+    512,
+    256
+   ]
+  },
+  "dichte": 200,
+  "kB": 246,
+  "draco": true,
+  "animationen": [],
+  "blender": "4.5.18 LTS",
+  "bemerkung": "Nieten, Fugen, Schrift und Lamellen gebacken; Ringe, Leitung und Klappen als Geometrie"
+ },
+ "ts4": {
+  "datei": "ts4.glb",
+  "name": "Tank S-4",
+  "lod": [
+   [
+    "ts4"
+   ]
+  ],
+  "klassen": [
+   "lack",
+   "metall"
+  ],
+  "ersetzt": "js/render/rocketart.js: ts4",
+  "dreiecke": 1772,
+  "vielecke": 0,
+  "uv_doppelt": 0,
+  "mass": [
+   -0.5,
+   -0.5,
+   0.0,
+   0.5,
+   0.5,
+   2.0
+  ],
+  "karten": {
+   "farbe": [
+    1024,
+    1024
+   ],
+   "normal": [
+    1024,
+    1024
+   ],
+   "ao": [
+    512,
+    512
+   ]
+  },
+  "dichte": 200,
+  "kB": 299,
+  "draco": true,
+  "animationen": [],
+  "blender": "4.5.18 LTS",
+  "bemerkung": "Nieten, Fugen, Schrift und Lamellen gebacken; Ringe, Leitung und Klappen als Geometrie"
+ },
+ "vorrat": {
+  "datei": "vorrat.glb",
+  "name": "Frachtmodul Vorräte",
+  "lod": [
+   [
+    "vorrat"
+   ]
+  ],
+  "klassen": [
+   "lack",
+   "metall"
+  ],
+  "ersetzt": "js/render/rocketart.js: vorrat",
+  "dreiecke": 2772,
+  "vielecke": 0,
+  "uv_doppelt": 0,
+  "mass": [
+   -1.0,
+   -1.0,
+   0.0,
+   1.0,
+   1.0,
+   1.5
+  ],
+  "karten": {
+   "farbe": [
+    2048,
+    1024
+   ],
+   "normal": [
+    2048,
+    1024
+   ],
+   "ao": [
+    1024,
+    512
+   ]
+  },
+  "dichte": 200,
+  "kB": 691,
+  "draco": true,
+  "animationen": [],
+  "blender": "4.5.18 LTS",
+  "bemerkung": "Feld mit Dose als Schild, Griffe als Geometrie. Leer: vorrat_leer.glb"
+ },
+ "vorrat_leer": {
+  "datei": "vorrat_leer.glb",
+  "name": "Frachtmodul Vorräte, leer",
+  "lod": [
+   [
+    "vorrat_leer"
+   ]
+  ],
+  "klassen": [
+   "metall"
+  ],
+  "ersetzt": "js/render/rocketart.js: vorrat, leer",
+  "dreiecke": 1672,
+  "vielecke": 0,
+  "uv_doppelt": 0,
+  "mass": [
+   -1.0,
+   -1.0,
+   0.0,
+   1.0,
+   1.0,
+   1.5
+  ],
+  "karten": {
+   "farbe": [
+    2048,
+    2048
+   ],
+   "normal": [
+    2048,
+    2048
+   ],
+   "ao": [
+    1024,
+    1024
+   ]
+  },
+  "dichte": 200,
+  "kB": 471,
+  "draco": true,
+  "animationen": [],
+  "blender": "4.5.18 LTS",
+  "bemerkung": "Zustand nach dem Abladen"
+ },
+ "zephir": {
+  "datei": "zephir.glb",
+  "name": "Triebwerk „Zephir“",
+  "lod": [
+   [
+    "zephir"
+   ]
+  ],
+  "klassen": [
+   "metall"
+  ],
+  "ersetzt": "js/render/rocketart.js: zephir",
+  "dreiecke": 3278,
+  "vielecke": 0,
+  "uv_doppelt": 0,
+  "mass": [
+   -0.5,
+   -0.5,
+   -0.008,
+   0.5,
+   0.5,
+   1.0
+  ],
+  "karten": {
+   "farbe": [
+    1024,
+    512
+   ],
+   "normal": [
+    1024,
+    512
+   ],
+   "ao": [
+    512,
+    256
+   ]
+  },
+  "dichte": 200,
+  "kB": 588,
+  "draco": true,
+  "animationen": [],
+  "blender": "4.5.18 LTS",
+  "bemerkung": "Spannringe als Geometrie, Kühlröhrchen gebacken"
  }
 }

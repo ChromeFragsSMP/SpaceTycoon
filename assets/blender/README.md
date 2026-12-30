@@ -49,8 +49,8 @@ Blender auf Kommandozeile bäckt mit dem Prozessor. Ein Bauteil braucht je nach 
 |---|---|
 | `stil.json` | Palette, Werkstoffklassen und Maße, erzeugt aus `js/core/tokens.js` und `js/data/parts.js` mit `npm run stil` |
 | `werk.py` | Werkbank: Formen, Modifier, Nähte, Packen, Backen, Prüfen, Export |
-| `muster.py` | wiederkehrende Baugruppen: Bleche, Nieten, Klappe, Leitung, Tank, Glocke |
-| `raketen/*.py` | je ein Bauteil |
+| `muster.py` | wiederkehrende Baugruppen: Bleche, Nieten, Klappe, Leitung, Fenster, Schilder, Goldfolie, dazu Bauteilreihen in mehreren Größen wie Tank, Trennring, Spitze, Hitzeschild, Landebein, Triebwerk, Verkleidung, Traggestell |
+| `raketen/*.py` | je ein Modell. `<id>_leer` und `gestell` sind abgeladene Nutzlasten, `huelle<Breite>x<Höhe>` die Verkleidungen um Triebwerke, unter denen noch eine Stufe hängt |
 
 Reihenfolge je Bauteil:
 

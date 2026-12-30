@@ -350,6 +350,78 @@
    "name": "Stationskern „Nest“",
    "w": 4,
    "h": 6
+  },
+  "huelle4x3": {
+   "name": "Verkleidung 4 × 3",
+   "w": 4,
+   "h": 2.65,
+   "vorlage": "shroud()"
+  },
+  "huelle2x2": {
+   "name": "Verkleidung 2 × 2",
+   "w": 2,
+   "h": 1.65,
+   "vorlage": "shroud()"
+  },
+  "huelle4x4": {
+   "name": "Verkleidung 4 × 4",
+   "w": 4,
+   "h": 3.65,
+   "vorlage": "shroud()"
+  },
+  "huelle6x5": {
+   "name": "Verkleidung 6 × 5",
+   "w": 6,
+   "h": 4.65,
+   "vorlage": "shroud()"
+  },
+  "huelle6x4": {
+   "name": "Verkleidung 6 × 4",
+   "w": 6,
+   "h": 3.65,
+   "vorlage": "shroud()"
+  },
+  "huelle4x6": {
+   "name": "Verkleidung 4 × 6",
+   "w": 4,
+   "h": 5.65,
+   "vorlage": "shroud()"
+  },
+  "huelle4x2": {
+   "name": "Verkleidung 4 × 2",
+   "w": 4,
+   "h": 1.65,
+   "vorlage": "shroud()"
+  },
+  "gestell": {
+   "name": "Leeres Gestell",
+   "w": 4,
+   "h": 3,
+   "vorlage": "sat und rover, leer"
+  },
+  "kiste_leer": {
+   "name": "Frachtmodul Baumaterial, leer",
+   "w": 4,
+   "h": 4,
+   "vorlage": "kiste, leer"
+  },
+  "vorrat_leer": {
+   "name": "Frachtmodul Vorräte, leer",
+   "w": 4,
+   "h": 3,
+   "vorlage": "vorrat, leer"
+  },
+  "basis_leer": {
+   "name": "Basis-Bausatz, leer",
+   "w": 4,
+   "h": 5,
+   "vorlage": "basis, leer"
+  },
+  "station_leer": {
+   "name": "Stationskern „Nest“, leer",
+   "w": 4,
+   "h": 6,
+   "vorlage": "station, leer"
   }
  }
 }

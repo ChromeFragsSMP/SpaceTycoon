@@ -1,20 +1,21 @@
 // Vergleichsseite modelle.html: links die Zeichnung des Spiels, rechts das Modell aus Blender. Das Spiel selbst lädt diese Datei nicht.
 import { P, LICHT3D } from '../core/tokens.js';
 import { ACESFilmicToneMapping, Box3, Color, DirectionalLight, DoubleSide, Group, Mesh, MeshBasicMaterial, OrthographicCamera, PlaneGeometry, PMREMGenerator, Scene, Vector3, WebGLRenderer } from '../ego/vendor/three.js';
-import { PARTS, CELL } from '../data/parts.js';
+import { CATS, CELL } from '../data/parts.js';
 import { PRESETS } from '../data/presets.js';
-import { drawPart, legArt } from '../render/rocketart.js';
-import { Modelle, dreiecke } from '../render/modelle.js';
+import { drawPart, legArt, shroud } from '../render/rocketart.js';
+import { Modelle, bauteil, dreiecke, verkleidungen } from '../render/modelle.js';
 
 const $ = (s) => document.querySelector(s), RAKETE = PRESETS.find((p) => p.id === 'mondfalke').rows, zahl = (n) => Math.round(n).toLocaleString('de-DE');
 /** Bauzeilen eines einzelnen Bauteils, unten links im Ursprung */
 const einzeln = (id) => [[id, 0, 0, false]];
-const rahmen = (rows, k) => { let x0 = 9, x1 = -9, y0 = 9, y1 = -9; for (const [id, x, y, f] of rows) { const d = PARTS[id], aus = d.leg ? k * d.leg.out : 0, ab = d.leg ? k * d.leg.ext : 0; x0 = Math.min(x0, x - (f ? aus : 0)); x1 = Math.max(x1, x + d.w + (f ? 0 : aus)); y0 = Math.min(y0, y - Math.max(ab, d.id === 'leitwerk' ? 0.4 : 0)); y1 = Math.max(y1, y + d.h); } return { x0, x1, y0, y1, mx: (x0 + x1) / 2, my: (y0 + y1) / 2, w: x1 - x0, h: y1 - y0 }; };
+const rahmen = (rows, k) => { let x0 = 9, x1 = -9, y0 = 9, y1 = -9; for (const [id, x, y, f] of rows) { const d = bauteil(id), aus = d.leg ? k * d.leg.out : 0, ab = d.leg ? k * d.leg.ext : 0; x0 = Math.min(x0, x - (f ? aus : 0)); x1 = Math.max(x1, x + d.w + (f ? 0 : aus)); y0 = Math.min(y0, y - Math.max(ab, d.fin ? 0.4 : 0)); y1 = Math.max(y1, y + d.h); } return { x0, x1, y0, y1, mx: (x0 + x1) / 2, my: (y0 + y1) / 2, w: x1 - x0, h: y1 - y0 }; };
 /** Die bisherige Zeichnung, q Bildpunkte je Zelle, (mx, my) in der Bildmitte */
 export function zeichne(c, rows, b, q, k) {
   const x = c.getContext('2d'); x.setTransform(1, 0, 0, 1, 0, 0); x.clearRect(0, 0, c.width, c.height); x.translate(c.width / 2 - b.mx * q, c.height / 2 + b.my * q); x.scale(q, q);
-  for (const [id, px, py, f] of rows) { const d = PARTS[id]; if (d.leg) { x.save(); x.translate(f ? px + d.w : px, -(py + d.h)); if (f) x.scale(-1, 1); legArt(x, d, k); x.restore(); } }
-  for (const seite of [true, false]) for (const [id, px, py, f] of rows) { const d = PARTS[id]; if (!d.leg && !!d.side === seite) drawPart(x, d, px, py, f, q); }
+  for (const [id, px, py, f] of rows) { const d = bauteil(id); if (d.leg) { x.save(); x.translate(f ? px + d.w : px, -(py + d.h)); if (f) x.scale(-1, 1); legArt(x, d, k); x.restore(); } }
+  for (const seite of [true, false]) for (const [id, px, py, f] of rows) { const d = bauteil(id); if (!d.leg && !d.huelle && !!d.side === seite) drawPart(x, d, px, py, f, q, d.leer ? 'leer' : ''); }
+  for (const [id, px, py] of [...rows, ...verkleidungen(rows)]) { const d = bauteil(id); if (d.huelle) shroud(x, px, py, d.w, d.h, q); }
 }
 
 export class Schau {
@@ -29,7 +30,7 @@ export class Schau {
     tafel(P.creme, 1.6, 0, 9, 0, 16, 16); tafel(P.creme, 5, -7, 4, 5, 4, 9); tafel(P.see6, 2, 8, 1, 2, 3, 9); tafel(P.stein, 1.2, 0, 1, 10, 9, 5); tafel(P.stein, 0.8, 0, -8, 0, 16, 16);
     const p = new PMREMGenerator(this.r), t = p.fromScene(s, 0.03).texture; p.dispose(); s.traverse((o) => { o.geometry?.dispose(); o.material?.dispose(); }); return t;
   }
-  async zeige(rows) { const g = await this.modelle.rakete(rows); this.halter.clear(); this.halter.add(g); this.g = g; return g; }
+  async zeige(rows) { const n = this.n = (this.n ?? 0) + 1, g = await this.modelle.rakete(rows); if (n !== this.n) return null; this.halter.clear(); this.halter.add(g); this.g = g; return g; }
   /** b: Ausschnitt in Zellen, q: Bildpunkte je Zelle */
   bild(w, h, b, q, k = 0) {
     this.r.setSize(w, h, false); this.g.userData.beine(k); const m = new Vector3(b.mx * CELL, b.my * CELL, 0), W = w / q * CELL / 2, H = h / q * CELL / 2, c = this.cam; c.left = -W; c.right = W; c.top = H; c.bottom = -H; c.updateProjectionMatrix();
@@ -43,16 +44,23 @@ export async function umriss(s, rows, k = 0, q = 40) {
   const A = alt.getContext('2d').getImageData(0, 0, w, h).data, B = neu.getContext('2d').getImageData(0, 0, w, h).data; let und = 0, oder = 0; for (let i = 3; i < A.length; i += 4) { const a = A[i] > 150, n = B[i] > 150; und += a && n; oder += a || n; } return { deckung: und / oder, alt, neu };
 }
 
+/** Auswahl: erst ganze Raketen, dann alle Modelle nach Bereichen */
+const gruppen = (liste) => { const ids = Object.keys(liste), g = [['Raketen', PRESETS.map((p) => ['rakete:' + p.id, p.name])], ...CATS.map((c) => [c.name, ids.filter((i) => { const d = bauteil(i); return d.cat === c.id && !d.leer; })]), ['Leere Nutzlasten und Verkleidungen', ids.filter((i) => { const d = bauteil(i); return d.leer || d.huelle; })]]; return g.map(([n, l]) => [n, l.map((i) => (Array.isArray(i) ? i : [i, liste[i].name]))]); };
+
 export async function start() {
   const alt = $('#alt'), neu = $('#neu'), s = new Schau(neu), wahl = $('#wahl'), liste = await s.modelle.verzeichnis(); let rows = RAKETE, bein = 0, ziel = 0, zoom = 1, neuzeichnen = true;
-  const setze = async (id) => { for (const k of wahl.children) k.setAttribute('aria-pressed', k.dataset.id === id); rows = id ? einzeln(id) : RAKETE; await s.zeige(rows); s.a = s.e = 0; zoom = 1; $('#text').textContent = id ? `${liste[id].name}: ${zahl(liste[id].dreiecke)} Dreiecke, Karten ${liste[id].karten.farbe.join(' × ')}, ${zahl(liste[id].kB)} kB. ${liste[id].bemerkung}` : `Mondfalke, ${RAKETE.length} Bauteile, ${zahl(dreiecke(s.g))} Dreiecke. Ziehen dreht das Modell, Mausrad oder zwei Finger vergrößern.`; $('#bein').hidden = !rows.some((r) => PARTS[r[0]].leg); neuzeichnen = true; };
-  for (const id of ['', ...new Set(RAKETE.map((r) => r[0]))]) { const b = document.createElement('button'); b.textContent = id ? liste[id].name.replace(/[„“]/g, '') : 'Ganze Rakete'; b.dataset.id = id; b.onclick = () => setze(id); wahl.append(b); }
+  const setze = async (id) => {
+    wahl.value = id; const p = PRESETS.find((r) => 'rakete:' + r.id === id), e = liste[id]; const neueRows = p ? p.rows : einzeln(id); if (!await s.zeige(neueRows)) return; rows = neueRows; s.a = s.e = 0; zoom = 1;
+    $('#text').textContent = p ? `${p.name}, ${rows.length} Bauteile, ${zahl(dreiecke(s.g))} Dreiecke. Ziehen dreht das Modell, Mausrad oder zwei Finger vergrößern.` : `${e.name}: ${zahl(e.dreiecke)} Dreiecke, Karten ${e.karten.farbe.join(' × ')}, ${zahl(e.kB)} kB. ${e.bemerkung}`; $('#bein').hidden = !rows.some((r) => bauteil(r[0]).leg); neuzeichnen = true;
+  };
+  for (const [n, l] of gruppen(liste)) { const g = document.createElement('optgroup'); g.label = n; for (const [id, name] of l) g.append(new Option(name, id)); wahl.append(g); }
+  wahl.onchange = () => setze(wahl.value); const weiter = (k) => { const o = wahl.options; setze(o[(wahl.selectedIndex + k + o.length) % o.length].value); }; $('#vor').onclick = () => weiter(1); $('#zurueck').onclick = () => weiter(-1);
   $('#bein').onclick = () => { ziel = 1 - ziel; $('#bein').textContent = ziel ? 'Beine einfahren' : 'Beine ausfahren'; }; $('#vorn').onclick = () => { s.a = s.e = 0; zoom = 1; neuzeichnen = true; };
   const finger = new Map(); let weite = 0; const spanne = () => { const [a, b] = [...finger.values()]; return Math.hypot(a.x - b.x, a.y - b.y); };
   neu.onpointerdown = (e) => { neu.setPointerCapture(e.pointerId); finger.set(e.pointerId, { x: e.clientX, y: e.clientY }); if (finger.size === 2) weite = spanne(); };
   neu.onpointermove = (e) => { const p = finger.get(e.pointerId); if (!p) return; if (finger.size === 1) { s.a -= (e.clientX - p.x) * 0.008; s.e = Math.min(1.5, Math.max(-1.5, s.e + (e.clientY - p.y) * 0.008)); } p.x = e.clientX; p.y = e.clientY; if (finger.size === 2) { const w = spanne(); zoom = Math.min(12, Math.max(0.6, zoom * w / weite)); weite = w; } neuzeichnen = true; };
   neu.onpointerup = neu.onpointercancel = (e) => finger.delete(e.pointerId); neu.addEventListener('wheel', (e) => { e.preventDefault(); zoom = Math.min(12, Math.max(0.6, zoom * Math.exp(-e.deltaY * 0.0012))); neuzeichnen = true; }, { passive: false }); addEventListener('resize', () => { neuzeichnen = true; });
   const takt = () => { if (Math.abs(ziel - bein) > 0.001) { bein += Math.sign(ziel - bein) * Math.min(0.02, Math.abs(ziel - bein)); neuzeichnen = true; }
-    if (neuzeichnen) { neuzeichnen = false; const w = neu.clientWidth, h = neu.clientHeight, d = Math.min(2, devicePixelRatio), b = rahmen(rows, rows.some((r) => PARTS[r[0]].leg) ? 1 : 0), q = Math.min(w / (b.w + 1), h / (b.h + 1)); s.bild(w, h, b, q * zoom, bein); if (alt.width !== Math.round(w * d) || alt.height !== Math.round(h * d)) { alt.width = Math.round(w * d); alt.height = Math.round(h * d); } zeichne(alt, rows, b, q * d, bein); } requestAnimationFrame(takt); };
-  await setze(''); takt(); window.modellschau = { s, umriss, einzeln, RAKETE, liste, setze, Box3 }; document.body.dataset.fertig = 1;
+    if (neuzeichnen) { neuzeichnen = false; const w = neu.clientWidth, h = neu.clientHeight, d = Math.min(2, devicePixelRatio), b = rahmen(rows, rows.some((r) => bauteil(r[0]).leg) ? 1 : 0), q = Math.min(w / (b.w + 1), h / (b.h + 1)); s.bild(w, h, b, q * zoom, bein); if (alt.width !== Math.round(w * d) || alt.height !== Math.round(h * d)) { alt.width = Math.round(w * d); alt.height = Math.round(h * d); } zeichne(alt, rows, b, q * d, bein); } requestAnimationFrame(takt); };
+  await setze('rakete:mondfalke'); takt(); window.modellschau = { s, umriss, einzeln, RAKETE, liste, setze, Box3, PRESETS }; document.body.dataset.fertig = 1;
 }

@@ -23,11 +23,11 @@ def rahmen(fein):
 def pumpe(fein):
     """Turbopumpe und Leitungen in der Mitte zwischen den Glocken"""
     p = [(0.1, z(2.2)), (0.24, z(2.3)), (0.26, z(2.8)), (0.16, z(2.95)), (0.16, z(3.4))]
-    o = [fasen(drehteil('pumpe', p, 64 if fein else 24, stoff(STAHL, 'metall'), unten=stoff(DUNKEL, 'metall')), 0.03, 3 if fein else 1)]
+    o = [fasen(drehteil('pumpe', p, 64 if fein else 16, stoff(STAHL, 'metall'), unten=stoff(DUNKEL, 'metall')), 0.03, 3 if fein else 1)]
     for i in range(4):
         a = TAU * (i + 0.5) / 4
         c, s = math.sin(a), -math.cos(a)
-        o.append(rohr('leitung', [(0.2 * c, 0.2 * s, z(2.55)), (0.42 * c, 0.42 * s, z(2.55)), (0.55 * c, 0.55 * s, z(2.75)), (0.55 * c, 0.55 * s, z(3.42))], 0.045, stoff(GOLD if i % 2 else STAHL, 'metall'), 20 if fein else 8))
+        o.append(rohr('leitung', [(0.2 * c, 0.2 * s, z(2.55)), (0.42 * c, 0.42 * s, z(2.55)), (0.55 * c, 0.55 * s, z(2.75)), (0.55 * c, 0.55 * s, z(3.42))], 0.045, stoff(GOLD if i % 2 else STAHL, 'metall'), 20 if fein else 6))
     return o
 
 

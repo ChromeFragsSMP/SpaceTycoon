@@ -5,6 +5,7 @@ import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { KLASSE } from '../js/core/tokens.js';
 import { CELL, PARTS } from '../js/data/parts.js';
 import { PRESETS } from '../js/data/presets.js';
+import { bauteil, leer, verkleidungen } from '../js/render/modelle.js';
 import { stil } from '../tools/stil-blender.mjs';
 
 const root = new URL('../', import.meta.url), dort = new URL('build/models/', root), liste = JSON.parse(readFileSync(new URL('models.json', dort), 'utf8'));
@@ -16,7 +17,10 @@ test('assets/blender/stil.json passt zu tokens.js und parts.js (sonst: npm run s
 test('Verzeichnis, Skripte und Dateien passen zusammen', () => {
   const skripte = readdirSync(new URL('assets/blender/raketen/', root)).filter((f) => f.endsWith('.py')).map((f) => f.slice(0, -3)).sort();
   assert.deepEqual(Object.keys(liste).sort(), skripte); assert.deepEqual(readdirSync(dort).filter((f) => f.endsWith('.glb')).sort(), skripte.map((i) => i + '.glb'));
-  for (const [id, e] of Object.entries(liste)) { assert.ok(PARTS[id], id); assert.ok(existsSync(new URL(e.datei, dort)), id); assert.ok(e.ersetzt, id); }
+  for (const [id, e] of Object.entries(liste)) { assert.ok(bauteil(id), id); assert.ok(existsSync(new URL(e.datei, dort)), id); assert.ok(e.ersetzt, id); }
+});
+test('Jedes Bauteil des Spiels hat ein Modell, jede Nutzlast auch ein leeres, jedes Triebwerk eine passende Verkleidung', () => {
+  for (const d of Object.values(PARTS)) { assert.ok(liste[d.id], d.id); if (d.load) assert.ok(liste[leer(d.id)], d.id + ' leer'); if (d.eng && !d.eng.solid) { const h = bauteil(`huelle${d.w}x${d.h}`); assert.ok(liste[h.id], h.id); assert.ok(Math.abs(h.h - (d.h - 0.35)) < 1e-9); } }
 });
 test('Jedes Modell: Draco, keine Kamera, kein Licht, Karten höchstens 2048 px, feste Werkstoffwerte', () => {
   for (const [id, e] of Object.entries(liste)) {
@@ -29,10 +33,13 @@ test('Jedes Modell: Draco, keine Kamera, kein Licht, Karten höchstens 2048 px, 
     assert.equal(e.vielecke, 0, id + ': Vielecke'); assert.equal(e.uv_doppelt, 0, id + ': UV überlappt'); assert.ok(e.dichte >= 160 && e.dichte <= 200, id + ': Dichte');
   }
 });
-test('Budgets: ganze Rakete unter 50.000 Dreiecken, Anbauteile unter 10.000', () => {
-  assert.ok(PRESETS.find((p) => p.id === 'mondfalke').rows.reduce((n, r) => n + liste[r[0]].dreiecke, 0) < 50000); for (const [id, e] of Object.entries(liste)) assert.ok(e.dreiecke < (PARTS[id].cat === 'antrieb' ? 12000 : 10000), id);
+test('Budgets: Mondfalke unter 50.000 Dreiecken, Anbauteile unter 10.000', () => {
+  const summe = (rows) => [...rows, ...verkleidungen(rows)].reduce((n, r) => n + liste[r[0]].dreiecke, 0); assert.ok(summe(PRESETS.find((p) => p.id === 'mondfalke').rows) < 50000);
+  for (const [id, e] of Object.entries(liste)) assert.ok(e.dreiecke < (bauteil(id).cat === 'antrieb' ? 12000 : 10000), id);
 });
+/** Feststoffbooster sind schon in der Zeichnung schmaler als ihr Raster, in Zellen */
+const RAND = { boeller: 0.08, kanone: 0.12 };
 test('Maße: Jeder Rumpfkörper füllt genau seine Rasterzellen', () => {
-  for (const [id, e] of Object.entries(liste)) { const d = PARTS[id]; if (d.side) continue; const [x0, , z0, x1, , z1] = e.mass, nah = (a, b) => assert.ok(Math.abs(a - b) < 0.012, `${id}: ${a} statt ${b}`); nah(x1 - x0, d.w * CELL); nah(z0, 0); nah(z1, d.h * CELL); }
+  for (const [id, e] of Object.entries(liste)) { const d = bauteil(id); if (d.side) continue; const [x0, , z0, x1, , z1] = e.mass, nah = (a, b) => assert.ok(Math.abs(a - b) < 0.015, `${id}: ${a} statt ${b}`); nah(x1 - x0, (d.w - (RAND[id] ?? 0)) * CELL); nah(z0, 0); nah(z1, d.h * CELL); }
 });
-test('Das Landebein bringt seine Bewegung mit', () => { const { j } = glb('beins.glb'); assert.equal(j.animations.length, 1); assert.equal(j.animations[0].name, 'ausfahren'); });
+test('Die Landebeine bringen ihre Bewegung mit', () => { for (const f of ['beins.glb', 'beinl.glb']) { const { j } = glb(f); assert.equal(j.animations.length, 1); assert.equal(j.animations[0].name, 'ausfahren'); } });

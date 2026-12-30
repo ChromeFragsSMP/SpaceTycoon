@@ -374,7 +374,7 @@ class Teil:
         s.collection.objects.link(netz2)
         netz2.data.materials.clear()
         if len({k for _, _, k, _ in self.stuecke}) > 1:  # Bewegliches liegt beim Bauen ineinander, das gäbe falsche Schatten
-            verschiebe(netz2, 50)
+            verschiebe(netz2, 50, 'knoten')
         mat = bpy.data.materials.new('backen')
         mat.use_nodes = True
         knoten = mat.node_tree.nodes.new('ShaderNodeTexImage')
@@ -513,7 +513,7 @@ class Teil:
         draco = hat_draco(pfad)
         if not draco:
             print('WARNUNG: Diese Blender-Ausgabe hat keine Draco-Bibliothek, das .glb bleibt unkomprimiert. Bitte Blender von blender.org nehmen.')
-        eintrag = {'datei': self.id + '.glb', 'name': self.m['name'], 'lod': [[o.name for o in teile if o.type == 'MESH']], 'klassen': klassen, 'ersetzt': f'js/render/rocketart.js: {self.id}', **bericht,
+        eintrag = {'datei': self.id + '.glb', 'name': self.m['name'], 'lod': [[o.name for o in teile if o.type == 'MESH']], 'klassen': klassen, 'ersetzt': 'js/render/rocketart.js: ' + self.m.get('vorlage', self.id), **bericht,
                    'karten': {'farbe': kante, 'normal': kante, 'ao': (kante[0] // 2, kante[1] // 2)} if not self.a['schnell'] else None, 'dichte': round(dichte), 'kB': round(os.path.getsize(pfad) / 1024), 'draco': draco,
                    'animationen': ['ausfahren'] if self.anim else [], 'blender': bpy.app.version_string, 'bemerkung': self.bemerkung}
         verzeichnis(self.a['ziel'], self.id, eintrag)
@@ -572,11 +572,11 @@ def merkmal(o, name, wert):
     a.data.foreach_set('value', [wert] * len(o.data.polygons))
 
 
-def verschiebe(o, d):
+def verschiebe(o, d, nach='stueck'):
     """Rückt jedes Stück um d mal seine Nummer zur Seite"""
     bm = bmesh.new()
     bm.from_mesh(o.data)
-    l = bm.faces.layers.int['stueck']
+    l = bm.faces.layers.int[nach]
     for v in bm.verts:
         if v.link_faces:
             v.co.x += d * v.link_faces[0][l]
@@ -608,6 +608,7 @@ def saubern(o):
     for g in gruppen.values():
         bmesh.ops.remove_doubles(bm, verts=[v for v in g if v.is_valid], dist=1e-5)
     bmesh.ops.dissolve_degenerate(bm, edges=bm.edges, dist=1e-6)
+    bmesh.ops.triangulate(bm, faces=[f for f in bm.faces if len(f.verts) > 4])  # Fasen lassen an Deckelecken einzelne Sechsecke stehen
     bmesh.ops.delete(bm, geom=[v for v in bm.verts if not v.link_faces], context='VERTS')
     bm.to_mesh(o.data)
     bm.free()
@@ -655,6 +656,15 @@ def naehte(o):
                     k = math.atan2(a.y, a.x) / TAU * 8
                     if abs(k - round(k)) < 3e-3:
                         e.seam = True
+    for chart in _seiten(bm):  # Mantel mit Boden ohne Naht dazwischen, ein Topf: am Übergang trennen, sonst wird er zur verzerrten Scheibe
+        n = sum((f.normal * f.calc_area() for f in chart), Vector())
+        n.normalize()
+        wand = {f for f in chart if abs(f.normal.dot(n)) < 0.35}
+        if sum(f.calc_area() for f in wand) > 0.45 * sum(f.calc_area() for f in chart) and len(_raender(chart)) == 1:
+            if os.environ.get('NAHTPROBE'):
+                print('TOPF', len(chart), len(wand))
+            for e in {e for f in wand for e in f.edges if len(e.link_faces) == 2}:
+                e.seam = e.seam or (e.link_faces[0] in wand) != (e.link_faces[1] in wand)
     for chart in _seiten(bm):
         n = sum((f.normal * f.calc_area() for f in chart), Vector())
         if n.length > 0 and all(f.normal.dot(n.normalized()) > 0.8 for f in chart):
