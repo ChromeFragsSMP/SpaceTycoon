@@ -6,3 +6,6 @@ export { OutputPass } from 'three/examples/jsm/postprocessing/OutputPass.js';
 export { mergeGeometries, mergeVertices } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 export { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
 export { SMAAPass } from 'three/examples/jsm/postprocessing/SMAAPass.js';
+export { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
+export { DRACOLoader } from 'three/examples/jsm/loaders/DRACOLoader.js';
+export { Box3, AnimationMixer } from 'three';

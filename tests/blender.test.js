@@ -1,0 +1,38 @@
+// Prüft die gebauten .glb gegen das Verzeichnis: Draco, Budgets, Karten, Werkstoffklassen, Maße.
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { existsSync, readFileSync, readdirSync } from 'node:fs';
+import { KLASSE } from '../js/core/tokens.js';
+import { CELL, PARTS } from '../js/data/parts.js';
+import { PRESETS } from '../js/data/presets.js';
+import { stil } from '../tools/stil-blender.mjs';
+
+const root = new URL('../', import.meta.url), dort = new URL('build/models/', root), liste = JSON.parse(readFileSync(new URL('models.json', dort), 'utf8'));
+const glb = (f) => { const d = readFileSync(new URL(f, dort)); assert.equal(d.toString('latin1', 0, 4), 'glTF', f); const n = d.readUInt32LE(12); return { j: JSON.parse(d.toString('utf8', 20, 20 + n)), bin: d.subarray(28 + n) }; };
+/** Breite, Höhe und Farbart einer eingebetteten PNG */
+const png = ({ j, bin }, i) => { const v = j.bufferViews[j.images[i].bufferView], b = bin.subarray(v.byteOffset ?? 0); assert.equal(b.toString('latin1', 1, 4), 'PNG'); return [b.readUInt32BE(16), b.readUInt32BE(20)]; };
+
+test('assets/blender/stil.json passt zu tokens.js und parts.js (sonst: npm run stil)', () => assert.equal(readFileSync(new URL('assets/blender/stil.json', root), 'utf8'), stil()));
+test('Verzeichnis, Skripte und Dateien passen zusammen', () => {
+  const skripte = readdirSync(new URL('assets/blender/raketen/', root)).filter((f) => f.endsWith('.py')).map((f) => f.slice(0, -3)).sort();
+  assert.deepEqual(Object.keys(liste).sort(), skripte); assert.deepEqual(readdirSync(dort).filter((f) => f.endsWith('.glb')).sort(), skripte.map((i) => i + '.glb'));
+  for (const [id, e] of Object.entries(liste)) { assert.ok(PARTS[id], id); assert.ok(existsSync(new URL(e.datei, dort)), id); assert.ok(e.ersetzt, id); }
+});
+test('Jedes Modell: Draco, keine Kamera, kein Licht, Karten höchstens 2048 px, feste Werkstoffwerte', () => {
+  for (const [id, e] of Object.entries(liste)) {
+    const g = glb(e.datei), { j } = g; assert.ok(j.extensionsRequired?.includes('KHR_draco_mesh_compression'), id + ': Draco'); assert.ok(!j.cameras && !j.extensions?.KHR_lights_punctual, id);
+    const netze = j.nodes.filter((n) => n.mesh !== undefined).map((n) => n.name).sort(); assert.deepEqual(netze, e.lod.flat().sort(), id);
+    let tri = 0; for (const m of j.meshes) for (const p of m.primitives) { tri += j.accessors[p.indices].count / 3; assert.ok(p.extensions.KHR_draco_mesh_compression, id); } assert.equal(tri, e.dreiecke, id);
+    assert.deepEqual(j.materials.map((m) => m.name).sort(), e.klassen, id);
+    for (const m of j.materials) { const [r, k] = KLASSE[m.name], q = m.pbrMetallicRoughness; assert.ok(Math.abs((q.roughnessFactor ?? 1) - r) < 1e-4 && Math.abs((q.metallicFactor ?? 1) - k) < 1e-4, `${id}: ${m.name}`); assert.ok(q.baseColorTexture && m.normalTexture && m.occlusionTexture, `${id}: ${m.name} ohne Karten`); }
+    assert.equal(j.images.length, 3, id); for (let i = 0; i < 3; i++) assert.ok(Math.max(...png(g, i)) <= 2048, id);
+    assert.equal(e.vielecke, 0, id + ': Vielecke'); assert.equal(e.uv_doppelt, 0, id + ': UV überlappt'); assert.ok(e.dichte >= 160 && e.dichte <= 200, id + ': Dichte');
+  }
+});
+test('Budgets: ganze Rakete unter 50.000 Dreiecken, Anbauteile unter 10.000', () => {
+  assert.ok(PRESETS.find((p) => p.id === 'mondfalke').rows.reduce((n, r) => n + liste[r[0]].dreiecke, 0) < 50000); for (const [id, e] of Object.entries(liste)) assert.ok(e.dreiecke < (PARTS[id].cat === 'antrieb' ? 12000 : 10000), id);
+});
+test('Maße: Jeder Rumpfkörper füllt genau seine Rasterzellen', () => {
+  for (const [id, e] of Object.entries(liste)) { const d = PARTS[id]; if (d.side) continue; const [x0, , z0, x1, , z1] = e.mass, nah = (a, b) => assert.ok(Math.abs(a - b) < 0.012, `${id}: ${a} statt ${b}`); nah(x1 - x0, d.w * CELL); nah(z0, 0); nah(z1, d.h * CELL); }
+});
+test('Das Landebein bringt seine Bewegung mit', () => { const { j } = glb('beins.glb'); assert.equal(j.animations.length, 1); assert.equal(j.animations[0].name, 'ausfahren'); });

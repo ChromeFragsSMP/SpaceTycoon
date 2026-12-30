@@ -118,6 +118,7 @@ prüft Bahnmechanik, Autopilot und Spielregeln: Unter anderem fliegt KONRAD dabe
 | `js/render` | Himmel, Gelände, Raketen, Karte, Gebäude, Figuren |
 | `js/ui` | Räume und Bedienung |
 | `js/konto` | Anmeldung und Abgleich der Spielstände |
+| `assets/blender`, `build/models` | Bauskripte für Blender und die fertigen Modelle, siehe [docs/modelle-blender.md](docs/modelle-blender.md) |
 | `js/ego` | Cockpit in 3D, eigene Ebene über der 2D-Ansicht |
 | `tests` | automatische Prüfungen |
 
@@ -144,6 +145,6 @@ Das Cockpit rechnet nichts selbst. `bridge.js` liest in jedem Bild den Zustand d
 | `textures.js` | gezeichnete Werkstoffe |
 | `pace.js` | wann eine Qualitätsstufe wegfällt |
 
-`js/ego/vendor/three.js` ist ein gekürztes Bündel von Three.js 0.188 (MIT) und wird erst beim ersten Betreten geladen. Welche Teile darin stecken, steht in `eintrag.txt`. Neu bauen: die Datei als `eintrag.js` neben ein installiertes `three` legen und `npx esbuild eintrag.js --bundle --minify --format=esm --outfile=three.js` ausführen.
+`js/ego/vendor/three.js` ist ein gekürztes Bündel von Three.js 0.188 (MIT) und wird erst beim ersten Betreten geladen. Welche Teile darin stecken, steht in `eintrag.txt`. Neu bauen: die Datei als `eintrag.js` neben ein installiertes `three` legen und `npx esbuild eintrag.js --bundle --minify --format=esm --outfile=three.js` ausführen. `vendor/draco` enthält den Draco-Decoder von Google (Apache-2.0) aus den Beispielen von Three.js.
 
 Reines JavaScript ohne Bauschritt. Einzige fremde Bibliothek ist Three.js für das Cockpit. Alle Zeichnungen und Geräusche entstehen zur Laufzeit im Browser. Die Musik „Interstellar“ von QuentinGaming liegt in `musik/`, in den Einstellungen lässt sie sich gegen erzeugte Klänge tauschen. Die Schriften [B612](https://github.com/polarsys/b612) und [Michroma](https://github.com/googlefonts/Michroma-font) stehen unter der SIL Open Font License.

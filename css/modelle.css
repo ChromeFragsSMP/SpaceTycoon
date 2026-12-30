@@ -1,0 +1,12 @@
+/* Vergleichsseite modelle.html. Art Rules: siehe style-guide.md, alle Werte aus tokens.css. */
+.schau { margin: 0; min-height: 100vh; min-height: 100dvh; box-sizing: border-box; padding: var(--a4); display: grid; grid-template-rows: auto auto minmax(20em, 1fr) auto; gap: var(--a3); background: var(--background); color: var(--text); font: var(--g-gross) var(--text-schrift); user-select: auto; overflow: auto; }
+.schau h1 { margin: 0; font: var(--g-titel) var(--titel); }
+.schau p { margin: 0; color: var(--label); min-height: 2.6em; }
+.schau nav { display: flex; flex-wrap: wrap; gap: var(--a2); }
+.schau button { min-height: 2.75em; padding: 0 var(--a3); border: 0; border-radius: var(--radius); background: var(--raised); color: var(--text); font: var(--g-text) var(--text-schrift); box-shadow: var(--taste); cursor: pointer; }
+.schau button[aria-pressed='true'] { background: var(--well); box-shadow: var(--wahl); }
+.schau main { display: grid; grid-template-columns: 1fr 1fr; gap: var(--a3); min-height: 0; }
+.schau figure { margin: 0; position: relative; min-width: 0; min-height: 0; background: var(--surface); border-radius: var(--radius); box-shadow: var(--mulde); overflow: hidden; }
+.schau canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+.schau #neu { touch-action: none; cursor: grab; }
+.schau figcaption { position: absolute; left: var(--a3); top: var(--a3); z-index: 1; color: var(--label); font: var(--g-klein) var(--text-schrift); letter-spacing: var(--sperrung); text-transform: uppercase; }

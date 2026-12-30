@@ -1,0 +1,8 @@
+Draco 3D data compression library
+Copyright The Draco Authors
+https://github.com/google/draco
+
+Licensed under the Apache License, Version 2.0:
+https://www.apache.org/licenses/LICENSE-2.0
+
+Unveraendert uebernommen aus three.js r188, examples/jsm/libs/draco/gltf.

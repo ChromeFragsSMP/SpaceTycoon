@@ -1,0 +1,598 @@
+{
+ "alm": {
+  "datei": "alm.glb",
+  "name": "Übergang L auf M",
+  "lod": [
+   [
+    "alm"
+   ]
+  ],
+  "klassen": [
+   "lack",
+   "metall"
+  ],
+  "ersetzt": "js/render/rocketart.js: alm",
+  "dreiecke": 2100,
+  "vielecke": 0,
+  "uv_doppelt": 0,
+  "mass": [
+   -1.497,
+   -1.497,
+   0.0,
+   1.497,
+   1.497,
+   1.0
+  ],
+  "karten": {
+   "farbe": [
+    2048,
+    1024
+   ],
+   "normal": [
+    2048,
+    1024
+   ],
+   "ao": [
+    1024,
+    512
+   ]
+  },
+  "dichte": 200,
+  "kB": 745,
+  "draco": true,
+  "animationen": [],
+  "blender": "4.5.18 LTS",
+  "bemerkung": "Kegelstumpf aus acht Blechen"
+ },
+ "beins": {
+  "datei": "beins.glb",
+  "name": "Landebein",
+  "lod": [
+   [
+    "bein_halter",
+    "bein_huelse",
+    "bein_mitte",
+    "bein_kolben",
+    "bein_stuetze",
+    "bein_stuetzkolben",
+    "bein_teller"
+   ]
+  ],
+  "klassen": [
+   "gummi",
+   "lack",
+   "metall"
+  ],
+  "ersetzt": "js/render/rocketart.js: beins",
+  "dreiecke": 3028,
+  "vielecke": 0,
+  "uv_doppelt": 0,
+  "mass": [
+   0.0,
+   -0.381,
+   -1.784,
+   1.681,
+   0.381,
+   1.35
+  ],
+  "karten": {
+   "farbe": [
+    1024,
+    512
+   ],
+   "normal": [
+    1024,
+    512
+   ],
+   "ao": [
+    512,
+    256
+   ]
+  },
+  "dichte": 200,
+  "kB": 276,
+  "draco": true,
+  "animationen": [
+   "ausfahren"
+  ],
+  "blender": "4.5.18 LTS",
+  "bemerkung": "Drei Rohre ineinander, damit das Bein wirklich in seine Länge passt. Animation: ausfahren"
+ },
+ "dm": {
+  "datei": "dm.glb",
+  "name": "Trennring M",
+  "lod": [
+   [
+    "dm"
+   ]
+  ],
+  "klassen": [
+   "lack",
+   "metall"
+  ],
+  "ersetzt": "js/render/rocketart.js: dm",
+  "dreiecke": 2268,
+  "vielecke": 0,
+  "uv_doppelt": 0,
+  "mass": [
+   -1.0,
+   -1.0,
+   0.0,
+   1.0,
+   1.0,
+   0.5
+  ],
+  "karten": {
+   "farbe": [
+    2048,
+    1024
+   ],
+   "normal": [
+    2048,
+    1024
+   ],
+   "ao": [
+    1024,
+    512
+   ]
+  },
+  "dichte": 200,
+  "kB": 558,
+  "draco": true,
+  "animationen": [],
+  "blender": "4.5.18 LTS",
+  "bemerkung": "Warnband gebacken, acht Sprengbolzen als Geometrie"
+ },
+ "leitwerk": {
+  "datei": "leitwerk.glb",
+  "name": "Steuerflosse",
+  "lod": [
+   [
+    "leitwerk"
+   ]
+  ],
+  "klassen": [
+   "lack",
+   "metall"
+  ],
+  "ersetzt": "js/render/rocketart.js: leitwerk",
+  "dreiecke": 636,
+  "vielecke": 0,
+  "uv_doppelt": 0,
+  "mass": [
+   0.0,
+   -0.11,
+   -0.2,
+   1.5,
+   0.11,
+   2.0
+  ],
+  "karten": {
+   "farbe": [
+    1024,
+    512
+   ],
+   "normal": [
+    1024,
+    512
+   ],
+   "ao": [
+    512,
+    256
+   ]
+  },
+  "dichte": 200,
+  "kB": 115,
+  "draco": true,
+  "animationen": [],
+  "blender": "4.5.18 LTS",
+  "bemerkung": "Eine Hälfte gebaut, gespiegelt. Ruder mit echter Fuge"
+ },
+ "mistral": {
+  "datei": "mistral.glb",
+  "name": "Triebwerk „Mistral“",
+  "lod": [
+   [
+    "mistral"
+   ]
+  ],
+  "klassen": [
+   "metall"
+  ],
+  "ersetzt": "js/render/rocketart.js: mistral",
+  "dreiecke": 7248,
+  "vielecke": 0,
+  "uv_doppelt": 0,
+  "mass": [
+   -1.0,
+   -1.0,
+   -0.011,
+   1.0,
+   1.0,
+   1.5
+  ],
+  "karten": {
+   "farbe": [
+    2048,
+    1024
+   ],
+   "normal": [
+    2048,
+    1024
+   ],
+   "ao": [
+    1024,
+    512
+   ]
+  },
+  "dichte": 200,
+  "kB": 1719,
+  "draco": true,
+  "animationen": [],
+  "blender": "4.5.18 LTS",
+  "bemerkung": "Kühlröhrchen gebacken, Spannringe und sechs Streben als Geometrie"
+ },
+ "orkan": {
+  "datei": "orkan.glb",
+  "name": "Triebwerk „Orkan“",
+  "lod": [
+   [
+    "orkan"
+   ]
+  ],
+  "klassen": [
+   "metall"
+  ],
+  "ersetzt": "js/render/rocketart.js: orkan",
+  "dreiecke": 10266,
+  "vielecke": 0,
+  "uv_doppelt": 0,
+  "mass": [
+   -1.5,
+   -1.5,
+   -0.003,
+   1.5,
+   1.5,
+   2.5
+  ],
+  "karten": {
+   "farbe": [
+    2048,
+    2048
+   ],
+   "normal": [
+    2048,
+    2048
+   ],
+   "ao": [
+    1024,
+    1024
+   ]
+  },
+  "dichte": 170,
+  "kB": 3001,
+  "draco": true,
+  "animationen": [],
+  "blender": "4.5.18 LTS",
+  "bemerkung": "Vier Glocken im Kreuz: links und rechts die großen, vorn und hinten die kürzeren aus der Mitte der Vorlage"
+ },
+ "schildm": {
+  "datei": "schildm.glb",
+  "name": "Hitzeschild M",
+  "lod": [
+   [
+    "schildm"
+   ]
+  ],
+  "klassen": [
+   "gummi",
+   "metall"
+  ],
+  "ersetzt": "js/render/rocketart.js: schildm",
+  "dreiecke": 1724,
+  "vielecke": 0,
+  "uv_doppelt": 0,
+  "mass": [
+   -1.0,
+   -1.0,
+   0.0,
+   1.0,
+   1.0,
+   0.5
+  ],
+  "karten": {
+   "farbe": [
+    1024,
+    1024
+   ],
+   "normal": [
+    1024,
+    1024
+   ],
+   "ao": [
+    512,
+    512
+   ]
+  },
+  "dichte": 200,
+  "kB": 411,
+  "draco": true,
+  "animationen": [],
+  "blender": "4.5.18 LTS",
+  "bemerkung": "Vier Kränze aus Kacheln gebacken, Schale als Geometrie"
+ },
+ "schirm": {
+  "datei": "schirm.glb",
+  "name": "Fallschirm",
+  "lod": [
+   [
+    "schirm"
+   ]
+  ],
+  "klassen": [
+   "metall",
+   "stoff"
+  ],
+  "ersetzt": "js/render/rocketart.js: schirm",
+  "dreiecke": 1554,
+  "vielecke": 0,
+  "uv_doppelt": 0,
+  "mass": [
+   -0.5,
+   -0.5,
+   0.0,
+   0.5,
+   0.5,
+   0.5
+  ],
+  "karten": {
+   "farbe": [
+    1024,
+    512
+   ],
+   "normal": [
+    1024,
+    512
+   ],
+   "ao": [
+    512,
+    256
+   ]
+  },
+  "dichte": 200,
+  "kB": 114,
+  "draco": true,
+  "animationen": [],
+  "blender": "4.5.18 LTS",
+  "bemerkung": "Zwölf Bahnen, abwechselnd rot und creme, Nähte gebacken"
+ },
+ "spatz": {
+  "datei": "spatz.glb",
+  "name": "Kapsel „Spatz“",
+  "lod": [
+   [
+    "spatz"
+   ]
+  ],
+  "klassen": [
+   "glas",
+   "gummi",
+   "kunststoff",
+   "lack",
+   "metall"
+  ],
+  "ersetzt": "js/render/rocketart.js: spatz",
+  "dreiecke": 5422,
+  "vielecke": 0,
+  "uv_doppelt": 0,
+  "mass": [
+   -0.999,
+   -0.999,
+   0.0,
+   0.999,
+   0.999,
+   1.5
+  ],
+  "karten": {
+   "farbe": [
+    2048,
+    1024
+   ],
+   "normal": [
+    2048,
+    1024
+   ],
+   "ao": [
+    1024,
+    512
+   ]
+  },
+  "dichte": 200,
+  "kB": 672,
+  "draco": true,
+  "animationen": [],
+  "blender": "4.5.18 LTS",
+  "bemerkung": "Fenster mit echtem Rahmen, Scheibe und Helm dahinter; Luke auf der Rückseite"
+ },
+ "thermo": {
+  "datei": "thermo.glb",
+  "name": "Thermometer",
+  "lod": [
+   [
+    "thermo"
+   ]
+  ],
+  "klassen": [
+   "kunststoff",
+   "lack",
+   "metall"
+  ],
+  "ersetzt": "js/render/rocketart.js: thermo",
+  "dreiecke": 764,
+  "vielecke": 0,
+  "uv_doppelt": 0,
+  "mass": [
+   0.0,
+   -0.166,
+   0.05,
+   0.4,
+   0.166,
+   0.45
+  ],
+  "karten": {
+   "farbe": [
+    512,
+    256
+   ],
+   "normal": [
+    512,
+    256
+   ],
+   "ao": [
+    256,
+    128
+   ]
+  },
+  "dichte": 200,
+  "kB": 100,
+  "draco": true,
+  "animationen": [],
+  "blender": "4.5.18 LTS",
+  "bemerkung": "Skala und Säule auf beiden Seiten"
+ },
+ "tl8": {
+  "datei": "tl8.glb",
+  "name": "Tank L-8",
+  "lod": [
+   [
+    "tl8"
+   ]
+  ],
+  "klassen": [
+   "lack",
+   "metall"
+  ],
+  "ersetzt": "js/render/rocketart.js: tl8",
+  "dreiecke": 3548,
+  "vielecke": 0,
+  "uv_doppelt": 0,
+  "mass": [
+   -1.5,
+   -1.5,
+   0.0,
+   1.5,
+   1.5,
+   4.0
+  ],
+  "karten": {
+   "farbe": [
+    2048,
+    2048
+   ],
+   "normal": [
+    2048,
+    2048
+   ],
+   "ao": [
+    1024,
+    1024
+   ]
+  },
+  "dichte": 200,
+  "kB": 1091,
+  "draco": true,
+  "animationen": [],
+  "blender": "4.5.18 LTS",
+  "bemerkung": "Nieten, Fugen, Schrift und Lamellen gebacken; Ringe, Leitung und Klappen als Geometrie"
+ },
+ "tm2": {
+  "datei": "tm2.glb",
+  "name": "Tank M-2",
+  "lod": [
+   [
+    "tm2"
+   ]
+  ],
+  "klassen": [
+   "lack",
+   "metall"
+  ],
+  "ersetzt": "js/render/rocketart.js: tm2",
+  "dreiecke": 2288,
+  "vielecke": 0,
+  "uv_doppelt": 0,
+  "mass": [
+   -1.0,
+   -1.0,
+   0.0,
+   1.0,
+   1.0,
+   1.0
+  ],
+  "karten": {
+   "farbe": [
+    2048,
+    1024
+   ],
+   "normal": [
+    2048,
+    1024
+   ],
+   "ao": [
+    1024,
+    512
+   ]
+  },
+  "dichte": 200,
+  "kB": 509,
+  "draco": true,
+  "animationen": [],
+  "blender": "4.5.18 LTS",
+  "bemerkung": "Nieten, Fugen, Schrift und Lamellen gebacken; Ringe, Leitung und Klappen als Geometrie"
+ },
+ "tm4": {
+  "datei": "tm4.glb",
+  "name": "Tank M-4",
+  "lod": [
+   [
+    "tm4"
+   ]
+  ],
+  "klassen": [
+   "lack",
+   "metall"
+  ],
+  "ersetzt": "js/render/rocketart.js: tm4",
+  "dreiecke": 2836,
+  "vielecke": 0,
+  "uv_doppelt": 0,
+  "mass": [
+   -1.0,
+   -1.0,
+   0.0,
+   1.0,
+   1.0,
+   2.0
+  ],
+  "karten": {
+   "farbe": [
+    2048,
+    1024
+   ],
+   "normal": [
+    2048,
+    1024
+   ],
+   "ao": [
+    1024,
+    512
+   ]
+  },
+  "dichte": 200,
+  "kB": 641,
+  "draco": true,
+  "animationen": [],
+  "blender": "4.5.18 LTS",
+  "bemerkung": "Nieten, Fugen, Schrift und Lamellen gebacken; Ringe, Leitung und Klappen als Geometrie"
+ }
+}

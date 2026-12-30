@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>Space Tycoon: Modelle im Vergleich</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<link rel="stylesheet" href="css/tokens.css">
+<link rel="stylesheet" href="css/basis.css">
+<link rel="stylesheet" href="css/zustand.css">
+<link rel="stylesheet" href="css/modelle.css">
+</head>
+<body class="schau">
+<h1>Modelle im Vergleich</h1>
+<nav id="wahl"></nav>
+<main>
+<figure><figcaption>Bisher, gezeichnet</figcaption><canvas id="alt"></canvas></figure>
+<figure><figcaption>Neu, aus Blender</figcaption><canvas id="neu"></canvas></figure>
+</main>
+<div><p id="text">Lädt …</p><nav><button id="vorn">Von vorn</button><button id="bein">Beine ausfahren</button></nav></div>
+<script type="module">import { start } from './js/ui/modellschau.js'; start().catch((e) => { document.querySelector('#text').textContent = 'Die Modelle ließen sich nicht laden: ' + e.message; throw e; });</script>
+</body>
+</html>

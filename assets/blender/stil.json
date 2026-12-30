@@ -1,0 +1,355 @@
+{
+ "hinweis": "Erzeugt aus js/core/tokens.js und js/data/parts.js mit npm run stil. Nicht von Hand ändern.",
+ "zelle": 0.5,
+ "palette": {
+  "kohle": "#0e1a19",
+  "schiefer": "#4d5f5d",
+  "stein": "#b5b19f",
+  "papier": "#ece7d8",
+  "creme": "#f8f5ea",
+  "petrol1": "#0f3432",
+  "petrol2": "#17504c",
+  "petrol3": "#1e6a64",
+  "petrol4": "#3f9a91",
+  "petrol5": "#7cc7be",
+  "gold1": "#6b4412",
+  "gold2": "#b27a1f",
+  "gold3": "#f3b73b",
+  "gold4": "#ffdc8e",
+  "gold5": "#fff1cc",
+  "rot1": "#4f170d",
+  "rot2": "#8f2612",
+  "rot3": "#c5381d",
+  "rot4": "#ef8362",
+  "rot5": "#f8c4ae",
+  "moos1": "#1b2d1a",
+  "moos2": "#365c22",
+  "moos3": "#5f8a37",
+  "moos4": "#93c85a",
+  "moos5": "#cde2a4",
+  "stahl1": "#232c30",
+  "stahl2": "#465359",
+  "stahl3": "#748389",
+  "stahl4": "#a9b6ba",
+  "stahl5": "#d9e0e0",
+  "fels1": "#242322",
+  "fels2": "#4a4744",
+  "fels3": "#7a7570",
+  "fels4": "#a8a29a",
+  "fels5": "#d6d1c6",
+  "sand1": "#4a3a24",
+  "sand2": "#7f6540",
+  "sand3": "#b39360",
+  "sand4": "#d9bf8c",
+  "sand5": "#f0dfb8",
+  "rost1": "#3a1a12",
+  "rost2": "#6f3120",
+  "rost3": "#a5502f",
+  "rost4": "#cf8054",
+  "rost5": "#ecb48c",
+  "see1": "#060b14",
+  "see2": "#10233a",
+  "see3": "#1f4a70",
+  "see4": "#4a8cb8",
+  "see5": "#8fc4df",
+  "see6": "#d2e8ee",
+  "haut1": "#4a2c1c",
+  "haut2": "#7d4c30",
+  "haut3": "#b57a52",
+  "haut4": "#dba57c",
+  "haut5": "#f3cfb0",
+  "beere2": "#83586a",
+  "beere3": "#c4a0ab"
+ },
+ "klasse": {
+  "lack": [
+   0.62,
+   0.15
+  ],
+  "metall": [
+   0.38,
+   0.85
+  ],
+  "kunststoff": [
+   0.55,
+   0
+  ],
+  "stoff": [
+   0.92,
+   0
+  ],
+  "gummi": [
+   0.85,
+   0
+  ],
+  "glas": [
+   0.07,
+   0
+  ]
+ },
+ "masse": {
+  "spatz": {
+   "name": "Kapsel „Spatz“",
+   "w": 4,
+   "h": 3
+  },
+  "biene": {
+   "name": "Landekabine „Biene“",
+   "w": 4,
+   "h": 3
+  },
+  "adler": {
+   "name": "Kapsel „Adler“",
+   "w": 6,
+   "h": 5
+  },
+  "fink": {
+   "name": "Steuerring „Fink“",
+   "w": 4,
+   "h": 1
+  },
+  "ts2": {
+   "name": "Tank S-2",
+   "w": 2,
+   "h": 2
+  },
+  "ts4": {
+   "name": "Tank S-4",
+   "w": 2,
+   "h": 4
+  },
+  "tm2": {
+   "name": "Tank M-2",
+   "w": 4,
+   "h": 2
+  },
+  "tm4": {
+   "name": "Tank M-4",
+   "w": 4,
+   "h": 4
+  },
+  "tm8": {
+   "name": "Tank M-8",
+   "w": 4,
+   "h": 8
+  },
+  "tl4": {
+   "name": "Tank L-4",
+   "w": 6,
+   "h": 4
+  },
+  "tl8": {
+   "name": "Tank L-8",
+   "w": 6,
+   "h": 8
+  },
+  "ams": {
+   "name": "Übergang M auf S",
+   "w": 4,
+   "h": 2
+  },
+  "alm": {
+   "name": "Übergang L auf M",
+   "w": 6,
+   "h": 2
+  },
+  "foehn": {
+   "name": "Triebwerk „Föhn“",
+   "w": 4,
+   "h": 3
+  },
+  "zephir": {
+   "name": "Triebwerk „Zephir“",
+   "w": 2,
+   "h": 2
+  },
+  "mistral": {
+   "name": "Triebwerk „Mistral“",
+   "w": 4,
+   "h": 3
+  },
+  "bora": {
+   "name": "Triebwerk „Bora“",
+   "w": 4,
+   "h": 4
+  },
+  "orkan": {
+   "name": "Triebwerk „Orkan“",
+   "w": 6,
+   "h": 5
+  },
+  "passat": {
+   "name": "Triebwerk „Passat“",
+   "w": 6,
+   "h": 4
+  },
+  "polarlicht": {
+   "name": "Atomtriebwerk „Polarlicht“",
+   "w": 4,
+   "h": 6
+  },
+  "irrlicht": {
+   "name": "Ionentriebwerk „Irrlicht“",
+   "w": 4,
+   "h": 2
+  },
+  "boeller": {
+   "name": "Booster „Böller“",
+   "w": 2,
+   "h": 8
+  },
+  "kanone": {
+   "name": "Booster „Kanonenschlag“",
+   "w": 4,
+   "h": 14
+  },
+  "dm": {
+   "name": "Trennring M",
+   "w": 4,
+   "h": 1
+  },
+  "ds": {
+   "name": "Trennring S",
+   "w": 2,
+   "h": 1
+  },
+  "dl": {
+   "name": "Trennring L",
+   "w": 6,
+   "h": 1
+  },
+  "dr": {
+   "name": "Seitentrenner",
+   "w": 1,
+   "h": 2
+  },
+  "nasem": {
+   "name": "Spitze M",
+   "w": 4,
+   "h": 3
+  },
+  "nases": {
+   "name": "Spitze S",
+   "w": 2,
+   "h": 2
+  },
+  "nasel": {
+   "name": "Spitze L",
+   "w": 6,
+   "h": 4
+  },
+  "flosse": {
+   "name": "Leitflosse",
+   "w": 2,
+   "h": 3
+  },
+  "leitwerk": {
+   "name": "Steuerflosse",
+   "w": 3,
+   "h": 4
+  },
+  "gitter": {
+   "name": "Gitterträger",
+   "w": 4,
+   "h": 2
+  },
+  "schirm": {
+   "name": "Fallschirm",
+   "w": 2,
+   "h": 1
+  },
+  "schirmg": {
+   "name": "Großfallschirm",
+   "w": 2,
+   "h": 2
+  },
+  "schirmr": {
+   "name": "Seitenfallschirm",
+   "w": 1,
+   "h": 2
+  },
+  "schildm": {
+   "name": "Hitzeschild M",
+   "w": 4,
+   "h": 1
+  },
+  "schildl": {
+   "name": "Hitzeschild L",
+   "w": 6,
+   "h": 1
+  },
+  "beins": {
+   "name": "Landebein",
+   "w": 1,
+   "h": 3,
+   "bein": {
+    "ext": 3.4,
+    "out": 2.6
+   }
+  },
+  "beinl": {
+   "name": "Schweres Landebein",
+   "w": 1,
+   "h": 5,
+   "bein": {
+    "ext": 5.4,
+    "out": 4
+   }
+  },
+  "thermo": {
+   "name": "Thermometer",
+   "w": 1,
+   "h": 1
+  },
+  "kamera": {
+   "name": "Kamera",
+   "w": 1,
+   "h": 1
+  },
+  "spektro": {
+   "name": "Spektrometer",
+   "w": 1,
+   "h": 2
+  },
+  "bohrer": {
+   "name": "Kernbohrer",
+   "w": 1,
+   "h": 3
+  },
+  "box": {
+   "name": "Probentresor",
+   "w": 4,
+   "h": 1
+  },
+  "sat": {
+   "name": "Satellit",
+   "w": 4,
+   "h": 3
+  },
+  "kiste": {
+   "name": "Frachtmodul Baumaterial",
+   "w": 4,
+   "h": 4
+  },
+  "vorrat": {
+   "name": "Frachtmodul Vorräte",
+   "w": 4,
+   "h": 3
+  },
+  "rover": {
+   "name": "Rover „Käfer“",
+   "w": 4,
+   "h": 3
+  },
+  "basis": {
+   "name": "Basis-Bausatz",
+   "w": 4,
+   "h": 5
+  },
+  "station": {
+   "name": "Stationskern „Nest“",
+   "w": 4,
+   "h": 6
+  }
+ }
+}
