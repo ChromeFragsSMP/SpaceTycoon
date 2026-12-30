@@ -3,6 +3,8 @@
 // Leuchten darf nur, was eingeschaltet ist. Teilchen brauchen eine Ursache, Details eine Funktion. Die Silhouette entscheidet. Symbole: 24er-Raster, 2 px, runde Enden.
 import { P, al } from '../core/tokens.js';
 import { TAU } from '../core/util.js';
+import { aktiv, dauerhaft, male } from './atelier.js';
+import { fund, probe } from './motive.js';
 import { poly, disc, rect, line, tint, INK, CREAM, ORANGE } from './rocketart.js';
 
 const rnd = (s) => { let a = 0; for (const c of s) a = (a * 31 + c.charCodeAt(0)) | 0; return () => { a = Math.imul(a ^ (a >>> 15), 2246822519) + 0x9e3779b9 | 0; return ((a ^ (a >>> 13)) >>> 0) / 4294967296; }; };
@@ -21,8 +23,12 @@ const FORM = {
   eis(c, s, R, r) { c.globalAlpha = 0.94; rock(c, r, R, s.c1, s.c2, 0.86); c.globalAlpha = 1; poly(c, [[-R * 0.55, -R * 0.1], [-R * 0.2, -R * 0.6], [R * 0.02, -R * 0.56], [-R * 0.4, R * 0.1]], al(P.creme, 0.75)); line(c, [[R * 0.1, -R * 0.4], [R * 0.3, R * 0.1], [R * 0.1, R * 0.4]], R * 0.05, al(P.creme, 0.7)); },
   metall(c, s, R, r) { rock(c, r, R, s.c1, s.c2, 0.74); for (let i = 0; i < 6; i++) { const a = -0.8 + (i % 2) * 1.5; const x = (r() - 0.5) * R, y = (r() - 0.5) * R * 0.7; line(c, [[x, y], [x + Math.cos(a) * R * 0.4, y + Math.sin(a) * R * 0.4]], R * 0.035, tint(s.c1, 0.5)); } disc(c, -R * 0.3, -R * 0.3, R * 0.1, P.creme); },
 };
-/** Probe, zentriert, ungefährer Radius R. */
-export function drawSample(c, s, R) { const r = rnd(s.id); c.save(); (FORM[s.form] ?? FORM.brocken)(c, s, R, r); c.restore(); }
+/** Steine dürfen sich beliebig drehen, der Rest zeigt immer seine Schauseite */
+const LOSE = { brocken: 5, eis: 5, metall: 5 };
+const nummer = (s) => { let a = 0; for (const z of s) a = (a * 31 + z.charCodeAt(0)) >>> 0; return a; };
+function modell(c, m, R, L) { if (!aktiv()) return false; c.save(); c.scale(R, R); const ok = male(c, m, L); c.restore(); return ok; }
+/** Probe, zentriert, ungefährer Radius R. L: Licht, sonst Studio */
+export function drawSample(c, s, R, L) { const form = FORM[s.form] ? s.form : 'brocken'; if (modell(c, probe(form, s.c1, s.c2, LOSE[form] ? nummer(s.id) % LOSE[form] : 0), R, L)) return; const r = rnd(s.id); c.save(); (FORM[s.form] ?? FORM.brocken)(c, s, R, r); c.restore(); }
 
 const FIND = {
   schluessel(c, R) { c.strokeStyle = P.sand3; c.lineWidth = R * 0.2; c.beginPath(); c.arc(-R * 0.5, -R * 0.1, R * 0.34, 0, TAU); c.stroke(); line(c, [[-R * 0.16, 0], [R * 0.85, R * 0.3]], R * 0.17, P.sand3); line(c, [[R * 0.5, R * 0.2], [R * 0.42, R * 0.5]], R * 0.14, P.sand3); line(c, [[R * 0.78, R * 0.28], [R * 0.7, R * 0.56]], R * 0.14, P.sand3); },
@@ -41,5 +47,5 @@ const FIND = {
   brett(c, R) { rect(c, -R * 0.9, -R * 0.1, R * 0.3, R * 0.95, P.schiefer); poly(c, [[-R * 0.95, -R * 0.2], [R * 0.95, -R * 0.34], [R * 0.95, -R * 0.2], [-R * 0.95, 0]], P.petrol5); line(c, [[-R * 0.85, -R * 0.2], [-R * 0.85, -R * 0.75], [-R * 0.3, -R * 0.78]], R * 0.07, P.fels4); },
   heizung(c, R) { for (let i = 0; i < 6; i++) { c.fillStyle = i % 2 ? P.papier : P.creme; c.beginPath(); c.roundRect(-R * 0.85 + i * R * 0.28, -R * 0.6, R * 0.25, R * 1.25, R * 0.1); c.fill(); } line(c, [[R * 0.85, R * 0.45], [R * 0.98, R * 0.45], [R * 0.98, R * 0.85]], R * 0.09, P.fels4); disc(c, R * 0.95, R * 0.4, R * 0.13, ORANGE); },
 };
-export function drawFind(c, form, R) { c.save(); (FIND[form] ?? FIND.zettel)(c, R); c.restore(); }
-export function itemCanvas(item, size, dpr = 1) { const cv = document.createElement('canvas'); cv.width = cv.height = size * dpr; const c = cv.getContext('2d'); c.translate(size * dpr / 2, size * dpr / 2); if (item.form && item.deg !== undefined) drawFind(c, item.form, size * dpr * 0.4); else drawSample(c, item, size * dpr * 0.4); return cv; }
+export function drawFind(c, form, R, L) { if (modell(c, fund(FIND[form] ? form : 'zettel'), R, L)) return; c.save(); (FIND[form] ?? FIND.zettel)(c, R); c.restore(); }
+export function itemCanvas(item, size, dpr = 1) { const cv = document.createElement('canvas'); cv.width = cv.height = size * dpr; return dauerhaft(cv, (c) => { c.translate(size * dpr / 2, size * dpr / 2); if (item.form && item.deg !== undefined) drawFind(c, item.form, size * dpr * 0.4); else drawSample(c, item, size * dpr * 0.4); }); }

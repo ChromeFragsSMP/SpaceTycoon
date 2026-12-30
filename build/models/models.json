@@ -193,6 +193,106 @@
   "blender": "4.5.18 LTS",
   "bemerkung": "Skelett mit 13 Gelenken. Streifen in der Berufsfarbe sind ein eigener Knoten"
  },
+ "astronautenquartier": {
+  "datei": "astronautenquartier.glb",
+  "name": "Astronautenquartier",
+  "lod": [
+   [
+    "astronautenquartier_bau",
+    "astronautenquartier_zentrifuge"
+   ]
+  ],
+  "klassen": [
+   "gummi",
+   "kunststoff",
+   "lack",
+   "metall"
+  ],
+  "ersetzt": "js/render/spaceport.js: quarters()",
+  "dreiecke": 2452,
+  "vielecke": 0,
+  "uv_doppelt": 0,
+  "mass": [
+   -18.0,
+   -7.5,
+   0.0,
+   23.2,
+   6.8,
+   13.4
+  ],
+  "karten": {
+   "farbe": [
+    2048,
+    2048
+   ],
+   "normal": [
+    2048,
+    2048
+   ],
+   "ao": [
+    1024,
+    1024
+   ]
+  },
+  "dichte": 32,
+  "kB": 1064,
+  "draco": true,
+  "animationen": [],
+  "blender": "4.5.18 LTS",
+  "bemerkung": "Zentrifuge dreht sich um die Hochachse. Buchstaben stehen auf einer Attika"
+ },
+ "auftragsbuero": {
+  "datei": "auftragsbuero.glb",
+  "name": "Auftragsbüro",
+  "lod": [
+   [
+    "auftragsbuero_bau",
+    "auftragsbuero_auftraege",
+    "auftragsbuero_erfolge",
+    "auftragsbuero_kapsel",
+    "auftragsbuero_glas"
+   ]
+  ],
+  "klassen": [
+   "glas",
+   "gummi",
+   "kunststoff",
+   "lack",
+   "metall"
+  ],
+  "ersetzt": "js/render/spaceport.js: office()",
+  "dreiecke": 1796,
+  "vielecke": 0,
+  "uv_doppelt": 0,
+  "mass": [
+   -17.0,
+   -7.8,
+   0.0,
+   16.7,
+   9.3,
+   18.2
+  ],
+  "karten": {
+   "farbe": [
+    2048,
+    2048
+   ],
+   "normal": [
+    2048,
+    2048
+   ],
+   "ao": [
+    1024,
+    1024
+   ]
+  },
+  "dichte": 34,
+  "kB": 1152,
+  "draco": true,
+  "animationen": [],
+  "blender": "4.5.18 LTS",
+  "bemerkung": "Zwei Schilder: AUFTRÄGE und für den freien Modus ERFOLGE. Rohrpost aus Glas, Kapsel eigener Knoten"
+ },
  "basis": {
   "datei": "basis.glb",
   "name": "Basis-Bausatz",
@@ -1103,6 +1203,53 @@
   "blender": "4.5.18 LTS",
   "bemerkung": "Halbe Kratertiefe, der Staub füllt sie"
  },
+ "dienstbus": {
+  "datei": "dienstbus.glb",
+  "name": "Dienstbus",
+  "lod": [
+   [
+    "dienstbus_bau"
+   ]
+  ],
+  "klassen": [
+   "gummi",
+   "kunststoff",
+   "lack",
+   "metall"
+  ],
+  "ersetzt": "js/render/spaceport.js: street(), Bus",
+  "dreiecke": 1800,
+  "vielecke": 0,
+  "uv_doppelt": 0,
+  "mass": [
+   -4.06,
+   -1.105,
+   -0.0,
+   4.46,
+   1.105,
+   2.7
+  ],
+  "karten": {
+   "farbe": [
+    2048,
+    2048
+   ],
+   "normal": [
+    2048,
+    2048
+   ],
+   "ao": [
+    1024,
+    1024
+   ]
+  },
+  "dichte": 100,
+  "kB": 728,
+  "draco": true,
+  "animationen": [],
+  "blender": "4.5.18 LTS",
+  "bemerkung": "Fenster, Räder und Lampen als Geometrie"
+ },
  "dl": {
   "datei": "dl.glb",
   "name": "Trennring L",
@@ -1605,6 +1752,53 @@
   "blender": "4.5.18 LTS",
   "bemerkung": "Eine Hälfte gebaut, gespiegelt. Starr, ohne Ruder"
  },
+ "flutlicht": {
+  "datei": "flutlicht.glb",
+  "name": "Flutlicht",
+  "lod": [
+   [
+    "flutlicht_bau",
+    "flutlicht_licht"
+   ]
+  ],
+  "klassen": [
+   "gummi",
+   "kunststoff",
+   "metall"
+  ],
+  "ersetzt": "js/render/spaceport.js: floodlight()",
+  "dreiecke": 940,
+  "vielecke": 0,
+  "uv_doppelt": 0,
+  "mass": [
+   -1.3,
+   -0.5,
+   0.0,
+   1.3,
+   0.5,
+   14.4
+  ],
+  "karten": {
+   "farbe": [
+    2048,
+    1024
+   ],
+   "normal": [
+    2048,
+    1024
+   ],
+   "ao": [
+    1024,
+    512
+   ]
+  },
+  "dichte": 90,
+  "kB": 298,
+  "draco": true,
+  "animationen": [],
+  "blender": "4.5.18 LTS",
+  "bemerkung": "Strahler leuchten getrennt"
+ },
  "foehn": {
   "datei": "foehn.glb",
   "name": "Triebwerk „Föhn“",
@@ -1648,6 +1842,738 @@
   "animationen": [],
   "blender": "4.5.18 LTS",
   "bemerkung": "Turbopumpen und Leitungen als Geometrie"
+ },
+ "forschungslabor": {
+  "datei": "forschungslabor.glb",
+  "name": "Forschungslabor",
+  "lod": [
+   [
+    "forschungslabor_bau",
+    "forschungslabor_fernrohr",
+    "forschungslabor_glas"
+   ]
+  ],
+  "klassen": [
+   "glas",
+   "gummi",
+   "kunststoff",
+   "lack",
+   "metall"
+  ],
+  "ersetzt": "js/render/spaceport.js: lab()",
+  "dreiecke": 4346,
+  "vielecke": 0,
+  "uv_doppelt": 0,
+  "mass": [
+   -20.2,
+   -9.0,
+   0.0,
+   20.2,
+   9.0,
+   23.4
+  ],
+  "karten": {
+   "farbe": [
+    2048,
+    2048
+   ],
+   "normal": [
+    2048,
+    2048
+   ],
+   "ao": [
+    1024,
+    1024
+   ]
+  },
+  "dichte": 25,
+  "kB": 1533,
+  "draco": true,
+  "animationen": [],
+  "blender": "4.5.18 LTS",
+  "bemerkung": "Fernrohr mit Kuppelspalt schwenkt. Tanks aus Glas, Füllung eigene Körper"
+ },
+ "fund_brett": {
+  "datei": "fund_brett.glb",
+  "name": "Sprungbrett",
+  "lod": [
+   [
+    "fund_brett_bau"
+   ]
+  ],
+  "klassen": [
+   "gummi",
+   "lack",
+   "metall"
+  ],
+  "ersetzt": "js/render/itemart.js: drawFind(), brett",
+  "dreiecke": 340,
+  "vielecke": 0,
+  "uv_doppelt": 0,
+  "mass": [
+   -0.955,
+   -0.375,
+   -0.88,
+   0.95,
+   0.375,
+   0.817
+  ],
+  "karten": {
+   "farbe": [
+    1024,
+    512
+   ],
+   "normal": [
+    1024,
+    512
+   ],
+   "ao": [
+    512,
+    256
+   ]
+  },
+  "dichte": 200,
+  "kB": 217,
+  "draco": true,
+  "animationen": [],
+  "blender": "4.5.18 LTS",
+  "bemerkung": "Sockel, federndes Brett, Geländer"
+ },
+ "fund_golfball": {
+  "datei": "fund_golfball.glb",
+  "name": "Golfball",
+  "lod": [
+   [
+    "fund_golfball_bau"
+   ]
+  ],
+  "klassen": [
+   "kunststoff"
+  ],
+  "ersetzt": "js/render/itemart.js: drawFind(), golfball",
+  "dreiecke": 1020,
+  "vielecke": 0,
+  "uv_doppelt": 0,
+  "mass": [
+   -0.718,
+   -0.718,
+   -0.715,
+   0.718,
+   0.718,
+   0.715
+  ],
+  "karten": {
+   "farbe": [
+    1024,
+    512
+   ],
+   "normal": [
+    1024,
+    512
+   ],
+   "ao": [
+    512,
+    256
+   ]
+  },
+  "dichte": 200,
+  "kB": 417,
+  "draco": true,
+  "animationen": [],
+  "blender": "4.5.18 LTS",
+  "bemerkung": "Dellen gebacken"
+ },
+ "fund_heizung": {
+  "datei": "fund_heizung.glb",
+  "name": "Heizkörper",
+  "lod": [
+   [
+    "fund_heizung_bau"
+   ]
+  ],
+  "klassen": [
+   "kunststoff",
+   "lack",
+   "metall"
+  ],
+  "ersetzt": "js/render/itemart.js: drawFind(), heizung",
+  "dreiecke": 1500,
+  "vielecke": 0,
+  "uv_doppelt": 0,
+  "mass": [
+   -0.85,
+   -0.2,
+   -0.85,
+   1.08,
+   0.17,
+   0.6
+  ],
+  "karten": {
+   "farbe": [
+    1024,
+    1024
+   ],
+   "normal": [
+    1024,
+    1024
+   ],
+   "ao": [
+    512,
+    512
+   ]
+  },
+  "dichte": 200,
+  "kB": 317,
+  "draco": true,
+  "animationen": [],
+  "blender": "4.5.18 LTS",
+  "bemerkung": "Sechs Rippen, Rohr und Ventil"
+ },
+ "fund_hocker": {
+  "datei": "fund_hocker.glb",
+  "name": "Angelhocker",
+  "lod": [
+   [
+    "fund_hocker_bau"
+   ]
+  ],
+  "klassen": [
+   "kunststoff",
+   "metall",
+   "stoff"
+  ],
+  "ersetzt": "js/render/itemart.js: drawFind(), hocker",
+  "dreiecke": 736,
+  "vielecke": 0,
+  "uv_doppelt": 0,
+  "mass": [
+   -0.7,
+   -0.404,
+   -0.897,
+   1.02,
+   0.395,
+   0.923
+  ],
+  "karten": {
+   "farbe": [
+    1024,
+    512
+   ],
+   "normal": [
+    1024,
+    512
+   ],
+   "ao": [
+    512,
+    256
+   ]
+  },
+  "dichte": 200,
+  "kB": 233,
+  "draco": true,
+  "animationen": [],
+  "blender": "4.5.18 LTS",
+  "bemerkung": "Klapphocker, Angel mit Schnur, Eisloch"
+ },
+ "fund_kasten": {
+  "datei": "fund_kasten.glb",
+  "name": "Briefkasten",
+  "lod": [
+   [
+    "fund_kasten_bau"
+   ]
+  ],
+  "klassen": [
+   "lack",
+   "metall"
+  ],
+  "ersetzt": "js/render/itemart.js: drawFind(), kasten",
+  "dreiecke": 384,
+  "vielecke": 0,
+  "uv_doppelt": 0,
+  "mass": [
+   -0.6,
+   -0.385,
+   -0.95,
+   0.6,
+   0.34,
+   0.75
+  ],
+  "karten": {
+   "farbe": [
+    1024,
+    512
+   ],
+   "normal": [
+    1024,
+    512
+   ],
+   "ao": [
+    512,
+    256
+   ]
+  },
+  "dichte": 200,
+  "kB": 156,
+  "draco": true,
+  "animationen": [],
+  "blender": "4.5.18 LTS",
+  "bemerkung": "Schlitz mit Klappe und Zeichen"
+ },
+ "fund_leine": {
+  "datei": "fund_leine.glb",
+  "name": "Wäscheleine",
+  "lod": [
+   [
+    "fund_leine_bau"
+   ]
+  ],
+  "klassen": [
+   "stoff"
+  ],
+  "ersetzt": "js/render/itemart.js: drawFind(), leine",
+  "dreiecke": 304,
+  "vielecke": 0,
+  "uv_doppelt": 0,
+  "mass": [
+   -1.055,
+   -0.12,
+   -0.82,
+   1.055,
+   0.12,
+   0.75
+  ],
+  "karten": {
+   "farbe": [
+    1024,
+    512
+   ],
+   "normal": [
+    1024,
+    512
+   ],
+   "ao": [
+    512,
+    256
+   ]
+  },
+  "dichte": 200,
+  "kB": 243,
+  "draco": true,
+  "animationen": [],
+  "blender": "4.5.18 LTS",
+  "bemerkung": "Zwei linke Socken, zwei Klammern, zwei Pfosten"
+ },
+ "fund_schild": {
+  "datei": "fund_schild.glb",
+  "name": "Wegweiser",
+  "lod": [
+   [
+    "fund_schild_bau"
+   ]
+  ],
+  "klassen": [
+   "lack",
+   "stoff"
+  ],
+  "ersetzt": "js/render/itemart.js: drawFind(), schild",
+  "dreiecke": 176,
+  "vielecke": 0,
+  "uv_doppelt": 0,
+  "mass": [
+   -0.85,
+   -0.15,
+   -0.96,
+   0.935,
+   0.18,
+   0.7
+  ],
+  "karten": {
+   "farbe": [
+    1024,
+    512
+   ],
+   "normal": [
+    1024,
+    512
+   ],
+   "ao": [
+    512,
+    256
+   ]
+  },
+  "dichte": 200,
+  "kB": 113,
+  "draco": true,
+  "animationen": [],
+  "blender": "4.5.18 LTS",
+  "bemerkung": "Pfeiltafel mit zwei Schriftzeilen auf Holzpfahl"
+ },
+ "fund_schluessel": {
+  "datei": "fund_schluessel.glb",
+  "name": "Autoschlüssel",
+  "lod": [
+   [
+    "fund_schluessel_bau"
+   ]
+  ],
+  "klassen": [
+   "metall"
+  ],
+  "ersetzt": "js/render/itemart.js: drawFind(), schluessel",
+  "dreiecke": 620,
+  "vielecke": 0,
+  "uv_doppelt": 0,
+  "mass": [
+   -0.936,
+   -0.12,
+   -0.579,
+   0.874,
+   0.12,
+   0.536
+  ],
+  "karten": {
+   "farbe": [
+    512,
+    512
+   ],
+   "normal": [
+    512,
+    512
+   ],
+   "ao": [
+    256,
+    256
+   ]
+  },
+  "dichte": 200,
+  "kB": 112,
+  "draco": true,
+  "animationen": [],
+  "blender": "4.5.18 LTS",
+  "bemerkung": "Ring, Halm und Bart in einem Guss"
+ },
+ "fund_toaster": {
+  "datei": "fund_toaster.glb",
+  "name": "Toaster",
+  "lod": [
+   [
+    "fund_toaster_bau"
+   ]
+  ],
+  "klassen": [
+   "gummi",
+   "kunststoff",
+   "lack",
+   "metall",
+   "stoff"
+  ],
+  "ersetzt": "js/render/itemart.js: drawFind(), toaster",
+  "dreiecke": 580,
+  "vielecke": 0,
+  "uv_doppelt": 0,
+  "mass": [
+   -0.87,
+   -0.49,
+   -0.72,
+   0.94,
+   0.43,
+   0.85
+  ],
+  "karten": {
+   "farbe": [
+    1024,
+    1024
+   ],
+   "normal": [
+    1024,
+    1024
+   ],
+   "ao": [
+    512,
+    512
+   ]
+  },
+  "dichte": 200,
+  "kB": 366,
+  "draco": true,
+  "animationen": [],
+  "blender": "4.5.18 LTS",
+  "bemerkung": "Zwei Scheiben, Hebel, Drehknopf"
+ },
+ "fund_tube": {
+  "datei": "fund_tube.glb",
+  "name": "Sonnencreme",
+  "lod": [
+   [
+    "fund_tube_bau"
+   ]
+  ],
+  "klassen": [
+   "kunststoff",
+   "lack"
+  ],
+  "ersetzt": "js/render/itemart.js: drawFind(), tube",
+  "dreiecke": 464,
+  "vielecke": 0,
+  "uv_doppelt": 0,
+  "mass": [
+   -0.703,
+   -0.24,
+   -0.862,
+   0.458,
+   0.24,
+   0.989
+  ],
+  "karten": {
+   "farbe": [
+    512,
+    512
+   ],
+   "normal": [
+    512,
+    512
+   ],
+   "ao": [
+    256,
+    256
+   ]
+  },
+  "dichte": 200,
+  "kB": 126,
+  "draco": true,
+  "animationen": [],
+  "blender": "4.5.18 LTS",
+  "bemerkung": "Tube mit Falz und Schraubdeckel, Aufschrift 50000"
+ },
+ "fund_vorhang": {
+  "datei": "fund_vorhang.glb",
+  "name": "Duschvorhang",
+  "lod": [
+   [
+    "fund_vorhang_bau"
+   ]
+  ],
+  "klassen": [
+   "kunststoff",
+   "metall",
+   "stoff"
+  ],
+  "ersetzt": "js/render/itemart.js: drawFind(), vorhang",
+  "dreiecke": 1536,
+  "vielecke": 0,
+  "uv_doppelt": 0,
+  "mass": [
+   -0.996,
+   -0.185,
+   -0.85,
+   0.996,
+   0.144,
+   0.87
+  ],
+  "karten": {
+   "farbe": [
+    1024,
+    1024
+   ],
+   "normal": [
+    1024,
+    1024
+   ],
+   "ao": [
+    512,
+    512
+   ]
+  },
+  "dichte": 200,
+  "kB": 464,
+  "draco": true,
+  "animationen": [],
+  "blender": "4.5.18 LTS",
+  "bemerkung": "Echte Falten, Ringe an der Stange"
+ },
+ "fund_zange": {
+  "datei": "fund_zange.glb",
+  "name": "Grillzange",
+  "lod": [
+   [
+    "fund_zange_bau"
+   ]
+  ],
+  "klassen": [
+   "gummi",
+   "metall",
+   "stoff"
+  ],
+  "ersetzt": "js/render/itemart.js: drawFind(), zange",
+  "dreiecke": 686,
+  "vielecke": 0,
+  "uv_doppelt": 0,
+  "mass": [
+   -0.819,
+   -0.21,
+   -0.923,
+   0.85,
+   0.21,
+   0.958
+  ],
+  "karten": {
+   "farbe": [
+    512,
+    512
+   ],
+   "normal": [
+    512,
+    512
+   ],
+   "ao": [
+    256,
+    256
+   ]
+  },
+  "dichte": 200,
+  "kB": 160,
+  "draco": true,
+  "animationen": [],
+  "blender": "4.5.18 LTS",
+  "bemerkung": "Zwei Arme mit Gelenk, Griffe gummiert"
+ },
+ "fund_zelle": {
+  "datei": "fund_zelle.glb",
+  "name": "Telefonzelle",
+  "lod": [
+   [
+    "fund_zelle_bau"
+   ]
+  ],
+  "klassen": [
+   "kunststoff",
+   "lack"
+  ],
+  "ersetzt": "js/render/itemart.js: drawFind(), zelle",
+  "dreiecke": 316,
+  "vielecke": 0,
+  "uv_doppelt": 0,
+  "mass": [
+   -0.5,
+   -0.48,
+   -0.9,
+   0.5,
+   0.45,
+   0.99
+  ],
+  "karten": {
+   "farbe": [
+    1024,
+    1024
+   ],
+   "normal": [
+    1024,
+    1024
+   ],
+   "ao": [
+    512,
+    512
+   ]
+  },
+  "dichte": 200,
+  "kB": 452,
+  "draco": true,
+  "animationen": [],
+  "blender": "4.5.18 LTS",
+  "bemerkung": "Scheiben, Hörer und Dach als Geometrie"
+ },
+ "fund_zettel": {
+  "datei": "fund_zettel.glb",
+  "name": "Urkunde",
+  "lod": [
+   [
+    "fund_zettel_bau"
+   ]
+  ],
+  "klassen": [
+   "stoff"
+  ],
+  "ersetzt": "js/render/itemart.js: drawFind(), zettel",
+  "dreiecke": 392,
+  "vielecke": 0,
+  "uv_doppelt": 0,
+  "mass": [
+   -0.592,
+   -0.078,
+   -0.804,
+   0.586,
+   0.07,
+   0.854
+  ],
+  "karten": {
+   "farbe": [
+    512,
+    512
+   ],
+   "normal": [
+    512,
+    512
+   ],
+   "ao": [
+    256,
+    256
+   ]
+  },
+  "dichte": 200,
+  "kB": 53,
+  "draco": true,
+  "animationen": [],
+  "blender": "4.5.18 LTS",
+  "bemerkung": "Gewölbtes Papier, Schrift und Unterschrift gebacken"
+ },
+ "fund_zwerg": {
+  "datei": "fund_zwerg.glb",
+  "name": "Gartenzwerg",
+  "lod": [
+   [
+    "fund_zwerg_bau"
+   ]
+  ],
+  "klassen": [
+   "gummi",
+   "kunststoff",
+   "lack",
+   "metall",
+   "stoff"
+  ],
+  "ersetzt": "js/render/itemart.js: drawFind(), zwerg",
+  "dreiecke": 2152,
+  "vielecke": 0,
+  "uv_doppelt": 0,
+  "mass": [
+   -0.516,
+   -0.53,
+   -0.9,
+   0.78,
+   0.47,
+   1.17
+  ],
+  "karten": {
+   "farbe": [
+    1024,
+    1024
+   ],
+   "normal": [
+    1024,
+    1024
+   ],
+   "ao": [
+    512,
+    512
+   ]
+  },
+  "dichte": 200,
+  "kB": 488,
+  "draco": true,
+  "animationen": [],
+  "blender": "4.5.18 LTS",
+  "bemerkung": "Zipfelmütze, Rauschebart, Spaten"
  },
  "gang": {
   "datei": "gang.glb",
@@ -2700,6 +3626,50 @@
   "blender": "4.5.18 LTS",
   "bemerkung": "Gasriese: glatte Kugel ohne Normalkarte, Bänder und Fleck in der Farbe"
  },
+ "kaktus": {
+  "datei": "kaktus.glb",
+  "name": "Kaktus, 4 m",
+  "lod": [
+   [
+    "kaktus_bau"
+   ]
+  ],
+  "klassen": [
+   "stoff"
+  ],
+  "ersetzt": "js/render/spaceport.js: cactus()",
+  "dreiecke": 1104,
+  "vielecke": 0,
+  "uv_doppelt": 0,
+  "mass": [
+   -1.174,
+   -0.34,
+   0.0,
+   1.214,
+   0.34,
+   4.414
+  ],
+  "karten": {
+   "farbe": [
+    1024,
+    512
+   ],
+   "normal": [
+    1024,
+    512
+   ],
+   "ao": [
+    512,
+    256
+   ]
+  },
+  "dichte": 120,
+  "kB": 283,
+  "draco": true,
+  "animationen": [],
+  "blender": "4.5.18 LTS",
+  "bemerkung": "Rippen und Stacheln gebacken"
+ },
  "kallisto": {
   "datei": "kallisto.glb",
   "name": "Kallisto",
@@ -3121,6 +4091,144 @@
   "blender": "4.5.18 LTS",
   "bemerkung": "Dazu Rückenschale, Fuß und Träger, damit nichts schwebt"
  },
+ "kontrollzentrum": {
+  "datei": "kontrollzentrum.glb",
+  "name": "Kontrollzentrum",
+  "lod": [
+   [
+    "kontrollzentrum_bau",
+    "kontrollzentrum_schuessel"
+   ]
+  ],
+  "klassen": [
+   "gummi",
+   "kunststoff",
+   "lack",
+   "metall"
+  ],
+  "ersetzt": "js/render/spaceport.js: control()",
+  "dreiecke": 4162,
+  "vielecke": 0,
+  "uv_doppelt": 0,
+  "mass": [
+   -22.1,
+   -7.0,
+   0.0,
+   22.0,
+   6.397,
+   32.482
+  ],
+  "karten": {
+   "farbe": [
+    2048,
+    2048
+   ],
+   "normal": [
+    2048,
+    2048
+   ],
+   "ao": [
+    1024,
+    1024
+   ]
+  },
+  "dichte": 22,
+  "kB": 2116,
+  "draco": true,
+  "animationen": [],
+  "blender": "4.5.18 LTS",
+  "bemerkung": "Große Schüssel schwenkt, Eingang mit Vordach"
+ },
+ "kugeltank_o2": {
+  "datei": "kugeltank_o2.glb",
+  "name": "Kugeltank Sauerstoff",
+  "lod": [
+   [
+    "kugeltank_o2_bau"
+   ]
+  ],
+  "klassen": [
+   "lack",
+   "metall"
+  ],
+  "ersetzt": "js/render/spaceport.js: sphereTank()",
+  "dreiecke": 2528,
+  "vielecke": 0,
+  "uv_doppelt": 0,
+  "mass": [
+   -4.05,
+   -4.05,
+   -0.029,
+   4.05,
+   4.05,
+   9.382
+  ],
+  "karten": {
+   "farbe": [
+    2048,
+    1024
+   ],
+   "normal": [
+    2048,
+    1024
+   ],
+   "ao": [
+    1024,
+    512
+   ]
+  },
+  "dichte": 60,
+  "kB": 341,
+  "draco": true,
+  "animationen": [],
+  "blender": "4.5.18 LTS",
+  "bemerkung": "Band, Schrift und Schweißnähte gebacken, Leiter hinten"
+ },
+ "kugeltank_rp1": {
+  "datei": "kugeltank_rp1.glb",
+  "name": "Kugeltank Kerosin",
+  "lod": [
+   [
+    "kugeltank_rp1_bau"
+   ]
+  ],
+  "klassen": [
+   "lack",
+   "metall"
+  ],
+  "ersetzt": "js/render/spaceport.js: sphereTank(), RP1",
+  "dreiecke": 2528,
+  "vielecke": 0,
+  "uv_doppelt": 0,
+  "mass": [
+   -4.05,
+   -4.05,
+   -0.029,
+   4.05,
+   4.05,
+   9.382
+  ],
+  "karten": {
+   "farbe": [
+    2048,
+    1024
+   ],
+   "normal": [
+    2048,
+    1024
+   ],
+   "ao": [
+    1024,
+    512
+   ]
+  },
+  "dichte": 60,
+  "kB": 343,
+  "draco": true,
+  "animationen": [],
+  "blender": "4.5.18 LTS",
+  "bemerkung": "Band, Schrift und Schweißnähte gebacken, Leiter hinten"
+ },
  "labor": {
   "datei": "labor.glb",
   "name": "Labor",
@@ -3316,6 +4424,50 @@
   "animationen": [],
   "blender": "4.5.18 LTS",
   "bemerkung": "Kisten in drei Gruppen, die das Spiel je nach Füllstand zeigt"
+ },
+ "laubbaum": {
+  "datei": "laubbaum.glb",
+  "name": "Laubbaum, 10 m",
+  "lod": [
+   [
+    "laubbaum_bau"
+   ]
+  ],
+  "klassen": [
+   "stoff"
+  ],
+  "ersetzt": "js/render/spaceport.js: tree()",
+  "dreiecke": 1392,
+  "vielecke": 0,
+  "uv_doppelt": 0,
+  "mass": [
+   -3.991,
+   -2.808,
+   0.0,
+   3.995,
+   2.657,
+   10.227
+  ],
+  "karten": {
+   "farbe": [
+    2048,
+    1024
+   ],
+   "normal": [
+    2048,
+    1024
+   ],
+   "ao": [
+    1024,
+    512
+   ]
+  },
+  "dichte": 50,
+  "kB": 1212,
+  "draco": true,
+  "animationen": [],
+  "blender": "4.5.18 LTS",
+  "bemerkung": "Vier Kronen aus Laubballen"
  },
  "leitungen": {
   "datei": "leitungen.glb",
@@ -3836,6 +4988,56 @@
   "animationen": [],
   "blender": "4.5.18 LTS",
   "bemerkung": "Drei Kratergrößen als Relief, die beiden großen auch im Netz"
+ },
+ "montagehalle": {
+  "datei": "montagehalle.glb",
+  "name": "Montagehalle",
+  "lod": [
+   [
+    "montagehalle_bau",
+    "montagehalle_innen",
+    "montagehalle_tor1",
+    "montagehalle_tor2"
+   ]
+  ],
+  "klassen": [
+   "gummi",
+   "kunststoff",
+   "lack",
+   "metall"
+  ],
+  "ersetzt": "js/render/spaceport.js: hall()",
+  "dreiecke": 2190,
+  "vielecke": 0,
+  "uv_doppelt": 0,
+  "mass": [
+   -24.0,
+   -8.4,
+   0.0,
+   24.0,
+   7.3,
+   53.086
+  ],
+  "karten": {
+   "farbe": [
+    2048,
+    2048
+   ],
+   "normal": [
+    2048,
+    2048
+   ],
+   "ao": [
+    1024,
+    1024
+   ]
+  },
+  "dichte": 16,
+  "kB": 1181,
+  "draco": true,
+  "animationen": [],
+  "blender": "4.5.18 LTS",
+  "bemerkung": "Tor aus zwei Lamellen, die das Spiel neunmal setzt. Halleninneres mit Trägern als eigener Knoten"
  },
  "nasel": {
   "datei": "nasel.glb",
@@ -4786,6 +5988,323 @@
   "blender": "4.5.18 LTS",
   "bemerkung": "Reaktor und Kühlrippen als Geometrie"
  },
+ "probe_brocken": {
+  "datei": "probe_brocken.glb",
+  "name": "Probe: Brocken",
+  "lod": [
+   [
+    "probe_brocken_farbe1",
+    "probe_brocken_farbe2"
+   ]
+  ],
+  "klassen": [
+   "gummi"
+  ],
+  "ersetzt": "js/render/itemart.js: drawSample(), brocken",
+  "dreiecke": 426,
+  "vielecke": 0,
+  "uv_doppelt": 0,
+  "mass": [
+   -0.992,
+   -0.782,
+   -0.711,
+   0.887,
+   0.777,
+   0.785
+  ],
+  "karten": {
+   "farbe": [
+    1024,
+    512
+   ],
+   "normal": [
+    1024,
+    512
+   ],
+   "ao": [
+    512,
+    256
+   ]
+  },
+  "dichte": 200,
+  "kB": 294,
+  "draco": true,
+  "animationen": [],
+  "blender": "4.5.18 LTS",
+  "bemerkung": "Fünf Körner eingeschlossen. Das Spiel dreht den Stein je Probe"
+ },
+ "probe_eis": {
+  "datei": "probe_eis.glb",
+  "name": "Probe: Eis",
+  "lod": [
+   [
+    "probe_eis_farbe1",
+    "probe_eis_farbe2",
+    "probe_eis_glanz"
+   ]
+  ],
+  "klassen": [
+   "kunststoff"
+  ],
+  "ersetzt": "js/render/itemart.js: drawSample(), eis",
+  "dreiecke": 196,
+  "vielecke": 0,
+  "uv_doppelt": 0,
+  "mass": [
+   -0.96,
+   -0.761,
+   -0.732,
+   0.993,
+   0.751,
+   0.854
+  ],
+  "karten": {
+   "farbe": [
+    1024,
+    1024
+   ],
+   "normal": [
+    1024,
+    1024
+   ],
+   "ao": [
+    512,
+    512
+   ]
+  },
+  "dichte": 200,
+  "kB": 365,
+  "draco": true,
+  "animationen": [],
+  "blender": "4.5.18 LTS",
+  "bemerkung": "Glatte Bruchflächen, helle Adern als dritter Knoten"
+ },
+ "probe_kristall": {
+  "datei": "probe_kristall.glb",
+  "name": "Probe: Kristalle",
+  "lod": [
+   [
+    "probe_kristall_farbe1",
+    "probe_kristall_farbe2"
+   ]
+  ],
+  "klassen": [
+   "gummi",
+   "kunststoff"
+  ],
+  "ersetzt": "js/render/itemart.js: drawSample(), kristall",
+  "dreiecke": 134,
+  "vielecke": 0,
+  "uv_doppelt": 0,
+  "mass": [
+   -0.944,
+   -0.713,
+   -0.834,
+   0.948,
+   0.725,
+   0.88
+  ],
+  "karten": {
+   "farbe": [
+    1024,
+    1024
+   ],
+   "normal": [
+    1024,
+    1024
+   ],
+   "ao": [
+    512,
+    512
+   ]
+  },
+  "dichte": 200,
+  "kB": 320,
+  "draco": true,
+  "animationen": [],
+  "blender": "4.5.18 LTS",
+  "bemerkung": "Drei Sechskantkristalle auf dunklem Muttergestein"
+ },
+ "probe_kugel": {
+  "datei": "probe_kugel.glb",
+  "name": "Probe: Kugel",
+  "lod": [
+   [
+    "probe_kugel_farbe1",
+    "probe_kugel_farbe2"
+   ]
+  ],
+  "klassen": [
+   "kunststoff"
+  ],
+  "ersetzt": "js/render/itemart.js: drawSample(), kugel",
+  "dreiecke": 2744,
+  "vielecke": 0,
+  "uv_doppelt": 0,
+  "mass": [
+   -0.858,
+   -0.888,
+   -0.855,
+   0.858,
+   0.888,
+   0.855
+  ],
+  "karten": {
+   "farbe": [
+    2048,
+    1024
+   ],
+   "normal": [
+    2048,
+    1024
+   ],
+   "ao": [
+    1024,
+    512
+   ]
+  },
+  "dichte": 200,
+  "kB": 691,
+  "draco": true,
+  "animationen": [],
+  "blender": "4.5.18 LTS",
+  "bemerkung": "Drei Wülste wie bei einem Ammoniten"
+ },
+ "probe_metall": {
+  "datei": "probe_metall.glb",
+  "name": "Probe: Metall",
+  "lod": [
+   [
+    "probe_metall_farbe1",
+    "probe_metall_farbe2"
+   ]
+  ],
+  "klassen": [
+   "metall"
+  ],
+  "ersetzt": "js/render/itemart.js: drawSample(), metall",
+  "dreiecke": 42,
+  "vielecke": 0,
+  "uv_doppelt": 0,
+  "mass": [
+   -0.921,
+   -0.863,
+   -0.609,
+   1.058,
+   0.793,
+   0.514
+  ],
+  "karten": {
+   "farbe": [
+    1024,
+    512
+   ],
+   "normal": [
+    1024,
+    512
+   ],
+   "ao": [
+    512,
+    256
+   ]
+  },
+  "dichte": 200,
+  "kB": 270,
+  "draco": true,
+  "animationen": [],
+  "blender": "4.5.18 LTS",
+  "bemerkung": "Widmanstätten-Muster gebacken"
+ },
+ "probe_platte": {
+  "datei": "probe_platte.glb",
+  "name": "Probe: Platten",
+  "lod": [
+   [
+    "probe_platte_farbe1",
+    "probe_platte_farbe2"
+   ]
+  ],
+  "klassen": [
+   "gummi"
+  ],
+  "ersetzt": "js/render/itemart.js: drawSample(), platte",
+  "dreiecke": 200,
+  "vielecke": 0,
+  "uv_doppelt": 0,
+  "mass": [
+   -0.977,
+   -0.773,
+   -0.639,
+   0.982,
+   0.668,
+   0.678
+  ],
+  "karten": {
+   "farbe": [
+    1024,
+    1024
+   ],
+   "normal": [
+    1024,
+    1024
+   ],
+   "ao": [
+    512,
+    512
+   ]
+  },
+  "dichte": 200,
+  "kB": 233,
+  "draco": true,
+  "animationen": [],
+  "blender": "4.5.18 LTS",
+  "bemerkung": "Drei Schichten mit Bruchkanten"
+ },
+ "probe_sand": {
+  "datei": "probe_sand.glb",
+  "name": "Probe: Sand",
+  "lod": [
+   [
+    "probe_sand_farbe1",
+    "probe_sand_farbe2"
+   ]
+  ],
+  "klassen": [
+   "stoff"
+  ],
+  "ersetzt": "js/render/itemart.js: drawSample(), sand",
+  "dreiecke": 1648,
+  "vielecke": 0,
+  "uv_doppelt": 0,
+  "mass": [
+   -1.017,
+   -0.931,
+   -0.617,
+   0.97,
+   0.99,
+   0.73
+  ],
+  "karten": {
+   "farbe": [
+    1024,
+    512
+   ],
+   "normal": [
+    1024,
+    512
+   ],
+   "ao": [
+    512,
+    256
+   ]
+  },
+  "dichte": 200,
+  "kB": 332,
+  "draco": true,
+  "animationen": [],
+  "blender": "4.5.18 LTS",
+  "bemerkung": "Häufchen mit Rutschhang und Körnern"
+ },
  "pult": {
   "datei": "pult.glb",
   "name": "Hauptpult",
@@ -5067,6 +6586,53 @@
   "animationen": [],
   "blender": "4.5.18 LTS",
   "bemerkung": "Vierbeiniger Mast, Arm und Schlauch als Geometrie"
+ },
+ "raumfahrtmuseum": {
+  "datei": "raumfahrtmuseum.glb",
+  "name": "Raumfahrtmuseum",
+  "lod": [
+   [
+    "raumfahrtmuseum_bau"
+   ]
+  ],
+  "klassen": [
+   "gummi",
+   "kunststoff",
+   "lack",
+   "metall"
+  ],
+  "ersetzt": "js/render/spaceport.js: museum()",
+  "dreiecke": 2368,
+  "vielecke": 0,
+  "uv_doppelt": 0,
+  "mass": [
+   -18.069,
+   -7.6,
+   0.0,
+   25.891,
+   6.5,
+   22.588
+  ],
+  "karten": {
+   "farbe": [
+    2048,
+    2048
+   ],
+   "normal": [
+    2048,
+    2048
+   ],
+   "ao": [
+    1024,
+    1024
+   ]
+  },
+  "dichte": 25,
+  "kB": 955,
+  "draco": true,
+  "animationen": [],
+  "blender": "4.5.18 LTS",
+  "bemerkung": "Säulen mit Kanneluren, Giebelfeld zurückgesetzt"
  },
  "reaktor": {
   "datei": "reaktor.glb",
@@ -5955,6 +7521,102 @@
   "blender": "4.5.18 LTS",
   "bemerkung": "Goldfolie zerknittert gebacken, Trichter hohl"
  },
+ "startplatte": {
+  "datei": "startplatte.glb",
+  "name": "Startplatte",
+  "lod": [
+   [
+    "startplatte_bau"
+   ]
+  ],
+  "klassen": [
+   "gummi",
+   "lack",
+   "metall"
+  ],
+  "ersetzt": "js/render/spaceport.js: pad()",
+  "dreiecke": 676,
+  "vielecke": 0,
+  "uv_doppelt": 0,
+  "mass": [
+   -36.0,
+   -7.12,
+   -5.0,
+   36.0,
+   7.0,
+   0.14
+  ],
+  "karten": {
+   "farbe": [
+    2048,
+    2048
+   ],
+   "normal": [
+    2048,
+    2048
+   ],
+   "ao": [
+    1024,
+    1024
+   ]
+  },
+  "dichte": 26,
+  "kB": 503,
+  "draco": true,
+  "animationen": [],
+  "blender": "4.5.18 LTS",
+  "bemerkung": "Flammengraben als echte Vertiefung mit Keil"
+ },
+ "startturm": {
+  "datei": "startturm.glb",
+  "name": "Startturm",
+  "lod": [
+   [
+    "startturm_feld",
+    "startturm_kopf",
+    "startturm_aufzug",
+    "startturm_arm",
+    "startturm_raum"
+   ]
+  ],
+  "klassen": [
+   "kunststoff",
+   "lack",
+   "metall"
+  ],
+  "ersetzt": "js/render/spaceport.js: tower()",
+  "dreiecke": 1028,
+  "vielecke": 0,
+  "uv_doppelt": 0,
+  "mass": [
+   -0.6,
+   -2.3,
+   -0.073,
+   7.725,
+   2.3,
+   9.2
+  ],
+  "karten": {
+   "farbe": [
+    2048,
+    2048
+   ],
+   "normal": [
+    2048,
+    2048
+   ],
+   "ao": [
+    1024,
+    1024
+   ]
+  },
+  "dichte": 70,
+  "kB": 866,
+  "draco": true,
+  "animationen": [],
+  "blender": "4.5.18 LTS",
+  "bemerkung": "Feld 3,2 m hoch zum Stapeln. Arm ist 4 m lang und wird vom Spiel gestreckt"
+ },
  "station": {
   "datei": "station.glb",
   "name": "Stationskern „Nest“",
@@ -6139,6 +7801,50 @@
   "blender": "4.5.18 LTS",
   "bemerkung": "Hebel und Handschuh sind eigene Knoten, der Handschuh hängt am Hebel. Drehpunkt ist der Fuß der Stange"
  },
+ "tanne": {
+  "datei": "tanne.glb",
+  "name": "Tanne, 10 m",
+  "lod": [
+   [
+    "tanne_bau"
+   ]
+  ],
+  "klassen": [
+   "stoff"
+  ],
+  "ersetzt": "js/render/spaceport.js: fir()",
+  "dreiecke": 324,
+  "vielecke": 0,
+  "uv_doppelt": 0,
+  "mass": [
+   -2.462,
+   -2.349,
+   0.0,
+   2.462,
+   2.5,
+   10.6
+  ],
+  "karten": {
+   "farbe": [
+    1024,
+    1024
+   ],
+   "normal": [
+    1024,
+    1024
+   ],
+   "ao": [
+    512,
+    512
+   ]
+  },
+  "dichte": 60,
+  "kB": 725,
+  "draco": true,
+  "animationen": [],
+  "blender": "4.5.18 LTS",
+  "bemerkung": "Vier Etagen mit gezacktem Rand"
+ },
  "thermo": {
   "datei": "thermo.glb",
   "name": "Thermometer",
@@ -6184,6 +7890,53 @@
   "animationen": [],
   "blender": "4.5.18 LTS",
   "bemerkung": "Skala und Säule auf beiden Seiten"
+ },
+ "tieflader": {
+  "datei": "tieflader.glb",
+  "name": "Tieflader",
+  "lod": [
+   [
+    "tieflader_bau"
+   ]
+  ],
+  "klassen": [
+   "gummi",
+   "kunststoff",
+   "lack",
+   "metall"
+  ],
+  "ersetzt": "js/render/spaceport.js: street(), Tieflader mit Tank",
+  "dreiecke": 4016,
+  "vielecke": 0,
+  "uv_doppelt": 0,
+  "mass": [
+   -9.0,
+   -1.18,
+   -0.0,
+   6.7,
+   1.18,
+   3.12
+  ],
+  "karten": {
+   "farbe": [
+    2048,
+    2048
+   ],
+   "normal": [
+    2048,
+    2048
+   ],
+   "ao": [
+    1024,
+    1024
+   ]
+  },
+  "dichte": 80,
+  "kB": 991,
+  "draco": true,
+  "animationen": [],
+  "blender": "4.5.18 LTS",
+  "bemerkung": "Räder eigene Stücke, Schrift gebacken"
  },
  "titan": {
   "datei": "titan.glb",
@@ -6824,6 +8577,98 @@
   "animationen": [],
   "blender": "4.5.18 LTS",
   "bemerkung": "Zustand nach dem Abladen"
+ },
+ "warnlicht": {
+  "datei": "warnlicht.glb",
+  "name": "Warnlicht",
+  "lod": [
+   [
+    "warnlicht_bau",
+    "warnlicht_licht"
+   ]
+  ],
+  "klassen": [
+   "kunststoff",
+   "metall"
+  ],
+  "ersetzt": "js/render/spaceport.js: lamp()",
+  "dreiecke": 616,
+  "vielecke": 0,
+  "uv_doppelt": 0,
+  "mass": [
+   -0.496,
+   -0.496,
+   -0.6,
+   0.496,
+   0.496,
+   0.491
+  ],
+  "karten": {
+   "farbe": [
+    512,
+    512
+   ],
+   "normal": [
+    512,
+    512
+   ],
+   "ao": [
+    256,
+    256
+   ]
+  },
+  "dichte": 150,
+  "kB": 54,
+  "draco": true,
+  "animationen": [],
+  "blender": "4.5.18 LTS",
+  "bemerkung": "Ein Modell für alle Blinklichter, das Spiel setzt die Größe"
+ },
+ "wasserturm": {
+  "datei": "wasserturm.glb",
+  "name": "Wasserturm",
+  "lod": [
+   [
+    "wasserturm_bau"
+   ]
+  ],
+  "klassen": [
+   "gummi",
+   "lack",
+   "metall"
+  ],
+  "ersetzt": "js/render/spaceport.js: waterTower()",
+  "dreiecke": 3274,
+  "vielecke": 0,
+  "uv_doppelt": 0,
+  "mass": [
+   -5.192,
+   -5.192,
+   -0.033,
+   5.192,
+   5.192,
+   24.05
+  ],
+  "karten": {
+   "farbe": [
+    2048,
+    1024
+   ],
+   "normal": [
+    2048,
+    1024
+   ],
+   "ao": [
+    1024,
+    512
+   ]
+  },
+  "dichte": 40,
+  "kB": 711,
+  "draco": true,
+  "animationen": [],
+  "blender": "4.5.18 LTS",
+  "bemerkung": "Band, Wappen und Schweißnähte gebacken"
  },
  "zentrale": {
   "datei": "zentrale.glb",

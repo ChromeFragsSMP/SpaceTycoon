@@ -1,6 +1,6 @@
 # Modelle aus Blender
 
-Jedes Modell hat ein eigenes Skript: Raketenteile in `raketen/`, Basen, Orbitalstation und Satellit in `bauten/`, Menschen und Pilotensitz in `besatzung/`, Raum und Armaturen des Cockpits in `cockpit/`, Himmelskörper in `planeten/`. Es baut das Modell vollständig auf, wickelt es ab, bäckt die Karten und schreibt:
+Jedes Modell hat ein eigenes Skript: Raketenteile in `raketen/`, Basen, Orbitalstation und Satellit in `bauten/`, Menschen und Pilotensitz in `besatzung/`, Raum und Armaturen des Cockpits in `cockpit/`, Himmelskörper in `planeten/`, das Raumfahrtzentrum samt Fahrzeugen und Pflanzen in `gelaende/`, Proben und Fundstücke in `funde/`. Es baut das Modell vollständig auf, wickelt es ab, bäckt die Karten und schreibt:
 
 - `build/models/<id>.glb`: das fertige Modell fürs Spiel
 - `build/models/models.json`: Verzeichnis mit Dreiecken, Karten, Werkstoffklassen und ersetzter Zeichnung
@@ -33,7 +33,7 @@ npm run modelle -- --schnell --ziel /tmp/probe --ohne-blend
 blender --background --python assets/blender/raketen/tl8.py -- --ziel build/models
 ```
 
-**In Blender:** Reiter „Scripting“, „Öffnen“, Skript aus `raketen/`, `bauten/`, `besatzung/`, `cockpit/` oder `planeten/` wählen, ausführen. Achtung: Die offene Szene wird dabei geleert.
+**In Blender:** Reiter „Scripting“, „Öffnen“, Skript aus `raketen/`, `bauten/`, `besatzung/`, `cockpit/`, `planeten/`, `gelaende/` oder `funde/` wählen, ausführen. Achtung: Die offene Szene wird dabei geleert.
 
 | Schalter | Wirkung |
 |---|---|
@@ -48,7 +48,7 @@ Blender auf Kommandozeile bäckt mit dem Prozessor. Ein Bauteil braucht je nach 
 
 | Datei | Aufgabe |
 |---|---|
-| `stil.json` | Palette, Werkstoffklassen und Maße, erzeugt aus `js/core/tokens.js`, `js/data/parts.js`, `js/data/bauten.js`, `js/data/figuren.js` und `js/data/kabine.js` mit `npm run stil` |
+| `stil.json` | Palette, Werkstoffklassen und Maße, erzeugt aus `js/core/tokens.js`, `js/data/parts.js`, `js/data/bauten.js`, `js/data/figuren.js`, `js/data/kabine.js` und `js/data/gelaende.js` mit `npm run stil` |
 | `planets.json` | je Himmelskörper Startwert, Oktaven, Farbrampe, Zonen und Merkmale, erzeugt aus `js/data/bodies.js` und `js/render/skygl.js` mit `npm run stil` |
 | `werk.py` | Werkbank: Formen, Modifier, Nähte, Packen, Backen, Prüfen, Export |
 | `muster.py` | wiederkehrende Baugruppen: Bleche, Nieten, Klappe, Leitung, Fenster, Schilder, Goldfolie, dazu Bauteilreihen in mehreren Größen wie Tank, Trennring, Spitze, Hitzeschild, Landebein, Triebwerk, Verkleidung, Traggestell |
@@ -59,6 +59,9 @@ Blender auf Kommandozeile bäckt mit dem Prozessor. Ein Bauteil braucht je nach 
 | `besatzung/*.py` | Raumanzug, Bewohner, Bordanzug mit offenem Helm, Pilotensitz |
 | `kabine.py` | Werkzeugkasten fürs Cockpit: rechnet in den Achsen der Spielszene. Wände aus einzelnen Tafeln, aufgesetzte Tafeln mit Schlitzen, Holme, Rahmen, Rohre, Polster, Handschuh, Hebel |
 | `cockpit/*.py` | Raum in sechs Teilen, Einbauten, Pulte, Sitz, Hebel, je eine Meldelampe und ein Kippschalter, Gondeln vor dem Fenster |
+| `gelaende.py` | Werkzeugkasten fürs Raumfahrtzentrum: Häuser aus Wandtafeln, Fensterreihen, Gitter, Wappen, Schüssel, Kugeltank, Gestein. Koordinaten wie in der Zeichnung, 1 Einheit = 1 m, y nach unten |
+| `gelaende/*.py` | Gebäude, Startturm, Platte, Lampen, Tanks, Fahrzeuge, Pflanzen. Seiten, die nie jemand sieht, sind offen und sparen Karte |
+| `funde/*.py` | `probe_<Form>` in zwei einfärbbaren Knoten `_farbe1` und `_farbe2`, `fund_<Form>` je Fundstück. Halbmesser 1 wie in der Zeichnung |
 | `planet.py` | Werkbank für Himmelskörper: Rauschen, Höhe, Farbe, Abwicklung, drei Stufen, Wolkenschale, Ringe |
 | `planeten/*.py` | je ein Himmelskörper |
 
@@ -66,7 +69,7 @@ Reihenfolge je Bauteil:
 
 1. Einzelteile mit Modifiern: Fase, Rundung, Hülle, Reihe, Spiegel.
 2. Stapel anwenden, doppelte Ecken zusammenlegen, Kanten über 38 Grad hart, Rest weich, dann „Weighted Normal“.
-3. Nähte an Körperkanten und auf der Rückseite, Abwicklung, überall 200 Bildpunkte je Meter, bei Gebäuden 100, bei Menschen 460, im Cockpit 400 für den Raum und 700 für alles in Griffnähe. Der eigene Packer legt Inseln auch in die Lücken anderer.
+3. Nähte an Körperkanten und auf der Rückseite, Abwicklung, überall 200 Bildpunkte je Meter, bei Gebäuden 100, im Raumfahrtzentrum nach `js/data/gelaende.js`, bei Menschen 460, im Cockpit 400 für den Raum und 700 für alles in Griffnähe. Der eigene Packer legt Inseln auch in die Lücken anderer.
 4. Feines Netz mit Blechen, Nieten, Schrift und Lamellen bauen. Mit Käfig auf das grobe Netz backen: Normalen, Farbe, Verdeckung.
 5. Prüfen: keine Vielecke, keine doppelt belegten Bildpunkte.
 6. Export als `.glb` mit Draco.

@@ -4,6 +4,7 @@
 import { AddEquation, AnimationMixer, BackSide, Color, CustomBlending, DRACOLoader, GLTFLoader, Group, InstancedMesh, LOD, Mesh, MeshBasicMaterial, OneFactor, ShaderMaterial, Vector3, ZeroFactor } from '../ego/vendor/three.js';
 import { CELL, PARTS, leer } from '../data/parts.js';
 import { BAUTEN, basisplan, sohle, stationsplan } from '../data/bauten.js';
+import { GELAENDE } from '../data/gelaende.js';
 import { FIGUREN } from '../data/figuren.js';
 import { PLANETEN } from '../data/planeten.js';
 import { KABINE, lampen, schalter } from '../data/kabine.js';
@@ -21,7 +22,7 @@ const DRACO = new URL('../ego/vendor/draco/', import.meta.url).href;
 export const NUR_LICHT = { blending: CustomBlending, blendEquation: AddEquation, blendSrc: OneFactor, blendDst: OneFactor, blendSrcAlpha: ZeroFactor, blendDstAlpha: OneFactor };
 /** Kenndaten zu einem Modell: Welt, Figur, Teil des Cockpits, Gebäude, Bauteil, leere Nutzlast oder Verkleidung um ein Triebwerk (0,35 Zellen niedriger als dieses, wie in scene.js) */
 export function bauteil(id) {
-  if (PARTS[id]) return PARTS[id]; if (BAUTEN[id]) return { ...BAUTEN[id], bau: true }; if (FIGUREN[id]) return FIGUREN[id]; if (PLANETEN[id]) return PLANETEN[id]; if (KABINE[id]) return KABINE[id]; const m = /^huelle(\d+)x(\d+)$/.exec(id); if (m) return { id, w: +m[1], h: m[2] - 0.35, huelle: true };
+  if (PARTS[id]) return PARTS[id]; if (BAUTEN[id]) return { ...BAUTEN[id], bau: true }; if (GELAENDE[id]) return GELAENDE[id]; if (FIGUREN[id]) return FIGUREN[id]; if (PLANETEN[id]) return PLANETEN[id]; if (KABINE[id]) return KABINE[id]; const m = /^huelle(\d+)x(\d+)$/.exec(id); if (m) return { id, w: +m[1], h: m[2] - 0.35, huelle: true };
   const d = PARTS[id === 'gestell' ? 'sat' : id.replace(/_leer$/, '')]; return d && { ...d, leer: true };
 }
 /** Triebwerke, unter denen noch etwas hängt, bekommen eine Verkleidung: Bauzeilen dafür */
@@ -61,6 +62,13 @@ export class Modelle {
     if (id === 'garage') { o.getObjectByName('garage_kiste').visible = fort; if (!fort) { const r = await this.teil('rover'); r.getObjectByName('rover_gestell').visible = false; r.scale.setScalar(1 / 0.72); r.position.set(-0.6 * CELL, (0.85 - 0.87 / 0.72) * CELL, 0); o.add(r); } }
     return this.schalte(o, an);
   }
+  /** Startturm neben einer Rakete der Höhe h: Feld so oft gestapelt wie nötig, wie tower() in spaceport.js. gap: Abstand der Rakete von der Turmmitte */
+  async startturm(h, gap = 3) {
+    await this.lade(['startturm']); const g = new Group(), H = h + 7, n = Math.ceil(H / 3.2), x = -gap - 6, l = gap + 1.6, setze = async (nur, px, py, sx = 1, sy = 1) => { const o = (await this.teil('startturm')).getObjectByName('startturm_' + nur); o.position.set(px, py, 0); o.scale.set(sx, sy, 1); g.add(o); };
+    for (let i = 0; i < n; i++) await setze('feld', x, i * H / n, 1, H / n / 3.2); await setze('kopf', x, H); await setze('aufzug', x + 1.2, H * 0.5 - 2.2); for (const q of [0.34, 0.62, 0.88]) { await setze('arm', x + 3.7, h * q, l / 4); if (q > 0.8) await setze('raum', x + 3.7 + l, h * q + 0.32); } return g;
+  }
+  /** Probe in ihren zwei Farben, dreh: Drehung um die Hochachse, damit nicht alle Steine gleich aussehen */
+  async probe(form, c1, c2, dreh = 0) { const id = 'probe_' + form; await this.lade([id]); const o = await this.teil(id); o.traverse((n) => { if (!n.isMesh) return; const f = /_farbe([12])/.exec(n.name + '|' + (n.parent?.name ?? '')); if (f) n.material = this.faerbe(n.material, f[1] === '1' ? c1 : c2); }); o.rotation.y = dreh; return o; }
   async basis(raster, an = true) { const plan = basisplan(raster), g = new Group(); await this.lade(plan.map((r) => r[0])); for (const [id, x, y, m] of plan) g.add(await this.gebaeude(id, x, y, an && !m?.off && !m?.kaputt && !(m?.t > 0))); return g; }
   async station(lvl) { const plan = stationsplan(lvl), g = new Group(); await this.lade(plan.map((r) => r[0])); for (const r of plan) g.add(await this.stelle(...r)); return this.schalte(g, true); }
   /** Ein Modell des Cockpits oder ohne Kennung alle zusammen. Gemeinsamer Ursprung ist das Auge des Piloten, darum wird nichts verschoben.

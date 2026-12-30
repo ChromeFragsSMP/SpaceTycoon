@@ -73,6 +73,47 @@
   ],
   "kB": 666
  },
+ "astronautenquartier": {
+  "datei": "astronautenquartier.glb",
+  "name": "Astronautenquartier",
+  "lod": [
+   [
+    "astronautenquartier_bau",
+    "astronautenquartier_zentrifuge"
+   ]
+  ],
+  "mass": [
+   -18.0,
+   -7.5,
+   0.0,
+   23.2,
+   6.8,
+   13.4
+  ],
+  "kB": 518
+ },
+ "auftragsbuero": {
+  "datei": "auftragsbuero.glb",
+  "name": "Auftragsbüro",
+  "lod": [
+   [
+    "auftragsbuero_bau",
+    "auftragsbuero_auftraege",
+    "auftragsbuero_erfolge",
+    "auftragsbuero_kapsel",
+    "auftragsbuero_glas"
+   ]
+  ],
+  "mass": [
+   -17.0,
+   -7.8,
+   0.0,
+   16.7,
+   9.3,
+   18.2
+  ],
+  "kB": 521
+ },
  "basis": {
   "datei": "basis.glb",
   "name": "Basis-Bausatz",
@@ -450,6 +491,24 @@
   "zusatz": [],
   "kB": 1168
  },
+ "dienstbus": {
+  "datei": "dienstbus.glb",
+  "name": "Dienstbus",
+  "lod": [
+   [
+    "dienstbus_bau"
+   ]
+  ],
+  "mass": [
+   -4.06,
+   -1.105,
+   -0.0,
+   4.46,
+   1.105,
+   2.7
+  ],
+  "kB": 214
+ },
  "dl": {
   "datei": "dl.glb",
   "name": "Trennring L",
@@ -654,6 +713,25 @@
   ],
   "kB": 20
  },
+ "flutlicht": {
+  "datei": "flutlicht.glb",
+  "name": "Flutlicht",
+  "lod": [
+   [
+    "flutlicht_bau",
+    "flutlicht_licht"
+   ]
+  ],
+  "mass": [
+   -1.3,
+   -0.5,
+   0.0,
+   1.3,
+   0.5,
+   14.4
+  ],
+  "kB": 135
+ },
  "foehn": {
   "datei": "foehn.glb",
   "name": "Triebwerk „Föhn“",
@@ -671,6 +749,296 @@
    1.5
   ],
   "kB": 525
+ },
+ "forschungslabor": {
+  "datei": "forschungslabor.glb",
+  "name": "Forschungslabor",
+  "lod": [
+   [
+    "forschungslabor_bau",
+    "forschungslabor_fernrohr",
+    "forschungslabor_glas"
+   ]
+  ],
+  "mass": [
+   -20.2,
+   -9.0,
+   0.0,
+   20.2,
+   9.0,
+   23.4
+  ],
+  "kB": 795
+ },
+ "fund_brett": {
+  "datei": "fund_brett.glb",
+  "name": "Sprungbrett",
+  "lod": [
+   [
+    "fund_brett_bau"
+   ]
+  ],
+  "mass": [
+   -0.955,
+   -0.375,
+   -0.88,
+   0.95,
+   0.375,
+   0.817
+  ],
+  "kB": 75
+ },
+ "fund_golfball": {
+  "datei": "fund_golfball.glb",
+  "name": "Golfball",
+  "lod": [
+   [
+    "fund_golfball_bau"
+   ]
+  ],
+  "mass": [
+   -0.718,
+   -0.718,
+   -0.715,
+   0.718,
+   0.718,
+   0.715
+  ],
+  "kB": 73
+ },
+ "fund_heizung": {
+  "datei": "fund_heizung.glb",
+  "name": "Heizkörper",
+  "lod": [
+   [
+    "fund_heizung_bau"
+   ]
+  ],
+  "mass": [
+   -0.85,
+   -0.2,
+   -0.85,
+   1.08,
+   0.17,
+   0.6
+  ],
+  "kB": 106
+ },
+ "fund_hocker": {
+  "datei": "fund_hocker.glb",
+  "name": "Angelhocker",
+  "lod": [
+   [
+    "fund_hocker_bau"
+   ]
+  ],
+  "mass": [
+   -0.7,
+   -0.404,
+   -0.897,
+   1.02,
+   0.395,
+   0.923
+  ],
+  "kB": 81
+ },
+ "fund_kasten": {
+  "datei": "fund_kasten.glb",
+  "name": "Briefkasten",
+  "lod": [
+   [
+    "fund_kasten_bau"
+   ]
+  ],
+  "mass": [
+   -0.6,
+   -0.385,
+   -0.95,
+   0.6,
+   0.34,
+   0.75
+  ],
+  "kB": 49
+ },
+ "fund_leine": {
+  "datei": "fund_leine.glb",
+  "name": "Wäscheleine",
+  "lod": [
+   [
+    "fund_leine_bau"
+   ]
+  ],
+  "mass": [
+   -1.055,
+   -0.12,
+   -0.82,
+   1.055,
+   0.12,
+   0.75
+  ],
+  "kB": 89
+ },
+ "fund_schild": {
+  "datei": "fund_schild.glb",
+  "name": "Wegweiser",
+  "lod": [
+   [
+    "fund_schild_bau"
+   ]
+  ],
+  "mass": [
+   -0.85,
+   -0.15,
+   -0.96,
+   0.935,
+   0.18,
+   0.7
+  ],
+  "kB": 36
+ },
+ "fund_schluessel": {
+  "datei": "fund_schluessel.glb",
+  "name": "Autoschlüssel",
+  "lod": [
+   [
+    "fund_schluessel_bau"
+   ]
+  ],
+  "mass": [
+   -0.936,
+   -0.12,
+   -0.579,
+   0.874,
+   0.12,
+   0.536
+  ],
+  "kB": 41
+ },
+ "fund_toaster": {
+  "datei": "fund_toaster.glb",
+  "name": "Toaster",
+  "lod": [
+   [
+    "fund_toaster_bau"
+   ]
+  ],
+  "mass": [
+   -0.87,
+   -0.49,
+   -0.72,
+   0.94,
+   0.43,
+   0.85
+  ],
+  "kB": 120
+ },
+ "fund_tube": {
+  "datei": "fund_tube.glb",
+  "name": "Sonnencreme",
+  "lod": [
+   [
+    "fund_tube_bau"
+   ]
+  ],
+  "mass": [
+   -0.703,
+   -0.24,
+   -0.862,
+   0.458,
+   0.24,
+   0.989
+  ],
+  "kB": 46
+ },
+ "fund_vorhang": {
+  "datei": "fund_vorhang.glb",
+  "name": "Duschvorhang",
+  "lod": [
+   [
+    "fund_vorhang_bau"
+   ]
+  ],
+  "mass": [
+   -0.996,
+   -0.185,
+   -0.85,
+   0.996,
+   0.144,
+   0.87
+  ],
+  "kB": 168
+ },
+ "fund_zange": {
+  "datei": "fund_zange.glb",
+  "name": "Grillzange",
+  "lod": [
+   [
+    "fund_zange_bau"
+   ]
+  ],
+  "mass": [
+   -0.819,
+   -0.21,
+   -0.923,
+   0.85,
+   0.21,
+   0.958
+  ],
+  "kB": 63
+ },
+ "fund_zelle": {
+  "datei": "fund_zelle.glb",
+  "name": "Telefonzelle",
+  "lod": [
+   [
+    "fund_zelle_bau"
+   ]
+  ],
+  "mass": [
+   -0.5,
+   -0.48,
+   -0.9,
+   0.5,
+   0.45,
+   0.99
+  ],
+  "kB": 130
+ },
+ "fund_zettel": {
+  "datei": "fund_zettel.glb",
+  "name": "Urkunde",
+  "lod": [
+   [
+    "fund_zettel_bau"
+   ]
+  ],
+  "mass": [
+   -0.592,
+   -0.078,
+   -0.804,
+   0.586,
+   0.07,
+   0.854
+  ],
+  "kB": 23
+ },
+ "fund_zwerg": {
+  "datei": "fund_zwerg.glb",
+  "name": "Gartenzwerg",
+  "lod": [
+   [
+    "fund_zwerg_bau"
+   ]
+  ],
+  "mass": [
+   -0.516,
+   -0.53,
+   -0.9,
+   0.78,
+   0.47,
+   1.17
+  ],
+  "kB": 170
  },
  "gang": {
   "datei": "gang.glb",
@@ -1099,6 +1467,24 @@
   "zusatz": [],
   "kB": 246
  },
+ "kaktus": {
+  "datei": "kaktus.glb",
+  "name": "Kaktus, 4 m",
+  "lod": [
+   [
+    "kaktus_bau"
+   ]
+  ],
+  "mass": [
+   -1.174,
+   -0.34,
+   0.0,
+   1.214,
+   0.34,
+   4.414
+  ],
+  "kB": 93
+ },
  "kallisto": {
   "datei": "kallisto.glb",
   "name": "Kallisto",
@@ -1269,6 +1655,61 @@
   ],
   "kB": 244
  },
+ "kontrollzentrum": {
+  "datei": "kontrollzentrum.glb",
+  "name": "Kontrollzentrum",
+  "lod": [
+   [
+    "kontrollzentrum_bau",
+    "kontrollzentrum_schuessel"
+   ]
+  ],
+  "mass": [
+   -22.1,
+   -7.0,
+   0.0,
+   22.0,
+   6.397,
+   32.482
+  ],
+  "kB": 1084
+ },
+ "kugeltank_o2": {
+  "datei": "kugeltank_o2.glb",
+  "name": "Kugeltank Sauerstoff",
+  "lod": [
+   [
+    "kugeltank_o2_bau"
+   ]
+  ],
+  "mass": [
+   -4.05,
+   -4.05,
+   -0.029,
+   4.05,
+   4.05,
+   9.382
+  ],
+  "kB": 147
+ },
+ "kugeltank_rp1": {
+  "datei": "kugeltank_rp1.glb",
+  "name": "Kugeltank Kerosin",
+  "lod": [
+   [
+    "kugeltank_rp1_bau"
+   ]
+  ],
+  "mass": [
+   -4.05,
+   -4.05,
+   -0.029,
+   4.05,
+   4.05,
+   9.382
+  ],
+  "kB": 148
+ },
  "labor": {
   "datei": "labor.glb",
   "name": "Labor",
@@ -1347,6 +1788,24 @@
    2.44,
    1.25,
    3.94
+  ],
+  "kB": 298
+ },
+ "laubbaum": {
+  "datei": "laubbaum.glb",
+  "name": "Laubbaum, 10 m",
+  "lod": [
+   [
+    "laubbaum_bau"
+   ]
+  ],
+  "mass": [
+   -3.991,
+   -2.808,
+   0.0,
+   3.995,
+   2.657,
+   10.227
   ],
   "kB": 298
  },
@@ -1561,6 +2020,27 @@
   ],
   "zusatz": [],
   "kB": 1848
+ },
+ "montagehalle": {
+  "datei": "montagehalle.glb",
+  "name": "Montagehalle",
+  "lod": [
+   [
+    "montagehalle_bau",
+    "montagehalle_innen",
+    "montagehalle_tor1",
+    "montagehalle_tor2"
+   ]
+  ],
+  "mass": [
+   -24.0,
+   -8.4,
+   0.0,
+   24.0,
+   7.3,
+   53.086
+  ],
+  "kB": 577
  },
  "nasel": {
   "datei": "nasel.glb",
@@ -1943,6 +2423,140 @@
   ],
   "kB": 781
  },
+ "probe_brocken": {
+  "datei": "probe_brocken.glb",
+  "name": "Probe: Brocken",
+  "lod": [
+   [
+    "probe_brocken_farbe1",
+    "probe_brocken_farbe2"
+   ]
+  ],
+  "mass": [
+   -0.992,
+   -0.782,
+   -0.711,
+   0.887,
+   0.777,
+   0.785
+  ],
+  "kB": 72
+ },
+ "probe_eis": {
+  "datei": "probe_eis.glb",
+  "name": "Probe: Eis",
+  "lod": [
+   [
+    "probe_eis_farbe1",
+    "probe_eis_farbe2",
+    "probe_eis_glanz"
+   ]
+  ],
+  "mass": [
+   -0.96,
+   -0.761,
+   -0.732,
+   0.993,
+   0.751,
+   0.854
+  ],
+  "kB": 116
+ },
+ "probe_kristall": {
+  "datei": "probe_kristall.glb",
+  "name": "Probe: Kristalle",
+  "lod": [
+   [
+    "probe_kristall_farbe1",
+    "probe_kristall_farbe2"
+   ]
+  ],
+  "mass": [
+   -0.944,
+   -0.713,
+   -0.834,
+   0.948,
+   0.725,
+   0.88
+  ],
+  "kB": 95
+ },
+ "probe_kugel": {
+  "datei": "probe_kugel.glb",
+  "name": "Probe: Kugel",
+  "lod": [
+   [
+    "probe_kugel_farbe1",
+    "probe_kugel_farbe2"
+   ]
+  ],
+  "mass": [
+   -0.858,
+   -0.888,
+   -0.855,
+   0.858,
+   0.888,
+   0.855
+  ],
+  "kB": 319
+ },
+ "probe_metall": {
+  "datei": "probe_metall.glb",
+  "name": "Probe: Metall",
+  "lod": [
+   [
+    "probe_metall_farbe1",
+    "probe_metall_farbe2"
+   ]
+  ],
+  "mass": [
+   -0.921,
+   -0.863,
+   -0.609,
+   1.058,
+   0.793,
+   0.514
+  ],
+  "kB": 74
+ },
+ "probe_platte": {
+  "datei": "probe_platte.glb",
+  "name": "Probe: Platten",
+  "lod": [
+   [
+    "probe_platte_farbe1",
+    "probe_platte_farbe2"
+   ]
+  ],
+  "mass": [
+   -0.977,
+   -0.773,
+   -0.639,
+   0.982,
+   0.668,
+   0.678
+  ],
+  "kB": 66
+ },
+ "probe_sand": {
+  "datei": "probe_sand.glb",
+  "name": "Probe: Sand",
+  "lod": [
+   [
+    "probe_sand_farbe1",
+    "probe_sand_farbe2"
+   ]
+  ],
+  "mass": [
+   -1.017,
+   -0.931,
+   -0.617,
+   0.97,
+   0.99,
+   0.73
+  ],
+  "kB": 83
+ },
  "pult": {
   "datei": "pult.glb",
   "name": "Hauptpult",
@@ -2055,6 +2669,24 @@
    3.346
   ],
   "kB": 155
+ },
+ "raumfahrtmuseum": {
+  "datei": "raumfahrtmuseum.glb",
+  "name": "Raumfahrtmuseum",
+  "lod": [
+   [
+    "raumfahrtmuseum_bau"
+   ]
+  ],
+  "mass": [
+   -18.069,
+   -7.6,
+   0.0,
+   25.891,
+   6.5,
+   22.588
+  ],
+  "kB": 330
  },
  "reaktor": {
   "datei": "reaktor.glb",
@@ -2416,6 +3048,46 @@
   ],
   "kB": 39
  },
+ "startplatte": {
+  "datei": "startplatte.glb",
+  "name": "Startplatte",
+  "lod": [
+   [
+    "startplatte_bau"
+   ]
+  ],
+  "mass": [
+   -36.0,
+   -7.12,
+   -5.0,
+   36.0,
+   7.0,
+   0.14
+  ],
+  "kB": 178
+ },
+ "startturm": {
+  "datei": "startturm.glb",
+  "name": "Startturm",
+  "lod": [
+   [
+    "startturm_feld",
+    "startturm_kopf",
+    "startturm_aufzug",
+    "startturm_arm",
+    "startturm_raum"
+   ]
+  ],
+  "mass": [
+   -0.6,
+   -2.3,
+   -0.073,
+   7.725,
+   2.3,
+   9.2
+  ],
+  "kB": 304
+ },
  "station": {
   "datei": "station.glb",
   "name": "Stationskern „Nest“",
@@ -2489,6 +3161,24 @@
   ],
   "kB": 69
  },
+ "tanne": {
+  "datei": "tanne.glb",
+  "name": "Tanne, 10 m",
+  "lod": [
+   [
+    "tanne_bau"
+   ]
+  ],
+  "mass": [
+   -2.462,
+   -2.349,
+   0.0,
+   2.462,
+   2.5,
+   10.6
+  ],
+  "kB": 222
+ },
  "thermo": {
   "datei": "thermo.glb",
   "name": "Thermometer",
@@ -2506,6 +3196,24 @@
    0.45
   ],
   "kB": 40
+ },
+ "tieflader": {
+  "datei": "tieflader.glb",
+  "name": "Tieflader",
+  "lod": [
+   [
+    "tieflader_bau"
+   ]
+  ],
+  "mass": [
+   -9.0,
+   -1.18,
+   -0.0,
+   6.7,
+   1.18,
+   3.12
+  ],
+  "kB": 386
  },
  "titan": {
   "datei": "titan.glb",
@@ -2768,6 +3476,43 @@
    1.5
   ],
   "kB": 144
+ },
+ "warnlicht": {
+  "datei": "warnlicht.glb",
+  "name": "Warnlicht",
+  "lod": [
+   [
+    "warnlicht_bau",
+    "warnlicht_licht"
+   ]
+  ],
+  "mass": [
+   -0.496,
+   -0.496,
+   -0.6,
+   0.496,
+   0.496,
+   0.491
+  ],
+  "kB": 28
+ },
+ "wasserturm": {
+  "datei": "wasserturm.glb",
+  "name": "Wasserturm",
+  "lod": [
+   [
+    "wasserturm_bau"
+   ]
+  ],
+  "mass": [
+   -5.192,
+   -5.192,
+   -0.033,
+   5.192,
+   5.192,
+   24.05
+  ],
+  "kB": 262
  },
  "zentrale": {
   "datei": "zentrale.glb",

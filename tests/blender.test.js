@@ -10,6 +10,8 @@ import { MODULES } from '../js/data/modules.js';
 import { BAUTEN, bauId } from '../js/data/bauten.js';
 import { FIGUREN } from '../js/data/figuren.js';
 import { PLANETEN } from '../js/data/planeten.js';
+import { GELAENDE } from '../js/data/gelaende.js';
+import { FINDS, SAMPLES } from '../js/data/samples.js';
 import { KABINE, SCHILDER, lampen, pultpunkt, schalter } from '../js/data/kabine.js';
 import { Cockpit } from '../js/ego/cockpit-scene.js';
 import { Euler, Group, Matrix4, MeshBasicMaterial, Quaternion, Vector3 } from '../js/ego/vendor/three.js';
@@ -25,7 +27,7 @@ const png = ({ j, bin }, i) => { const v = j.bufferViews[j.images[i].bufferView]
 
 test('assets/blender/stil.json und planets.json passen zum Spiel (sonst: npm run stil)', () => { for (const [f, soll] of [['stil', stil()], ['planets', welten()]]) assert.equal(readFileSync(new URL(`assets/blender/${f}.json`, root), 'utf8'), soll, f); });
 test('Verzeichnis, Skripte und Dateien passen zusammen', () => {
-  const skripte = ['raketen', 'bauten', 'besatzung', 'cockpit', 'planeten'].flatMap((o) => readdirSync(new URL(`assets/blender/${o}/`, root))).filter((f) => f.endsWith('.py')).map((f) => f.slice(0, -3)).sort();
+  const skripte = ['raketen', 'bauten', 'besatzung', 'cockpit', 'planeten', 'gelaende', 'funde'].flatMap((o) => readdirSync(new URL(`assets/blender/${o}/`, root))).filter((f) => f.endsWith('.py')).map((f) => f.slice(0, -3)).sort();
   assert.deepEqual(Object.keys(liste).sort(), skripte); assert.deepEqual(readdirSync(dort).filter((f) => f.endsWith('.glb')).sort(), skripte.map((i) => i + '.glb'));
   for (const [id, e] of Object.entries(liste)) { assert.ok(bauteil(id), id); assert.ok(existsSync(new URL(e.datei, dort)), id); assert.ok(e.ersetzt, id); }
 });
@@ -50,7 +52,7 @@ test('Jedes Modell: Draco, keine Kamera, kein Licht, Karten höchstens 2048 px, 
     assert.deepEqual(j.materials.map((m) => m.name).sort(), e.klassen, id);
     for (const m of j.materials) { const [r, k] = KLASSE[m.name.split('_')[0]], q = m.pbrMetallicRoughness; assert.ok(Math.abs((q.roughnessFactor ?? 1) - r) < 1e-4 && Math.abs((q.metallicFactor ?? 1) - k) < 1e-4, `${id}: ${m.name}`); assert.ok(q.baseColorTexture && (PLANETEN[id] || (m.normalTexture && m.occlusionTexture)), `${id}: ${m.name} ohne Karten`); }
     const w = PLANETEN[id]; assert.equal(j.images.length, w ? (w.gas ? 1 : 3) + (w.wolken ? 2 : 0) + (w.ringe ? 1 : 0) : 3, id); for (let i = 0; i < j.images.length; i++) assert.ok(Math.max(...png(g, i)) <= 2048, id);
-    assert.equal(e.vielecke, 0, id + ': Vielecke'); assert.equal(e.uv_doppelt, 0, id + ': UV überlappt'); const soll = w ? { 2048: 433, 1536: 325 }[e.karten.farbe[0]] : FIGUREN[id] ? { bordanzug: 560, pilotensitz: 400 }[id] ?? 460 : BAUTEN[id] ? 100 : KABINE[id]?.dichte ?? 200; assert.ok(e.dichte >= soll * 0.8 && e.dichte <= soll, id + ': Dichte');
+    assert.equal(e.vielecke, 0, id + ': Vielecke'); assert.equal(e.uv_doppelt, 0, id + ': UV überlappt'); const soll = w ? { 2048: 433, 1536: 325 }[e.karten.farbe[0]] : FIGUREN[id] ? { bordanzug: 560, pilotensitz: 400 }[id] ?? 460 : BAUTEN[id] ? 100 : (KABINE[id] ?? GELAENDE[id])?.dichte ?? 200; assert.ok(e.dichte >= soll * 0.8 && e.dichte <= soll, id + ': Dichte');
   }
 });
 test('Budgets: Mondfalke unter 50.000 Dreiecken, Anbauteile unter 10.000', () => {
@@ -67,6 +69,12 @@ test('Maße: Gebäude bleiben in ihrem Feld von 5 x 4 m, Verbindungen und Statio
     const [x0, y0, z0, x1, y1, z1] = liste[id].mass, nah = (a, b) => assert.ok(Math.abs(a - b) < 0.03, `${id}: ${a} statt ${b}`); if (d.modul || id === 'geruest') { assert.ok(x0 >= -2.55 && x1 <= 2.55 && z0 >= -0.05 && z1 <= 4.35 && y0 >= -2.4 && y1 <= 2.4, id); continue; }
     nah(x1 - x0, d.w * CELL); nah(z0, 0); nah(z1, d.h * CELL);
   }
+});
+test('Raumfahrtzentrum, Proben und Fundstücke: alle da, in ihrem Kasten, Licht und Bewegliches als eigene Knoten', () => {
+  for (const [id, d] of Object.entries(GELAENDE)) { const [x0, , z0, x1, , z1] = liste[id].mass, k = d.kasten; if (d.gruppe !== 'zentrum') { assert.ok(Math.max(...[x0, z0, x1, z1].map(Math.abs)) < 1.2 && Math.max(x1 - x0, z1 - z0) > 1.4, id); continue; } for (const [a, b] of id === 'startturm' ? [] : [[x0, k[0]], [z0, k[1]], [x1, k[2]], [z1, k[3]]]) assert.ok(Math.abs(a - b) < 0.35, `${id}: ${a} statt ${b}`); }
+  for (const s of Object.values(SAMPLES)) assert.ok(liste['probe_' + s.form], s.id); for (const f of Object.values(FINDS)) assert.ok(liste['fund_' + f.form], f.id); const k = (id) => liste[id].lod.flat().map((n) => n.slice(id.length + 1));
+  for (const id of Object.keys(GELAENDE)) if (id.startsWith('probe_')) for (const f of ['farbe1', 'farbe2']) assert.ok(k(id).includes(f), id);
+  for (const [id, ...n] of [['montagehalle', 'innen', 'tor1', 'tor2'], ['startturm', 'feld', 'kopf', 'aufzug', 'arm', 'raum'], ['flutlicht', 'licht'], ['warnlicht', 'licht'], ['kontrollzentrum', 'schuessel'], ['forschungslabor', 'fernrohr', 'glas'], ['auftragsbuero', 'auftraege', 'erfolge', 'kapsel', 'glas'], ['astronautenquartier', 'zentrifuge']]) for (const q of n) assert.ok(k(id).includes(q), `${id}: ${q}`);
 });
 test('Die Landebeine bringen ihre Bewegung mit', () => { for (const f of ['beins.glb', 'beinl.glb']) { const { j } = glb(f); assert.equal(j.animations.length, 1); assert.equal(j.animations[0].name, 'ausfahren'); } });
 /** Gelenke, die jede Figur haben muss */

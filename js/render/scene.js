@@ -168,7 +168,7 @@ export class FlightView {
     const c = this.c, V = this.view, f = this.m.f, cr = f.craft, b = cr.body, S = this.g.S; c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, V.w, V.h);
     const low = b.terr && (V.rc - b.R - b.maxTerr) * V.z < V.h; this.emit(dt); this.fx.update(min(dt * (this.warp > 1 ? min(this.warp, 3) : 1), 0.12), { g: b.mu / V.rc ** 2, body: b });
     const wear = (q, x, y, w, h, k = 1) => { const m = this.plain ? null : pattern(q, 0, this.sunLit, 0, 0, 14); if (!m) return; q.save(); q.globalAlpha = k * 0.3; q.globalCompositeOperation = 'source-atop'; q.fillStyle = m; q.fillRect(x, y, w, h); q.restore(); };
-    const O = { t: this.t, night: this.night, film: this.film.level > 2, wear, lamps: this.lamps = [] }; this.O = O;
+    const O = { t: this.t, night: this.night, film: this.film.level > 2, wear, lamps: this.lamps = [], lit: this.plain ? undefined : this.lit }; this.O = O;
     if (low) { this.behind(b, O); this.ground(b); this.onGround(b, O, S); }
     this.fx.draw(c, V, false, false);
     this.orbitThings(cr, b, S, dt);
@@ -238,7 +238,7 @@ export class FlightView {
   behind(b, O) {
     if (b.id !== 'erde') return; const r = b.R + surface(b, LAUNCH_THETA), at = (x, fn, m = 60) => { const th = LAUNCH_THETA + x / b.R; if (this.seen(th, r, m)) this.place(th, r, fn); };
     at(-168, (c) => P.hall(c, { ...O, open: 0.12 }), 70); at(-96, (c) => P.waterTower(c, O), 40); at(152, (c) => P.control(c, O), 60); at(212, (c) => P.lab(c, O), 50); at(262, (c) => P.museum(c, O), 50); at(-232, (c) => P.quarters(c, O), 50);
-    at(52, (c) => P.sphereTank(c, FARBE.petrol3, 'O2'), 20); at(64, (c) => P.sphereTank(c, ORANGE, 'RP1'), 20); at(-28, (c) => P.floodlight(c, O, 1), 30); at(30, (c) => P.floodlight(c, O, -1), 30);
+    at(52, (c) => P.sphereTank(c, FARBE.petrol3, 'O2', O), 20); at(64, (c) => P.sphereTank(c, ORANGE, 'RP1', O), 20); at(-28, (c) => P.floodlight(c, O, 1), 30); at(30, (c) => P.floodlight(c, O, -1), 30);
     const c0 = this.m.f.craft, near = c0.landed && abs(wrapPi(c0.th - LAUNCH_THETA)) * b.R < 6 && !this.m.left; this.arm = clamp(this.arm + (near && !this.m.f.thrusting ? 1 : -1.4) * this.dt * 0.7, 0, 1); this.padH ??= near ? (c0.box.y1 - c0.box.y0) * CELL : 20; this.padW ??= near ? -c0.box.x0 * CELL : 3;
     at(0, (c) => P.tower(c, this.padH, max(2.2, this.padW), this.arm, O), 60);
     if (this.seen(LAUNCH_THETA, r, 260)) this.place(LAUNCH_THETA, r, (c) => O.wear(c, -262, -70, 560, 72, 0.5)); // Wetter und Rost auf allen Gebäuden
@@ -253,8 +253,8 @@ export class FlightView {
       const q = hash2(k, b.R | 0); if (q > 0.72) continue; const s = (k + hash2(k, 3)) * cell, th = wrapPi(s / b.R), bio = biomeAt(b, th); if (isWater(b, th)) continue; let site = false; for (const w of SITES[b.id] ?? []) if (abs(wrapPi(w.th - th)) * b.R < (b.id === 'erde' ? 290 : 75)) site = true;
       const r = b.R + surface(b, th), pl = bio.plants, big = hash2(k, 5);
       if (pl) { if (site) { if (abs(wrapPi(LAUNCH_THETA - th)) * b.R > 40 && zz > 5) this.place(th, r, (x) => P.grass(x, 0.35 + big * 0.35, k, bio.col[0], this.t)); continue; }
-        if (pl === 'tanne' && q < 0.5) this.place(th, r + 0.1 - 0.4, (x) => P.fir(x, 5 + big * 9, k & 7)); else if (pl === 'kaktus' && q < 0.2) this.place(th, r - 0.1, (x) => P.cactus(x, 1.6 + big * 2.6)); else if (pl === 'gras' && q < 0.12) this.place(th, r - 0.2, (x) => P.tree(x, 5 + big * 6, k & 7, this.t)); else if (zz > 5) this.place(th, r, (x) => P.grass(x, 0.35 + big * 0.5, k, bio.col[0], this.t)); }
-      else if (!site && q < 0.5) { const R = 0.18 + 1.5 * big ** 5 + (big > 0.985 ? 1.6 : 0); if (R * V.z > 2) this.place(th, r - R * 0.05, (x) => P.boulder(x, R, k, tint(bio.col[0], 0.05), bio.col[1], tint(bio.col[2], 0.05)), slope(b, th, 1)); }
+        if (pl === 'tanne' && q < 0.5) this.place(th, r + 0.1 - 0.4, (x) => P.fir(x, 5 + big * 9, k & 7, O)); else if (pl === 'kaktus' && q < 0.2) this.place(th, r - 0.1, (x) => P.cactus(x, 1.6 + big * 2.6, O)); else if (pl === 'gras' && q < 0.12) this.place(th, r - 0.2, (x) => P.tree(x, 5 + big * 6, k & 7, this.t, O)); else if (zz > 5) this.place(th, r, (x) => P.grass(x, 0.35 + big * 0.5, k, bio.col[0], this.t)); }
+      else if (!site && q < 0.5) { const R = 0.18 + 1.5 * big ** 5 + (big > 0.985 ? 1.6 : 0); if (R * V.z > 2) this.place(th, r - R * 0.05, (x) => P.boulder(x, R, k, tint(bio.col[0], 0.05), bio.col[1], tint(bio.col[2], 0.05), O), slope(b, th, 1)); }
     }
     // Basen mit Blick ins Untergeschoss
     for (const x of S.bases) if (x.body === b.id) { const r = b.R + surface(b, x.th); if (this.seen(x.th, r, 90)) this.place(x.th, r, (q) => { q.scale(0.8, 0.8); drawBase(q, x, { t: this.t, S, lit: this.lit, sun: 0.7, rock: this.gcol?.[1], dust: this.gcol?.[0] }); }); }
@@ -262,8 +262,8 @@ export class FlightView {
     for (const w of S.flags) if (w.body === b.id && zz > 1.4) { const r = b.R + surface(b, w.th); if (this.seen(w.th, r, 6)) this.place(w.th, r, (q) => P.flag(q, 2.5, this.t, b.atmo ? 1 : 0.12, w.client)); }
     for (const w of S.rovers) if (w.body === b.id && !(this.m.rover?.ref === w)) { const r = b.R + surface(b, w.th); if (this.seen(w.th, r, 6)) this.place(w.th, r + 0.42, (q) => { q.scale(0.5, 0.5); roverArt(q, 0, null, 0, this.lit); }, slope(b, w.th, 1.5)); }
     // Proben und Fundstücke
-    if (zz > 6) { const list = rocksNear(b, V.th, half + 6, S.taken?.[b.id]); for (const q of list) if (!q.wet) this.place(q.th, b.R + surface(b, q.th) + q.size * 0.55, (x) => drawSample(x, q.s, q.size), slope(b, q.th, 1)); }
-    const fd = findNear(b, V.th, half + 8, { finds: S.finds, held: this.m.held }); if (fd && zz > 2) this.place(fd.th, b.R + surface(b, fd.th) + 0.85, (x) => drawFind(x, fd.find.form, 0.95));
+    if (zz > 6) { const list = rocksNear(b, V.th, half + 6, S.taken?.[b.id]); for (const q of list) if (!q.wet) this.place(q.th, b.R + surface(b, q.th) + q.size * 0.55, (x) => drawSample(x, q.s, q.size, this.lit()), slope(b, q.th, 1)); }
+    const fd = findNear(b, V.th, half + 8, { finds: S.finds, held: this.m.held }); if (fd && zz > 2) this.place(fd.th, b.R + surface(b, fd.th) + 0.85, (x) => drawFind(x, fd.find.form, 0.95, this.lit()));
   }
   /** Lichter bei Nacht: Flutlicht auf der Rampe, Fenster leuchten schon im Gebäude selbst. */
   lights(b) {

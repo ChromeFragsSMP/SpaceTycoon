@@ -860,6 +860,326 @@
    "dichte": 400,
    "quelle": "ego/autopilot.js",
    "vorlage": "Motion.podMeshes()"
+  },
+  "montagehalle": {
+   "name": "Montagehalle",
+   "w": 96,
+   "h": 106.4,
+   "dichte": 20,
+   "quelle": "spaceport.js",
+   "vorlage": "hall()"
+  },
+  "startturm": {
+   "name": "Startturm",
+   "w": 21.2,
+   "h": 65.2,
+   "dichte": 70,
+   "quelle": "spaceport.js",
+   "vorlage": "tower()"
+  },
+  "startplatte": {
+   "name": "Startplatte",
+   "w": 144,
+   "h": 10.28,
+   "dichte": 26,
+   "quelle": "spaceport.js",
+   "vorlage": "pad()"
+  },
+  "flutlicht": {
+   "name": "Flutlicht",
+   "w": 5.2,
+   "h": 28.8,
+   "dichte": 90,
+   "quelle": "spaceport.js",
+   "vorlage": "floodlight()"
+  },
+  "warnlicht": {
+   "name": "Warnlicht",
+   "w": 2,
+   "h": 2.2,
+   "dichte": 150,
+   "quelle": "spaceport.js",
+   "vorlage": "lamp()"
+  },
+  "wasserturm": {
+   "name": "Wasserturm",
+   "w": 20.8,
+   "h": 48.1,
+   "dichte": 40,
+   "quelle": "spaceport.js",
+   "vorlage": "waterTower()"
+  },
+  "kugeltank_o2": {
+   "name": "Kugeltank Sauerstoff",
+   "w": 16,
+   "h": 18.8,
+   "dichte": 60,
+   "quelle": "spaceport.js",
+   "vorlage": "sphereTank()"
+  },
+  "kugeltank_rp1": {
+   "name": "Kugeltank Kerosin",
+   "w": 16,
+   "h": 18.8,
+   "dichte": 60,
+   "quelle": "spaceport.js",
+   "vorlage": "sphereTank(), RP1"
+  },
+  "kontrollzentrum": {
+   "name": "Kontrollzentrum",
+   "w": 88.2,
+   "h": 65,
+   "dichte": 25,
+   "quelle": "spaceport.js",
+   "vorlage": "control()"
+  },
+  "forschungslabor": {
+   "name": "Forschungslabor",
+   "w": 80,
+   "h": 46.8,
+   "dichte": 28,
+   "quelle": "spaceport.js",
+   "vorlage": "lab()"
+  },
+  "auftragsbuero": {
+   "name": "Auftragsbüro",
+   "w": 67.2,
+   "h": 36.4,
+   "dichte": 40,
+   "quelle": "spaceport.js",
+   "vorlage": "office()"
+  },
+  "raumfahrtmuseum": {
+   "name": "Raumfahrtmuseum",
+   "w": 87.8,
+   "h": 45,
+   "dichte": 26,
+   "quelle": "spaceport.js",
+   "vorlage": "museum()"
+  },
+  "astronautenquartier": {
+   "name": "Astronautenquartier",
+   "w": 82.4,
+   "h": 26.8,
+   "dichte": 32,
+   "quelle": "spaceport.js",
+   "vorlage": "quarters()"
+  },
+  "tieflader": {
+   "name": "Tieflader",
+   "w": 31.2,
+   "h": 6.2,
+   "dichte": 80,
+   "quelle": "spaceport.js",
+   "vorlage": "street(), Tieflader mit Tank"
+  },
+  "dienstbus": {
+   "name": "Dienstbus",
+   "w": 16.8,
+   "h": 5.2,
+   "dichte": 100,
+   "quelle": "spaceport.js",
+   "vorlage": "street(), Bus"
+  },
+  "laubbaum": {
+   "name": "Laubbaum, 10 m",
+   "w": 16,
+   "h": 20.4,
+   "dichte": 50,
+   "quelle": "spaceport.js",
+   "vorlage": "tree()"
+  },
+  "tanne": {
+   "name": "Tanne, 10 m",
+   "w": 10,
+   "h": 21.2,
+   "dichte": 60,
+   "quelle": "spaceport.js",
+   "vorlage": "fir()"
+  },
+  "kaktus": {
+   "name": "Kaktus, 4 m",
+   "w": 5,
+   "h": 8.68,
+   "dichte": 120,
+   "quelle": "spaceport.js",
+   "vorlage": "cactus()"
+  },
+  "probe_brocken": {
+   "name": "Probe: Brocken",
+   "w": 4,
+   "h": 3.2,
+   "dichte": 200,
+   "quelle": "itemart.js",
+   "vorlage": "drawSample(), brocken"
+  },
+  "probe_sand": {
+   "name": "Probe: Sand",
+   "w": 4,
+   "h": 3.2,
+   "dichte": 200,
+   "quelle": "itemart.js",
+   "vorlage": "drawSample(), sand"
+  },
+  "probe_kugel": {
+   "name": "Probe: Kugel",
+   "w": 4,
+   "h": 3.2,
+   "dichte": 200,
+   "quelle": "itemart.js",
+   "vorlage": "drawSample(), kugel"
+  },
+  "probe_platte": {
+   "name": "Probe: Platten",
+   "w": 4,
+   "h": 3.2,
+   "dichte": 200,
+   "quelle": "itemart.js",
+   "vorlage": "drawSample(), platte"
+  },
+  "probe_kristall": {
+   "name": "Probe: Kristalle",
+   "w": 4,
+   "h": 3.2,
+   "dichte": 200,
+   "quelle": "itemart.js",
+   "vorlage": "drawSample(), kristall"
+  },
+  "probe_eis": {
+   "name": "Probe: Eis",
+   "w": 4,
+   "h": 3.2,
+   "dichte": 200,
+   "quelle": "itemart.js",
+   "vorlage": "drawSample(), eis"
+  },
+  "probe_metall": {
+   "name": "Probe: Metall",
+   "w": 4,
+   "h": 3.2,
+   "dichte": 200,
+   "quelle": "itemart.js",
+   "vorlage": "drawSample(), metall"
+  },
+  "fund_schluessel": {
+   "name": "Autoschlüssel",
+   "w": 4,
+   "h": 4,
+   "dichte": 200,
+   "quelle": "itemart.js",
+   "vorlage": "drawFind(), schluessel"
+  },
+  "fund_golfball": {
+   "name": "Golfball",
+   "w": 4,
+   "h": 4,
+   "dichte": 200,
+   "quelle": "itemart.js",
+   "vorlage": "drawFind(), golfball"
+  },
+  "fund_zwerg": {
+   "name": "Gartenzwerg",
+   "w": 4,
+   "h": 4,
+   "dichte": 200,
+   "quelle": "itemart.js",
+   "vorlage": "drawFind(), zwerg"
+  },
+  "fund_toaster": {
+   "name": "Toaster",
+   "w": 4,
+   "h": 4,
+   "dichte": 200,
+   "quelle": "itemart.js",
+   "vorlage": "drawFind(), toaster"
+  },
+  "fund_tube": {
+   "name": "Sonnencreme",
+   "w": 4,
+   "h": 4,
+   "dichte": 200,
+   "quelle": "itemart.js",
+   "vorlage": "drawFind(), tube"
+  },
+  "fund_leine": {
+   "name": "Wäscheleine",
+   "w": 4,
+   "h": 4,
+   "dichte": 200,
+   "quelle": "itemart.js",
+   "vorlage": "drawFind(), leine"
+  },
+  "fund_schild": {
+   "name": "Wegweiser",
+   "w": 4,
+   "h": 4,
+   "dichte": 200,
+   "quelle": "itemart.js",
+   "vorlage": "drawFind(), schild"
+  },
+  "fund_zange": {
+   "name": "Grillzange",
+   "w": 4,
+   "h": 4,
+   "dichte": 200,
+   "quelle": "itemart.js",
+   "vorlage": "drawFind(), zange"
+  },
+  "fund_hocker": {
+   "name": "Angelhocker",
+   "w": 4,
+   "h": 4,
+   "dichte": 200,
+   "quelle": "itemart.js",
+   "vorlage": "drawFind(), hocker"
+  },
+  "fund_zelle": {
+   "name": "Telefonzelle",
+   "w": 4,
+   "h": 4,
+   "dichte": 200,
+   "quelle": "itemart.js",
+   "vorlage": "drawFind(), zelle"
+  },
+  "fund_kasten": {
+   "name": "Briefkasten",
+   "w": 4,
+   "h": 4,
+   "dichte": 200,
+   "quelle": "itemart.js",
+   "vorlage": "drawFind(), kasten"
+  },
+  "fund_vorhang": {
+   "name": "Duschvorhang",
+   "w": 4,
+   "h": 4,
+   "dichte": 200,
+   "quelle": "itemart.js",
+   "vorlage": "drawFind(), vorhang"
+  },
+  "fund_zettel": {
+   "name": "Urkunde",
+   "w": 4,
+   "h": 4,
+   "dichte": 200,
+   "quelle": "itemart.js",
+   "vorlage": "drawFind(), zettel"
+  },
+  "fund_brett": {
+   "name": "Sprungbrett",
+   "w": 4,
+   "h": 4,
+   "dichte": 200,
+   "quelle": "itemart.js",
+   "vorlage": "drawFind(), brett"
+  },
+  "fund_heizung": {
+   "name": "Heizkörper",
+   "w": 4,
+   "h": 4,
+   "dichte": 200,
+   "quelle": "itemart.js",
+   "vorlage": "drawFind(), heizung"
   }
  }
 }

@@ -299,6 +299,7 @@ class Teil:
         self.gruppen = {}  # Knoten, die beim Backen der Verdeckung beieinander bleiben: Name -> Nummer
         self.flach_fein = False  # auch das feine Netz mit gewichteten Normalen, wenn große ebene Tafeln an schmale Fasen grenzen
         self.umgebung = None  # liefert Körper, die beim Backen der Verdeckung im Raum stehen, aber nicht zum Modell gehören
+        self.abstand, self.ao_weite = 50, 0.5  # Platz zwischen den Stücken beim Backen und Reichweite der Verdeckung, beides in Metern. Gebäude brauchen mehr
         self.eltern = {}  # Knoten, die an einem anderen Knoten hängen: Kind -> Träger
         bpy.ops.wm.read_factory_settings(use_empty=True)
         s = bpy.context.scene
@@ -335,7 +336,7 @@ class Teil:
                 glaetten(f)
                 if self.flach_fein:
                     gewichten(f)
-                f.data.transform(Matrix.Translation((i * 50, 0, 0)))
+                f.data.transform(Matrix.Translation((i * self.abstand, 0, 0)))
                 fein_o.append(f)
         netz = verbinde(grob_o, self.id)
         saubern(netz)
@@ -358,12 +359,12 @@ class Teil:
         self.ausgabe(teile, bericht, kante, dichte, sorted({k for _, k in klassen}))
 
     def backe(self, netz, fein_o, kante, n):
-        """Normalen und Farbe von fein auf grob mit eigenem Käfig. Die Stücke liegen dabei 50 m auseinander, damit nichts abfärbt.
+        """Normalen und Farbe von fein auf grob mit eigenem Käfig. Die Stücke liegen dabei weit auseinander (abstand), damit nichts abfärbt.
         Verdeckung: einmal fein für Fugen und Nieten, einmal am ganzen Bauteil für Ecken, danach multipliziert."""
         s = bpy.context.scene
         s.render.engine = 'CYCLES'
         s.cycles.device, s.cycles.use_denoising = 'CPU', False
-        s.world.light_settings.distance = 0.5
+        s.world.light_settings.distance = self.ao_weite
         b = s.render.bake
         b.margin, b.margin_type = RAND, 'EXTEND'
         for o in bpy.context.scene.objects:
@@ -371,7 +372,7 @@ class Teil:
         ziel = netz.copy()
         ziel.data = netz.data.copy()
         s.collection.objects.link(ziel)
-        verschiebe(ziel, 50)
+        verschiebe(ziel, self.abstand)
         kaefig = ziel.copy()
         kaefig.data = ziel.data.copy()
         s.collection.objects.link(kaefig)
@@ -384,7 +385,7 @@ class Teil:
         netz2.data.materials.clear()
         if len({k for _, _, k, _ in self.stuecke}) > 1:  # Bewegliches liegt beim Bauen ineinander, das gäbe falsche Schatten
             namen = list(dict.fromkeys(k for _, _, k, _ in self.stuecke))
-            verschiebe(netz2, 50, 'knoten', [self.gruppen.get(k, 100 + i) for i, k in enumerate(namen)] if self.gruppen else None)
+            verschiebe(netz2, self.abstand, 'knoten', [self.gruppen.get(k, 100 + i) for i, k in enumerate(namen)] if self.gruppen else None)
         mat = bpy.data.materials.new('backen')
         mat.use_nodes = True
         knoten = mat.node_tree.nodes.new('ShaderNodeTexImage')

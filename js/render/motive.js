@@ -4,7 +4,7 @@
 // Leuchten darf nur, was eingeschaltet ist. Teilchen brauchen eine Ursache, Details eine Funktion. Die Silhouette entscheidet. Symbole: 24er-Raster, 2 px, runde Enden.
 import { P } from '../core/tokens.js';
 import { CELL, PARTS } from '../data/parts.js';
-import { clamp } from '../core/util.js';
+import { TAU, clamp } from '../core/util.js';
 
 const da = new Map();
 const motiv = (key, neu) => { let m = da.get(key); if (!m) { if (da.size > 4000) da.clear(); da.set(key, m = { key, ...neu() }); m.obj ??= key; } return m; };
@@ -20,15 +20,24 @@ export const rover = () => motiv('rover!', () => ({ ids: ['rover'], baue: async 
 
 /** Knoten eines Modells ein- und ausblenden. Ein einzeln gezeigter Knoten wandert mit seinem Drehpunkt in den Ursprung. */
 const zeige = (o, id, nur, ohne) => { if (nur || ohne) for (const n of o.getObjectByName(id).children) { const k = n.name.replace(id + '_', ''); if (nur ? k !== nur : ohne?.includes(k)) n.visible = false; else if (nur) n.position.set(0, 0, 0); } return o; };
-/** Gebäude. an: Licht. nur: ein beweglicher Knoten allein, ohne: Knoten, die gesondert gezeichnet werden. fort: Rover unterwegs. lichter: welche Fenster des Hotels brennen. fels: Farbe des Gesteins */
-export function bau(id, { an = true, nur, ohne, fort = false, lichter, fels } = {}) {
-  const key = `${id}|${an ? 1 : 0}|${nur ?? ''}|${ohne ? '-' + ohne.join() : ''}|${fort ? 1 : 0}|${lichter ?? ''}|${fels ?? ''}`; return motiv(key, () => ({ ids: id === 'garage' ? [id, 'rover'] : [id], baue: async (M) => {
+/** Gebäude. an: Licht. nur: ein beweglicher Knoten allein, ohne: Knoten, die gesondert gezeichnet werden. fort: Rover unterwegs. lichter: welche Fenster des Hotels brennen. fels: Farbe des Gesteins. dreh: Grundhaltung eines einzelnen Knotens, gegen den Uhrzeigersinn */
+export function bau(id, { an = true, nur, ohne, fort = false, lichter, fels, dreh = 0 } = {}) {
+  const key = `${id}|${an ? 1 : 0}|${nur ?? ''}|${ohne ? '-' + ohne.join() : ''}|${fort ? 1 : 0}|${lichter ?? ''}|${fels ?? ''}${dreh ? '|' + dreh : ''}`; return motiv(key, () => ({ ids: id === 'garage' ? [id, 'rover'] : [id], baue: async (M) => {
     const o = zeige(await M.gebaeude(id, 0, 0, an, fort), id, nur, ohne); if (lichter !== undefined) for (const i of [0, 1, 2]) if (!(lichter >> i & 1)) M.schalte(o.getObjectByName(`${id}_licht${i + 1}`), false);
+    if (dreh) o.getObjectByName(`${id}_${nur}`).rotation.z = dreh;
     if (fels) { const n = o.getObjectByName(id + '_fels'); n.traverse((q) => { if (q.isMesh) { q.material = q.material.clone(); const c = q.material.color, alt = c.clone(); c.set(fels); alt.set(P.fels2); c.setRGB(c.r / alt.r, c.g / alt.g, c.b / alt.b); } }); } return o;
   } }));
 }
 /** Stück der Orbitalstation oder Verbindungsgang, ab: nach unten geklappt */
 export const stueck = (id, ab = false, an = true) => motiv(`${id}!${ab ? 1 : 0}${an ? 1 : 0}`, () => ({ ids: [id], baue: async (M) => { await M.lade([id]); return M.schalte(await M.stelle(id, 0, 0, ab), an); } }));
+
+const RUNDE = 48;
+/** Zentrifuge am Astronautenquartier, von der Seite gesehen, a: Winkel um die Hochachse */
+export function zentrifuge(a) { const n = (Math.round(a / TAU * RUNDE) % RUNDE + RUNDE) % RUNDE, id = 'astronautenquartier'; return motiv('zentrifuge@' + n, () => ({ obj: 'zentrifuge', ids: [id], rahmen: [-8.2, -1.6, 8.2, 1.6], baue: async (M) => zeige(await M.gebaeude(id, 0, 0), id, 'zentrifuge'), stelle: (o) => { o.getObjectByName(id + '_zentrifuge').rotation.y = n / RUNDE * TAU; } })); }
+/** Probe in ihren zwei Farben, Halbmesser 1. n: Nummer der Drehung, damit gleiche Formen verschieden aussehen */
+export const probe = (form, c1, c2, n = 0) => motiv(`probe|${form}|${c1}|${c2}|${n}`, () => ({ ids: ['probe_' + form], baue: (M) => M.probe(form, c1, c2, n * 1.3) }));
+/** Fundstück, Halbmesser 1 */
+export const fund = (form) => motiv('fund|' + form, () => ({ ids: ['fund_' + form], baue: async (M) => { const id = 'fund_' + form; await M.lade([id]); return M.teil(id); } }));
 
 /** Bilder je Durchgang einer Bewegung */
 const TAKTE = { gehen: 20, greifen: 14, ruhe: 6, schweben: 1, sitzen: 1, liegen: 1, winken: 12 };

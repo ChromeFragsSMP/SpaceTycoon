@@ -34,7 +34,7 @@ export class TitleView {
     c.save(); path(0); c.clip(); for (const [d, k] of [[34, -0.32], [78, 0.1], [128, -0.34], [196, 0.06], [280, -0.3]]) { path(d); c.strokeStyle = tint(col[2], k); c.globalAlpha = 0.4; c.lineWidth = 13; c.stroke(); } c.globalAlpha = 1; for (let i = 0; i < 46; i++) { c.fillStyle = tint(col[2], i % 4 ? -0.42 : 0.2); c.beginPath(); c.ellipse(hash2(i, 1) * W, gy + 26 + hash2(i, 2) * (H - gy), 4 + hash2(i, 3) * 10, 3 + hash2(i, 4) * 5, hash2(i, 5) * 2, 0, 7); c.fill(); }
     const m = pattern(c, 1, sun, 0, gy, s * 34); if (m) { path(0); c.globalAlpha = 0.2; c.fillStyle = m; c.fill(); c.globalAlpha = 1; }
     path(0); c.strokeStyle = col[0]; c.lineWidth = 11; c.stroke(); c.restore();
-    for (let i = 0; i < 13; i++) { const x = hash2(i, 8) * W, r = 2.5 + hash2(i, 9) ** 3 * 13; if (Math.abs(x - x0 - s * 20) < s * 28) continue; c.save(); c.translate(x, top(x) + 2); boulder(c, r, i, tint(col[0], 0.06), col[1], tint(col[2], 0.04)); c.restore(); }
+    for (let i = 0; i < 13; i++) { const x = hash2(i, 8) * W, r = 2.5 + hash2(i, 9) ** 3 * 13; if (Math.abs(x - x0 - s * 20) < s * 28) continue; c.save(); c.translate(x, top(x) + 2); boulder(c, r, i, tint(col[0], 0.06), col[1], tint(col[2], 0.04), { lit: (f) => light(sun, 0, 0, f) }); c.restore(); }
     // Basis samt Untergeschoss
     c.save(); c.translate(x0, gy + 1); c.scale(s * 0.8, s * 0.8); drawBase(c, this.base, { t, S: this.S, sun: 0.9, rock: col[1], dust: col[0], power: 1 }); c.restore();
     // Rakete, Flagge, Leute

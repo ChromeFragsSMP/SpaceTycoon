@@ -8,6 +8,10 @@ import { JOB, drawIndoor, drawPortrait, drawSuit, jobOf } from '../render/people
 import { FIGUREN } from '../data/figuren.js';
 import { CH, drawBase, drawModule, drawSat, drawStation } from '../render/baseart.js';
 import { BAUTEN } from '../data/bauten.js';
+import { GELAENDE } from '../data/gelaende.js';
+import { SAMPLES } from '../data/samples.js';
+import * as ZENTRUM from '../render/spaceport.js';
+import { drawFind, drawSample } from '../render/itemart.js';
 import { PLANETEN } from '../data/planeten.js';
 import { KABINE } from '../data/kabine.js';
 import { Modelle, bauteil, dreiecke, stationsplan, verkleidungen } from '../render/modelle.js';
@@ -30,11 +34,20 @@ function zeichneMensch(x, id, { pose, t, person }) {
   const p = LEUTE[person], T = Math.PI * 2 * t; if (id === 'bewohner') { drawIndoor(x, p, { gehen: { pose: 'geht', t: T / 7 }, sitzen: { pose: 'sitzt', t: T }, liegen: { pose: 'liegt' }, winken: { pose: 'hand', t: T / 6 } }[pose] ?? { t: T }); return; }
   drawSuit(x, { col: JOB[jobOf(p)], ...{ gehen: { step: T / 2.5 }, greifen: { act: t }, schweben: { ground: false }, sitzen: { sit: true, t: T / 1.6 } }[pose] ?? { t: T / 1.6 } });
 }
+/** Zeichnungen des Raumfahrtzentrums zu den Modellen, Einheit 1 m, y nach unten. t = 0, bei Tag */
+const O = { t: 0, night: 0 }, lampe = (x) => { x.fillStyle = P.rost2; x.beginPath(); x.arc(0, 0, 0.5, 0, 7); x.fill(); };
+const ORTE = {
+  montagehalle: (x) => ZENTRUM.hall(x, { ...O, open: 0.35 }), startplatte: (x) => ZENTRUM.pad(x, O), flutlicht: (x) => ZENTRUM.floodlight(x, O), warnlicht: lampe, wasserturm: (x) => ZENTRUM.waterTower(x), kugeltank_o2: (x) => ZENTRUM.sphereTank(x, P.petrol3, 'O2'), kugeltank_rp1: (x) => ZENTRUM.sphereTank(x, P.rot3, 'RP1'),
+  kontrollzentrum: (x) => ZENTRUM.control(x, O), forschungslabor: (x) => ZENTRUM.lab(x, O), auftragsbuero: (x) => ZENTRUM.office(x, O), raumfahrtmuseum: (x) => ZENTRUM.museum(x, O), astronautenquartier: (x) => ZENTRUM.quarters(x, O), startturm: (x) => ZENTRUM.tower(x, 20, 3, 1, O), tieflader: (x) => ZENTRUM.tieflader(x), dienstbus: (x) => ZENTRUM.dienstbus(x), laubbaum: (x) => ZENTRUM.tree(x, 10), tanne: (x) => ZENTRUM.fir(x, 10, 1), kaktus: (x) => ZENTRUM.cactus(x, 4),
+};
+/** Eine Beispielprobe je Form */
+const MUSTER = Object.fromEntries(Object.values(SAMPLES).map((s) => [s.form, s]).reverse());
 const LAGE = { t: 0, y: 0, on: true, body: 'mond', seed: 1, sun: 0.6, fill: 0.75 };
 /** Zeichnung eines einzelnen Bauwerks, Ursprung unten links, Einheit 1 Zelle, y nach unten */
 function zeichneBau(x, d, an) {
   const kasten = (a, b, w, h, f) => { x.fillStyle = f; x.fillRect(a, b, w, h); }, ausschnitt = (w, h, ab) => { x.beginPath(); x.rect(0, -h, w, h - ab); x.clip(); }; x.save();
-  if (d.modul) { x.translate(0, -CH); drawModule(x, d.modul, { ...LAGE, y: d.ebene, on: an }); }
+  if (d.gelaende) { x.scale(2, 2); x.translate(-d.kasten[0], d.kasten[1]); if (d.gruppe === 'proben') drawSample(x, MUSTER[d.id.slice(6)], 1); else if (d.gruppe === 'funde') drawFind(x, d.id.slice(5), 1); else ORTE[d.id](x); }
+  else if (d.modul) { x.translate(0, -CH); drawModule(x, d.modul, { ...LAGE, y: d.ebene, on: an }); }
   else if (d.id === 'geruest') { x.translate(0, -CH); drawModule(x, '', { ...LAGE, build: 0.9999 }); }
   else if (d.id === 'gang') { kasten(0, -1.5, 2.4, 1.5, P.fels4); kasten(0, -1.3, 2.4, 1.1, P.fels5); }
   else if (d.id === 'gang_unten') { kasten(0, -2.9, 1, 2.9, P.fels4); kasten(0, -2.65, 1, 2.45, P.stahl1); }
@@ -79,7 +92,13 @@ export class Schau {
   /** Bauzeilen, ein einzelnes Bauwerk oder eine ganze Anlage */
   async baue(rows, an) {
     const m = this.modelle; if (kabine(rows)) { const id = kabine(rows), g = new Group(), { Kabine } = await import('./kabinenschau.js'); this.kabine ??= new Kabine(); g.add(await m.kabine(rows.anlage ? '' : id)); g.userData.alt = this.kabine.alt(id); g.userData.auge = !!rows.anlage; if (rows.anlage) this.kabine.faerbe(g.children[0].userData.lampen); else if (KABINE[id].einzeln) g.userData.nah = true; return g; } if (welt(rows)) return (this.welten ??= new Welten(this.r, m)).baue(welt(rows)); const f = figur(rows); if (f) { const p = LEUTE[this.stand.person], g = new Group(), ego = FIGUREN[f].quelle.startsWith('ego'), farbe = ego ? [P.rot3, P.petrol3][this.stand.person % 2] : JOB[jobOf(p)]; for (const id of rows.anlage ? [f, 'pilotensitz'] : [f]) g.add(await m.figur(id, { farbe, face: p.face })); g.rotation.y = Math.PI / 2; g.userData.mensch = g.children[0]; g.userData.alt = ego ? await this.altes(p, this.stand.person, rows.anlage ? '' : f) : null; return g; } if (rows.anlage === 'basis') return m.basis(ANLAGEN.basis.b.grid); if (rows.anlage === 'station') return m.station(4);
-    const d = bauteil(rows[0][0]); if (!d.bau) return m.rakete(rows); const g = new Group(); g.add(await m.gebaeude(d.id, d.w / 2 * CELL, 0, an)); return g; }
+    const d = bauteil(rows[0][0]); if (!d.bau) return m.rakete(rows); const g = new Group(); g.add(d.gelaende ? await this.gelaende(d, an) : await m.gebaeude(d.id, d.w / 2 * CELL, 0, an)); return g; }
+  /** Raumfahrtzentrum, Probe oder Fundstück, unten links im Ursprung wie alle Bauzeilen */
+  async gelaende(d, an) {
+    const m = this.modelle, s = MUSTER[d.id.slice(6)], o = d.gruppe === 'proben' ? await m.probe(s.form, s.c1, s.c2) : d.id === 'startturm' ? await m.startturm(20) : await m.gebaeude(d.id, 0, 0, an), [x, y] = d.kasten; o.position.set(-x, -y, 0); const knoten = (n) => o.getObjectByName(d.id + '_' + n);
+    if (d.id === 'montagehalle') { const h = 38 * 0.65 / 9; for (let i = 0; i < 9; i++) { const q = knoten('tor' + (i % 2 ? 2 : 1)), k = q.clone(); k.position.y = 38 - (i + 1) * h; k.position.z = 6; k.scale.y = h / 4.222; o.add(k); } for (const n of ['tor1', 'tor2']) knoten(n).visible = false; }
+    if (d.id === 'auftragsbuero') knoten('erfolge').visible = false; if (d.id === 'kontrollzentrum') knoten('schuessel').rotation.z = 0.55; if (d.id === 'forschungslabor') knoten('fernrohr').rotation.z = 0.55; return o;
+  }
   /** Die bisherige Figur aus dem Cockpit, gebaut von js/ego/crew.js selbst. nur: ohne Sitz oder nur der Sitz */
   async altes(p, i, nur) {
     const [{ Crew }, { makeMaterials }, { Bin }] = await Promise.all([import('../ego/crew.js'), import('../ego/textures.js'), import('../ego/kit.js')]); this.bin ??= new Bin(); this.stoffe ??= makeMaterials(this.bin, 4); const c = new Crew(this.bin, this.stoffe); c.own = this.bin; const m = c.person(p, { x: 1, z: -1, yaw: 0 }, i); c.members.push(m); const { root } = m, sitz = new Set(['seat', 'frame', 'schild'].map((k) => this.stoffe[k])); if (nur) for (const q of root.children) q.visible = sitz.has(q.material) === (nur === 'pilotensitz');
@@ -108,7 +127,7 @@ export async function umriss(s, rows, k = 0, q = 40, grenze = 150) {
 }
 
 /** Auswahl: erst ganze Raketen und Anlagen, dann alle Modelle nach Bereichen */
-const gruppen = (liste) => { const ids = Object.keys(liste), bau = (f) => Object.values(BAUTEN).filter((d) => liste[d.id] && f(d)).map((d) => d.id), g = [['Raketen', PRESETS.map((p) => ['rakete:' + p.id, p.name])], ['Anlagen', Object.entries(ANLAGEN).map(([i, a]) => ['anlage:' + i, a.name])], ['Besatzung', Object.keys(FIGUREN).filter((i) => liste[i])], ['Cockpit', Object.keys(KABINE).filter((i) => liste[i])], ['Himmelskörper', Object.keys(PLANETEN).filter((i) => liste[i])], ['Basis', bau((d) => d.modul)], ['Verbindungen und Baustelle', bau((d) => !d.modul && !d.orbit && !d.frei)], ['Orbit', bau((d) => d.orbit || d.frei)], ...CATS.map((c) => [c.name, ids.filter((i) => { const d = bauteil(i); return d.cat === c.id && !d.leer && !d.figur && !d.planet && !d.kabine; })]), ['Leere Nutzlasten und Verkleidungen', ids.filter((i) => { const d = bauteil(i); return d.leer || d.huelle; })]]; return g.map(([n, l]) => [n, l.map((i) => (Array.isArray(i) ? i : [i, liste[i].name]))]); };
+const gruppen = (liste) => { const ids = Object.keys(liste), bau = (f) => Object.values(BAUTEN).filter((d) => liste[d.id] && f(d)).map((d) => d.id), g = [['Raketen', PRESETS.map((p) => ['rakete:' + p.id, p.name])], ['Anlagen', Object.entries(ANLAGEN).map(([i, a]) => ['anlage:' + i, a.name])], ['Besatzung', Object.keys(FIGUREN).filter((i) => liste[i])], ['Cockpit', Object.keys(KABINE).filter((i) => liste[i])], ['Himmelskörper', Object.keys(PLANETEN).filter((i) => liste[i])], ['Basis', bau((d) => d.modul)], ['Verbindungen und Baustelle', bau((d) => !d.modul && !d.orbit && !d.frei)], ...[['Raumfahrtzentrum', 'zentrum'], ['Proben', 'proben'], ['Fundstücke', 'funde']].map(([n, k]) => [n, Object.values(GELAENDE).filter((d) => liste[d.id] && d.gruppe === k).map((d) => d.id)]), ['Orbit', bau((d) => d.orbit || d.frei)], ...CATS.map((c) => [c.name, ids.filter((i) => { const d = bauteil(i); return d.cat === c.id && !d.leer && !d.figur && !d.planet && !d.kabine && !d.gelaende; })]), ['Leere Nutzlasten und Verkleidungen', ids.filter((i) => { const d = bauteil(i); return d.leer || d.huelle; })]]; return g.map(([n, l]) => [n, l.map((i) => (Array.isArray(i) ? i : [i, liste[i].name]))]); };
 
 const POSEN = { ruhe: 'Ruhe', gehen: 'Gehen', greifen: 'Aufheben', schweben: 'Schweben', sitzen: 'Sitzen', liegen: 'Liegen', winken: 'Greifen im Stand', tippen: 'Tippen', schalter: 'Schalter', fenster: 'Zum Fenster', spieler: 'Zum Spieler', halten: 'Festhalten' }, DAUER = { gehen: 1, greifen: 1.6, winken: 1.05, tippen: 2.1, schalter: 1.85 };
 export async function start() {
@@ -128,5 +147,5 @@ export async function start() {
   let vorher = 0; const takt = (jetzt = 0) => { const dt = Math.min(0.1, (jetzt - vorher) / 1000); vorher = jetzt; if (figur(rows) && s.g.userData.mensch && FIGUREN[figur(rows)].posen.length) { s.stand.t = (s.stand.t + dt / (DAUER[s.stand.pose] ?? 4)) % 1; neuzeichnen = true; }
     if (Math.abs(ziel - bein) > 0.001) { bein += Math.sign(ziel - bein) * Math.min(0.02, Math.abs(ziel - bein)); neuzeichnen = true; }
     if (neuzeichnen) { neuzeichnen = false; const w = neu.clientWidth, h = neu.clientHeight, d = Math.min(2, devicePixelRatio); if (alt.width !== Math.round(w * d) || alt.height !== Math.round(h * d)) { alt.width = Math.round(w * d); alt.height = Math.round(h * d); } const b = rahmen(rows, rows.some((r) => bauteil(r[0]).leg) ? 1 : 0, s.stand), rand = kabine(rows) && !rows.anlage ? Math.max(b.w, b.h) * 0.15 : rows.anlage === 'kabine' ? 0 : 1, q = Math.min(w / (b.w + rand), h / (b.h + rand)), alt3d = s.g.userData.alt || s.g.userData.welt; if (alt3d) s.altbild(alt, w, h, b, q * zoom); s.bild(w, h, b, q * zoom, bein); if (!alt3d) zeichne(alt, rows, b, q * d, bein, true, s.stand); if (s.g.userData.welt && s.welten.offen()) neuzeichnen = true; } requestAnimationFrame(takt); };
-  await setze('rakete:mondfalke'); takt(); window.modellschau = { s, umriss, einzeln, ANLAGEN, RAKETE, liste, setze, Box3, PRESETS, LEUTE, FIGUREN, PLANETEN, KABINE }; document.body.dataset.fertig = 1;
+  await setze('rakete:mondfalke'); takt(); window.modellschau = { s, umriss, einzeln, ANLAGEN, RAKETE, liste, setze, Box3, PRESETS, LEUTE, FIGUREN, PLANETEN, KABINE, GELAENDE }; document.body.dataset.fertig = 1;
 }
