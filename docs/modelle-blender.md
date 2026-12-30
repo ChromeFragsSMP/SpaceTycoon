@@ -480,7 +480,26 @@ Himmelskörper: Dreiecke je Stufe nah / mittel / fern. Alle Modelle, Karten und 
 | Triebwerk „Zephir“ | `build/models/zephir.glb` | 3.278 | 1024 × 512 | 588 | metall | `zephir` | Spannringe als Geometrie, Kühlröhrchen gebacken |
 <!-- /tabelle -->
 
+## Einbau ins Spiel
+
+**Leichte Fassung.** `python3 tools/spielfassung.py [ids]` schreibt `build/spiel`: dieselben Netze, Knoten und Bewegungen, die Karten als WebP. Aus 179 MB werden 54 MB. Geladen wird nur, was gerade zu sehen ist. Nach jedem neuen Export aus Blender muss das Werkzeug einmal laufen, `tests/spielfassung.test.js` meldet Abweichungen.
+
+**Seitenansicht.** Das Spiel bleibt eine 2D-Zeichnung. `js/render/fotograf.js` nimmt ein Modell von vorn auf und liefert Farbe, Normalen und Werkstoff, `js/render/material.js` beleuchtet diese Karten mit der Sonne des Spiels. `js/render/atelier.js` hält fertige Bilder in sechs Größen bereit, `js/render/motive.js` legt fest, welches Modell zu welcher Zeichnung gehört. Die sechs Größen übernehmen die Aufgabe der Entfernungsstufen.
+
+**Cockpit.** Raum, Pult, Hebel, Lampen, Sitze und Mitreisende kommen aus Blender. Hebel und Knopf bewegen sich über die Knoten `schubhebel_hebel`, `steuerknueppel_hebel` und `pult_knopf`, die Mitreisenden über ihre Knochen. Planeten laden, sobald ihr halber Sehwinkel 0,02 übersteigt, höchstens drei bleiben im Speicher. Licht und Luftsaum rechnet derselbe Shader wie zuvor.
+
+**Rückfall.** Ohne WebGL, ohne Netz oder mit der Grafik „sparsam" bleiben die bisherigen Zeichnungen und Netze. Fehlen vier Modelle nacheinander, fragt das Spiel eine Minute lang nicht mehr. Die Adresse mit `?modelle=0` schaltet die Modelle zum Vergleich ab.
+
+**Messung.** Gemessen ohne Grafikkarte, die Software rechnet jedes Bild auf dem Prozessor. Vergleichbar ist daher nur das Verhältnis, nicht die Bildrate auf einem echten Gerät.
+
+| Cockpit in der Umlaufbahn, 1000 × 600 | bisher | mit Modellen |
+| --- | --- | --- |
+| Zeit je Bild | 255 ms | 124 ms |
+| gezeichnete Dreiecke | 105.743 | 55.471 |
+
 ## Noch offen
 
-1. Gebäude des Raumfahrtzentrums, Fundstücke
-2. Einbau in Montagehalle, Flug und Cockpit, danach Messung der Bildrate
+1. Gebäude des Raumfahrtzentrums, Proben und Fundstücke: noch gezeichnet, es gibt keine Modelle
+2. Eigene Arme im Cockpit: noch aus eingebauten Netzen
+3. Planeten in Karte und Himmel der Seitenansicht: bleiben berechnet, dort sind sie nur wenige Bildpunkte groß
+4. Bildrate auf einem Gerät mit Grafikkarte messen

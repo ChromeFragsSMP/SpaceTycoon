@@ -119,6 +119,7 @@ prüft Bahnmechanik, Autopilot und Spielregeln: Unter anderem fliegt KONRAD dabe
 | `js/ui` | Räume und Bedienung |
 | `js/konto` | Anmeldung und Abgleich der Spielstände |
 | `assets/blender`, `build/models` | Bauskripte für Blender und die fertigen Modelle, siehe [docs/modelle-blender.md](docs/modelle-blender.md) |
+| `build/spiel` | leichte Fassung der Modelle, die das Spiel lädt, erzeugt mit `python3 tools/spielfassung.py` |
 | `js/ego` | Cockpit in 3D, eigene Ebene über der 2D-Ansicht |
 | `tests` | automatische Prüfungen |
 

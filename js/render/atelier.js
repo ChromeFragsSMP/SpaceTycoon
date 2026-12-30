@@ -5,9 +5,9 @@
 import { mapped, materials, relight, studio } from './material.js';
 
 /** Bildpunkte je Meter. Das ist zugleich die Entfernungsstufe: Ein fernes Raumschiff ist ein kleines Bild. */
-const STUFEN = [10, 20, 40, 80, 160, 240], GROSS = 4.2e6, SPEICHER = 30e6, ZUSAMMEN = 1200;
+const STUFEN = [10, 20, 40, 80, 160, 240], GROSS = 4.2e6, SPEICHER = 30e6, ZUSAMMEN = 1200, PECH = 4, PAUSE = 60000;
 const speicher = new Map(), wunsch = new Map(), gesperrt = new Map(), offen = new Set(), zuschauer = new Set();
-let an = false, foto = null, laeuft = false, kante = 0, belegt = 0, uhr = 0, frei = Infinity, notiz = null, stand = 0;
+let an = false, foto = null, laeuft = false, kante = 0, belegt = 0, uhr = 0, frei = Infinity, notiz = null, stand = 0, pech = 0, ruhe = 0;
 
 /** grafik: Stufe aus den Einstellungen. klein: Tablet, dort genügt die halbe Kartengröße. */
 export function einrichten(grafik, klein = false) {
@@ -40,13 +40,15 @@ export function bild(m, s, L = studio(false)) {
   if (!an || gesperrt.has(m.obj)) return null; let q = STUFEN[STUFEN.length - 1]; for (const k of STUFEN) if (k >= s * 0.95) { q = k; break; } const key = m.key + '|' + q; let e = speicher.get(key);
   if (e?.da) { e.zeit = ++uhr; const i = e.m.get(L.key); if (i) { e.last = i; return e; } }
   if (frei > 0 && foto && (e?.da ? mapped(key) || foto.hat(m) : !e && offen.has(m.obj) && foto.hat(m))) try { e ??= eintrag(m, key, q); e.zeit = ++uhr; if (beleuchte(e, L)) { e.da = true; raeume(); return e; } } catch (x) { sperre(m, x); return null; }
-  if (!e?.da || !mapped(key) && !foto?.hat(m)) { if (!wunsch.has(key)) wunsch.set(key, { m, q, key, L }); notiz?.add(key); if (!laeuft) { laeuft = true; setTimeout(arbeite, 0); } }
+  if (!e?.da || !mapped(key) && !foto?.hat(m)) { const darf = performance.now() >= ruhe; if (darf && !wunsch.has(key)) wunsch.set(key, { m, q, key, L }); notiz?.add(key); if (darf && !laeuft) { laeuft = true; setTimeout(arbeite, 0); } }
   if (e?.da) return e; for (const k of STUFEN) { const o = speicher.get(m.key + '|' + k); if (o?.da) { o.zeit = ++uhr; return o; } } return null;
 }
 /** Zeichnet ein Motiv. Der Kontext steht auf Metern, y nach unten, der Ursprung des Modells im Nullpunkt. */
 export function male(c, m, L, s = masstab(c)) { const e = bild(m, s, L); if (!e) return false; c.drawImage(e.last, e.x, -e.y, e.b, e.t); return true; }
 
-function sperre(m, x) { if (!gesperrt.has(m.obj)) console.warn(`Modell ${m.obj} fehlt, es bleibt bei der Zeichnung: ${x.message}`); gesperrt.set(m.obj, 1); setTimeout(() => gesperrt.delete(m.obj), 60000); }
+/** Fehlen vier Modelle nacheinander, liegt es am Netz: Dann fragt das Atelier eine Minute lang gar nicht mehr. */
+function sperre(m, x) { if (++pech === PECH) { ruhe = performance.now() + PAUSE; pech = 0; wunsch.clear(); }
+  if (!gesperrt.has(m.obj)) console.warn(`Modell ${m.obj} fehlt, es bleibt bei der Zeichnung: ${x.message}`); gesperrt.set(m.obj, 1); setTimeout(() => gesperrt.delete(m.obj), PAUSE); }
 const pause = () => new Promise((r) => setTimeout(r, 0));
 /** Arbeitet die Wünsche ab. Was zusammen bestellt wurde, erscheint zusammen, damit keine Rakete halb gezeichnet, halb gebaut dasteht. */
 async function arbeite() {
@@ -55,8 +57,8 @@ async function arbeite() {
     while (wunsch.size && an) {
       const schub = [...wunsch.values()], fertig = []; let seit = performance.now(); const zeige = () => { for (const e of fertig.splice(0)) { e.da = true; offen.add(e.motiv.obj); } seit = performance.now(); raeume(); melde(); };
       for (let i = 0; i < schub.length; i++) {
-        const { m, q, key, L } = schub[i]; for (const w of schub.slice(i + 1, i + 4)) foto.vorab(w.m);
-        try { await foto.baue(m); if (meiner !== stand) return; let e = speicher.get(key); if (!e?.da || !e.m.has(L.key)) { e ??= eintrag(m, key, q); const war = frei; const ok = beleuchte(e, L); frei = war; if (ok) fertig.push(e); } } catch (x) { if (meiner !== stand) return; sperre(m, x); }
+        const { m, q, key, L } = schub[i]; if (!wunsch.has(key)) continue; for (const w of schub.slice(i + 1, i + 4)) foto.vorab(w.m);
+        try { await foto.baue(m); if (meiner !== stand) return; pech = 0; let e = speicher.get(key); if (!e?.da || !e.m.has(L.key)) { e ??= eintrag(m, key, q); const war = frei; const ok = beleuchte(e, L); frei = war; if (ok) fertig.push(e); } } catch (x) { if (meiner !== stand) return; sperre(m, x); }
         wunsch.delete(key); if (performance.now() - seit > ZUSAMMEN) zeige(); await pause(); if (meiner !== stand) return;
       } zeige();
     }
