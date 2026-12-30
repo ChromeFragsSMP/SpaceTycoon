@@ -1,12 +1,12 @@
 # Modelle aus Blender
 
-Stand: alle 51 Bauteile des Baukastens, fünf leere Nutzlasten und sieben Verkleidungen, dazu 35 Modelle für Basen, Orbitalstation und Kleinsatellit, vier für die Besatzung und 21 Himmelskörper, zusammen 123. Bauweise und Aufruf stehen in [assets/blender/README.md](../assets/blender/README.md), der direkte Vergleich mit drehbarem Modell in [`modelle.html`](../modelle.html).
+Stand: alle 51 Bauteile des Baukastens, fünf leere Nutzlasten und sieben Verkleidungen, dazu 35 Modelle für Basen, Orbitalstation und Kleinsatellit, vier für die Besatzung, 20 fürs Cockpit und 21 Himmelskörper, zusammen 143. Bauweise und Aufruf stehen in [assets/blender/README.md](../assets/blender/README.md), der direkte Vergleich mit drehbarem Modell in [`modelle.html`](../modelle.html).
 
-Das laufende Spiel zeigt weiterhin die Zeichnungen. Umgestellt wird in einem eigenen Schritt, zusammen mit dem Cockpit.
+Das laufende Spiel zeigt weiterhin die Zeichnungen. Umgestellt wird in einem eigenen Schritt.
 
 ## Vorlagen und Vergleich
 
-Maßstab: 1 Zelle = 0,5 m. Vorlage ist jeweils die Zeichnung in `js/render/rocketart.js`, bei Basen und Station in `js/render/baseart.js`, bei Menschen in `js/render/people.js`. Bordanzug und Sitz ersetzen das bisherige Körpermodell aus `js/ego/crew.js`. Zufall steckt nur in den Knicken der Goldfolie (Biene, Spektrometer, Satellit, Kleinsatellit) und im Gestein der Mine, mit festem Startwert. Deckung heißt: gemeinsame Fläche beider Umrisse geteilt durch ihre Gesamtfläche, in der Seitenansicht gemessen. Rund ein Prozent entfällt auf den weichen Rand der alten Zeichnung.
+Maßstab: 1 Zelle = 0,5 m. Vorlage ist jeweils die Zeichnung in `js/render/rocketart.js`, bei Basen und Station in `js/render/baseart.js`, bei Menschen in `js/render/people.js`. Bordanzug und Sitz ersetzen das bisherige Körpermodell aus `js/ego/crew.js`, die Teile des Cockpits die Netze aus `js/ego/cockpit-scene.js`. Zufall steckt nur in den Knicken der Goldfolie (Biene, Spektrometer, Satellit, Kleinsatellit) und im Gestein der Mine, mit festem Startwert. Deckung heißt: gemeinsame Fläche beider Umrisse geteilt durch ihre Gesamtfläche, in der Seitenansicht gemessen. Rund ein Prozent entfällt auf den weichen Rand der alten Zeichnung.
 
 **Steuerung**
 
@@ -177,6 +177,31 @@ Maßstab: 1 Zelle = 0,5 m. Vorlage ist jeweils die Zeichnung in `js/render/rocke
 | Bordanzug mit offenem Helm | sitzende Figur im weißen Anzug, vorn offener Helm, hochgeklapptes Visier | 0,9 × 1,21 m | 89,8 % | gleiches Objekt, Stoff mit Falten, Beine aus einem Guss |
 | Pilotensitz | Sitz mit vier Lehnenpolstern, Kopfstütze, Griffstange | 0,66 × 1,18 m | 91,7 % | gleiches Objekt, dazu Träger und Stangen, siehe unten |
 
+**Cockpit**
+
+| Bauteil | Silhouette der Vorlage | Breite × Höhe | Deckung | Befund |
+|---|---|---|---:|---|
+| Fensterrahmen der Kanzel | zwanzig dunkle Holme mit Nieten, vorn Fensterkreuz | 2,9 × 1,46 m | 99,4 % | gleiches Objekt, dazu Stoßfugen |
+| Scheiben der Kanzel | sechs Scheiben zwischen den Holmen | 2,8 × 1,36 m | 100,0 % | gleiches Objekt |
+| Seitenwände und Brüstung | helle Wände, Streifen in Petrol, dunkle Brüstung, Tafeln mit Schlitzen | 2,8 × 2,18 m | 99,8 % | gleiches Objekt, besser gebaut |
+| Decke und Dachschrägen | flache Mitte, zwei Schrägen, vorn spitz zulaufend | 2,24 × 0,4 m | 99,9 % | gleiches Objekt, besser gebaut |
+| Boden aus Trittblech | Trittblech mit Rauten | 2,84 × 0 m | 100,0 % | gleiches Objekt, besser gebaut |
+| Rückwand | helle Rückwand, zwei Tafeln mit Schlitzen | 2,84 × 2,22 m | 100,0 % | gleiches Objekt, besser gebaut |
+| Rundluke mit Handrad | Stahlwulst, Deckel in Petrol, zwölf Schrauben, Messingrad | 1,01 × 1,01 m | 99,4 % | gleiches Objekt, das Rad dreht sich |
+| Staufächer | dunkler Kasten, drei Klappen, Stahlleiste | 2,76 × 0,5 m | 100,0 % | gleiches Objekt, besser gebaut |
+| Leitungen und Haltegriffe | Messingrohr, Stahlrohr, roter Haltebügel | 2,72 × 0,8 m | 85,4 % | gleiches Objekt, dazu Rohrschellen, siehe unten |
+| Notfallkasten und Bordapotheke | roter Kasten mit Riegel, daneben ein heller | 2,64 × 0,26 m | 100,0 % | gleiches Objekt, dazu Klappenfuge und Scharniere |
+| Deckenpult | dunkler Kasten mit Lampen und Schaltern, Stahlleiste | 0,78 × 0,13 m | 100,0 % | gleiches Objekt, jede Lampe hat eine Fassung |
+| Hauptpult | Blendschutz, schräge Front mit drei Bildschirmen, roter Knopf im Messingring, dunkler Sockel | 1,38 × 0,94 m | 99,8 % | gleiches Objekt, Lampen in Fassungen, Bildschirme eingelassen |
+| Gravuren am Pult | dreizehn dunkle Schilder mit heller Schrift | 1,26 × 0,13 m | 96,6 % | gleiches Objekt, Schrift erhaben |
+| Seitenpulte | Platte in Petrol auf dunklem Fuß, kleiner Bildschirm | 2,68 × 0,86 m | 100,0 % | gleiches Objekt, der Bildschirm hat jetzt einen Hals |
+| Sitz des Kommandanten | Lehne aus vier Polstern, zwei Armlehnen auf Stützen | 0,86 × 1,21 m | 86,3 % | gleiches Objekt, dazu Fuß und Rückenschale, siehe unten |
+| Schubhebel mit Handschuh | Stange mit rotem Quergriff, schwarzer Handschuh, heller Ärmel mit rotem Bund | 0,19 × 0,23 m | 97,9 % | gleiches Objekt, besser gebaut |
+| Steuerknüppel mit Handschuh | wie oben, rechte Hand | 0,18 × 0,22 m | 97,8 % | gleiches Objekt, besser gebaut |
+| Meldelampe | kleine gefaste Linse | 0,02 × 0,01 m | 100,0 % | gleiches Objekt, dazu Rippen |
+| Kippschalter | schlanker Knebel mit Kopf | 0,01 × 0,03 m | 98,9 % | gleiches Objekt, besser gebaut |
+| Triebwerksgondeln außen | kurze Glocke mit Flügel, zwei Schlitze | 3,36 × 0,29 m | 99,5 % | gleiches Objekt, besser gebaut |
+
 **Himmelskörper**
 
 Vorlage ist hier das Netz, das `js/ego/planet.js` im Cockpit rechnet. Alle sind Kugeln, deshalb sagt der Umriss wenig. Zusätzlich steht der mittlere Farbunterschied je Bildpunkt dabei, 0 % wäre identisch, gemessen bei gleichem Blick und gleicher Sonne ohne Luftsaum. Befund bei allen: gleiches Objekt, besser gebaut.
@@ -223,6 +248,7 @@ Vorlage ist hier das Netz, das `js/ego/planet.js` im Cockpit rechnet. Alle sind 
 |---|---:|
 | Musterbasis, zehn Module mit Gängen und Schächten | 99,1 % |
 | Orbitalstation, voll ausgebaut | 98,6 % |
+| Cockpit, Blick des Piloten | 100,0 % |
 | Besatzung im Cockpit, mit Sitz | 91,4 % |
 
 **Haltungen der Besatzung**
@@ -255,6 +281,17 @@ Vorlage ist hier das Netz, das `js/ego/planet.js` im Cockpit rechnet. Alle sind 
 - Die Düsenflamme bleibt Sache des Spiels, sie sitzt an den zwei Düsen unter dem Tornister.
 - Kopfstütze und Lehne des Pilotensitzes schwebten bisher. Sie hängen jetzt an Stangen und Träger.
 
+**Cockpit:** Die Vergleichsseite baut den heutigen Raum mit dem Code des Spiels und zerlegt ihn in dieselben Teile. Alle Modelle haben das Auge des Piloten als Ursprung und passen unverschoben in die Szene.
+
+![Cockpit: links heute, rechts die Modelle aus Blender](vergleich/cockpit-blender.jpg)
+
+- **Geteilt** ist nach Aufgabe: sechs Teile Raum, fünf Einbauten, vier Pulte mit Schildern, Sitz, zwei Hebel, Lampe, Schalter, Gondeln. So lädt später nur nach, was gebraucht wird.
+- **Eigene Knoten** haben Stufenknopf, Schubhebel, Steuerknüppel, Handschuhe und das Rad der Luke.
+- **Bleibt beim Spiel:** Bilder auf den Schirmen, Farbe der 121 Lampen, Stellung der 44 Schalter, Namensschilder, Strahl der Gondeln.
+- **Tafeln** haben dieselben Fugen am selben Ort wie die gemalte Vorlage, jetzt mit echter Tiefe. Schmutzflecken und Kratzer der Vorlage gibt es nicht mehr, nur abgestoßene Kanten. Unter aufgesetzten Tafeln liefen die gemalten Fugen durch, das ist behoben.
+- **Rohre und Sitz** schwebten. Die Rohre halten jetzt Schellen, der Sitz steht auf einem Fuß wie bei der Besatzung. Das kostet Deckung, vom Piloten aus sieht man es kaum.
+- **Roter Kasten und Bügel** trugen Stoffmuster. Der Kasten ist jetzt lackiert, Bügel und Griffe sind aus Gummi, wie es der Leitfaden für Griffe vorsieht.
+
 **Himmelskörper:** Startwerte, Zonen und Farbrampen sind die des Spiels, deshalb liegt jedes Merkmal am alten Ort.
 
 - **Relief:** Krater und Berge stehen jetzt wirklich im Netz. Die kleinsten Krater hatten bisher nur Farbe, jetzt auch Tiefe in der Normalkarte. An der Schattengrenze wirkt die Oberfläche dadurch schärfer.
@@ -272,8 +309,9 @@ Vorlage ist hier das Netz, das `js/ego/planet.js` im Cockpit rechnet. Alle sind 
 | Anbauteile unter 10.000 | höchstens 9.052 (Station Nest), nur das Triebwerk Orkan mit vier Glocken liegt bei 10.136 |
 | Gebäude unter 10.000 | höchstens 5.188 (Stationsmodul 2), die Musterbasis mit zehn Modulen hat 28.874, die volle Orbitalstation 31.084 |
 | Besatzung, eigene Grenze 20.000 | Raumanzug 13.086, Bewohner 13.004 (davon je Person 8.000 bis 9.400 sichtbar), Bordanzug 18.070, Pilotensitz 3.616 |
+| Cockpit | 59.780 Dreiecke für alles mit 121 Lampen und 44 Schaltern, bisher 104.446. Größtes Teil ist der Fensterrahmen mit 7.100. Laden einmalig 7,2 MB |
 | Himmelskörper, feinste Stufe unter 60.000 | höchstens 45.934, mittlere Stufe 8.734, gröbste 1.794. Ecken im gleichen Schritt: 22.969, 4.369, 899. Gasriesen 21.544. Dazu 5.840 für die Wolken der Erde und 288 für die Ringe |
-| Karten höchstens 2048 px | eingehalten, 200 Bildpunkte je Meter, beim Orkan 170, bei Gebäuden 100, bei der Besatzung 400 bis 560, bei Himmelskörpern 7,6 je Grad, bei den kleinen 5,7 |
+| Karten höchstens 2048 px | eingehalten, 200 Bildpunkte je Meter, beim Orkan 170, bei Gebäuden 100, bei der Besatzung 400 bis 560, im Cockpit 400 für den Raum, 700 in Griffnähe und 4000 für Schrift, Lampe und Schalter, bei Scheiben 100, bei Himmelskörpern 7,6 je Grad, bei den kleinen 5,7 |
 | Vielecke, überlappende Abwicklung | keine, geprüft bei jedem Bau und in `tests/blender.test.js` |
 
 | Vorlage | Dreiecke | Laden, einmalig |
@@ -292,7 +330,7 @@ Die drei größten Raketen liegen als Ganzes über 50.000. Bei der Umstellung de
 
 ## Bestand
 
-Himmelskörper: Dreiecke je Stufe nah / mittel / fern. Alle Modelle, Karten und Skripte sind eigens für dieses Spiel erstellt, ohne fremde Vorlagen. Einzige Ausnahme ist die Schrift Michroma (SIL Open Font License) in den gebackenen Aufschriften.
+Himmelskörper: Dreiecke je Stufe nah / mittel / fern. Alle Modelle, Karten und Skripte sind eigens für dieses Spiel erstellt, ohne fremde Vorlagen. Einzige Ausnahme sind die Schriften Michroma und B612 (beide SIL Open Font License) in den gebackenen Aufschriften.
 
 <!-- tabelle -->
 | Bauteil | Datei | Dreiecke | Karten (Farbe, Normalen; Verdeckung halb so groß) | kB | Klassen | Ersetzt | Bemerkung |
@@ -308,12 +346,16 @@ Himmelskörper: Dreiecke je Stufe nah / mittel / fern. Alle Modelle, Karten und 
 | Bewohner | `build/models/bewohner.glb` | 13.004 | 2048 × 2048 | 2.338 | gummi, kunststoff, metall, stoff | `drawIndoor() und drawPortrait()` | Skelett mit 14 Gelenken. Sechs Frisuren, drei Brauen, zwei Bärte und Brille als eigene Knoten |
 | Landekabine „Biene“ | `build/models/biene.glb` | 4.528 | 2048 × 1024 | 970 | glas, gummi, kunststoff, lack, metall | `biene` | Goldfolie zerknittert gebacken, Dreieckfenster und Luke als Geometrie |
 | Biergarten | `build/models/biergarten.glb` | 4.878 | 2048 × 2048 | 1.153 | glas, gummi, kunststoff, lack, metall, stoff | `biergarten` | Kuppel aus Glas, Lichterkette getrennt schaltbar |
+| Boden aus Trittblech | `build/models/boden.glb` | 2 | 2048 × 2048 | 934 | metall | `buildRoom(), Boden` | Die Rauten sind gebacken, das Netz ist eine Fläche |
 | Booster „Böller“ | `build/models/boeller.glb` | 2.004 | 1024 × 1024 | 408 | lack, metall | `boeller` | Bänder, Feld, Funke und Schrift gebacken, Düse hohl |
 | Kernbohrer | `build/models/bohrer.glb` | 1.276 | 512 × 512 | 180 | lack, metall | `bohrer` | Wendel als echte Schraubenfläche |
 | Triebwerk „Bora“ | `build/models/bora.glb` | 7.334 | 2048 × 2048 | 1.868 | lack, metall | `bora` | Zwei Glocken, Pumpe und Leitungen dazwischen als Geometrie |
 | Bordanzug mit offenem Helm | `build/models/bordanzug.glb` | 18.070 | 2048 × 2048 | 1.998 | glas, gummi, kunststoff, metall, stoff | `Crew.person(), Figur` | Skelett mit 8 Gelenken, sitzt immer. Kopf, Augen und Arme lassen sich auch einzeln stellen wie in crew.js |
+| Seitenwände und Brüstung | `build/models/bordwand.glb` | 712 | 2048 × 2048 | 657 | lack, metall | `buildRoom(), Wände` | Nur von innen gebaut. Unter den aufgesetzten Tafeln ist die Wand offen |
 | Probentresor | `build/models/box.glb` | 3.508 | 2048 × 1024 | 601 | lack, metall | `box` | Deckel mit Griffkreuz als Geometrie, vorn und hinten gleich |
 | Ceres | `build/models/ceres.glb` | 45.662 / 8.694 / 1.688 | 1536 × 1056 | 4.217 | stoff | `Planet, ceres` | Salzflecken in der Farbkarte |
+| Decke und Dachschrägen | `build/models/decke.glb` | 306 | 2048 × 1024 | 316 | lack, metall | `buildRoom(), Decke` | Nur von innen gebaut |
+| Deckenpult | `build/models/deckenpult.glb` | 348 | 1024 × 1024 | 131 | lack, metall | `buildRoom(), Deckenpult` | Fassungen für 45 Meldelampen und 32 Kippschalter, beides setzt das Spiel ein |
 | Deimos | `build/models/deimos.glb` | 45.810 / 8.708 / 1.694 | 1536 × 1056 | 4.221 | stoff | `Planet, deimos` | Halbe Kratertiefe, der Staub füllt sie |
 | Trennring L | `build/models/dl.glb` | 2.764 | 2048 × 2048 | 826 | lack, metall | `dl` | Warnband gebacken, 12 Sprengbolzen als Geometrie |
 | Trennring M | `build/models/dm.glb` | 2.268 | 2048 × 1024 | 558 | lack, metall | `dm` | Warnband gebacken, 8 Sprengbolzen als Geometrie |
@@ -335,6 +377,7 @@ Himmelskörper: Dreiecke je Stufe nah / mittel / fern. Alle Modelle, Karten und 
 | Gewächshaus | `build/models/gewaechs.glb` | 4.072 | 2048 × 2048 | 1.149 | glas, kunststoff, lack, metall, stoff | `gewaechs` | Kuppel aus Glas als eigener Knoten, Pflanzenlicht getrennt schaltbar |
 | Gewächshaus unter Tage | `build/models/gewaechs_unten.glb` | 2.540 | 2048 × 2048 | 892 | kunststoff, lack, metall, stoff | `gewaechs, unter Tage` | Raum vorn offen, Pflanzenlicht getrennt schaltbar |
 | Gitterträger | `build/models/gitter.glb` | 3.088 | 2048 × 1024 | 590 | metall | `gitter` | Offenes Fachwerk aus vier Pfosten und acht Streben |
+| Triebwerksgondeln außen | `build/models/gondeln.glb` | 3.984 | 1024 × 1024 | 240 | lack, metall | `Motion.podMeshes()` | Beide Gondeln in einer Datei. Den Strahl zeichnet das Spiel |
 | Helium-3-Sammler | `build/models/helium.glb` | 3.004 | 2048 × 1024 | 748 | gummi, kunststoff, lack, metall | `helium` | Fährt als Ganzes hin und her |
 | Hotel „Zur Aussicht“ | `build/models/hotel.glb` | 2.574 | 2048 × 2048 | 919 | glas, kunststoff, lack, metall, stoff | `hotel` | Fenster leuchten einzeln über drei Knoten, Kuppel aus Glas |
 | Verkleidung 2 × 2 | `build/models/huelle2x2.glb` | 256 | 1024 × 512 | 78 | lack, metall | `shroud()` | Bleche, Fugen und Schlitze gebacken, innen offen |
@@ -350,15 +393,21 @@ Himmelskörper: Dreiecke je Stufe nah / mittel / fern. Alle Modelle, Karten und 
 | Kallisto | `build/models/kallisto.glb` | 45.702 / 8.724 / 1.668 | 2048 × 1408 | 7.294 | stoff | `Planet, kallisto` | Volle Kratertiefe in drei Größen |
 | Kamera | `build/models/kamera.glb` | 2.160 | 512 × 256 | 101 | kunststoff, metall | `kamera` | Kugelkopf mit Linse nach vorn und hinten, damit sie an beiden Raketenseiten zu sehen ist |
 | Booster „Kanonenschlag“ | `build/models/kanone.glb` | 2.956 | 2048 × 2048 | 886 | lack, metall | `kanone` | Bänder, Feld, Funke und Schrift gebacken, Düse hohl |
+| Fensterrahmen der Kanzel | `build/models/kanzel.glb` | 7.100 | 2048 × 2048 | 902 | lack, metall | `buildRoom(), Holme` | Holme mit Stoßfugen und Nieten, Scheiben liegen in scheiben.glb |
+| Kippschalter | `build/models/kippschalter.glb` | 212 | 256 × 256 | 25 | kunststoff | `buildSwitches()` | Ein Modell für alle 44 Schalter, dreht um den Ursprung, y ist die Achse |
 | Frachtmodul Baumaterial | `build/models/kiste.glb` | 2.772 | 2048 × 1024 | 727 | lack, metall | `kiste` | Feld mit Hammer als Schild, Griffe und Verschlüsse als Geometrie. Leer: kiste_leer.glb |
 | Frachtmodul Baumaterial, leer | `build/models/kiste_leer.glb` | 1.672 | 2048 × 2048 | 503 | metall | `kiste, leer` | Zustand nach dem Abladen |
 | Kleinsatellit | `build/models/kleinsat.glb` | 952 | 1024 × 512 | 210 | kunststoff, lack, metall | `drawSat()` | Folie zerknittert gebacken. Lämpchen als eigener Knoten |
+| Sitz des Kommandanten | `build/models/kommandantensitz.glb` | 3.416 | 2048 × 2048 | 997 | lack, stoff | `buildDash(), Sitz und Armlehnen` | Dazu Rückenschale, Fuß und Träger, damit nichts schwebt |
 | Labor | `build/models/labor.glb` | 2.158 | 2048 × 1024 | 646 | glas, kunststoff, lack, metall | `labor` | Aufgeschnittene Kuppel. Glas, Schirm und Lämpchen als eigene Knoten |
 | Labor unter Tage | `build/models/labor_unten.glb` | 1.056 | 2048 × 2048 | 590 | glas, kunststoff, lack, metall | `labor, unter Tage` | Raum vorn offen. Glas, Schirm und Lämpchen als eigene Knoten |
 | Lager | `build/models/lager.glb` | 256 | 2048 × 1024 | 388 | lack, metall, stoff | `lager` | Wellblech gebacken, Tor als echte Nische |
 | Lager unter Tage | `build/models/lager_unten.glb` | 608 | 2048 × 2048 | 801 | kunststoff, lack, metall, stoff | `lager, unter Tage` | Kisten in drei Gruppen, die das Spiel je nach Füllstand zeigt |
+| Leitungen und Haltegriffe | `build/models/leitungen.glb` | 4.520 | 1024 × 512 | 223 | gummi, lack, metall | `buildRoom(), Rohre` | Rohrschellen halten, was in der Vorlage frei an der Wand hing |
 | Steuerflosse | `build/models/leitwerk.glb` | 636 | 1024 × 512 | 118 | lack, metall | `leitwerk` | Eine Hälfte gebaut, gespiegelt. Ruder mit echter Fuge |
+| Rundluke mit Handrad | `build/models/luke.glb` | 4.828 | 1024 × 1024 | 273 | lack, metall | `buildRoom(), Luke` | Das Handrad ist ein eigener Knoten und dreht um seine z-Achse |
 | Mars | `build/models/mars.glb` | 45.638 / 8.658 / 1.730 | 2048 × 1408 | 6.355 | stoff | `Planet, mars` | Wenige flache Krater, Polkappen in der Farbkarte |
+| Meldelampe | `build/models/meldelampe.glb` | 108 | 256 × 256 | 18 | kunststoff | `buildLamps()` | Ein Modell für alle 121 Lampen, Mitte im Ursprung, z zeigt aus der Fläche. Farbe setzt das Spiel |
 | Merkur | `build/models/merkur.glb` | 45.770 / 8.704 / 1.744 | 2048 × 1408 | 6.870 | stoff | `Planet, merkur` | Drei Kratergrößen als Relief, die beiden großen auch im Netz |
 | Erzmine | `build/models/mine.glb` | 2.592 | 2048 × 1024 | 1.201 | gummi, kunststoff, lack, metall, stoff | `mine` | Stollenwand als eigener Knoten, damit das Spiel sie im Gestein der Welt einfärben kann. Lore rollt von links nach rechts |
 | Miranda | `build/models/miranda.glb` | 45.776 / 8.678 / 1.762 | 1536 × 1056 | 4.268 | stoff | `Planet, miranda` | Risse und Krater als Relief |
@@ -368,6 +417,7 @@ Himmelskörper: Dreiecke je Stufe nah / mittel / fern. Alle Modelle, Karten und 
 | Spitze M | `build/models/nasem.glb` | 2.300 | 2048 × 1024 | 346 | lack, metall | `nasem` | Farbgrenze, Fugen und Nieten gebacken, Fußring als Geometrie |
 | Spitze S | `build/models/nases.glb` | 1.468 | 1024 × 512 | 182 | lack, metall | `nases` | Farbgrenze, Fugen und Nieten gebacken, Fußring als Geometrie |
 | Neptun | `build/models/neptun.glb` | 21.544 / 5.840 / 1.668 | 2048 × 1408, nur Farbe | 1.728 | stoff | `Planet, neptun` | Gasriese: glatte Kugel ohne Normalkarte |
+| Notfallkasten und Bordapotheke | `build/models/notkasten.glb` | 648 | 512 × 512 | 71 | lack, metall | `buildRoom(), Kästen an der Wand` | Beide Seiten in einer Datei |
 | Stationsmodul 1 | `build/models/orbit1.glb` | 4.996 | 1024 × 1024 | 563 | gummi, kunststoff, lack, metall | `drawStation(), Modul 1` | Bleche, Griffstangen und Nieten gebacken. Fenster vorn und hinten |
 | Stationsmodul 2 | `build/models/orbit2.glb` | 5.188 | 2048 × 1024 | 694 | gummi, kunststoff, lack, metall | `drawStation(), Modul 2` | Bleche, Griffstangen und Nieten gebacken. Fenster vorn und hinten |
 | Stationsmodul 3 | `build/models/orbit3.glb` | 4.996 | 1024 × 1024 | 562 | gummi, kunststoff, lack, metall | `drawStation(), Modul 3` | Bleche, Griffstangen und Nieten gebacken. Fenster vorn und hinten |
@@ -383,6 +433,8 @@ Himmelskörper: Dreiecke je Stufe nah / mittel / fern. Alle Modelle, Karten und 
 | Pilotensitz | `build/models/pilotensitz.glb` | 3.616 | 1024 × 1024 | 542 | kunststoff, lack, metall, stoff | `Crew.person(), Sitz` | Gleicher Ursprung wie der Bordanzug. Schilder ohne Schrift, die Namen setzt das Spiel darauf |
 | Pluto | `build/models/pluto.glb` | 45.646 / 8.708 / 1.704 | 2048 × 1408 | 6.680 | stoff | `Planet, pluto` | Wenige Krater, feine Risse |
 | Atomtriebwerk „Polarlicht“ | `build/models/polarlicht.glb` | 6.076 | 2048 × 2048 | 2.141 | lack, metall | `polarlicht` | Reaktor und Kühlrippen als Geometrie |
+| Hauptpult | `build/models/pult.glb` | 3.064 | 2048 × 2048 | 770 | gummi, kunststoff, lack, metall | `buildDash(), Pult` | Stufenknopf als eigener Knoten, seine y-Achse ist der Druckweg. Bildschirme, Lampen, Schalter und Schilder setzt das Spiel davor |
+| Gravuren am Pult | `build/models/pultschilder.glb` | 494 | 1024 × 512 | 121 | kunststoff | `buildSigns()` | Dreizehn Schilder, Schrift erhaben. Eigene Datei wegen der feinen Karte: 4000 Bildpunkte je Meter |
 | Wohnquartier | `build/models/quartier.glb` | 1.140 | 2048 × 2048 | 948 | kunststoff, lack, metall, stoff | `quartier` | Raum vorn offen. Vier Kojen, Leiter, Poster |
 | Raffinerie | `build/models/raffinerie.glb` | 2.816 | 1024 × 1024 | 385 | kunststoff, lack, metall | `raffinerie` | Kugeltank, Kolonnen und Leitungen als Geometrie |
 | Raffinerie unter Tage | `build/models/raffinerie_unten.glb` | 2.944 | 2048 × 2048 | 641 | kunststoff, lack, metall | `raffinerie, unter Tage` | Raum vorn offen, Anlage wie über Tage |
@@ -393,17 +445,23 @@ Himmelskörper: Dreiecke je Stufe nah / mittel / fern. Alle Modelle, Karten und 
 | Saturn | `build/models/saturn.glb` | 21.544 / 5.840 / 1.668 | 2048 × 1408, nur Farbe | 1.494 | stoff, stoff_ring | `Planet, saturn` | Gasriese mit eigener Ringscheibe. Den Schatten des Planeten auf den Ringen rechnet das Spiel |
 | Einstiegsschacht | `build/models/schacht.glb` | 176 | 512 × 512 | 86 | lack, metall | `drawBase(), Schacht oben` | Vorn offener Schacht mit Sprossen an der Rückwand |
 | Schacht mit Leiter | `build/models/schacht_unten.glb` | 144 | 512 × 256 | 94 | lack, metall | `drawBase(), Schacht und Leiter` | Liegt vor Boden und Decke beider Räume, Leiter in Gold |
+| Scheiben der Kanzel | `build/models/scheiben.glb` | 132 | 512 × 256 | 14 | glas | `buildRoom(), Glas` | Sechs Scheiben, einseitig. Durchsicht setzt das Spiel: Deckkraft 0,05 |
 | Hitzeschild L | `build/models/schildl.glb` | 2.012 | 2048 × 1024 | 665 | gummi, metall | `schildl` | Kacheln gebacken, Schale als Geometrie |
 | Hitzeschild M | `build/models/schildm.glb` | 1.724 | 1024 × 1024 | 410 | gummi, metall | `schildm` | Kacheln gebacken, Schale als Geometrie |
 | Fallschirm | `build/models/schirm.glb` | 1.554 | 1024 × 512 | 116 | metall, stoff | `schirm` | Zwölf Bahnen, abwechselnd rot und creme, Nähte gebacken |
 | Großfallschirm | `build/models/schirmg.glb` | 1.554 | 1024 × 512 | 135 | metall, stoff | `schirmg` | Zwölf Bahnen, abwechselnd rot und creme, Nähte gebacken |
 | Seitenfallschirm | `build/models/schirmr.glb` | 1.536 | 512 × 512 | 104 | lack, metall | `schirmr` | Trommel mit Klappdeckel, Spannband und Halter |
 | Schmelze und Druckerei | `build/models/schmelze.glb` | 1.460 | 2048 × 2048 | 731 | kunststoff, lack, metall | `schmelze` | Druckkopf fährt, Werkstück wächst: Höhe 2 entspricht dem fertigen Stück |
+| Rückwand | `build/models/schott.glb` | 254 | 2048 × 1024 | 291 | lack, metall | `buildRoom(), Schott` | Nur von innen gebaut |
+| Schubhebel mit Handschuh | `build/models/schubhebel.glb` | 2.792 | 512 × 512 | 223 | gummi, metall, stoff | `buildDash(), Schubhebel` | Hebel und Handschuh sind eigene Knoten, der Handschuh hängt am Hebel. Drehpunkt ist der Fuß der Stange |
+| Seitenpulte | `build/models/seitenpulte.glb` | 912 | 2048 × 2048 | 427 | lack, metall | `buildDash(), Seitenpulte` | Beide Pulte in einer Datei. Bild und Lampen setzt das Spiel davor |
 | Solarfeld | `build/models/solar.glb` | 636 | 1024 × 1024 | 238 | gummi, kunststoff, lack, metall | `solar` | Zwei nachführbare Tafeln, Zellen gebacken. In Ruhe um 0,3 gekippt |
 | Kapsel „Spatz“ | `build/models/spatz.glb` | 5.422 | 2048 × 1024 | 672 | glas, gummi, kunststoff, lack, metall | `spatz` | Fenster mit echtem Rahmen, Scheibe und Helm dahinter; Luke auf der Rückseite |
 | Spektrometer | `build/models/spektro.glb` | 846 | 512 × 512 | 115 | glas, kunststoff, lack, metall | `spektro` | Goldfolie zerknittert gebacken, Trichter hohl |
 | Stationskern „Nest“ | `build/models/station.glb` | 9.052 | 2048 × 2048 | 936 | glas, gummi, kunststoff, lack, metall | `station` | Acht Fenster mit Rahmen, Kupplung oben. Leer: station_leer.glb |
 | Stationskern „Nest“, leer | `build/models/station_leer.glb` | 1.672 | 2048 × 2048 | 546 | metall | `station, leer` | Zustand nach dem Abladen |
+| Staufächer | `build/models/staufaecher.glb` | 1.188 | 1024 × 1024 | 323 | lack, metall | `buildRoom(), Staufächer` | Beide Seiten in einer Datei |
+| Steuerknüppel mit Handschuh | `build/models/steuerknueppel.glb` | 2.684 | 512 × 512 | 202 | gummi, metall, stoff | `buildDash(), Steuerknüppel` | Hebel und Handschuh sind eigene Knoten, der Handschuh hängt am Hebel. Drehpunkt ist der Fuß der Stange |
 | Thermometer | `build/models/thermo.glb` | 764 | 512 × 256 | 100 | kunststoff, lack, metall | `thermo` | Skala und Säule auf beiden Seiten |
 | Titan | `build/models/titan.glb` | 45.740 / 8.684 / 1.794 | 2048 × 1408 | 5.164 | stoff | `Planet, titan` | Dunst ist Teil der Farbkarte, Methanseen bleiben flach |
 | Tank L-4 | `build/models/tl4.glb` | 3.188 | 2048 × 2048 | 875 | lack, metall | `tl4` | Nieten, Fugen, Schrift und Lamellen gebacken; Ringe, Leitung und Klappen als Geometrie |
@@ -425,5 +483,4 @@ Himmelskörper: Dreiecke je Stufe nah / mittel / fern. Alle Modelle, Karten und 
 ## Noch offen
 
 1. Gebäude des Raumfahrtzentrums, Fundstücke
-2. Cockpit
-3. Einbau in Montagehalle, Flug und Cockpit, danach Messung der Bildrate
+2. Einbau in Montagehalle, Flug und Cockpit, danach Messung der Bildrate

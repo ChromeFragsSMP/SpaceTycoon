@@ -557,6 +557,50 @@
   "blender": "4.5.18 LTS",
   "bemerkung": "Kuppel aus Glas, Lichterkette getrennt schaltbar"
  },
+ "boden": {
+  "datei": "boden.glb",
+  "name": "Boden aus Trittblech",
+  "lod": [
+   [
+    "boden"
+   ]
+  ],
+  "klassen": [
+   "metall"
+  ],
+  "ersetzt": "js/ego/cockpit-scene.js: buildRoom(), Boden",
+  "dreiecke": 2,
+  "vielecke": 0,
+  "uv_doppelt": 0,
+  "mass": [
+   -1.42,
+   -1.45,
+   -1.2,
+   1.42,
+   1.75,
+   -1.2
+  ],
+  "karten": {
+   "farbe": [
+    2048,
+    2048
+   ],
+   "normal": [
+    2048,
+    2048
+   ],
+   "ao": [
+    1024,
+    1024
+   ]
+  },
+  "dichte": 400,
+  "kB": 934,
+  "draco": true,
+  "animationen": [],
+  "blender": "4.5.18 LTS",
+  "bemerkung": "Die Rauten sind gebacken, das Netz ist eine Fläche"
+ },
  "boeller": {
   "datei": "boeller.glb",
   "name": "Booster „Böller“",
@@ -757,6 +801,51 @@
   "blender": "4.5.18 LTS",
   "bemerkung": "Skelett mit 8 Gelenken, sitzt immer. Kopf, Augen und Arme lassen sich auch einzeln stellen wie in crew.js"
  },
+ "bordwand": {
+  "datei": "bordwand.glb",
+  "name": "Seitenwände und Brüstung",
+  "lod": [
+   [
+    "bordwand"
+   ]
+  ],
+  "klassen": [
+   "lack",
+   "metall"
+  ],
+  "ersetzt": "js/ego/cockpit-scene.js: buildRoom(), Wände",
+  "dreiecke": 712,
+  "vielecke": 0,
+  "uv_doppelt": 0,
+  "mass": [
+   -1.4,
+   -1.45,
+   -1.2,
+   1.401,
+   1.8,
+   0.98
+  ],
+  "karten": {
+   "farbe": [
+    2048,
+    2048
+   ],
+   "normal": [
+    2048,
+    2048
+   ],
+   "ao": [
+    1024,
+    1024
+   ]
+  },
+  "dichte": 400,
+  "kB": 657,
+  "draco": true,
+  "animationen": [],
+  "blender": "4.5.18 LTS",
+  "bemerkung": "Nur von innen gebaut. Unter den aufgesetzten Tafeln ist die Wand offen"
+ },
  "box": {
   "datei": "box.glb",
   "name": "Probentresor",
@@ -862,6 +951,96 @@
   "animationen": [],
   "blender": "4.5.18 LTS",
   "bemerkung": "Salzflecken in der Farbkarte"
+ },
+ "decke": {
+  "datei": "decke.glb",
+  "name": "Decke und Dachschrägen",
+  "lod": [
+   [
+    "decke"
+   ]
+  ],
+  "klassen": [
+   "lack",
+   "metall"
+  ],
+  "ersetzt": "js/ego/cockpit-scene.js: buildRoom(), Decke",
+  "dreiecke": 306,
+  "vielecke": 0,
+  "uv_doppelt": 0,
+  "mass": [
+   -1.12,
+   -1.45,
+   0.62,
+   1.12,
+   1.62,
+   1.02
+  ],
+  "karten": {
+   "farbe": [
+    2048,
+    1024
+   ],
+   "normal": [
+    2048,
+    1024
+   ],
+   "ao": [
+    1024,
+    512
+   ]
+  },
+  "dichte": 400,
+  "kB": 316,
+  "draco": true,
+  "animationen": [],
+  "blender": "4.5.18 LTS",
+  "bemerkung": "Nur von innen gebaut"
+ },
+ "deckenpult": {
+  "datei": "deckenpult.glb",
+  "name": "Deckenpult",
+  "lod": [
+   [
+    "deckenpult"
+   ]
+  ],
+  "klassen": [
+   "lack",
+   "metall"
+  ],
+  "ersetzt": "js/ego/cockpit-scene.js: buildRoom(), Deckenpult",
+  "dreiecke": 348,
+  "vielecke": 0,
+  "uv_doppelt": 0,
+  "mass": [
+   -0.39,
+   -0.055,
+   0.906,
+   0.39,
+   0.591,
+   1.03
+  ],
+  "karten": {
+   "farbe": [
+    1024,
+    1024
+   ],
+   "normal": [
+    1024,
+    1024
+   ],
+   "ao": [
+    512,
+    512
+   ]
+  },
+  "dichte": 700,
+  "kB": 131,
+  "draco": true,
+  "animationen": [],
+  "blender": "4.5.18 LTS",
+  "bemerkung": "Fassungen für 45 Meldelampen und 32 Kippschalter, beides setzt das Spiel ein"
  },
  "deimos": {
   "datei": "deimos.glb",
@@ -1902,6 +2081,51 @@
   "blender": "4.5.18 LTS",
   "bemerkung": "Offenes Fachwerk aus vier Pfosten und acht Streben"
  },
+ "gondeln": {
+  "datei": "gondeln.glb",
+  "name": "Triebwerksgondeln außen",
+  "lod": [
+   [
+    "gondeln"
+   ]
+  ],
+  "klassen": [
+   "lack",
+   "metall"
+  ],
+  "ersetzt": "js/ego/autopilot.js: Motion.podMeshes()",
+  "dreiecke": 3984,
+  "vielecke": 0,
+  "uv_doppelt": 0,
+  "mass": [
+   -1.67,
+   2.636,
+   -0.594,
+   1.67,
+   3.27,
+   -0.32
+  ],
+  "karten": {
+   "farbe": [
+    1024,
+    1024
+   ],
+   "normal": [
+    1024,
+    1024
+   ],
+   "ao": [
+    512,
+    512
+   ]
+  },
+  "dichte": 400,
+  "kB": 240,
+  "draco": true,
+  "animationen": [],
+  "blender": "4.5.18 LTS",
+  "bemerkung": "Beide Gondeln in einer Datei. Den Strahl zeichnet das Spiel"
+ },
  "helium": {
   "datei": "helium.glb",
   "name": "Helium-3-Sammler",
@@ -2627,6 +2851,95 @@
   "blender": "4.5.18 LTS",
   "bemerkung": "Bänder, Feld, Funke und Schrift gebacken, Düse hohl"
  },
+ "kanzel": {
+  "datei": "kanzel.glb",
+  "name": "Fensterrahmen der Kanzel",
+  "lod": [
+   [
+    "kanzel"
+   ]
+  ],
+  "klassen": [
+   "lack",
+   "metall"
+  ],
+  "ersetzt": "js/ego/cockpit-scene.js: buildRoom(), Holme",
+  "dreiecke": 7100,
+  "vielecke": 0,
+  "uv_doppelt": 0,
+  "mass": [
+   -1.438,
+   -0.195,
+   -0.381,
+   1.438,
+   1.841,
+   1.068
+  ],
+  "karten": {
+   "farbe": [
+    2048,
+    2048
+   ],
+   "normal": [
+    2048,
+    2048
+   ],
+   "ao": [
+    1024,
+    1024
+   ]
+  },
+  "dichte": 400,
+  "kB": 902,
+  "draco": true,
+  "animationen": [],
+  "blender": "4.5.18 LTS",
+  "bemerkung": "Holme mit Stoßfugen und Nieten, Scheiben liegen in scheiben.glb"
+ },
+ "kippschalter": {
+  "datei": "kippschalter.glb",
+  "name": "Kippschalter",
+  "lod": [
+   [
+    "kippschalter"
+   ]
+  ],
+  "klassen": [
+   "kunststoff"
+  ],
+  "ersetzt": "js/ego/cockpit-scene.js: buildSwitches()",
+  "dreiecke": 212,
+  "vielecke": 0,
+  "uv_doppelt": 0,
+  "mass": [
+   -0.005,
+   -0.005,
+   -0.015,
+   0.005,
+   0.005,
+   0.015
+  ],
+  "karten": {
+   "farbe": [
+    256,
+    256
+   ],
+   "normal": [
+    256,
+    256
+   ],
+   "ao": [
+    128,
+    128
+   ]
+  },
+  "dichte": 4000,
+  "kB": 25,
+  "draco": true,
+  "animationen": [],
+  "blender": "4.5.18 LTS",
+  "bemerkung": "Ein Modell für alle 44 Schalter, dreht um den Ursprung, y ist die Achse"
+ },
  "kiste": {
   "datei": "kiste.glb",
   "name": "Frachtmodul Baumaterial",
@@ -2762,6 +3075,51 @@
   "animationen": [],
   "blender": "4.5.18 LTS",
   "bemerkung": "Folie zerknittert gebacken. Lämpchen als eigener Knoten"
+ },
+ "kommandantensitz": {
+  "datei": "kommandantensitz.glb",
+  "name": "Sitz des Kommandanten",
+  "lod": [
+   [
+    "kommandantensitz"
+   ]
+  ],
+  "klassen": [
+   "lack",
+   "stoff"
+  ],
+  "ersetzt": "js/ego/cockpit-scene.js: buildDash(), Sitz und Armlehnen",
+  "dreiecke": 3416,
+  "vielecke": 0,
+  "uv_doppelt": 0,
+  "mass": [
+   -0.425,
+   -0.459,
+   -1.2,
+   0.425,
+   0.67,
+   0.006
+  ],
+  "karten": {
+   "farbe": [
+    2048,
+    2048
+   ],
+   "normal": [
+    2048,
+    2048
+   ],
+   "ao": [
+    1024,
+    1024
+   ]
+  },
+  "dichte": 700,
+  "kB": 997,
+  "draco": true,
+  "animationen": [],
+  "blender": "4.5.18 LTS",
+  "bemerkung": "Dazu Rückenschale, Fuß und Träger, damit nichts schwebt"
  },
  "labor": {
   "datei": "labor.glb",
@@ -2959,6 +3317,52 @@
   "blender": "4.5.18 LTS",
   "bemerkung": "Kisten in drei Gruppen, die das Spiel je nach Füllstand zeigt"
  },
+ "leitungen": {
+  "datei": "leitungen.glb",
+  "name": "Leitungen und Haltegriffe",
+  "lod": [
+   [
+    "leitungen"
+   ]
+  ],
+  "klassen": [
+   "gummi",
+   "lack",
+   "metall"
+  ],
+  "ersetzt": "js/ego/cockpit-scene.js: buildRoom(), Rohre",
+  "dreiecke": 4520,
+  "vielecke": 0,
+  "uv_doppelt": 0,
+  "mass": [
+   -1.401,
+   -1.414,
+   -0.545,
+   1.401,
+   1.016,
+   0.263
+  ],
+  "karten": {
+   "farbe": [
+    1024,
+    512
+   ],
+   "normal": [
+    1024,
+    512
+   ],
+   "ao": [
+    512,
+    256
+   ]
+  },
+  "dichte": 400,
+  "kB": 223,
+  "draco": true,
+  "animationen": [],
+  "blender": "4.5.18 LTS",
+  "bemerkung": "Rohrschellen halten, was in der Vorlage frei an der Wand hing"
+ },
  "leitwerk": {
   "datei": "leitwerk.glb",
   "name": "Steuerflosse",
@@ -3003,6 +3407,52 @@
   "animationen": [],
   "blender": "4.5.18 LTS",
   "bemerkung": "Eine Hälfte gebaut, gespiegelt. Ruder mit echter Fuge"
+ },
+ "luke": {
+  "datei": "luke.glb",
+  "name": "Rundluke mit Handrad",
+  "lod": [
+   [
+    "luke.001",
+    "luke_rad"
+   ]
+  ],
+  "klassen": [
+   "lack",
+   "metall"
+  ],
+  "ersetzt": "js/ego/cockpit-scene.js: buildRoom(), Luke",
+  "dreiecke": 4828,
+  "vielecke": 0,
+  "uv_doppelt": 0,
+  "mass": [
+   -0.503,
+   -1.463,
+   -0.623,
+   0.503,
+   -1.322,
+   0.383
+  ],
+  "karten": {
+   "farbe": [
+    1024,
+    1024
+   ],
+   "normal": [
+    1024,
+    1024
+   ],
+   "ao": [
+    512,
+    512
+   ]
+  },
+  "dichte": 400,
+  "kB": 273,
+  "draco": true,
+  "animationen": [],
+  "blender": "4.5.18 LTS",
+  "bemerkung": "Das Handrad ist ein eigener Knoten und dreht um seine z-Achse"
  },
  "mars": {
   "datei": "mars.glb",
@@ -3064,6 +3514,50 @@
   "animationen": [],
   "blender": "4.5.18 LTS",
   "bemerkung": "Wenige flache Krater, Polkappen in der Farbkarte"
+ },
+ "meldelampe": {
+  "datei": "meldelampe.glb",
+  "name": "Meldelampe",
+  "lod": [
+   [
+    "meldelampe"
+   ]
+  ],
+  "klassen": [
+   "kunststoff"
+  ],
+  "ersetzt": "js/ego/cockpit-scene.js: buildLamps()",
+  "dreiecke": 108,
+  "vielecke": 0,
+  "uv_doppelt": 0,
+  "mass": [
+   -0.01,
+   -0.004,
+   -0.007,
+   0.01,
+   0.004,
+   0.007
+  ],
+  "karten": {
+   "farbe": [
+    256,
+    256
+   ],
+   "normal": [
+    256,
+    256
+   ],
+   "ao": [
+    128,
+    128
+   ]
+  },
+  "dichte": 4000,
+  "kB": 18,
+  "draco": true,
+  "animationen": [],
+  "blender": "4.5.18 LTS",
+  "bemerkung": "Ein Modell für alle 121 Lampen, Mitte im Ursprung, z zeigt aus der Fläche. Farbe setzt das Spiel"
  },
  "merkur": {
   "datei": "merkur.glb",
@@ -3530,6 +4024,51 @@
   "animationen": [],
   "blender": "4.5.18 LTS",
   "bemerkung": "Gasriese: glatte Kugel ohne Normalkarte"
+ },
+ "notkasten": {
+  "datei": "notkasten.glb",
+  "name": "Notfallkasten und Bordapotheke",
+  "lod": [
+   [
+    "notkasten"
+   ]
+  ],
+  "klassen": [
+   "lack",
+   "metall"
+  ],
+  "ersetzt": "js/ego/cockpit-scene.js: buildRoom(), Kästen an der Wand",
+  "dreiecke": 648,
+  "vielecke": 0,
+  "uv_doppelt": 0,
+  "mass": [
+   -1.32,
+   -1.32,
+   -0.01,
+   1.32,
+   -0.9,
+   0.25
+  ],
+  "karten": {
+   "farbe": [
+    512,
+    512
+   ],
+   "normal": [
+    512,
+    512
+   ],
+   "ao": [
+    256,
+    256
+   ]
+  },
+  "dichte": 400,
+  "kB": 71,
+  "draco": true,
+  "animationen": [],
+  "blender": "4.5.18 LTS",
+  "bemerkung": "Beide Seiten in einer Datei"
  },
  "orbit1": {
   "datei": "orbit1.glb",
@@ -4247,6 +4786,98 @@
   "blender": "4.5.18 LTS",
   "bemerkung": "Reaktor und Kühlrippen als Geometrie"
  },
+ "pult": {
+  "datei": "pult.glb",
+  "name": "Hauptpult",
+  "lod": [
+   [
+    "pult.001",
+    "pult_knopf"
+   ]
+  ],
+  "klassen": [
+   "gummi",
+   "kunststoff",
+   "lack",
+   "metall"
+  ],
+  "ersetzt": "js/ego/cockpit-scene.js: buildDash(), Pult",
+  "dreiecke": 3064,
+  "vielecke": 0,
+  "uv_doppelt": 0,
+  "mass": [
+   -0.68,
+   0.908,
+   -1.208,
+   0.68,
+   1.74,
+   -0.273
+  ],
+  "karten": {
+   "farbe": [
+    2048,
+    2048
+   ],
+   "normal": [
+    2048,
+    2048
+   ],
+   "ao": [
+    1024,
+    1024
+   ]
+  },
+  "dichte": 700,
+  "kB": 770,
+  "draco": true,
+  "animationen": [],
+  "blender": "4.5.18 LTS",
+  "bemerkung": "Stufenknopf als eigener Knoten, seine y-Achse ist der Druckweg. Bildschirme, Lampen, Schalter und Schilder setzt das Spiel davor"
+ },
+ "pultschilder": {
+  "datei": "pultschilder.glb",
+  "name": "Gravuren am Pult",
+  "lod": [
+   [
+    "pultschilder"
+   ]
+  ],
+  "klassen": [
+   "kunststoff"
+  ],
+  "ersetzt": "js/ego/cockpit-scene.js: buildSigns()",
+  "dreiecke": 494,
+  "vielecke": 0,
+  "uv_doppelt": 0,
+  "mass": [
+   -0.614,
+   0.963,
+   -0.651,
+   0.633,
+   1.032,
+   -0.518
+  ],
+  "karten": {
+   "farbe": [
+    1024,
+    512
+   ],
+   "normal": [
+    1024,
+    512
+   ],
+   "ao": [
+    512,
+    256
+   ]
+  },
+  "dichte": 4000,
+  "kB": 121,
+  "draco": true,
+  "animationen": [],
+  "blender": "4.5.18 LTS",
+  "bemerkung": "Dreizehn Schilder, Schrift erhaben. Eigene Datei wegen der feinen Karte: 4000 Bildpunkte je Meter"
+ },
  "quartier": {
   "datei": "quartier.glb",
   "name": "Wohnquartier",
@@ -4724,6 +5355,50 @@
   "blender": "4.5.18 LTS",
   "bemerkung": "Liegt vor Boden und Decke beider Räume, Leiter in Gold"
  },
+ "scheiben": {
+  "datei": "scheiben.glb",
+  "name": "Scheiben der Kanzel",
+  "lod": [
+   [
+    "scheiben"
+   ]
+  ],
+  "klassen": [
+   "glas"
+  ],
+  "ersetzt": "js/ego/cockpit-scene.js: buildRoom(), Glas",
+  "dreiecke": 132,
+  "vielecke": 0,
+  "uv_doppelt": 0,
+  "mass": [
+   -1.4,
+   -0.15,
+   -0.34,
+   1.4,
+   1.8,
+   1.02
+  ],
+  "karten": {
+   "farbe": [
+    512,
+    256
+   ],
+   "normal": [
+    512,
+    256
+   ],
+   "ao": [
+    256,
+    128
+   ]
+  },
+  "dichte": 100,
+  "kB": 14,
+  "draco": true,
+  "animationen": [],
+  "blender": "4.5.18 LTS",
+  "bemerkung": "Sechs Scheiben, einseitig. Durchsicht setzt das Spiel: Deckkraft 0,05"
+ },
  "schildl": {
   "datei": "schildl.glb",
   "name": "Hitzeschild L",
@@ -4998,6 +5673,144 @@
   "blender": "4.5.18 LTS",
   "bemerkung": "Druckkopf fährt, Werkstück wächst: Höhe 2 entspricht dem fertigen Stück"
  },
+ "schott": {
+  "datei": "schott.glb",
+  "name": "Rückwand",
+  "lod": [
+   [
+    "schott"
+   ]
+  ],
+  "klassen": [
+   "lack",
+   "metall"
+  ],
+  "ersetzt": "js/ego/cockpit-scene.js: buildRoom(), Schott",
+  "dreiecke": 254,
+  "vielecke": 0,
+  "uv_doppelt": 0,
+  "mass": [
+   -1.42,
+   -1.452,
+   -1.2,
+   1.42,
+   -1.434,
+   1.02
+  ],
+  "karten": {
+   "farbe": [
+    2048,
+    1024
+   ],
+   "normal": [
+    2048,
+    1024
+   ],
+   "ao": [
+    1024,
+    512
+   ]
+  },
+  "dichte": 400,
+  "kB": 291,
+  "draco": true,
+  "animationen": [],
+  "blender": "4.5.18 LTS",
+  "bemerkung": "Nur von innen gebaut"
+ },
+ "schubhebel": {
+  "datei": "schubhebel.glb",
+  "name": "Schubhebel mit Handschuh",
+  "lod": [
+   [
+    "schubhebel.001",
+    "schubhebel_hebel",
+    "schubhebel_hand"
+   ]
+  ],
+  "klassen": [
+   "gummi",
+   "metall",
+   "stoff"
+  ],
+  "ersetzt": "js/ego/cockpit-scene.js: buildDash(), Schubhebel",
+  "dreiecke": 2792,
+  "vielecke": 0,
+  "uv_doppelt": 0,
+  "mass": [
+   -0.446,
+   0.224,
+   -0.649,
+   -0.298,
+   0.686,
+   -0.434
+  ],
+  "karten": {
+   "farbe": [
+    512,
+    512
+   ],
+   "normal": [
+    512,
+    512
+   ],
+   "ao": [
+    256,
+    256
+   ]
+  },
+  "dichte": 700,
+  "kB": 223,
+  "draco": true,
+  "animationen": [],
+  "blender": "4.5.18 LTS",
+  "bemerkung": "Hebel und Handschuh sind eigene Knoten, der Handschuh hängt am Hebel. Drehpunkt ist der Fuß der Stange"
+ },
+ "seitenpulte": {
+  "datei": "seitenpulte.glb",
+  "name": "Seitenpulte",
+  "lod": [
+   [
+    "seitenpulte"
+   ]
+  ],
+  "klassen": [
+   "lack",
+   "metall"
+  ],
+  "ersetzt": "js/ego/cockpit-scene.js: buildDash(), Seitenpulte",
+  "dreiecke": 912,
+  "vielecke": 0,
+  "uv_doppelt": 0,
+  "mass": [
+   -1.331,
+   1.22,
+   -1.2,
+   1.331,
+   1.78,
+   -0.342
+  ],
+  "karten": {
+   "farbe": [
+    2048,
+    2048
+   ],
+   "normal": [
+    2048,
+    2048
+   ],
+   "ao": [
+    1024,
+    1024
+   ]
+  },
+  "dichte": 700,
+  "kB": 427,
+  "draco": true,
+  "animationen": [],
+  "blender": "4.5.18 LTS",
+  "bemerkung": "Beide Pulte in einer Datei. Bild und Lampen setzt das Spiel davor"
+ },
  "solar": {
   "datei": "solar.glb",
   "name": "Solarfeld",
@@ -5233,6 +6046,98 @@
   "animationen": [],
   "blender": "4.5.18 LTS",
   "bemerkung": "Zustand nach dem Abladen"
+ },
+ "staufaecher": {
+  "datei": "staufaecher.glb",
+  "name": "Staufächer",
+  "lod": [
+   [
+    "staufaecher"
+   ]
+  ],
+  "klassen": [
+   "lack",
+   "metall"
+  ],
+  "ersetzt": "js/ego/cockpit-scene.js: buildRoom(), Staufächer",
+  "dreiecke": 1188,
+  "vielecke": 0,
+  "uv_doppelt": 0,
+  "mass": [
+   -1.38,
+   -1.4,
+   -1.17,
+   1.38,
+   -0.1,
+   -0.67
+  ],
+  "karten": {
+   "farbe": [
+    1024,
+    1024
+   ],
+   "normal": [
+    1024,
+    1024
+   ],
+   "ao": [
+    512,
+    512
+   ]
+  },
+  "dichte": 400,
+  "kB": 323,
+  "draco": true,
+  "animationen": [],
+  "blender": "4.5.18 LTS",
+  "bemerkung": "Beide Seiten in einer Datei"
+ },
+ "steuerknueppel": {
+  "datei": "steuerknueppel.glb",
+  "name": "Steuerknüppel mit Handschuh",
+  "lod": [
+   [
+    "steuerknueppel_hebel",
+    "steuerknueppel_hand"
+   ]
+  ],
+  "klassen": [
+   "gummi",
+   "metall",
+   "stoff"
+  ],
+  "ersetzt": "js/ego/cockpit-scene.js: buildDash(), Steuerknüppel",
+  "dreiecke": 2684,
+  "vielecke": 0,
+  "uv_doppelt": 0,
+  "mass": [
+   0.298,
+   0.224,
+   -0.649,
+   0.446,
+   0.686,
+   -0.434
+  ],
+  "karten": {
+   "farbe": [
+    512,
+    512
+   ],
+   "normal": [
+    512,
+    512
+   ],
+   "ao": [
+    256,
+    256
+   ]
+  },
+  "dichte": 700,
+  "kB": 202,
+  "draco": true,
+  "animationen": [],
+  "blender": "4.5.18 LTS",
+  "bemerkung": "Hebel und Handschuh sind eigene Knoten, der Handschuh hängt am Hebel. Drehpunkt ist der Fuß der Stange"
  },
  "thermo": {
   "datei": "thermo.glb",

@@ -10,6 +10,9 @@ import { MODULES } from '../js/data/modules.js';
 import { BAUTEN, bauId } from '../js/data/bauten.js';
 import { FIGUREN } from '../js/data/figuren.js';
 import { PLANETEN } from '../js/data/planeten.js';
+import { KABINE, SCHILDER, lampen, pultpunkt, schalter } from '../js/data/kabine.js';
+import { Cockpit } from '../js/ego/cockpit-scene.js';
+import { Euler, Group, Matrix4, MeshBasicMaterial, Quaternion, Vector3 } from '../js/ego/vendor/three.js';
 import { makePerson } from '../js/data/people.js';
 import { rng } from '../js/core/util.js';
 import { basisplan, bauteil, farbeVon, leer, sichtbar, sohle, stationsplan, verkleidungen } from '../js/render/modelle.js';
@@ -22,7 +25,7 @@ const png = ({ j, bin }, i) => { const v = j.bufferViews[j.images[i].bufferView]
 
 test('assets/blender/stil.json und planets.json passen zum Spiel (sonst: npm run stil)', () => { for (const [f, soll] of [['stil', stil()], ['planets', welten()]]) assert.equal(readFileSync(new URL(`assets/blender/${f}.json`, root), 'utf8'), soll, f); });
 test('Verzeichnis, Skripte und Dateien passen zusammen', () => {
-  const skripte = ['raketen', 'bauten', 'besatzung', 'planeten'].flatMap((o) => readdirSync(new URL(`assets/blender/${o}/`, root))).filter((f) => f.endsWith('.py')).map((f) => f.slice(0, -3)).sort();
+  const skripte = ['raketen', 'bauten', 'besatzung', 'cockpit', 'planeten'].flatMap((o) => readdirSync(new URL(`assets/blender/${o}/`, root))).filter((f) => f.endsWith('.py')).map((f) => f.slice(0, -3)).sort();
   assert.deepEqual(Object.keys(liste).sort(), skripte); assert.deepEqual(readdirSync(dort).filter((f) => f.endsWith('.glb')).sort(), skripte.map((i) => i + '.glb'));
   for (const [id, e] of Object.entries(liste)) { assert.ok(bauteil(id), id); assert.ok(existsSync(new URL(e.datei, dort)), id); assert.ok(e.ersetzt, id); }
 });
@@ -47,7 +50,7 @@ test('Jedes Modell: Draco, keine Kamera, kein Licht, Karten höchstens 2048 px, 
     assert.deepEqual(j.materials.map((m) => m.name).sort(), e.klassen, id);
     for (const m of j.materials) { const [r, k] = KLASSE[m.name.split('_')[0]], q = m.pbrMetallicRoughness; assert.ok(Math.abs((q.roughnessFactor ?? 1) - r) < 1e-4 && Math.abs((q.metallicFactor ?? 1) - k) < 1e-4, `${id}: ${m.name}`); assert.ok(q.baseColorTexture && (PLANETEN[id] || (m.normalTexture && m.occlusionTexture)), `${id}: ${m.name} ohne Karten`); }
     const w = PLANETEN[id]; assert.equal(j.images.length, w ? (w.gas ? 1 : 3) + (w.wolken ? 2 : 0) + (w.ringe ? 1 : 0) : 3, id); for (let i = 0; i < j.images.length; i++) assert.ok(Math.max(...png(g, i)) <= 2048, id);
-    assert.equal(e.vielecke, 0, id + ': Vielecke'); assert.equal(e.uv_doppelt, 0, id + ': UV überlappt'); const soll = w ? { 2048: 433, 1536: 325 }[e.karten.farbe[0]] : FIGUREN[id] ? { bordanzug: 560, pilotensitz: 400 }[id] ?? 460 : BAUTEN[id] ? 100 : 200; assert.ok(e.dichte >= soll * 0.8 && e.dichte <= soll, id + ': Dichte');
+    assert.equal(e.vielecke, 0, id + ': Vielecke'); assert.equal(e.uv_doppelt, 0, id + ': UV überlappt'); const soll = w ? { 2048: 433, 1536: 325 }[e.karten.farbe[0]] : FIGUREN[id] ? { bordanzug: 560, pilotensitz: 400 }[id] ?? 460 : BAUTEN[id] ? 100 : KABINE[id]?.dichte ?? 200; assert.ok(e.dichte >= soll * 0.8 && e.dichte <= soll, id + ': Dichte');
   }
 });
 test('Budgets: Mondfalke unter 50.000 Dreiecken, Anbauteile unter 10.000', () => {
@@ -57,7 +60,7 @@ test('Budgets: Mondfalke unter 50.000 Dreiecken, Anbauteile unter 10.000', () =>
 /** Feststoffbooster sind schon in der Zeichnung schmaler als ihr Raster, in Zellen */
 const RAND = { boeller: 0.08, kanone: 0.12 };
 test('Maße: Jeder Rumpfkörper füllt genau seine Rasterzellen', () => {
-  for (const [id, e] of Object.entries(liste)) { const d = bauteil(id); if (d.side || d.bau || d.figur || d.planet) continue; const [x0, , z0, x1, , z1] = e.mass, nah = (a, b) => assert.ok(Math.abs(a - b) < 0.015, `${id}: ${a} statt ${b}`); nah(x1 - x0, (d.w - (RAND[id] ?? 0)) * CELL); nah(z0, 0); nah(z1, d.h * CELL); }
+  for (const [id, e] of Object.entries(liste)) { const d = bauteil(id); if (d.side || d.bau || d.figur || d.planet || d.kabine) continue; const [x0, , z0, x1, , z1] = e.mass, nah = (a, b) => assert.ok(Math.abs(a - b) < 0.015, `${id}: ${a} statt ${b}`); nah(x1 - x0, (d.w - (RAND[id] ?? 0)) * CELL); nah(z0, 0); nah(z1, d.h * CELL); }
 });
 test('Maße: Gebäude bleiben in ihrem Feld von 5 x 4 m, Verbindungen und Stationsteile passen genau', () => {
   for (const [id, d] of Object.entries(BAUTEN)) {
@@ -97,4 +100,17 @@ test('Himmelskörper: jede Welt hat ein Modell mit drei Stufen, jede deutlich le
 test('planets.json: Jede Welt hat ihre eigene Verbindung aus Startwert, Oktaven und Rampe', () => {
   const w = Object.entries(JSON.parse(welten())).filter(([k]) => k !== 'hinweis').map(([, e]) => e); assert.equal(new Set(w.map((e) => JSON.stringify([e.seed, e.oktaven, e.rampe]))).size, w.length);
   for (const e of w) { assert.ok(e.oktaven >= 6 && e.oktaven <= 7, e.name); assert.equal(e.rampe.length, 3); assert.ok(!e.zonen || e.zonen.at(-1).bis === 360, e.name); }
+});
+test('Cockpit: jedes Modell bleibt in seinem Kasten, Ursprung ist das Auge, Bewegliches hat eigene Knoten', () => {
+  for (const [id, d] of Object.entries(KABINE)) {
+    const m = liste[id].mass, ist = [m[0], m[2], -m[4], m[3], m[5], -m[1]]; ist.forEach((v, i) => assert.ok(i < 3 ? v >= d.kasten[i] - 0.012 && v <= d.kasten[i] + 0.06 : v <= d.kasten[i] + 0.012 && v >= d.kasten[i] - 0.06, `${id}: ${ist} statt ${d.kasten}`));
+    const { j } = glb(liste[id].datei), k = Object.fromEntries(j.nodes.map((n) => [n.name, n])); assert.ok(!k[id].translation && !k[id].rotation, id);
+    for (const [teil, ort] of { luke: [['luke_rad', [0, -0.12, 1.34]]], pult: [['pult_knopf', pultpunkt(0.515, 0.33, 0.014)]], schubhebel: [['schubhebel_hebel', [-0.36, -0.645, -0.6]]], steuerknueppel: [['steuerknueppel_hebel', [0.36, -0.645, -0.6]]] }[id] ?? []) ort.forEach((v, i) => assert.ok(Math.abs(k[teil].translation[i] - v) < 1e-4, `${teil}: ${k[teil].translation}`));
+  }
+  const { j } = glb('schubhebel.glb'), hebel = j.nodes.find((n) => n.name === 'schubhebel_hebel'); assert.deepEqual(hebel.children.map((i) => j.nodes[i].name), ['schubhebel_hand'], 'Der Handschuh hängt am Hebel'); const q = glb('pult.glb').j.nodes.find((n) => n.name === 'pult_knopf').rotation, soll = new Quaternion().setFromEuler(new Euler(Math.PI / 2 - Math.atan2(0.23, 0.44), 0, 0)); assert.ok(Math.abs(soll.dot(new Quaternion(...q))) > 0.99999, 'Druckweg des Knopfs');
+});
+test('Cockpit: Lampen, Schalter und Schilder stehen genau dort, wo das Spiel sie heute hinsetzt', () => {
+  const stoff = new MeshBasicMaterial(), texte = [], c = Object.assign(Object.create(Cockpit.prototype), { bin: { add: (x) => x }, mats: { lampe: stoff, shell: stoff, schild: stoff, signs: { write: (t) => texte.push(t), map: (g) => g } }, bridge: { state: { fuel: 1, throttle: 0, hot: 0, air: 0, auto: {}, route: {} } } });
+  const face = (x, v, lift = 0) => pultpunkt(x, v, lift), g = new Group(), m = new Matrix4(), p = new Vector3(), q = new Quaternion(), s = new Vector3(), pruefe = (netz, plaetze, folge) => { assert.equal(netz.count, plaetze.length); plaetze.forEach((l, i) => { netz.getMatrixAt(i, m); m.decompose(p, q, s); assert.ok(p.distanceTo(new Vector3(...l)) < 1e-5, `Platz ${i}`); if (folge) assert.ok(Math.abs(q.dot(new Quaternion().setFromEuler(new Euler(l[3], l[4], 0, 'YXZ')))) > 0.99999, `Lage ${i}`); }); };
+  c.buildLamps(g, face); pruefe(c.leds, lampen(), true); c.buildSwitches(g, face); pruefe(g.children.at(-1), schalter()); c.buildSigns(g, face); assert.deepEqual(texte, SCHILDER.map((l) => l[0]));
 });

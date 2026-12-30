@@ -1,14 +1,16 @@
-// Fertige Modelle aus Blender: laden, zu Rakete, Basis oder Orbitalstation zusammensetzen, Besatzung einkleiden und bewegen, Welten mit drei Entfernungsstufen aufstellen, wieder freigeben. Gebaut in assets/blender, Verzeichnis in build/models/models.json.
+// Fertige Modelle aus Blender: laden, zu Rakete, Basis oder Orbitalstation zusammensetzen, Besatzung einkleiden und bewegen, Welten mit drei Entfernungsstufen aufstellen, das Cockpit einrichten, wieder freigeben. Gebaut in assets/blender, Verzeichnis in build/models/models.json.
 // Art Rules (style-guide.md): Farben, Werkstoffklassen und Maße stecken bereits im Modell und stammen aus tokens.js. Umgefärbt wird nur, was hell gebacken ist: Haut, Haare und Berufsfarbe.
 // Leuchten darf nur, was eingeschaltet ist: Knoten auf _licht tragen alles, was dann strahlt. Ausgeschaltet werden sie dunkel.
-import { AddEquation, AnimationMixer, BackSide, Color, CustomBlending, DRACOLoader, GLTFLoader, Group, LOD, Mesh, OneFactor, ShaderMaterial, Vector3, ZeroFactor } from '../ego/vendor/three.js';
+import { AddEquation, AnimationMixer, BackSide, Color, CustomBlending, DRACOLoader, GLTFLoader, Group, InstancedMesh, LOD, Mesh, MeshBasicMaterial, OneFactor, ShaderMaterial, Vector3, ZeroFactor } from '../ego/vendor/three.js';
 import { CELL, PARTS } from '../data/parts.js';
 import { BAUTEN, bauId } from '../data/bauten.js';
 import { FIGUREN } from '../data/figuren.js';
 import { PLANETEN } from '../data/planeten.js';
+import { KABINE, lampen, schalter } from '../data/kabine.js';
 import { BODIES } from '../data/bodies.js';
 import { AIR, LUFT, LUFT_KOPF, SHELL_VS, hex, seedOf } from '../ego/planet.js';
 import { P, PLANET } from '../core/tokens.js';
+import { hash2 } from '../core/util.js';
 
 const ORT = new URL('../../build/models/', import.meta.url), DRACO = new URL('../ego/vendor/draco/', import.meta.url).href;
 
@@ -16,9 +18,9 @@ const ORT = new URL('../../build/models/', import.meta.url), DRACO = new URL('..
 export const NUR_LICHT = { blending: CustomBlending, blendEquation: AddEquation, blendSrc: OneFactor, blendDst: OneFactor, blendSrcAlpha: ZeroFactor, blendDstAlpha: OneFactor };
 /** Modell einer abgeladenen Nutzlast. Satellit und Rover lassen dasselbe offene Gestell zurück. */
 export const leer = (id) => (id === 'sat' || id === 'rover' ? 'gestell' : id + '_leer');
-/** Kenndaten zu einem Modell: Welt, Figur, Gebäude, Bauteil, leere Nutzlast oder Verkleidung um ein Triebwerk (0,35 Zellen niedriger als dieses, wie in scene.js) */
+/** Kenndaten zu einem Modell: Welt, Figur, Teil des Cockpits, Gebäude, Bauteil, leere Nutzlast oder Verkleidung um ein Triebwerk (0,35 Zellen niedriger als dieses, wie in scene.js) */
 export function bauteil(id) {
-  if (PARTS[id]) return PARTS[id]; if (BAUTEN[id]) return { ...BAUTEN[id], bau: true }; if (FIGUREN[id]) return FIGUREN[id]; if (PLANETEN[id]) return PLANETEN[id]; const m = /^huelle(\d+)x(\d+)$/.exec(id); if (m) return { id, w: +m[1], h: m[2] - 0.35, huelle: true };
+  if (PARTS[id]) return PARTS[id]; if (BAUTEN[id]) return { ...BAUTEN[id], bau: true }; if (FIGUREN[id]) return FIGUREN[id]; if (PLANETEN[id]) return PLANETEN[id]; if (KABINE[id]) return KABINE[id]; const m = /^huelle(\d+)x(\d+)$/.exec(id); if (m) return { id, w: +m[1], h: m[2] - 0.35, huelle: true };
   const d = PARTS[id === 'gestell' ? 'sat' : id.replace(/_leer$/, '')]; return d && { ...d, leer: true };
 }
 /** Triebwerke, unter denen noch etwas hängt, bekommen eine Verkleidung: Bauzeilen dafür */
@@ -47,7 +49,7 @@ export const sichtbar = (teil, face, helm) => { const m = /^(haar|braue|bart)(\d
 export const farbeVon = (teil, face, farbe) => (/^farbe/.test(teil) ? farbe : teil === 'haut' ? face.skin : /^(haar|braue\d|bart\d)/.test(teil) ? face.hair : null);
 
 export class Modelle {
-  constructor(aniso = 8) { this.aniso = aniso; this.draco = new DRACOLoader().setDecoderPath(DRACO); this.loader = new GLTFLoader().setDRACOLoader(this.draco); this.da = new Map(); this.liste = null; this.licht = new Map(); this.skelette = new Set(); }
+  constructor(aniso = 8) { this.aniso = aniso; this.draco = new DRACOLoader().setDecoderPath(DRACO); this.loader = new GLTFLoader().setDRACOLoader(this.draco); this.da = new Map(); this.liste = null; this.licht = new Map(); this.skelette = new Set(); this.viele = new Set(); }
   async verzeichnis() { if (!this.liste) { const r = await fetch(new URL('models.json', ORT)); if (!r.ok) throw new Error('models.json fehlt'); this.liste = await r.json(); } return this.liste; }
   /** Lädt Bauteile, jedes nur einmal. Farbräume setzt der Loader selbst: Farbe sRGB, Normalen und Verdeckung linear. */
   async lade(ids) {
@@ -72,6 +74,14 @@ export class Modelle {
   }
   async basis(raster, an = true) { const plan = basisplan(raster), g = new Group(); await this.lade(plan.map((r) => r[0])); for (const [id, x, y, m] of plan) g.add(await this.gebaeude(id, x, y, an && !m?.off && !m?.kaputt && !(m?.t > 0))); return g; }
   async station(lvl) { const plan = stationsplan(lvl), g = new Group(); await this.lade(plan.map((r) => r[0])); for (const r of plan) g.add(await this.stelle(...r)); return this.schalte(g, true); }
+  /** Ein Modell des Cockpits oder ohne Kennung alle zusammen. Gemeinsamer Ursprung ist das Auge des Piloten, darum wird nichts verschoben.
+   *  Lampen und Schalter gibt es je einmal als Modell, hier stehen sie als Instanzen an allen Plätzen: userData.lampen.setColorAt() färbt sie. */
+  async kabine(id) {
+    const g = new Group(), ids = id ? [id] : Object.keys(KABINE).filter((i) => !KABINE[i].einzeln); await this.lade(id ? ids : [...ids, 'meldelampe', 'kippschalter']); for (const i of ids) g.add(await this.teil(i)); if (id) return g;
+    g.traverse((o) => { if (o.isMesh && o.material.name === 'glas') { o.material = this.scheibe ??= Object.assign(o.material.clone(), { opacity: 0.05, depthWrite: false }); o.renderOrder = 12; } });
+    const vieles = async (n, plaetze, stoff, lege) => { let q; (await this.teil(n)).traverse((o) => { if (o.isMesh) q = o; }); const m = new InstancedMesh(q.geometry, stoff(q.material), plaetze.length), o = new Group(); this.viele.add(m); plaetze.forEach((p, i) => { o.position.set(p[0], p[1], p[2]); lege(o.rotation, p, i); o.updateMatrix(); m.setMatrixAt(i, o.matrix); }); g.add(m); return m; };
+    g.userData.lampen = await vieles('meldelampe', lampen(), (m) => (this.linse ??= new MeshBasicMaterial({ map: m.map })), (w, p) => w.set(p[3], p[4], 0, 'YXZ')); g.userData.schalter = await vieles('kippschalter', schalter(), (m) => m, (w, p, i) => w.set(p[3] + (hash2(i, 5) > 0.5 ? 0.45 : -0.45) + Math.PI / 2, 0, 0)); return g;
+  }
   /**
    * Mensch mit eigenem Skelett. farbe: Berufsfarbe, face: Gesicht aus makePerson().
    * userData: knochen (nach Namen), spiele(pose, sek) blendet über, takt(dt) bewegt weiter, stelle(pose, k) friert bei Anteil k ein, frei() gibt das Skelett zurück.
@@ -118,8 +128,8 @@ export class Modelle {
     o.traverse((n) => { if (!/_licht\d*$/.test(n.name)) return; n.traverse((k) => { if (!k.isMesh) return; const m = k.userData.stoff ??= k.material, name = m.uuid + an; let q = this.licht.get(name); if (!q) { q = m.clone(); if (an) { q.emissive.setScalar(0.85); q.emissiveMap = q.map; } else q.color.setScalar(0.12); this.licht.set(name, q); } k.material = q; }); }); return o;
   }
   /** Beim Szenenwechsel: alles freigeben */
-  async dispose() { for (const s of this.skelette) s.dispose(); this.skelette.clear(); for (const m of this.licht.values()) m.dispose(); this.licht.clear(); for (const p of this.da.values()) { const g = await p; for (const t of karten(g.scene)) t.dispose(); g.scene.traverse((o) => { o.geometry?.dispose(); if (o.isMesh) for (const m of [o.material].flat()) m.dispose(); }); } this.da.clear(); this.draco.dispose(); }
+  async dispose() { for (const s of this.skelette) s.dispose(); this.skelette.clear(); for (const m of [...this.viele, this.scheibe, this.linse]) m?.dispose(); this.viele.clear(); this.scheibe = this.linse = null; for (const m of this.licht.values()) m.dispose(); this.licht.clear(); for (const p of this.da.values()) { const g = await p; for (const t of karten(g.scene)) t.dispose(); g.scene.traverse((o) => { o.geometry?.dispose(); if (o.isMesh) for (const m of [o.material].flat()) m.dispose(); }); } this.da.clear(); this.draco.dispose(); }
 }
 export function karten(o) { const s = new Set(); o.traverse((n) => { if (n.isMesh) for (const m of [n.material].flat()) for (const k of ['map', 'normalMap', 'aoMap', 'roughnessMap', 'metalnessMap']) if (m[k]) s.add(m[k]); }); return s; }
 /** Gezeichnete Dreiecke, Ausgeblendetes zählt nicht */
-export const dreiecke = (o) => { let n = 0; o.traverseVisible((q) => { if (q.isMesh) n += (q.geometry.index?.count ?? q.geometry.attributes.position.count) / 3; }); return n; };
+export const dreiecke = (o) => { let n = 0; o.traverseVisible((q) => { if (q.isMesh) n += (q.geometry.index?.count ?? q.geometry.attributes.position.count) / 3 * (q.isInstancedMesh ? q.count : 1); }); return n; };

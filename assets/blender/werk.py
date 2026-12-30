@@ -166,9 +166,9 @@ def flaeche(name, punkte, dicke, mat):
     return werk_objekt(name, bm, [mat])
 
 
-def schrift(text, hoehe, dicke, mat):
+def schrift(text, hoehe, dicke, mat, datei='Michroma.ttf'):
     """Schriftzug in Michroma, mittig um den Ursprung. Nur für das feine Netz. 1,75: Blender misst den Schriftgrad anders als der Browser."""
-    pfad = os.path.join(HIER, 'schrift', 'Michroma.ttf')
+    pfad = os.path.join(HIER, 'schrift', datei)
     c = bpy.data.curves.new('schrift', 'FONT')
     c.font = bpy.data.fonts.load(pfad, check_existing=True)
     c.body, c.size, c.extrude, c.align_x, c.align_y, c.resolution_u = text, hoehe * 1.75, dicke / 2, 'CENTER', 'CENTER', 4
@@ -297,6 +297,9 @@ class Teil:
         self.kaefig, self.strahl = 0.045, 0.12  # Abstand des Käfigs und Reichweite beim Backen in Metern
         self.ao_min = 0.0  # hellt Verdecktes auf, das sich später bewegt
         self.gruppen = {}  # Knoten, die beim Backen der Verdeckung beieinander bleiben: Name -> Nummer
+        self.flach_fein = False  # auch das feine Netz mit gewichteten Normalen, wenn große ebene Tafeln an schmale Fasen grenzen
+        self.umgebung = None  # liefert Körper, die beim Backen der Verdeckung im Raum stehen, aber nicht zum Modell gehören
+        self.eltern = {}  # Knoten, die an einem anderen Knoten hängen: Kind -> Träger
         bpy.ops.wm.read_factory_settings(use_empty=True)
         s = bpy.context.scene
         s.unit_settings.system, s.unit_settings.scale_length = 'METRIC', 1
@@ -304,7 +307,7 @@ class Teil:
         print(f"[{id}] {self.m['name']}: Vorlage {self.m['w']} x {self.m['h']} Zellen = {self.m['w'] * ZELLE:g} x {self.m['h'] * ZELLE:g} m")
 
     def stueck(self, name, bau, knoten=None, drehpunkt=(0, 0, 0)):
-        """bau(fein) liefert Objekte. knoten: eigener Name im .glb für bewegliche Teile."""
+        """bau(fein) liefert Objekte. knoten: eigener Name im .glb für bewegliche Teile. drehpunkt: Ort oder ganze Lage als Matrix"""
         self.stuecke.append((name, bau, knoten or self.id, drehpunkt))
 
     def fertig(self):
@@ -330,6 +333,8 @@ class Teil:
             if fein:
                 f = verbinde([anwenden(o) for o in bau(True) if o], name + '.fein')
                 glaetten(f)
+                if self.flach_fein:
+                    gewichten(f)
                 f.data.transform(Matrix.Translation((i * 50, 0, 0)))
                 fein_o.append(f)
         netz = verbinde(grob_o, self.id)
@@ -390,7 +395,7 @@ class Teil:
         ziel.hide_render = False
         for f in fein_o:
             f.hide_render = False
-        aus = {}
+        aus, drumherum = {}, self.umgebung() if self.umgebung else []
 
         def lauf(name, art, proben, kante, farbe=False, auswahl=True, fein=1, **mehr):
             """fein = 2: doppelt so groß backen und je vier Bildpunkte mitteln. Blender selbst glättet Kanten dabei nicht."""
@@ -402,6 +407,8 @@ class Teil:
             netz2.hide_render, ziel.hide_render = auswahl, not auswahl
             for f in fein_o:
                 f.hide_render = not auswahl
+            for u in drumherum:
+                u.hide_render = auswahl
             waehle([*fein_o, ziel] if auswahl else [netz2], ziel if auswahl else netz2)
             opt = dict(use_selected_to_active=True, use_cage=True, cage_object=kaefig.name, cage_extrusion=0.0, max_ray_distance=self.strahl) if auswahl else {}
             bpy.ops.object.bake(type=art, margin=RAND * fein, use_clear=True, **opt, **mehr)
@@ -432,7 +439,7 @@ class Teil:
                 nt.links.new(nt.nodes['Principled BSDF'].outputs[0], next(k for k in nt.nodes if k.type == 'OUTPUT_MATERIAL').inputs['Surface'])
         aus['ao'] = (aus.pop('ao_fein')[:, :, 0].astype(np.uint16) * aus.pop('ao_ganz')[:, :, 0] // 255).astype(np.uint8)
         aus['ao'] = (self.ao_min * 255 + aus['ao'] * (1 - self.ao_min) + 0.5).astype(np.uint8)
-        for o in (ziel, kaefig, netz2):
+        for o in (ziel, kaefig, netz2, *drumherum):
             me = o.data
             bpy.data.objects.remove(o)
             bpy.data.meshes.remove(me)
@@ -497,9 +504,13 @@ class Teil:
             bmesh.ops.delete(bm, geom=[f for f in bm.faces if f[l] != i], context='FACES')
             bm.to_mesh(o.data)
             bm.free()
-            o.data.transform(Matrix.Translation([-v for v in dp]))
-            o.location, o.parent = dp, wurzel
+            lage = dp if isinstance(dp, Matrix) else Matrix.Translation(dp)
+            o.data.transform(lage.inverted())
+            o.matrix_basis, o.parent = lage, wurzel
             teile.append(o)
+        for kind, traeger in self.eltern.items():
+            a, b = (next(o for o in teile if o.name == n) for n in (kind, traeger))
+            a.matrix_basis, a.parent = b.matrix_basis.inverted() @ a.matrix_basis, b
         bpy.data.objects.remove(netz)
         return teile
 

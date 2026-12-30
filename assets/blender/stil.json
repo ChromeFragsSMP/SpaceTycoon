@@ -700,6 +700,166 @@
    "h": 2.36,
    "quelle": "ego/crew.js",
    "vorlage": "Crew.person(), Sitz"
+  },
+  "kanzel": {
+   "name": "Fensterrahmen der Kanzel",
+   "w": 5.8,
+   "h": 2.92,
+   "dichte": 400,
+   "quelle": "ego/cockpit-scene.js",
+   "vorlage": "buildRoom(), Holme"
+  },
+  "scheiben": {
+   "name": "Scheiben der Kanzel",
+   "w": 5.6,
+   "h": 2.72,
+   "dichte": 100,
+   "quelle": "ego/cockpit-scene.js",
+   "vorlage": "buildRoom(), Glas"
+  },
+  "bordwand": {
+   "name": "Seitenwände und Brüstung",
+   "w": 5.6,
+   "h": 4.36,
+   "dichte": 400,
+   "quelle": "ego/cockpit-scene.js",
+   "vorlage": "buildRoom(), Wände"
+  },
+  "decke": {
+   "name": "Decke und Dachschrägen",
+   "w": 4.48,
+   "h": 0.8,
+   "dichte": 400,
+   "quelle": "ego/cockpit-scene.js",
+   "vorlage": "buildRoom(), Decke"
+  },
+  "boden": {
+   "name": "Boden aus Trittblech",
+   "w": 5.68,
+   "h": 0,
+   "dichte": 400,
+   "quelle": "ego/cockpit-scene.js",
+   "vorlage": "buildRoom(), Boden"
+  },
+  "schott": {
+   "name": "Rückwand",
+   "w": 5.68,
+   "h": 4.44,
+   "dichte": 400,
+   "quelle": "ego/cockpit-scene.js",
+   "vorlage": "buildRoom(), Schott"
+  },
+  "luke": {
+   "name": "Rundluke mit Handrad",
+   "w": 2.02,
+   "h": 2.02,
+   "dichte": 400,
+   "quelle": "ego/cockpit-scene.js",
+   "vorlage": "buildRoom(), Luke"
+  },
+  "staufaecher": {
+   "name": "Staufächer",
+   "w": 5.52,
+   "h": 1,
+   "dichte": 400,
+   "quelle": "ego/cockpit-scene.js",
+   "vorlage": "buildRoom(), Staufächer"
+  },
+  "leitungen": {
+   "name": "Leitungen und Haltegriffe",
+   "w": 5.6,
+   "h": 1.61,
+   "dichte": 400,
+   "quelle": "ego/cockpit-scene.js",
+   "vorlage": "buildRoom(), Rohre"
+  },
+  "notkasten": {
+   "name": "Notfallkasten und Bordapotheke",
+   "w": 5.28,
+   "h": 0.52,
+   "dichte": 400,
+   "quelle": "ego/cockpit-scene.js",
+   "vorlage": "buildRoom(), Kästen an der Wand"
+  },
+  "deckenpult": {
+   "name": "Deckenpult",
+   "w": 1.56,
+   "h": 0.26,
+   "dichte": 700,
+   "quelle": "ego/cockpit-scene.js",
+   "vorlage": "buildRoom(), Deckenpult"
+  },
+  "pult": {
+   "name": "Hauptpult",
+   "w": 2.76,
+   "h": 1.88,
+   "dichte": 700,
+   "quelle": "ego/cockpit-scene.js",
+   "vorlage": "buildDash(), Pult"
+  },
+  "pultschilder": {
+   "name": "Gravuren am Pult",
+   "w": 2.52,
+   "h": 0.29,
+   "dichte": 4000,
+   "quelle": "ego/cockpit-scene.js",
+   "vorlage": "buildSigns()"
+  },
+  "seitenpulte": {
+   "name": "Seitenpulte",
+   "w": 5.36,
+   "h": 1.72,
+   "dichte": 700,
+   "quelle": "ego/cockpit-scene.js",
+   "vorlage": "buildDash(), Seitenpulte"
+  },
+  "kommandantensitz": {
+   "name": "Sitz des Kommandanten",
+   "w": 1.72,
+   "h": 2.42,
+   "dichte": 700,
+   "quelle": "ego/cockpit-scene.js",
+   "vorlage": "buildDash(), Sitz und Armlehnen"
+  },
+  "schubhebel": {
+   "name": "Schubhebel mit Handschuh",
+   "w": 0.38,
+   "h": 0.46,
+   "dichte": 700,
+   "quelle": "ego/cockpit-scene.js",
+   "vorlage": "buildDash(), Schubhebel"
+  },
+  "steuerknueppel": {
+   "name": "Steuerknüppel mit Handschuh",
+   "w": 0.36,
+   "h": 0.44,
+   "dichte": 700,
+   "quelle": "ego/cockpit-scene.js",
+   "vorlage": "buildDash(), Steuerknüppel"
+  },
+  "meldelampe": {
+   "name": "Meldelampe",
+   "w": 0.04,
+   "h": 0.026,
+   "dichte": 4000,
+   "quelle": "ego/cockpit-scene.js",
+   "vorlage": "buildLamps()"
+  },
+  "kippschalter": {
+   "name": "Kippschalter",
+   "w": 0.02,
+   "h": 0.06,
+   "dichte": 4000,
+   "quelle": "ego/cockpit-scene.js",
+   "vorlage": "buildSwitches()"
+  },
+  "gondeln": {
+   "name": "Triebwerksgondeln außen",
+   "w": 6.72,
+   "h": 0.58,
+   "dichte": 400,
+   "quelle": "ego/autopilot.js",
+   "vorlage": "Motion.podMeshes()"
   }
  }
 }
