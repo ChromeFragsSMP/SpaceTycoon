@@ -12,7 +12,7 @@ import { globe, recovered } from './endings.js';
 import { Mission, salvage } from '../game/mission.js';
 import { menge, fmt0, fmt1, fmt2, fmtDist, fmtMoney } from '../core/util.js';
 import { sfx } from '../core/audio.js';
-import { GEHALT, satPay } from '../data/wirtschaft.js';
+import { gehalt, satPay } from '../data/wirtschaft.js';
 
 export class Control {
   constructor(app, arg = {}) {
@@ -56,8 +56,8 @@ export class Control {
     return S.stations.map((st) => this.row(st.id, globe(st.body, 42), st.name, `${um(st.body)[0].toUpperCase() + um(st.body).slice(1)}, Stufe ${st.lvl}, ${st.crew.length} an Bord`, st.body, () => [this.faces(st.crew), h('p', `Treibstoff ${fmt1(st.fuel)} von ${fmt0(this.g.stationMax(st))} t, Platz für ${3 * st.lvl} Leute.${st.crew.length ? '' : ' Ohne Besatzung ruht die Forschung.'}`), h('div.zeile', btn(`Tanklieferung, ${fmtMoney(this.g.tankerCost(st))}`, () => act(this.g.tanker(st)), { cls: 'klein haupt', ic: 'zapfsaeule', once: true, off: st.fuel >= this.g.stationMax(st) - 0.5 }), st.lvl < 4 ? btn(`Ausbauen, ${fmtMoney(this.g.upgradeCost(st))}`, () => act(this.g.upgradeStation(st)), { cls: 'klein', ic: 'hammer', once: true, off: S.money < this.g.upgradeCost(st) }) : null, st.crew.length ? btn(`Heimflug, ${fmtMoney(this.g.homeCost(st))}`, () => act(this.g.crewHome(st, st.crew[0])), { cls: 'klein', ic: 'haus', once: true, tip: `Holt ${this.g.person(st.crew[0])?.name ?? 'jemanden'} zur Erde` }) : null)]));
   }
   satelliten() {
-    const S = this.g.S, rate = (s) => satPay(s, S.ut); if (!S.sats.length) return h('p.leer', 'Noch keine Satelliten. Sie verdienen Geld, während andere schlafen, und kartieren nebenbei das Gelände.');
-    return [h('p.summe', `Zusammen ${fmt2(S.sats.reduce((a, s) => a + rate(s), 0))} Mio. € am Tag. Die Einnahmen lassen mit den Jahren nach.${S.sandbox ? '' : ` Dagegen stehen ${fmt2(S.crew.length * GEHALT)} Mio. € Gehälter am Tag.`}`), ...[...S.sats].reverse().map((s) => { const b = BODIES[s.body], k = S.scan[s.body] ?? 0; return this.row(s.id, globe(s.body, 42), s.name, `${um(s.body)[0].toUpperCase() + um(s.body).slice(1)}, ${fmt2(rate(s))} Mio. € am Tag`, s.body, () => [h('p', `Bisher ${fmtMoney(s.got)} verdient.`), b.landable && b.id !== 'erde' ? h('p', k >= 1 ? `${b.name} ist vollständig kartiert.` : `Karte ${des2(b)} zu ${fmt0(k * 100)} % fertig.`) : null]); })];
+    const S = this.g.S, rate = (s) => satPay(S, s, S.ut); if (!S.sats.length) return h('p.leer', 'Noch keine Satelliten. Sie verdienen Geld, während andere schlafen, und kartieren nebenbei das Gelände.');
+    return [h('p.summe', `Zusammen ${fmt2(S.sats.reduce((a, s) => a + rate(s), 0))} Mio. € am Tag. Die Einnahmen lassen mit den Jahren nach.${S.sandbox ? '' : ` Dagegen stehen ${fmt2(S.crew.length * gehalt(S))} Mio. € Gehälter am Tag.`}`), ...[...S.sats].reverse().map((s) => { const b = BODIES[s.body], k = S.scan[s.body] ?? 0; return this.row(s.id, globe(s.body, 42), s.name, `${um(s.body)[0].toUpperCase() + um(s.body).slice(1)}, ${fmt2(rate(s))} Mio. € am Tag`, s.body, () => [h('p', `Bisher ${fmtMoney(s.got)} verdient.`), b.landable && b.id !== 'erde' ? h('p', k >= 1 ? `${b.name} ist vollständig kartiert.` : `Karte ${des2(b)} zu ${fmt0(k * 100)} % fertig.`) : null]); })];
   }
   /** Antippen auf der Karte öffnet den passenden Eintrag oder das Datenblatt */
   picked(p) {

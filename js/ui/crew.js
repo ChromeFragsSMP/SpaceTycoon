@@ -6,7 +6,7 @@ import { shipNow } from '../game/state.js';
 import { am, auf } from '../data/sprache.js';
 import { DAY, fmt0, fmt2, fmtMoney } from '../core/util.js';
 import { sfx } from '../core/audio.js';
-import { GEHALT } from '../data/wirtschaft.js';
+import { gehalt } from '../data/wirtschaft.js';
 
 /** Was die Fähigkeiten bewirken, für alle sichtbar und nicht nur unter dem Mauszeiger */
 export const skillLegend = () => h('dl.faehigkeiten', Object.values(SKILLS).map((s) => h('div', h('dt', s.name), h('dd', s.desc))));
@@ -27,7 +27,7 @@ export class Crew {
   }
   draw() {
     const S = this.g.S, c = this.g.hireCost(), full = S.crew.length >= 40;
-    fill(this.head, h('p', `${S.crew.length} ${S.crew.length === 1 ? 'Mensch' : 'Menschen'} mit Helm, davon ${this.g.free.length} startbereit.${S.sandbox ? '' : ` Gehälter: ${fmt2(S.crew.length * GEHALT)} Mio. € am Tag.`}`), btn(`Einstellen für ${fmtMoney(c)}`, () => { const p = this.g.hire(); if (!p) { sfx('nein'); toast('Das Budget reicht nicht.', 'warn'); return; } sfx('stempel'); toast(`${p.name} hat unterschrieben.`, 'gut', 'stift'); this.g.save(); this.draw(); this.list.lastElementChild?.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); }, { cls: 'haupt', ic: 'plus', once: true, off: full || S.money < c }), skillLegend());
+    fill(this.head, h('p', `${S.crew.length} ${S.crew.length === 1 ? 'Mensch' : 'Menschen'} mit Helm, davon ${this.g.free.length} startbereit.${S.sandbox ? '' : ` Gehälter: ${fmt2(S.crew.length * gehalt(S))} Mio. € am Tag.`}`), btn(`Einstellen für ${fmtMoney(c)}`, () => { const p = this.g.hire(); if (!p) { sfx('nein'); toast('Das Budget reicht nicht.', 'warn'); return; } sfx('stempel'); toast(`${p.name} hat unterschrieben.`, 'gut', 'stift'); this.g.save(); this.draw(); this.list.lastElementChild?.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); }, { cls: 'haupt', ic: 'plus', once: true, off: full || S.money < c }), skillLegend());
     fill(this.list, S.crew.map((p, nr) => {
       const job = jobOf(p), [t, ic, cls] = this.place(p), need = 10 * (p.skill.flug + p.skill.forschung + p.skill.technik - 3) ** 1.4 + 12;
       return h('article.ausweis', h('header', h('span', 'Agentur für bemannte Zuversicht'), h('span', 'Nr. ' + String(nr + 1).padStart(3, '0'))), h('div.passbild', portrait(p, 104, { tired: p.at === 'erholung' })),

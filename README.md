@@ -30,8 +30,22 @@ Läuft auf Rechner, Tablet und Telefon. Keine Installation, keine Pflicht zur An
 - KONRAD nennt im Raumfahrtzentrum immer die nächste Etappe und den passenden Entwurf.
 - Der „Hüpfer“ kommt bis an den Rand des Weltraums, der „Kiebitz“ in die Umlaufbahn, der „Postbote“ bringt Satelliten hinauf und kommt bis zum Mond, der „Mondfalke“ landet dort und kehrt zurück.
 - Satelliten verdienen jeden Tag Geld und kartieren den Himmelskörper unter ihnen. Fertige Karten verraten, wo etwas Merkwürdiges liegt.
-- Die Belegschaft bekommt Gehalt, je Person 0,01 Mio. € am Tag. Wer einen Auftrag zurückgibt oder verfallen lässt, zahlt ein Zehntel der Belohnung. Sinkt die Kasse auf 6 Mio. €, werden Gehälter gestundet. Alle Stellschrauben stehen in `js/data/wirtschaft.js`, die Sandbox bleibt davon frei.
+- Die Belegschaft bekommt Gehalt, je Person 0,01 Mio. € am Tag, bei „Schwer“ das Doppelte. Wer einen Auftrag zurückgibt oder verfallen lässt, zahlt ein Zehntel der Belohnung. Sinkt die Kasse auf 6 Mio. €, werden Gehälter gestundet. Alle Stellschrauben stehen in `js/data/wirtschaft.js`, die Sandbox bleibt davon frei.
 - Im Labor führt die gelbe Umrandung zur nächsten nützlichen Technik.
+
+## Schwierigkeit
+
+Ein neues Spiel fragt nach der Stufe. In den Einstellungen lässt sie sich jederzeit wechseln: Angebote werden umgerechnet, angenommene Aufträge behalten ihren Preis. Forschungspunkte sind überall gleich, Lieferungen an Basen auch.
+
+| | Leicht | Mittel | Schwer |
+|---|---|---|---|
+| Etappen und Aufträge rund um die Erde | 100 % | 100 % | 80 % |
+| Etappen ab „Kurs Mond“, Aufträge jenseits der Erde | 100 % | 60 % | 45 % |
+| Einnahmen der Satelliten | 100 % | 100 % | 50 % |
+| Gehalt je Person und Tag | 0,01 Mio. € | 0,01 Mio. € | 0,02 Mio. € |
+| Startgeld | 26 Mio. € | 26 Mio. € | 20 Mio. € |
+
+Spielstände aus der Zeit davor laufen als „Leicht“ weiter, also wie bisher. Die Zahlen stehen als `GRADE` in `js/data/wirtschaft.js`.
 
 ## Sandbox
 

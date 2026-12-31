@@ -39,7 +39,7 @@ test('P29: Jede Probe zählt nur für einen Auftrag, der eiligste kommt zuerst',
 });
 test('P29: Ein Satellit hat sich nach etwa drei Monaten bezahlt gemacht', () => {
   const g = spiel(1000); g.S.crew = []; g.addSat(BODIES.erde, 'Piepser'); const s = g.S.sats[0]; g.advance(95 * DAY);
-  assert.ok(s.got > 7 && s.got < 12, String(s.got)); assert.ok(satPay(s, g.S.ut) < satPay(s, s.ut));
+  assert.ok(s.got > 7 && s.got < 12, String(s.got)); assert.ok(satPay(g.S, s, g.S.ut) < satPay(g.S, s, s.ut));
 });
 
 test('P32: Die angekündigte Bergungssumme ist die ausgezahlte, nah mehr als fern', () => {

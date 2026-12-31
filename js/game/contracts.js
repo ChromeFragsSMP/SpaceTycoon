@@ -1,4 +1,5 @@
 // Aufträge: Angebote würfeln, Fortschritt prüfen. Die großen Etappen stehen in data/story.js.
+import { auftragsfaktor } from '../data/wirtschaft.js';
 import { BODIES } from '../data/bodies.js';
 import { CLIENTS } from '../data/people.js';
 import { SAMPLES } from '../data/samples.js';
@@ -74,7 +75,7 @@ export function rollOffers(S, n = 4, keep = []) {
     const kind = pick(kinds), c = KINDS[kind](S), bunt = i < 60;
     if (!c || texts.has(c.text) || bunt && (seen.has(c.title) || out.filter((o) => o.kind === kind).length > 1)) continue;
     seen.add(c.title); texts.add(c.text);
-    out.push({ id: 'c' + S.seq++, kind, ...c, eur: Math.round(c.eur * (0.9 + zufall() * 0.25) * 10) / 10, due: deadline(S, c.body ?? 'erde') });
+    out.push({ id: 'c' + S.seq++, kind, ...c, eur: Math.round(c.eur * auftragsfaktor(S, { ...c, kind }) * (0.9 + zufall() * 0.25) * 10) / 10, due: deadline(S, c.body ?? 'erde') });
   }
   S.offers = out; S.offerUt = S.ut;
   return out;

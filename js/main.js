@@ -56,7 +56,7 @@ class App extends Emitter {
     if (this.g && !!this.g.S.sandbox === sandbox) { const S = load(sandbox); if (S) { this.play(S); toast('Weiter mit dem neueren Spielstand aus dem Konto.', 'gut'); } return; }
     if (this.name === 'titel') this.calm(() => { if (this.name === 'titel' && !this.g) this.go('titel'); });
   }
-  fresh(sandbox = !!this.g?.S.sandbox) { wipe(sandbox); this.play(sandbox ? newSandbox() : newState()); }
+  fresh(sandbox = !!this.g?.S.sandbox, grad) { wipe(sandbox); this.play(sandbox ? newSandbox() : newState(undefined, grad)); }
   /** Zurück zum Titelbild. Ein laufender Flug sichert sich beim Schließen selbst und geht mit „Weiterspielen“ genau dort weiter. */
   leave() { const g = this.g, flying = !!g.live; this.room.destroy?.(); this.room = null; if (!flying) g.save(); g.map?.clear(); this.g = null; this.pending = []; this.go('titel'); this.konto.gleiche(); }
   listen() {

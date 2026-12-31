@@ -6,7 +6,7 @@ import { PRESETS } from '../data/presets.js';
 import { MAX_ACTIVE } from '../game/contracts.js';
 import { DAY, menge, fmt0, fmtMoney, fmtDate } from '../core/util.js';
 import { sfx } from '../core/audio.js';
-import { giveBackFee } from '../data/wirtschaft.js';
+import { giveBackFee, praemie } from '../data/wirtschaft.js';
 
 export class Orders {
   constructor(app) {
@@ -31,6 +31,6 @@ export class Orders {
   }
   story() {
     const S = this.g.S, cur = this.g.goal;
-    return h('ol.etappenliste', STORY.map((m) => { const t = S.done[m.id], now = m === cur, tip = m.tip && PRESETS.find((p) => p.id === m.tip); return h('li', { class: t !== undefined ? 'fertig' : now ? 'jetzt' : '' }, h('span.bild', icon(t !== undefined ? 'haken' : now ? 'ziel' : 'stern', 22)), h('div', h('h3', m.name), h('p', t !== undefined ? m.done : m.goal), now && tip ? h('div.zeile', btn(`„${tip.name}“ bauen`, () => this.app.go('halle', { preset: tip.id }), { cls: 'klein haupt', ic: 'rakete' })) : null), h('small', t !== undefined ? fmtDate(t) : S.sandbox ? 'noch offen' : `+${fmtMoney(m.eur)}, +${fmt0(m.fp)} FP`)); }));
+    return h('ol.etappenliste', STORY.map((m) => { const t = S.done[m.id], now = m === cur, tip = m.tip && PRESETS.find((p) => p.id === m.tip); return h('li', { class: t !== undefined ? 'fertig' : now ? 'jetzt' : '' }, h('span.bild', icon(t !== undefined ? 'haken' : now ? 'ziel' : 'stern', 22)), h('div', h('h3', m.name), h('p', t !== undefined ? m.done : m.goal), now && tip ? h('div.zeile', btn(`„${tip.name}“ bauen`, () => this.app.go('halle', { preset: tip.id }), { cls: 'klein haupt', ic: 'rakete' })) : null), h('small', t !== undefined ? fmtDate(t) : S.sandbox ? 'noch offen' : `+${fmtMoney(praemie(S, m))}, +${fmt0(m.fp)} FP`)); }));
   }
 }

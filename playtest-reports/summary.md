@@ -104,7 +104,9 @@ Die Bedienung ist bei allen dreien die schwächste Note. Als Grund nennen neulin
 
 Nach Freigabe sind alle vier Major- und elf Minor-Befunde behoben und geprüft, Einzelheiten in [BUGS.md](../BUGS.md) unter B62 bis B76. Die neuen Tests (`tests/blindtest2.test.js`, `tests/browser/blindtest2.spec.js`) schlagen auf dem Stand vor der Korrektur fehl. Danach folgten nach eigener Freigabe die Schönheitsfehler P50 bis P54 (B77 bis B81, Tests in `feinschliff2`). Zuletzt folgten die Reibungspunkte P55, P56 und P58 bis P66 (B82 bis B92, Tests in `reibung2`). Geklärt ist dabei die Ursache von P61: Der Flug zum Mond dauert gut einen Tag, der Rest ist Warten auf das Startfenster.
 
-### P57, Wirtschaft: offen, wartet auf eine Entscheidung
+### P57, Wirtschaft: gelöst durch drei Schwierigkeitsstufen (B93)
+
+Entschieden wurde für die Wahl zwischen Leicht, Mittel und Schwer, Zahlen im [README](../README.md#schwierigkeit). Ob „Mittel“ und „Schwer“ sich im ganzen Durchgang richtig anfühlen, hat noch kein Tester erspielt. Die Zahlen, die zur Entscheidung führten, gelten für „Leicht“:
 
 Beträge in Mio. €, gerechnet mit den Formeln des Spiels. Startgeld 26.
 

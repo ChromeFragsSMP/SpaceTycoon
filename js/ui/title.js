@@ -5,12 +5,13 @@ import { fmtDate, fmtMoney } from '../core/util.js';
 import { importText, load } from '../game/state.js';
 import { achievements } from '../data/story.js';
 import { toast } from './dom.js';
+import { neuesSpiel } from './neuesspiel.js';
 
 export class Title {
   constructor(app) {
     this.app = app; const S = app.saved, old = S && (S.stats.starts || S.ut || S.tech.length || S.fp || S.draft || S.designs.length);
     this.el = h('main.raum.titel', h('div.buehne'), h('div.schrift', h('p.marke1', 'Agentur für bemannte Zuversicht'), h('h1', h('span', 'Space'), h('span', 'Tycoon')), h('p.zeile1', 'Raketen bauen, fremde Welten betreten, Steine heimbringen, Häuser hinstellen.'),
-      h('div.wahl', old ? btn('Weiterspielen', (e, b) => this.resume(b), { ic: 'play', cls: 'haupt gross' }) : null, btn('Neues Spiel', () => (old ? confirmBox('Neues Spiel beginnen?', `Der bisherige Stand (${fmtDate(S.ut)}, ${fmtMoney(S.money)}) wird dabei überschrieben.`, 'Neu beginnen', () => app.fresh(false)) : app.fresh(false)), { ic: 'rakete', cls: old ? 'glas gross' : 'haupt gross' }), btn('Sandbox', () => this.sandbox(), { ic: 'orden', cls: 'glas gross', tip: 'Alles erforscht, unendlich Geld. Es zählen nur die Erfolge.' }), btn('Stand einlesen', () => this.read(), { ic: 'laden', cls: 'glas' }), app.konto.knopf('glas'))),
+      h('div.wahl', old ? btn('Weiterspielen', (e, b) => this.resume(b), { ic: 'play', cls: 'haupt gross' }) : null, btn('Neues Spiel', () => neuesSpiel(app, old ? `Der bisherige Stand (${fmtDate(S.ut)}, ${fmtMoney(S.money)}) wird dabei überschrieben.` : null), { ic: 'rakete', cls: old ? 'glas gross' : 'haupt gross' }), btn('Sandbox', () => this.sandbox(), { ic: 'orden', cls: 'glas gross', tip: 'Alles erforscht, unendlich Geld. Es zählen nur die Erfolge.' }), btn('Stand einlesen', () => this.read(), { ic: 'laden', cls: 'glas' }), app.konto.knopf('glas'))),
       // Kommentieren und Teilen, wenn das Spiel auf claude.ai liegt. Überall sonst bleiben die drei Felder leer.
       h('div.teilen', h('claude-people'), h('claude-comment'), h('claude-share')));
   }

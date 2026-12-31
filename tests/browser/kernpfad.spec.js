@@ -8,7 +8,7 @@ const bergen = async (page) => { await schritte(page, 10); const vor = (await S(
 const amBoden = () => { const f = window.__game.state.flug; return !!f && f.gelandet && !f.aufRampe && !f.auto; };
 
 test('Neues Spiel: erster Hüpfer, Abrechnung, Neuladen, Weiterspielen', async ({ seite: page }) => {
-  await oeffne(page); await schritte(page, 30); await knopf(page, 'Neues Spiel').click(); await schritte(page, 60);
+  await oeffne(page); await schritte(page, 30); await knopf(page, 'Neues Spiel').click(); await page.locator('.grade button').filter({ hasText: 'Mittel' }).click(); await schritte(page, 60);
   await expect(page.locator('.konrad')).toContainText('KONRAD'); let s = await S(page); expect(s.money).toBe(26); expect(s.crew).toHaveLength(3);
   await knopf(page, 'Verstanden').click(); await knopf(page, 'Zur Montagehalle').click(); await schritte(page, 30); expect((await lage(page)).raum).toBe('halle');
   await knopf(page, 'Zur Startrampe').click(); await schritte(page, 10); let l = await gut(page); expect(l.flug.aufRampe).toBe(true); expect(l.S.money).toBeLessThan(26); const bezahlt = 26 - l.S.money;

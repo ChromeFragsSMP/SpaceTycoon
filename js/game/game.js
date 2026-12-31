@@ -8,7 +8,7 @@ import { makePerson } from '../data/people.js';
 import { EAT } from '../data/modules.js';
 import * as B from './base.js';
 import * as C from './contracts.js';
-import { KASSE_FREI, giveBackFee, satPay, wages } from '../data/wirtschaft.js';
+import { KASSE_FREI, giveBackFee, praemie, satPay, wages } from '../data/wirtschaft.js';
 import { Der, auf, um } from '../data/sprache.js';
 import { save } from './state.js';
 
@@ -31,7 +31,7 @@ export class Game extends Emitter {
   // ---------- Fortschritt ----------
   get goal() { return STORY.find((s) => !this.S.done[s.id]) ?? null; }
   milestone(id) {
-    const S = this.S, m = STORY_BY[id]; if (!m || S.done[id]) return false;
+    const S = this.S; if (!STORY_BY[id] || S.done[id]) return false; const m = { ...STORY_BY[id], eur: praemie(S, STORY_BY[id]) };
     S.done[id] = S.ut; if (id === 'orbit' && !S.sandbox) { C.rollOffers(S, 4, S.offers.filter((o) => !['hoehe', 'tempo'].includes(o.kind))); this.emit('angebote'); } // Hüpfer-Kundschaft ist nun unterfordert
     this.earn(m.eur, m.name); this.learn(m.fp, m.name);
     this.news(`Etappe geschafft: ${m.name}`, 'etappe'); this.emit('etappe', m); this.complete();
@@ -114,7 +114,7 @@ export class Game extends Emitter {
   day(d) {
     const S = this.S, now = S.tick; let money = 0;
     for (const s of S.sats) {
-      const m = satPay(s, now) * d; money += m; s.got += m;
+      const m = satPay(S, s, now) * d; money += m; s.got += m;
       const b = BODIES[s.body]; if (b.landable && (S.scan[s.body] ?? 0) < 1) { S.scan[s.body] = Math.min(1, (S.scan[s.body] ?? 0) + d / 12); if (S.scan[s.body] >= 1) { this.learn(Math.max(4, Math.round(6 * Math.sqrt(b.mult))), 'Kartierung'); this.news(`${Der(b.id)} ist kartiert. Die Karte zeigt eine Auffälligkeit im Gebiet „${b.biomes[biomeId(b, thDeg(FINDS[b.id].deg))].name}“.`, 'forschung'); } }
     }
     for (const st of S.stations) if (st.crew.length) { const b = BODIES[st.body], g = 0.35 * st.lvl * Math.sqrt(b.mult) * Math.max(0.05, 1 - st.known / (60 * Math.sqrt(b.mult) * st.lvl)) * d; st.known += g; this.quietFp = (this.quietFp ?? 0) + g; if (S.tech.includes('tourismus')) money += 0.05 * st.lvl * d; }

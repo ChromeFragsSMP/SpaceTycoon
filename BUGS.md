@@ -98,10 +98,11 @@ Schwere: **Crash** (Spiel stürzt ab), **Blocker** (es geht nicht mehr weiter), 
 | B90 | Außenansicht | P64: Mondnacht schwarz auf schwarz, Boden in 10 km Höhe kaum im Bild, Fallschirmleinen nachts unsichtbar | „Postbote“ zum Mond | Minor | `js/render/skygl.js`: Nachtseite heller, mit Saum; `js/render/scene.js`: mehr Boden im Bild, Leinen zweifarbig | `reibung2.spec.js` P64 (Nachtseite), Leinen nach Augenschein | fixed + tested |
 | B91 | Montagehalle, Telefon | P65: Die Teilekarte schloss sich nach jedem Teil; leeren Tisch sichern blieb ohne Antwort | Telefon: zwei Tanks nacheinander | Minor | `js/ui/hangar.js`: Karte bleibt offen, Hinweis beim Sichern | `reibung2.spec.js` P65 | fixed + tested |
 | B92 | Beschriftungen | P66: „Zum Start“, „Beutel leeren“, Messwerte und Grün in der Zielliste waren missverständlich | Raumfahrtzentrum, Ausstieg, Messen, Zielliste | Minor | `js/ui/hub.js`, `flight.js`, `endings.js`: „Rakete prüfen, starten“, „Proben verstauen“, Punkte je Gerät, Grün gilt bei Schiffen ohne Rückflug für den Hinweg und wird so erklärt | `reibung2.spec.js` P66 | fixed + tested |
+| B93 | Wirtschaft | P57: Ab dem Mond war Geld nie knapp | Ganzer Durchgang, Saat 111 und 222 | Minor | `js/data/wirtschaft.js` `GRADE`: drei Schwierigkeitsstufen, wählbar beim neuen Spiel (`js/ui/neuesspiel.js`) und in den Einstellungen; „Leicht“ entspricht dem alten Stand | `schwierigkeit.test.js`, `schwierigkeit.spec.js` | fixed + tested |
 
 ## Offen
 
-Aus der zweiten Blindrunde ist nur P57 offen: Geld ist nach den ersten Flügen nie knapp. Das ist eine Frage der Spielbalance und wartet auf eine Entscheidung, siehe [Auswertung](playtest-reports/summary.md). Aus der ersten ist nichts mehr offen. „STANDBY“, „ENGAGED“ und „DOCKING“ im Cockpit bleiben englisch, so ist es entschieden; die deutsche Zeile steht darunter. Darüber hinaus ist kein Fehler bekannt.
+Aus der zweiten Blindrunde ist nichts mehr offen, siehe [Auswertung](playtest-reports/summary.md). Aus der ersten ist nichts mehr offen. „STANDBY“, „ENGAGED“ und „DOCKING“ im Cockpit bleiben englisch, so ist es entschieden; die deutsche Zeile steht darunter. Darüber hinaus ist kein Fehler bekannt.
 
 ## Risiken
 

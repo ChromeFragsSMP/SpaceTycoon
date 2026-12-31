@@ -1,4 +1,5 @@
 // Spielstand: anlegen, laden, sichern, als Text weitergeben. Alles hier ist reines JSON.
+import { GRADE } from '../data/wirtschaft.js';
 import { TECHS } from '../data/techs.js';
 import { rng } from '../core/util.js';
 import { zufall } from '../core/takt.js';
@@ -10,13 +11,13 @@ import { makePerson } from '../data/people.js';
 
 export const KEY = 'space-tycoon.stand', VERSION = 1;
 
-export function newState(seed = (zufall() * 1e9) | 0) {
+export function newState(seed = (zufall() * 1e9) | 0, grad = 'leicht') {
   const r = rng(seed), crew = [], names = new Set();
   for (let i = 0; i < 3; i++) { const p = makePerson(r, i + 1, names, crew.map((x) => x.bio)); names.add(p.name); crew.push(p); }
   // Damit jede Fachrichtung einmal vertreten ist
   ['flug', 'forschung', 'technik'].forEach((k, i) => { crew[i].skill = { flug: 1, forschung: 1, technik: 1, [k]: 2 }; });
   return {
-    v: VERSION, seed, seq: 10, ut: 0, tick: 0, money: 26, fp: 0,
+    v: VERSION, seed, seq: 10, ut: 0, tick: 0, grad, money: GRADE[grad].start, fp: 0,
     tech: [], designs: [], recent: [], draft: null, crew,
     flight: null, ships: [], bases: [], stations: [], sats: [], flags: [], rovers: [],
     coll: {}, finds: {}, sci: {}, scan: {}, visited: {},
@@ -97,6 +98,7 @@ export function migrate(S) {
   // Wer unterwegs sein soll, aber in keinem Flug, Schiff, Haus und keiner Lieferung sitzt, wäre für immer verschollen. Er steht wieder auf der Erde.
   const orte = [S.flight, ...S.ships, ...S.bases, ...S.bases.flatMap((b) => b?.orders ?? []), ...S.stations], da = new Set(orte.flatMap((o) => o?.crew ?? []));
   for (const p of S.crew) if (p && p.at !== 'erde' && p.at !== 'erholung' && !da.has(p.id)) p.at = 'erde';
+  if (!Object.hasOwn(GRADE, S.grad) || S.sandbox) S.grad = 'leicht'; // Stände von früher liefen mit diesen Zahlen
   if (S.sandbox) { S.money = ENDLESS; S.tech = TECHS.map((t) => t.id); }
   for (const c of [...S.contracts, ...S.offers]) if (typeof c?.text === 'string') c.text = c.text.replace('im niedrigen Orbit', 'im nahen Weltraum'); // alte Fassung klang nach Umlaufbahn
   S.v = VERSION;
