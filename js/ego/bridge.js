@@ -11,6 +11,7 @@ import { MapView } from '../render/mapview.js';
 import { airGlow } from '../render/scene.js';
 import { BODIES, bodyAbs } from '../data/bodies.js';
 import { clamp } from '../core/util.js';
+import { fallTime } from '../sim/orbit.js';
 
 const { hypot, atan2, max } = Math;
 export const MAX_WAYPOINTS = 6;
@@ -85,7 +86,7 @@ export class Bridge {
     const k = this.chart, s = this.state, r = this.room, f = r.f; if (!k.craft) return; k.frameAll(); k.frame(dt);
     const way = s.route; way.count = 0; const put = (name, kind, t, x, y) => { if (way.count >= MAX_WAYPOINTS || t < f.ut - 1) return; const p = way.points[way.count++]; p.name = name; p.kind = kind; p.t = t; p.x = k.sx(x); p.y = k.sy(y); };
     const node = f.node && f.node.t > f.ut && !s.landed ? f.node : null; if (node && k.path[0]) { const at = k.pos(k.path[0].body), q = k.path[0].orb.at(node.t); put('Manöver', 'knoten', node.t, at.x + q.x, at.y + q.y); }
-    const list = k.plan ?? k.path; for (let i = 0; i < list.length; i++) { const p = list[i]; if (p.end === 'nix' || !(p.t1 < Infinity)) continue; const at = k.pos(p.body, i || k.plan ? p.t0 : f.ut), q = p.orb.at(p.t1); put(p.end === 'ein' ? `Ankunft ${p.next?.name ?? ''}` : p.end === 'aus' ? `Verlässt ${p.body.name}` : 'Bodennähe', p.end, p.t1, at.x + q.x, at.y + q.y); }
+    const list = k.plan ?? k.path; for (let i = 0; i < list.length; i++) { const p = list[i]; if (p.end === 'nix' || !(p.t1 < Infinity)) continue; if (p.end === 'boden' && !i && f.phys) { const t = fallTime(f.craft); if (t >= 0) put('Boden', 'boden', f.ut + t, s.abs.x, s.abs.y); continue; } const at = k.pos(p.body, i || k.plan ? p.t0 : f.ut), q = p.orb.at(p.t1); put(p.end === 'ein' ? `Ankunft ${p.next?.name ?? ''}` : p.end === 'aus' ? `Verlässt ${p.body.name}` : 'Bodennähe', p.end, p.t1, at.x + q.x, at.y + q.y); }
     // Ohne Manöver und Begegnung bleiben die beiden Wendepunkte der Bahn als nächste Marken
     if (!way.count && list[0] && !s.landed) { const o = list[0].orb, at = k.pos(list[0].body); if (o.a > 0 && o.e > 0.002) { const ap = o.nextAp(f.ut), pe = o.nextPe(f.ut), A = o.at(ap); const go = [['Scheitel', ap, A.x, A.y]]; const P = o.at(pe); go.push(['Tiefpunkt', pe, P.x, P.y]); go.sort((a, b) => a[1] - b[1]); for (const g of go) put(g[0], 'bahn', g[1], at.x + g[2], at.y + g[3]); } }
     const t = s.target, trip = r.m.meta.trip; if (t.body) { const S = r.g.S, x = trip.base ? S.bases.find((q) => q.id === trip.base) : trip.station ? S.stations.find((q) => q.id === trip.station) : null; t.name = x ? `${x.name}, ${t.body.name}` : t.body.name; } else t.name = '';
@@ -97,8 +98,8 @@ export class Bridge {
 
   // ---------- Befehle: dieselben Wege wie in der 2D-Konsole ----------
   toggleAutopilot() {
-    const r = this.room, f = r.f; if (r.done || f.over) return; if (f.auto) { f.abortAuto(); return; }
-    const l = r.programs(), p = l.find((x) => x.main) ?? l[0]; if (p) p.fn(); else r.say('Dafür fehlt mir gerade ein sinnvolles Programm.', 'sorge');
+    const r = this.room, f = r.f; if (r.done || f.over) return; if (f.auto) { r.handOver(); return; }
+    const l = r.programs(), p = l.find((x) => x.main) ?? l.find((x) => !x.off); if (p) p.fn(); else r.say('Dafür fehlt mir gerade ein sinnvolles Programm.', 'sorge');
   }
   stage() { this.room.stage(); }
   turn(v) { this.room.touch.turn = v; }

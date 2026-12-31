@@ -271,7 +271,8 @@ export class Flight extends Emitter {
 
   /** Startet ein Programm des Bordrechners. */
   run(name, gen) { this.stopWarp(); this.auto = { name, gen, step: '' }; this.emit('auto-start', { name }); }
-  abortAuto() { if (!this.auto) return; this.auto = null; this.ctl.throttle = 0; this.stopWarp(); this.ctl.sas = 'halten'; this.ctl.hold = null; this.emit('auto-ende', { abort: true }); }
+  /** keep: Der Schub bleibt, wo er ist. Wer im Aufstieg übernimmt, soll nicht vom Himmel fallen. */
+  abortAuto(keep = false) { if (!this.auto) return; const lit = this.thrusting; this.auto = null; if (!keep) this.ctl.throttle = 0; this.stopWarp(); this.ctl.sas = 'halten'; this.ctl.hold = null; this.emit('auto-ende', { abort: true, keep, lit }); }
 
   /** Nach Abwurf im Stand: neu absetzen lassen statt in der Luft zu hängen. */
   settle(c) { c.landed = null; c.rail = null; c.rest = 0; }

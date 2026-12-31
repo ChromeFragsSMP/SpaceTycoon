@@ -9,8 +9,11 @@ import { packCraft, unpackCraft } from './state.js';
 import { um } from '../data/sprache.js';
 import { jetzt } from '../core/takt.js';
 
-/** Knapper als so viele m/s darf die Heimkehr nicht ausgehen, denn kein Flug gleicht dem anderen aufs Haar. */
-export const RESERVE = 40;
+/** So viele m/s müssen am Ende der Heimreise noch im Tank sein, denn kein Flug gleicht dem anderen aufs Haar: [auf der Startrampe, in der Umlaufbahn am Ziel].
+ *  Dort oben ist weniger ungewiss, darum darf es knapper sein. Mit nur einer Grenze sagte KONRAD Flüge zu und kehrte dann vor der Landung grundlos um.
+ *  Gemessen an je 34 bis 60 Landungen: Ohne Luft streut der Verbrauch um höchstens 45 m/s, wo Schirm und Triebwerk zugleich arbeiten (Mars), um fast 170. */
+const RESERVE = [40, 12], RESERVE_LUFT = [180, 120];
+export const reserve = (b, land, oben = false) => (land && b.atmo && b.atmo.rho0 <= 0.6 ? RESERVE_LUFT : RESERVE)[+oben];
 const ORBITAL = ['satellit', 'station'], GOODS = ['material', 'vorrat'];
 const copy = (f) => { const p = packCraft(f.craft, f.ut); return () => new Flight(unpackCraft(p, p.ut), p.ut); };
 /** Kann das Schiff überhaupt heimkehren? Frachter ohne Schirm und Besatzung bleiben am Ziel. */
@@ -76,8 +79,8 @@ export function* expedition(f, target, { down = true, guard = false, th = null, 
   if (dock) { say(f, 'Rendezvous mit der Station'); return dock(f) ?? undefined; }
   if (!down || !target.landable) return;
   if (guard && !f.phys) {
-    say(f, 'Rechne den Rückflug nach'); const r = yield* sliced(trial(f, target, { th, base: th !== null }));
-    if (!r.back) return `Ich bleibe in der Umlaufbahn ${um(target.id)}. Nach einer Landung reichte es nicht mehr nach Hause`;
+    say(f, 'Rechne den Rückflug nach'); const r = yield* sliced(trial(f, target, { th, base: th !== null, oben: true }));
+    if (!r.back) return `Ich bleibe in der Umlaufbahn ${um(target.id)}. Nach einer Landung reicht der Treibstoff wohl nicht mehr nach Hause`;
   }
   return yield* land(f, target.atmo?.rho0 > 0.6 ? null : th);
 }
@@ -90,16 +93,16 @@ export function* leg(g, gen) {
 }
 const fuel = (g) => analyze(g.craft).dv;
 /** Heimflug auf Probe: Was wäre vor dem Eintritt in die Erdatmosphäre noch im Tank? */
-function* home(g) {
+function* home(g, least) {
   let spare = null; const off = g.on('auto-schritt', (t) => { if (spare === null && g.craft.body.id === 'erde' && /^(Falle|Werfe)/.test(t)) spare = fuel(g); });
   const why = yield* leg(g, homeward(g)); off(); spare ??= 0;
-  return { ok: !why && spare >= RESERVE, spare, why: why ?? (spare < RESERVE ? 'Der Treibstoff ginge auf dem letzten Stück aus' : null) };
+  return { ok: !why && spare >= least, spare, why: why ?? (spare >= least ? null : spare > 0 ? `Mit ${Math.round(spare)} m/s wäre mir die Reserve zu knapp` : 'Der Treibstoff ginge auf dem letzten Stück aus') };
 }
 
 /** Probeflug vom jetzigen Zustand aus. Als Generator, damit das Bild nicht stehen bleibt; gibt zwischendurch den Abschnitt aus.
  *  Fracht wird am Ziel abgeladen, ehe es heimgeht; Material und Vorräte aber nur, wo eine Basis steht (base). station: Bahnradius der Station, an der angelegt wird.
- *  at: Startzeit, there: Umlaufbahn erreicht, down: heil gelandet, back: danach wieder heim, orbitBack: heim ohne Landung. */
-export function* trial(f, target, { down = true, th = null, station = null, base = th !== null } = {}) {
+ *  oben: Das Schiff ist schon in der Umlaufbahn am Ziel, die kleinere Reserve genügt. at: Startzeit, there: Umlaufbahn erreicht, down: heil gelandet, back: danach wieder heim, orbitBack: heim ohne Landung. */
+export function* trial(f, target, { down = true, th = null, station = null, base = th !== null, oben = false } = {}) {
   const r = { there: false, down: false, back: false, orbitBack: false, spare: 0, orbitSpare: 0, why: null, used: {}, at: f.ut }, go = function* (it, name) { for (;;) { const s = it.next(); if (s.done) return s.value; yield name; } };
   if (station) down = false; if (f.craft.landed && f.craft.body !== target && (f.craft.body.par.star || target.par === f.craft.body)) r.at = yield* go(launchTime(f, target), 'hin');
   const unload = (c) => { for (const p of c.live.filter((q) => q.load && ORBITAL.includes(q.load) === !down && (base || !GOODS.includes(q.load)))) dropLoad(c, p); }, dock = station && ((q) => { const n = rendezvous(q.craft, q.ut, station); if (n.have < n.lost) return 'Für das Andocken fehlt Treibstoff'; spend(q.craft, n); q.craft.rail = null; return null; });
@@ -108,8 +111,8 @@ export function* trial(f, target, { down = true, th = null, station = null, base
   r.there = true; use('hin'); const again = copy(g), back = returns(g.craft);
   if (down && target.landable) {
     r.why = yield* go(leg(g, land(g, target.atmo?.rho0 > 0.6 ? null : th)), 'landung'); r.down = !r.why && !!g.craft.landed && Math.abs(g.craft.tilt) < 0.9; if (!r.down) r.why ??= 'Das Schiff kippte dabei um'; else use('landung');
-    if (r.down && back) { unload(g.craft); const h = yield* go(home(g), 'zurueck'); r.back = h.ok; r.spare = h.spare; r.why = h.why; r.used.zurueck = a - h.spare; }
+    if (r.down && back) { unload(g.craft); const h = yield* go(home(g, reserve(target, true, oben)), 'zurueck'); r.back = h.ok; r.spare = h.spare; r.why = h.why; r.used.zurueck = a - h.spare; }
   }
-  if (!r.back && back) { const q = again(); if (!down) unload(q.craft); const h = yield* go(home(q), 'umkreist'); r.orbitBack = h.ok; r.orbitSpare = h.spare; r.why ??= h.why; }
+  if (!r.back && back) { const q = again(); if (!down) unload(q.craft); const h = yield* go(home(q, reserve(target, false, oben)), 'umkreist'); r.orbitBack = h.ok; r.orbitSpare = h.spare; r.why ??= h.why; }
   return r;
 }

@@ -94,10 +94,16 @@ export function insertNear(rows, group, k) {
   for (const j of order) { const out = insert(rows, group, j); if (out) return out; } return null;
 }
 
+/** Nummern der Stapelteile, die bis ans Ziel mitfliegen und dort arbeiten: die oberste Stufe mit Triebwerk. Alles darunter fällt vorher ab, der Kopf darüber sitzt hinter dem letzten Trennring. */
+export function lander(rows) { const S = stages(rows), s = S.findLast((x) => x.eng) ?? S.at(-1), col = column(rows); return new Set(col.slice(s.from, s.to)); }
+
 /** Was an den Stufen auffällt */
 export function advice(rows) {
   const S = stages(rows), out = [], col = column(rows); if (S.length > 1 && S[0].empty) out.push('Unter dem untersten Trennring fehlt noch eine Stufe.');
   S.slice(0, -1).forEach((s, i) => { if (s.empty) return; if (!s.eng && !rows.some((r) => def(r).eng?.solid)) out.push(`Stufe ${i + 1} hat kein Triebwerk.`); else if (s.eng && !s.tank) out.push(`Stufe ${i + 1} hat keinen Tank.`); });
+  // Messgeräte und Bohrer an einer unteren Stufe sind am Ziel nicht mehr dabei. Sitzt oben dasselbe noch einmal, ist es Absicht.
+  const own = owners(rows), last = lander(rows), low = Math.min(...[...last].map((i) => rows[i][2])), gear = rows.map((r, i) => [def(r), own[i]]).filter(([d]) => d.sci || d.drill);
+  for (const id of new Set(gear.map(([d]) => d.id))) { const l = gear.filter(([d]) => d.id === id); if (l.every(([, i]) => i >= 0 && !last.has(i) && rows[i][2] < low)) out.push(`„${PARTS[id].name}“ sitzt an einer unteren Stufe und fällt mit ihr ab, ehe wir am Ziel sind.`); }
   col.forEach((i, k) => { if (k && def(rows[i]).shield && !def(rows[col[k - 1]]).dec) out.push('Der Hitzeschild wirkt nur, wenn direkt darunter ein Trennring sitzt.'); }); return out;
 }
 export const isWhole = (rows) => rows.length > 0 && new Vessel(rows).parts.every((p) => p.seg >= 0);

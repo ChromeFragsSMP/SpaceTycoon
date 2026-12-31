@@ -22,6 +22,7 @@ test('css/tokens.css passt zu tokens.js (sonst: npm run tokens)', () => assert.e
 test('CSS-Variablen sind definiert und werden benutzt', () => {
   const all = Object.values(sheets).join('\n'), used = new Set([...(all + tokens).matchAll(/var\((--[\w-]+)/g)].map((m) => m[1])), defined = [...tokens.matchAll(/^ {2}(--[\w-]+):/gm)].map((m) => m[1]), local = new Set([...(all + Object.values(js).join('\n')).matchAll(/(--[\w-]+)['"]?\s*[:,]/g)].map((m) => m[1]));
   for (const v of defined) assert.ok(used.has(v), v + ' ist unbenutzt'); for (const v of used) assert.ok(defined.includes(v) || local.has(v), v + ' fehlt');
+  for (const [f, s] of Object.entries(js)) for (const m of s.matchAll(/var\((--[\w-]+)/g)) assert.ok(defined.includes(m[1]) || local.has(m[1]), `${f}: ${m[1]} fehlt, das Element bliebe ohne Farbe`);
 });
 test('Radien, Schriftgrößen, Dauern und Rahmen kommen aus den Tokens', () => {
   for (const [f, s] of Object.entries(sheets)) {

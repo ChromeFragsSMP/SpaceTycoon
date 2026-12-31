@@ -68,16 +68,20 @@ const KINDS = {
 
 export function rollOffers(S, n = 4, keep = []) {
   const out = [...keep], seen = new Set([...S.contracts, ...keep].map((c) => c.title));
-  const kinds = Object.keys(KINDS);
-  for (let i = 0; i < 60 && out.length < n; i++) {
-    const kind = pick(kinds), c = KINDS[kind](S);
-    if (!c || seen.has(c.title) || out.filter((o) => o.kind === kind).length > 1) continue;
-    seen.add(c.title);
+  const kinds = Object.keys(KINDS), texts = new Set([...S.contracts, ...keep].map((c) => c.text));
+  // Erst bunt gemischt: höchstens zwei je Sorte, kein Titel doppelt. Gibt der Kundenkreis das nicht her, genügt es, dass sich die Aufträge unterscheiden.
+  for (let i = 0; i < 260 && out.length < n; i++) {
+    const kind = pick(kinds), c = KINDS[kind](S), bunt = i < 60;
+    if (!c || texts.has(c.text) || bunt && (seen.has(c.title) || out.filter((o) => o.kind === kind).length > 1)) continue;
+    seen.add(c.title); texts.add(c.text);
     out.push({ id: 'c' + S.seq++, kind, ...c, eur: Math.round(c.eur * (0.9 + zufall() * 0.25) * 10) / 10, due: deadline(S, c.body ?? 'erde') });
   }
   S.offers = out; S.offerUt = S.ut;
   return out;
 }
+
+/** Laufender Auftrag, den eine Messung mit diesem Gerät hier und jetzt erfüllt */
+export const wanted = (S, ins, body, where) => S.contracts.find((c) => c.goal.sci === ins && c.goal.body === body && c.goal.where === where) ?? null;
 
 /** Prüft ein Ereignis gegen die laufenden Aufträge. Liefert die erfüllten. */
 export function check(S, type, d) {
@@ -88,7 +92,7 @@ export function check(S, type, d) {
     else if (g.speed && type === 'tempo') ok = d.v >= g.speed;
     else if (g.sat && type === 'sat') ok = d.body === g.sat;
     else if (g.samples && type === 'proben') { c.have = (c.have ?? 0) + d.ids.filter((id) => SAMPLES[id]?.body === g.samples).length; ok = c.have >= g.n; }
-    else if (g.sci && type === 'messung') ok = d.ins === g.sci && d.body === g.body && d.where === g.where;
+    else if (g.sci && type === 'messung') ok = c === wanted(S, d.ins, d.body, d.where);
     else if (g.flag && type === 'flagge') ok = d.body === g.flag;
     else if (g.cargo && type === 'fracht') ok = d.base === g.cargo;
     else if (g.guest && type === 'gast') ok = d.id === c.id && d.ok;

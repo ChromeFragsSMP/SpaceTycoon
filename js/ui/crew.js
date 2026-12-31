@@ -23,7 +23,7 @@ export class Crew {
   }
   draw() {
     const S = this.g.S, c = this.g.hireCost(), full = S.crew.length >= 40;
-    fill(this.head, h('p', `${S.crew.length} ${S.crew.length === 1 ? 'Mensch' : 'Menschen'} mit Helm, davon ${this.g.free.length} startbereit.`), btn(`Einstellen für ${fmtMoney(c)}`, () => { const p = this.g.hire(); if (!p) { sfx('nein'); toast('Das Budget reicht nicht.', 'warn'); return; } sfx('stempel'); toast(`${p.name} hat unterschrieben.`, 'gut', 'stift'); this.g.save(); this.draw(); this.list.lastElementChild?.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); }, { cls: 'haupt', ic: 'plus', off: full || S.money < c }));
+    fill(this.head, h('p', `${S.crew.length} ${S.crew.length === 1 ? 'Mensch' : 'Menschen'} mit Helm, davon ${this.g.free.length} startbereit.`), btn(`Einstellen für ${fmtMoney(c)}`, () => { const p = this.g.hire(); if (!p) { sfx('nein'); toast('Das Budget reicht nicht.', 'warn'); return; } sfx('stempel'); toast(`${p.name} hat unterschrieben.`, 'gut', 'stift'); this.g.save(); this.draw(); this.list.lastElementChild?.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); }, { cls: 'haupt', ic: 'plus', once: true, off: full || S.money < c }));
     fill(this.list, S.crew.map((p) => {
       const job = jobOf(p), [t, ic, cls] = this.place(p), need = 10 * (p.skill.flug + p.skill.forschung + p.skill.technik - 3) ** 1.4 + 12;
       return h('article.ausweis', h('header', h('span', 'Agentur für bemannte Zuversicht'), h('span', 'Nr. ' + p.id.slice(1).padStart(3, '0'))), h('div.passbild', portrait(p, 104, { tired: p.at === 'erholung' })),

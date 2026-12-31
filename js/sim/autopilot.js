@@ -84,7 +84,7 @@ export function* burnNode(f, { quiet = false, text = 'Führe Manöver aus' } = {
     // Feststoff brennt bis zum Schluss: Was über das Ziel hinausgeht, dreht das Schiff zurück, erst danach steht die Bahn fest
     if (along <= 0.02 || rem < 0.04) { if (!c.burning(0)) break; f.ctl.throttle = 0; if (rem > 3) f.ctl.dir = atan2(ry, rx); yield; continue; }
     const F = thrustNow(c).F;
-    if (!F) { f.ctl.throttle = 0; if (!(yield* ready(f))) { f.stopWarp(); return `Treibstoff alle, ${Math.round(rem)} m/s fehlen`; } continue; }
+    if (!F) { f.ctl.throttle = 0; if (!(yield* ready(f))) { f.stopWarp(); return `Treibstoff alle, für dieses Manöver fehlen ${Math.round(rem)} m/s`; } continue; }
     if (guard % 12 === 0) shed(f);
     if (rem > 3) f.ctl.dir = atan2(ry, rx);
     const a = F / c.mass, off = offBy(f);

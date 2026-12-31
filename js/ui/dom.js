@@ -22,9 +22,9 @@ export function h(sel, a, ...kids) {
 export function add(e, kids) { for (const k of kids.flat(4)) if (k !== null && k !== undefined && k !== false) e.append(k.nodeType ? k : String(k)); return e; }
 export function fill(e, ...kids) { e.replaceChildren(); return add(e, kids); }
 
-/** Knopf mit Symbol und Klick. cls: haupt | gefahr | hell | klein | glas | leise */
-export function btn(text, fn, { ic, cls = '', tip, off = false, size = 18, key, label } = {}) {
-  const b = h('button.knopf', { type: 'button', class: cls, 'aria-label': label ?? (text ? null : tip), data: tip ? { tip } : {}, onclick: (e) => { if (b.classList.contains('aus')) { sfx('nein'); return; } sfx('klick'); fn?.(e, b); } }, ic ? icon(ic, size) : null, text ? h('span', text) : null, key ? h('kbd', key) : null);
+/** Knopf mit Symbol und Klick. cls: haupt | gefahr | hell | klein | glas | leise. once: kostet Geld, ein Doppelklick zählt einmal */
+export function btn(text, fn, { ic, cls = '', tip, off = false, size = 18, key, label, once = false } = {}) {
+  const b = h('button.knopf', { type: 'button', class: cls, 'aria-label': label ?? (text ? null : tip), data: { ...(tip ? { tip } : {}), ...(once ? { einmal: '' } : {}) }, onclick: (e) => { if (b.classList.contains('aus')) { sfx('nein'); return; } sfx('klick'); fn?.(e, b); } }, ic ? icon(ic, size) : null, text ? h('span', text) : null, key ? h('kbd', key) : null);
   if (off) { b.classList.add('aus'); b.setAttribute('aria-disabled', 'true'); } return b;
 }
 /** Knopf, der wirkt, solange er gedrückt ist */
@@ -60,6 +60,18 @@ export function toast(text, kind = 'info', ic, ms = 4200) {
   while (stack.childElementCount > 3) stack.firstChild.remove();
   const t = h('div.meldung', { class: kind, onclick: () => bye() }, icon(ic ?? { info: 'info', warn: 'warn', gut: 'haken', orden: 'orden', geld: 'geld', fp: 'fp', bau: 'hammer', forschung: 'fp', auftrag: 'post', etappe: 'stern' }[kind] ?? 'info', 20), h('span', text)), bye = () => { t.classList.add('weg'); setTimeout(() => t.remove(), 250); };
   stack.append(t); setTimeout(bye, ms); return t;
+}
+
+// ---------- Doppelklicks ----------
+/** Der zweite Klick eines Doppelklicks gilt nur dem Knopf, auf dem der erste lag. Hat der Raum gewechselt oder heißt der Knopf unter der Maus
+ *  inzwischen anders, verfällt er. Sonst startet, wer „Zur Startrampe“ doppelt anklickt, gleich die Rakete. */
+export function initClicks() {
+  let last = null;
+  document.addEventListener('click', (e) => {
+    if (!e.detail) return; const b = e.target.closest?.('button'), name = b ? b.getAttribute('aria-label') ?? b.textContent : null, near = last && Math.hypot(e.clientX - last.x, e.clientY - last.y) < 14, twice = near && (e.detail > 1 || e.timeStamp - last.t < 300);
+    if (twice && b && last.name !== null && (name !== last.name || 'einmal' in b.dataset)) { e.stopImmediatePropagation(); e.preventDefault(); last.t = e.timeStamp; return; }
+    last = { name, x: e.clientX, y: e.clientY, t: e.timeStamp };
+  }, true);
 }
 
 // ---------- Hinweise bei Mausberührung ----------

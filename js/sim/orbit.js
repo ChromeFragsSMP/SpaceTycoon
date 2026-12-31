@@ -314,3 +314,10 @@ export function lambert(mu, p1, p2, tof, dir = 1) {
   };
 }
 
+
+/** Sekunden bis zum Boden für ein Schiff c, das schon in Bodennähe rechnet. Dort nennt predict() keine brauchbare Zeit mehr, weil seine Grenze
+ *  bereits unterschritten ist. Im freien Fall ohne Luftwiderstand gerechnet, am offenen Schirm mit dem jetzigen Tempo. NaN: Es geht nicht hinunter. */
+export function fallTime(c) {
+  const r = Math.hypot(c.x, c.y), h = Math.max(0, c.agl ?? c.alt), v = c.vv; if (v < 0 && c.chutes?.some((p) => p.dep > 0)) return h / -v;
+  const quer = Math.max(0, c.speed ** 2 - v * v), g = c.body.mu / (r * r) - quer / r; return g > 0.05 ? (v + Math.sqrt(v * v + 2 * g * h)) / g : NaN;
+}

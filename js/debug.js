@@ -73,7 +73,7 @@ export function einrichten(app) {
     setAutopilot(an = true, wahl = { down: true }) {
       const r = flug(); if (!r || r.done || r.f.over) return false; if (an === false) { r.f.abortAuto(); return true; }
       if (typeof an === 'string') { if (!BODIES[an]) return false; r.trip({ b: BODIES[an] }, wahl); return true; }
-      const l = r.programs(), p = l.find((x) => x.main) ?? l[0]; p?.fn(); return p?.t ?? false;
+      const l = r.programs(), p = l.find((x) => x.main) ?? l.find((x) => !x.off); p?.fn(); return p?.t ?? false;
     },
     /** Zwischen Außenansicht und Cockpit wechseln. Erfüllt sich, sobald die neue Ansicht steht. */
     async toggleMode() {

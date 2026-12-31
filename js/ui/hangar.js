@@ -180,7 +180,8 @@ export class Hangar {
   /** Flossen nach unten, Beine an die oberste Stufe mit Triebwerk, Messgeräte nach oben */
   autoSide(d) {
     const S = this.rows, own = this.sel >= 0, col = A.column(S), st = A.stages(S), leg = d.leg ? st.findLast((q) => q.eng && q.tank) : null, area = leg ? new Set(col.slice(leg.from, leg.to)) : null, low = d.fin || d.leg || d.dec;
-    let list = this.spots(d.id).filter((q) => q.side === 'rechts' && !S[q.i][3]); const pick = own ? list.filter((q) => q.i === this.sel) : []; if (pick.length) list = pick; else { const mid = list.filter((q) => A.inStack(S[q.i]) && PARTS[S[q.i][0]].cat !== 'kapsel'); const leaf = area ? mid.filter((q) => area.has(q.i) && PARTS[S[q.i][0]].fuel) : []; list = leaf.length ? leaf : mid; }
+    let list = this.spots(d.id).filter((q) => q.side === 'rechts' && !S[q.i][3]); const pick = own ? list.filter((q) => q.i === this.sel) : []; if (pick.length) list = pick; else { const mid = list.filter((q) => A.inStack(S[q.i]) && PARTS[S[q.i][0]].cat !== 'kapsel'); const leaf = area ? mid.filter((q) => area.has(q.i) && PARTS[S[q.i][0]].fuel) : []; list = leaf.length ? leaf : mid;
+      if (d.sci || d.drill) { const L = A.lander(S), y = Math.min(...[...L].map((i) => S[i][2])); list = mid.filter((q) => S[q.i][2] >= y); if (!list.length && mid.length) return { err: 'An der Stufe, die am Ziel ankommt, ist kein Platz mehr. Weiter unten fiele das Gerät unterwegs mit ab.' }; } }
     const cost = (q) => { const p = PARTS[S[q.i][0]], y0 = S[q.i][2]; return low ? Math.abs(q.n[2] - y0) * 2 + q.n[2] : -q.n[2] + (q.n[2] < y0 || q.n[2] + d.h > y0 + p.h ? 100 : 0); }, best = list.sort((a, b) => cost(a) - cost(b))[0];
     if (!best) return { err: `Für „${d.name}“ ist an den Seiten kein Platz frei.` }; const add = [best.n], t = this.twin(best.n); if (low && this.mirror && ![...S, ...add].some((q) => hits(t, q))) add.push(t);
     return { rows: [...S, ...add], n: add.length, x: best.n[1] + d.w / 2, y: best.n[2] + d.h / 2, kind: 'seite' };
@@ -212,7 +213,7 @@ export class Hangar {
       const by = new Map(); for (const q of this.spots(id)) { if (q.side !== 'rechts' && q.side !== 'links' || this.mirror && q.side === 'links') continue; const k = q.i + q.side; if (!by.has(k)) by.set(k, []); by.get(k).push(q); }
       for (const l of by.values()) { const h = S[l[0].i], y0 = h[2], y1 = y0 + PARTS[h[0]].h, fit = l.filter((q) => q.n[2] >= y0 && q.n[2] + d.h <= y1), z = (fit.length ? fit : l).sort((a, b) => a.n[2] - b.n[2]), use = new Set([z[0], ...(z.length > 5 ? [z[z.length >> 1]] : []), ...(z.length > 2 ? [z.at(-1)] : [])]); for (const q of use) { const b = this.sideBuild(group, q); if (b) out.push({ ...b, x: q.n[1] + d.w / 2, y: q.n[2] + d.h / 2, kind: 'seite' }); } }
     }
-    if (suggest) { const a = this.auto(d); if (a.rows) { const m = out.find((q) => same(q.rows, a.rows)); if (m) Object.assign(m, { best: true, extra: a.extra }); else out.push({ ...a, kind: a.kind ?? 'fuge', best: true }); } else if (!out.length) out.err = a.err; }
+    if (suggest) { const a = this.auto(d); if (a.rows) { const m = out.find((q) => same(q.rows, a.rows)); if (m) Object.assign(m, { best: true, extra: a.extra }); else out.push({ ...a, kind: a.kind ?? 'fuge', best: true }); } else { out.err = a.err; } }
     return out;
   }
 
@@ -222,7 +223,7 @@ export class Hangar {
     if (this.hand?.id === d.id && !this.hand.before) { const b = this.hand.marks.find((m) => m.best); if (b) this.put(b); return; }
     const sel = this.sel; this.putDown(true); this.sel = sel; if (!this.rows.length) { const a = this.auto(d); if (a.err) { sfx('nein'); toast(a.err, 'info'); } else this.put(a); return; }
     const marks = this.places([[d.id, 0, 0, false]], true); if (!marks.length) { sfx('nein'); toast(marks.err ?? 'Dafür ist kein Platz frei.', 'info'); this.showInfo(); return; }
-    this.hand = { id: d.id, marks }; this.app.konrad.hide(); sfx('greifen'); this.showInfo(); this.markTile();
+    this.hand = { id: d.id, marks, tip: marks.err }; this.app.konrad.hide(); sfx('greifen'); this.showInfo(); this.markTile();
   }
   /** Eingebautes Teil in die Hand nehmen, um es zu versetzen */
   lift(i) {
@@ -388,7 +389,7 @@ export class Hangar {
   showInfo() {
     const H = this.hand, i = this.sel, r = H ? null : this.rows[i], B = this.info; B.hidden = !!this.drag || !H && !r; const tool = (t, ic, fn, o = {}) => h('button.tat', { type: 'button', class: o.cls ?? '', disabled: !!o.off, onclick: () => { sfx('klick'); fn(); } }, icon(ic, 20), h('span', t));
     if (H && !B.hidden) {
-      const d = PARTS[H.id], best = H.marks.find((m) => m.best); fill(B, h('header', thumb([[H.id, 0, 0, false]], 44, 44, 2), h('span', h('b', d.name), h('small', H.before ? 'Wohin damit? Tippen Sie auf einen Punkt.' : 'Punkt antippen zum Anbauen')), h('button.zu', { type: 'button', 'aria-label': 'Zurücklegen', onclick: () => this.putDown() }, icon('zu', 18))), best ? h('div.griffe', btn(best.swap ? 'Tauschen' : 'An die empfohlene Stelle', () => this.put(best), { ic: 'haken', cls: 'haupt klein' })) : null);
+      const d = PARTS[H.id], best = H.marks.find((m) => m.best); fill(B, h('header', thumb([[H.id, 0, 0, false]], 44, 44, 2), h('span', h('b', d.name), h('small', H.before ? 'Wohin damit? Tippen Sie auf einen Punkt.' : H.tip ?? 'Punkt antippen zum Anbauen')), h('button.zu', { type: 'button', 'aria-label': 'Zurücklegen', onclick: () => this.putDown() }, icon('zu', 18))), best ? h('div.griffe', btn(best.swap ? 'Tauschen' : 'An die empfohlene Stelle', () => this.put(best), { ic: 'haken', cls: 'haupt klein' })) : null);
     } else if (!B.hidden) {
       const d = PARTS[r[0]], e = d.eng, on = A.inStack(r), L = [['Masse', fmtMass(wetMass(d))], ['Preis', fmtMoney(d.cost)]]; if (e) L.push(['Schub (Vakuum)', fmt0(e.fv / 1e3) + ' kN'], ['Schub (Boden)', fmt0(e.fs / 1e3) + ' kN'], ['Wirkungsgrad', `Isp ${e.iv} s`]); if (d.fuel) L.push(['Treibstoff', fmtMass(d.fuel)]); if (d.slots) L.push(['Probenplätze', String(d.slots)]); L.push(['Hält aus', `${d.tol} m/s, ${fmt0(d.maxT)} K`]);
       const short = e ? `${fmt0(e.fv / 1e3)} kN, ${fmtMass(wetMass(d))}` : d.fuel ? `${fmtMass(d.fuel)} Treibstoff` : `${fmtMass(wetMass(d))}, ${fmtMoney(d.cost)}`;

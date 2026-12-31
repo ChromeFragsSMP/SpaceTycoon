@@ -2,6 +2,8 @@
 
 Grundlage: `neuling-`, `stratege-` und `grenzgaenger-2026-12-31.md` samt Protokollen. Nachgestellt mit der Sitzung `reviewer` im Fenster 1280 × 720. Bildnummern ohne Pfad liegen unter `reviewer-bilder/`.
 
+**Nachtrag:** P01 bis P20 (Major und Minor) sind behoben, siehe [BUGS.md](../BUGS.md) B29 bis B47. P21 bis P34 (Cosmetic und Player friction) sind unverändert offen. Der Text unten beschreibt das Spiel vor den Korrekturen.
+
 ## 1. Kurzfassung
 
 Kein Absturz, kein Einfrieren, kein verlorener Spielstand: Es gibt keinen Blocker. Vier Funde sind Major, alle vier ließen sich nachstellen. Bei allen vieren verlässt sich der Spieler auf eine Auskunft des Spiels und verliert dadurch Geld, einen Auftrag, ein Messgerät oder eine Rakete. Am breitesten gemeldet sind die immer leeren Balken „Luft“ und „Düsen“ (alle drei Tester), sie kosten aber nichts außer Nerven. Den Testern gefielen vor allem KONRAD, das Aussehen und die erste Mondlandung, Geld und Zeit setzen dagegen niemanden unter Druck.

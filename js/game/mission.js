@@ -11,7 +11,7 @@ import { partsValue, designCost } from '../sim/vessel.js';
 import { packCraft, unpackCraft } from './state.js';
 import { Walker, Rover } from './eva.js';
 import { rocksNear, findNear } from './rocks.js';
-import { distOf } from './contracts.js';
+import { distOf, wanted } from './contracts.js';
 import { room, away } from './base.js';
 import { am } from '../data/sprache.js';
 
@@ -95,7 +95,7 @@ export class Mission extends Emitter {
     if (!m.landed.includes(body.id)) m.landed.push(body.id);
     if (body.id !== 'erde') {
       const first = !S.visited[body.id]; S.visited[body.id] ??= this.f.ut;
-      if (first) { const fp = Math.round(8 * body.mult); g.learn(fp, `Erste Landung: ${body.name}`); g.news(`Erste Landung: ${body.name}`, 'etappe'); }
+      if (first) { const fp = Math.round(8 * body.mult); g.learn(fp, `Erste Landung: ${body.name}`); this.emit('erstlandung', { body, fp }); g.news(`Erste Landung: ${body.name}`, 'etappe'); }
       if (body.id === 'mond') { g.milestone('mondnah'); g.milestone('mond'); } if (body.id === 'mars') g.milestone('mars'); if (body.id === 'titan') g.milestone('titan');
       if (body.par?.id === 'jupiter') g.milestone('jupiter'); if (body.id === 'triton' || body.id === 'pluto') g.milestone('rand');
       if (['merkur', 'venus', 'ceres'].every((k) => S.visited[k])) g.milestone('nachbarn');
@@ -117,17 +117,17 @@ export class Mission extends Emitter {
     return Object.keys(INSTRUMENTS).filter((k) => have.has(k)).map((id) => {
       const key = [c.body.id, w, bio, id].join('.'), done = !!this.g.S.sci[key];
       const fp = Math.max(1, Math.round(INSTRUMENTS[id].fp * c.body.mult * { boden: 1, luft: 0.8, nah: 0.8, fern: 0.5 }[w] * (1 + 0.08 * (sk - 1))));
-      return { id, key, done, fp: done ? 0 : fp, where: w, bio };
+      return { id, key, done, fp: done ? 0 : fp, where: w, bio, job: wanted(this.g.S, id, c.body.id, w) }; // job: ein Auftrag zahlt dafür, auch wenn der Ort schon bekannt ist
     });
   }
   measure(id) {
-    const list = this.instruments().filter((i) => !id || i.id === id); let sum = 0;
+    const list = this.instruments().filter((i) => !id || i.id === id); let sum = 0; const jobs = list.filter((i) => i.job).length;
     for (const i of list) {
       const c = this.f.craft; this.g.check('messung', { ins: i.id, body: c.body.id, where: i.where });
       if (i.done) continue;
       this.g.S.sci[i.key] = 1; sum += i.fp; this.g.learn(i.fp, INSTRUMENTS[i.id].name);
     }
-    this.emit('messung', { sum, list }); return sum;
+    this.emit('messung', { sum, list, jobs }); return sum;
   }
   canDrill() { const c = this.f.craft; return !!c.landed && c.live.some((p) => p.d.drill) && this.drills < 3 && c.samples.length < c.slots && !!SAMPLES_OF[c.body.id]; }
   drill() {
@@ -179,9 +179,9 @@ export class Mission extends Emitter {
     const w = this.walk; if (!w || !w.ground) return null; const S = this.g.S, b = w.body;
     if (S.flags.some((x) => x.body === b.id && Math.abs(wrapPi(x.th - w.th)) * b.R < 12)) return null;
     const con = S.contracts.find((c) => c.goal.flag === b.id), fl = { body: b.id, th: wrapPi(w.th + w.face * 1.1 / b.R), ut: this.f.ut, by: w.who, client: con?.client ?? null };
-    const first = !S.flags.some((x) => x.body === b.id); S.flags.push(fl); w.act = 1.2;
-    if (first && b.id !== 'erde') this.g.learn(Math.round(5 * b.mult), 'Flagge gehisst');
-    this.g.check('flagge', { body: b.id }); this.emit('flagge', { fl, first }); return fl;
+    const first = !S.flags.some((x) => x.body === b.id), fp = first && b.id !== 'erde' ? Math.round(5 * b.mult) : 0; S.flags.push(fl); w.act = 1.2;
+    if (fp) this.g.learn(fp, 'Flagge gehisst');
+    this.g.check('flagge', { body: b.id }); this.emit('flagge', { fl, first, fp }); return fl;
   }
 
   // ---------- Rover ----------

@@ -11,7 +11,7 @@ import { ascend, goHome, hop } from '../sim/autopilot.js';
 import { G0 } from '../core/util.js';
 import { hits, isWhole } from './assembly.js';
 import { needs, TO_ORBIT } from './reach.js';
-import { dropLoad, leg, returns, trial } from './reise.js';
+import { dropLoad, leg, reserve, returns, trial } from './reise.js';
 
 const { log, max, min } = Math, g0 = 9.81;
 const M_TANKS = [['tm2'], ['tm4'], ['tm4', 'tm2'], ['tm8'], ['tm8', 'tm2'], ['tm8', 'tm4'], ['tm8', 'tm8'], ['tm8', 'tm8', 'tm4'], ['tm8', 'tm8', 'tm8']], L_TANKS = [['tl4'], ['tl8'], ['tl8', 'tl4'], ['tl8', 'tl8'], ['tl8', 'tl8', 'tl4'], ['tl8', 'tl8', 'tl8'], ['tl8', 'tl8', 'tl8', 'tl8']];
@@ -59,9 +59,9 @@ function rowsOf(has, head, stages) {
   stages.forEach((s, i) => {
     const eng = [], first = [], d = PARTS[s.e], top = i === stages.length - 1, g = s.o.legs;
     if (s.o.fins) eng.push([s.o.fins, 0]);
-    if (g) { const onEngine = d.h > (g === 'beinl' ? 5 : 3); if (onEngine) eng.push([g, 1, d.w < s.w ? 0 : 0]); else first.push([g, 0]); }
+    if (g) { const onEngine = d.h > (g === 'beinl' ? 5 : 3); if (onEngine) eng.push([g, 1, d.w < s.w ? 0 : 0]); else first.push([g, d.h < PARTS[s.tanks[0]].h || PARTS[s.tanks[0]].h > 3 ? 0 : 1 - PARTS[g].h]); }
     if (s.o.boost) { const big = s.o.boost === 'kanone', H = PARTS[s.tanks[0]].h, dy = big ? 0 : 0; first.push(['dr', 1], ...(H >= 7 ? [['dr', 5]] : []), [s.o.boost, dy, 1], [big ? 'nasem' : 'nases', dy + PARTS[s.o.boost].h, 1]); }
-    list.push([s.e, eng]); s.tanks.forEach((t, k) => { const side = k === 0 ? first : [], last = top && k === (s.tanks.at(-1) === 'alm' ? s.tanks.length - 2 : s.tanks.length - 1), h = PARTS[t].h; if (last && !(k === 0 && g && h < 4)) side.push(['thermo', h - 1, 0, true]); list.push([t, side]); }); if (s.ring) list.push(s.ring);
+    list.push([s.e, eng]); s.tanks.forEach((t, k) => { const side = k === 0 ? first : [], last = top && k === (s.tanks.at(-1) === 'alm' ? s.tanks.length - 2 : s.tanks.length - 1), h = PARTS[t].h; if (last) side.push(['thermo', h - 1, 0, true]); list.push([t, side]); }); if (s.ring) list.push(s.ring);
   });
   return stack([...list, ...head.list]);
 }
@@ -114,9 +114,10 @@ export function* design(S, job, ut = S.ut) {
     for (const s of list) { if (ban.has(type(s))) continue; const rows = rowsOf(has, s.head, s.stages), key = rows.map((r) => r.join()).join('|'); if (seen.has(key)) continue; seen.add(key); if (rows.some((a, i) => rows.some((b, j) => j > i && hits(a, b))) || !isWhole(rows)) continue; if (new Vessel(rows).controlled) { pick = rows; kind = type(s); break; } }
     if (!pick) break;
     tried++; const pr = prove(pick, job, ut); let r; for (;;) { r = pr.next(); if (r.done) break; yield { step: 'probe', n: tried, rows: pick }; }
-    if (r.value.ok && roundTrip(job) && job.to !== 'raum' && job.to !== 'erde' && r.value.spare < 100) { f *= 1.02; best ??= { rows: pick, cost: designCost(pick), spare: r.value.spare, tried }; if (round > 5) return best; continue; } // etwas Luft soll bleiben
+    if (r.value.ok && roundTrip(job) && job.to !== 'raum' && job.to !== 'erde' && r.value.spare < reserve(BODIES[job.to], !!job.land) + 60) { f *= 1.02; best ??= { rows: pick, cost: designCost(pick), spare: r.value.spare, tried }; if (round > 5) return best; continue; } // etwas Luft soll bleiben
     if (r.value.ok) return { rows: pick, cost: designCost(pick), spare: r.value.spare, tried };
-    why = r.value.why; if (/Schub/.test(why ?? '')) thrust *= 0.8; else if (/verloren|steuerlos|kippte/.test(why ?? '')) ban.add(kind); else f *= /reibstoff|fehlen|fehlt/.test(why ?? '') ? 1.045 : 1.015;
+    why = r.value.why; if (best) continue; // Eine knappe Lösung gibt es schon: der Reihe nach die nächstteurere probieren, ohne Bauarten auszusortieren
+    if (/Schub/.test(why ?? '')) thrust *= 0.8; else if (/verloren|steuerlos|kippte/.test(why ?? '')) ban.add(kind); else f *= /reibstoff|fehlen|fehlt|Reserve/.test(why ?? '') ? 1.045 : 1.015;
   }
   if (best || job.load || job.seats !== 1) return best ?? { why, tried };
   // Nichts Eigenes gefunden: vielleicht schafft es ein Werksentwurf

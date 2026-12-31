@@ -26,7 +26,7 @@ export class Orders {
   board() {
     const S = this.g.S, wait = Math.max(0, Math.ceil(12 - (S.ut - S.offerUt) / DAY));
     return [h('section', h('h2', 'Laufend', h('span.marke', `${S.contracts.length} von ${MAX_ACTIVE}`)), S.contracts.length ? h('div.zettelwand', S.contracts.map((c) => this.sheet(c, true))) : h('p.leer', 'Noch nichts angenommen. Die Kundschaft wartet unten, teils mit Kuchen.')),
-      h('section', h('h2', 'Angebote', h('span.marke', wait ? `neue Post in ${wait} ${wait === 1 ? 'Tag' : 'Tagen'}` : 'neue Post ist da'), btn('Kundschaft anrufen, 0,3 Mio. €', () => { if (this.g.askOffers()) { sfx('papier'); this.draw(); } else sfx('nein'); }, { cls: 'klein glas', ic: 'funk', off: S.money < 0.3, tip: 'Holt sofort vier neue Angebote ein' })), S.offers.length ? h('div.zettelwand', S.offers.map((c) => this.sheet(c, false))) : h('p.leer', 'Alle Angebote sind vergeben. Neue Post kommt regelmäßig.'))];
+      h('section', h('h2', 'Angebote', h('span.marke', wait ? `neue Post in ${wait} ${wait === 1 ? 'Tag' : 'Tagen'}` : 'neue Post ist da'), btn('Kundschaft anrufen, 0,3 Mio. €', () => { if (this.g.askOffers()) { sfx('papier'); this.draw(); } else sfx('nein'); }, { cls: 'klein glas', ic: 'funk', once: true, off: S.money < 0.3, tip: 'Holt sofort vier neue Angebote ein' })), S.offers.length ? h('div.zettelwand', S.offers.map((c) => this.sheet(c, false))) : h('p.leer', 'Alle Angebote sind vergeben. Neue Post kommt regelmäßig.'))];
   }
   story() {
     const S = this.g.S, cur = this.g.goal;

@@ -8,7 +8,7 @@
 import { P as FARBE, ROLLE, KARTE, SCHRIFT, GRAD, al, schrift, FORM } from '../core/tokens.js';
 import { TAU, clamp, wrapPi, mod, fmtDist, fmtDur, hash2 } from '../core/util.js';
 import { BODIES, BODY_LIST, bodyRel, bodyAbs } from '../data/bodies.js';
-import { predict, Orbit } from '../sim/orbit.js';
+import { predict, fallTime, Orbit } from '../sim/orbit.js';
 import { drawPlanet } from './skygl.js';
 import { placeLabels, zeichen } from './zeichen.js';
 
@@ -187,7 +187,7 @@ export class MapView {
     this.line = []; const f = this.m.f, all = [[this.path, false], [this.plan ?? [], true]];
     for (const [list, plan] of all) list.forEach((p, i) => {
       if (!plan && this.plan && i > 0) return; const at = this.pos(p.body, i || plan ? p.t0 : this.ut), own = !plan && !i, rolle = own ? 'text' : STRECKE[(plan ? i : i - 1) % 2], pts = this.track(p, at); this.strang(pts, rolle, { dash: own ? [] : KARTE.route, arrows: true, alpha: own && this.plan ? 0.7 : 1 }); if (own) this.line = pts; this.apsides(p, at, !own, rolle, `${plan ? 'p' : 'b'}${i}`);
-      if (p.end === 'boden') { const q = p.orb.at(p.t1), x = this.sx(at.x + q.x), y = this.sy(at.y + q.y); if (hypot(q.x, q.y) * this.z > 12) { zeichen(this.c, 'gefahr', x, y, { rolle: 'danger' }); this.block('g' + i, x, y, 10); this.sign('g' + i, x, y, 11, `Aufschlag in ${fmtDur(p.t1 - f.ut)}`, 9, { rolle: 'dangerText' }); } }
+      if (p.end === 'boden') { const q = p.orb.at(p.t1), x = this.sx(at.x + q.x), y = this.sy(at.y + q.y); if (hypot(q.x, q.y) * this.z > 12) { zeichen(this.c, 'gefahr', x, y, { rolle: 'danger' }); this.block('g' + i, x, y, 10); const t = own && f.phys ? fallTime(this.craft) : p.t1 - f.ut; if (t >= 0) this.sign('g' + i, x, y, 11, `Aufschlag in ${fmtDur(t)}`, 9, { rolle: 'dangerText' }); } }
       if (p.end === 'ein' || p.end === 'aus') { const q = p.orb.at(p.t1), x = this.sx(at.x + q.x), y = this.sy(at.y + q.y), next = STRECKE[(plan ? i + 1 : i) % 2]; zeichen(this.c, 'wegpunkt', x, y, { rolle: next, size: KARTE.klein }); this.block('w' + i, x, y, 8); this.sign('w' + i, x, y, 8, `${p.end === 'ein' ? 'Ankunft ' + p.next.name : 'Verlässt ' + p.body.name} in ${fmtDur(p.t1 - f.ut)}`, 9, { rolle: next, up: true }); }
     });
   }

@@ -3,7 +3,7 @@ import { Game } from './game/game.js';
 import { newState, newSandbox, load, wipe, storable } from './game/state.js';
 import { Emitter, DAY, clamp, fmt0, fmtMoney, fmtDate } from './core/util.js';
 import { bild, jetzt } from './core/takt.js';
-import { h, btn, icon, toast, initTips, hideTip, dialogOpen, closeTop, closeAll } from './ui/dom.js';
+import { h, btn, icon, toast, initClicks, initTips, hideTip, dialogOpen, closeTop, closeAll } from './ui/dom.js';
 import { Konrad } from './ui/konrad.js';
 import { wake, sfx, setVolume, setMood, tickMusic, ambience } from './core/audio.js';
 import { Title } from './ui/title.js';
@@ -29,7 +29,7 @@ class App extends Emitter {
 
   async start() {
     try { await Promise.race([Promise.all(['16px Michroma', '15px B612', '700 15px B612'].map((f) => document.fonts.load(f))), new Promise((r) => setTimeout(r, 2500))]); } catch { /* Systemschrift genügt */ }
-    initTips(); for (const ev of ['pointerdown', 'keydown', 'touchend']) window.addEventListener(ev, wake, { passive: true });
+    initTips(); initClicks(); for (const ev of ['pointerdown', 'keydown', 'touchend']) window.addEventListener(ev, wake, { passive: true });
     window.addEventListener('keydown', (e) => this.key(e, true)); window.addEventListener('keyup', (e) => this.key(e, false));
     window.addEventListener('resize', () => this.room?.resize?.()); window.addEventListener('blur', () => this.room?.blur?.());
     document.addEventListener('visibilitychange', () => { if (document.hidden) { this.g?.save(); this.konto.eilig(); ambience({}); this.room?.blur?.(); } else this.konto.gleiche(); });
