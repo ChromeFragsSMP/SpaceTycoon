@@ -362,17 +362,29 @@ function brennt(v) {
   return run;
 }
 
+/** Fallschirme in der Vorausrechnung, dieselben Regeln wie gadgets() in flight.js: zu, gerefft, offen. s: Zustand aus einer früheren Rechnung oder das Schiff selbst. */
+function schirm(c, s) {
+  if (!c.body.atmo) return null; if (s.schirm !== undefined) return s.schirm && { ...s.schirm }; const l = c.chutes.filter((h) => h.chute < 4); if (!l.length) return null;
+  return { A: l.reduce((n, h) => n + h.d.chute, 0), st: max(1, ...l.map((h) => h.chute)), dep: max(...l.map((h) => h.dep)) };
+}
+function entfalte(q, b, m, x, y, vx, vy, dt) {
+  const r = hypot(x, y), alt = r - b.R; if (q.st === 1 && alt > 9000 + b.maxTerr) return; const v = hypot(vx, vy), rho = density(b, alt), sf = surface(b, atan2(y, x)), agl = alt - sf, p = 0.5 * rho * v * v;
+  if (q.st === 1 && rho > 0.0015 && v < 1250 && agl < 9000 && (x * vx + y * vy) / r < 5) q.st = 2;
+  if (q.st === 2) { q.dep = min(0.03, q.dep + dt * 0.03, 78 * m / (p * q.A + 1)); const vf = sqrt(2 * m * b.mu / (r * r) / (max(1e-4, density(b, max(0, sf))) * q.A)); if (p < 8e3 && agl < 30 * vf + 5 * v) q.st = 3; }
+  if (q.st === 3) q.dep = min(1, q.dep + dt * 0.55);
+}
+
 /** Rechnet eine Vollbremsung gegen die Flugrichtung durch. */
 function brake(c, s, k = 0.92) {
   const b = c.body; let { x, y, vx, vy } = s, t = 0, lowest = Infinity;
   const l = verlauf(c, k); if (!l.length) return null;
   let j = 0, { F, flow: fl, m } = l[0], T = 0, dv = hypot(vx, vy); for (const a of l) { const n = a.bis - T; if (a.F) { const ve = a.F / a.flow, voll = ve * Math.log(a.m / max(a.m - a.flow * n, 1)); if (voll >= dv) { T += a.m / a.flow * (1 - exp(-dv / ve)); break; } dv -= voll; } T = a.bis; }
-  const dt = max(0.08, T / 220);
-  for (let i = 0; i < 700; i++) {
+  const q = schirm(c, s), dt = q ? clamp(T / 220, 0.08, 0.4) : max(0.08, T / 220); // ein offener Schirm greift schnell, grobe Schritte rechneten ihn falsch
+  for (let i = 0; i < (q ? 2000 : 700); i++) {
     while (t >= l[j].bis && j < l.length - 1) { j++; ({ F, flow: fl, m } = l[j]); } if (t >= l[j].bis) F = fl = 0;
     const r = hypot(x, y), v = hypot(vx, vy), g = b.mu / r ** 3, alt = r - b.R, vv = (x * vx + y * vy) / r;
     if (v < 2 || (vv > 0 && i > 4 && v < 25)) break;
-    let a = F / m; if (b.atmo) a += 0.5 * density(b, alt) * v * v * c.cdaB / m;
+    let a = F / m; if (b.atmo) { if (q) entfalte(q, b, m, x, y, vx, vy, dt); const kk = 0.5 * density(b, alt) * v * (c.cdaB + (q ? q.A * q.dep : 0)) / m; a += kk * v / (1 + kk * dt); }
     vx -= (vx / v * a + g * x) * dt; vy -= (vy / v * a + g * y) * dt; x += vx * dt; y += vy * dt; m -= fl * dt; t += dt;
     if (i % 6 === 0) lowest = min(lowest, hypot(x, y) - b.R - surface(b, atan2(y, x)));
     if (m < c.mass * 0.05 || lowest < -400) break;
@@ -390,10 +402,11 @@ function fall(c, q, tb) {
   }
   const te = q.at(tb), inside = hypot(te.x, te.y) < b.R + b.atmo.h, t0 = inside ? tb : q.nextAt(b.R + b.atmo.h, tb, false) ?? tb;
   let { x, y, vx, vy } = q.at(t0); const dt = 0.25;
-  const cd = 0.5 * c.cdaB / c.mass;
+  const q2 = schirm(c, c); let cd = 0.5 * c.cdaB / c.mass;
   const acc = (px, py, ux, uy) => { const r = hypot(px, py), k = cd * density(b, r - b.R) * hypot(ux, uy), g = b.mu / r ** 3; return [-k * ux - g * px, -k * uy - g * py]; };
   for (let i = 0; i < 6000; i++) {
-    if (i % 2 === 0) out.push({ x, y, vx, vy });
+    if (i % 2 === 0) out.push({ x, y, vx, vy, schirm: q2 && { ...q2 } });
+    if (q2) { entfalte(q2, b, c.mass, x, y, vx, vy, dt); cd = 0.5 * (c.cdaB + q2.A * q2.dep) / c.mass; }
     // Mittelpunktverfahren, einfaches Aufsummieren läge am Ende um hundert Meter daneben
     const [a1, b1] = acc(x, y, vx, vy), mx = vx + a1 * dt / 2, my = vy + b1 * dt / 2;
     const [a2, b2] = acc(x + vx * dt / 2, y + vy * dt / 2, mx, my);
@@ -401,13 +414,15 @@ function fall(c, q, tb) {
     const r = hypot(x, y);
     if (r < b.R - 6000 || (r - b.R < b.maxTerr && r - b.R < surface(b, atan2(y, x)))) break;
   }
-  const mix = (i) => { const k = min(Math.floor(i), out.length - 2), u = i - k, p = out[k], n = out[k + 1]; return { x: lerp(p.x, n.x, u), y: lerp(p.y, n.y, u), vx: lerp(p.vx, n.vx, u), vy: lerp(p.vy, n.vy, u) }; };
+  const mix = (i) => { const k = min(Math.floor(i), out.length - 2), u = i - k, p = out[k], n = out[k + 1]; return { x: lerp(p.x, n.x, u), y: lerp(p.y, n.y, u), vx: lerp(p.vx, n.vx, u), vy: lerp(p.vy, n.vy, u), schirm: p.schirm }; };
   return { n: out.length - 1, at: mix };
 }
 
 /** Landepunkt einer Bahn, wenn so spät wie möglich voll gebremst wird. */
 function impactPoint(c, q, tb) {
   const p = fall(c, q, tb); let lo = 0, hi = p.n;
+  // Über Hügeln gibt es mehrere Stellen, an denen es knapp wird. Gebremst wird im Flug bei der ersten, also zählt sie auch hier.
+  for (let i = 1; i <= 24; i++) { const m = p.n * i / 24, k = brake(c, p.at(m)); if (!k) return null; if (k.agl <= 90) { hi = m; break; } lo = m; }
   for (let i = 0; i < 26 && hi - lo > 0.01; i++) { const m = (lo + hi) / 2, k = brake(c, p.at(m)); if (!k) return null; if (k.agl > 90) lo = m; else hi = m; }
   return brake(c, p.at(lo))?.th ?? null;
 }
@@ -419,14 +434,14 @@ function forecast(c, o, tb, rpWant) {
   return th === null ? null : { n, th };
 }
 
-/** Kleiner Nachschuss nach der Abstiegszündung, damit der Landepunkt auf den Meter passt. */
-function trimLanding(c, ut, goal) {
+/** Kleiner Nachschuss nach der Abstiegszündung, damit der Landepunkt auf den Meter passt. Je Bild eine Vorausrechnung, sonst stockt es. */
+function* trimLanding(c, ut, goal) {
   const b = c.body, o = c.orbit(ut), t = ut + 12, s = { ...o.at(t) }, v0 = hypot(s.vx, s.vy);
   const off = (dv) => { const th = impactPoint(c, new Orbit(b.mu, s.x, s.y, s.vx * (1 + dv / v0), s.vy * (1 + dv / v0), t), t); return th === null ? null : wrapPi(goal - th) * o.dir * b.R; };
   let a = 0, fa = off(0); if (fa === null || abs(fa) < 60) return null;
-  let d = clamp(fa * 0.002, -4, 4), fd = off(d);
-  for (let i = 0; i < 9 && fd !== null && abs(fd) > 25 && abs(fd - fa) > 1e-6; i++) { const nx = clamp(d - fd * (d - a) / (fd - fa), -v0 * 0.12, v0 * 0.12); a = d; fa = fd; d = nx; fd = off(d); }
-  return fd !== null && abs(fd) < 400 && abs(d) > 0.03 ? { t, pro: d, rad: 0 } : null;
+  let d = clamp(fa * 0.002, -4, 4), fd = off(d), best = [0, fa]; const merke = () => { if (fd !== null && abs(fd) < abs(best[1])) best = [d, fd]; }; merke();
+  for (let i = 0; i < 9 && fd !== null && abs(fd) > 25 && abs(fd - fa) > 1e-6; i++) { const nx = clamp(d - fd * (d - a) / (fd - fa), -v0 * 0.12, v0 * 0.12); a = d; fa = fd; d = nx; fd = off(d); merke(); yield; }
+  return abs(best[0]) > 0.03 ? { t, pro: best[0], rad: 0 } : null;
 }
 
 /** Läge der Landepunkt im Dunkeln, dann lieber weiter bis zum Vormittag. */
@@ -464,16 +479,16 @@ export function* land(f, thGoal = null) {
       let d = wrapPi(goal - fc.th) * o.dir; if (i === 0 && d < 0) d += PI * 2;
       if (abs(d) * b.R < 20) break;
       tb += d / (2 * PI) * o.T; if (tb < f.ut + 40) tb += o.T;
-      fc = forecast(c, o, tb, rpW); if (!fc) return 'Landung nicht berechenbar';
+      yield; fc = forecast(c, o, tb, rpW); if (!fc) return 'Landung nicht berechenbar';
     }
     nodeFrom(f, fc.n); let e = yield* burnNode(f, { text: 'Leite den Abstieg ein' }); if (e) return e;
-    const tn = trimLanding(c, f.ut, goal);
+    const tn = yield* trimLanding(c, f.ut, goal);
     if (tn) { nodeFrom(f, tn); e = yield* burnNode(f, { quiet: true }); if (e) return e; }
   }
   c.legsOut = true; for (const h of c.chutes) if (b.atmo && h.chute === 0) h.chute = 1;
   ctl.sas = 'retro'; ctl.throttle = 0;
   say(f, 'Im Abstieg');
-  let k = 0, bk = null, on = false;
+  let k = 0, bk = null, on = false; const dir = c.orbit(f.ut).dir;
   // Bis kurz vor die Bremszündung vorspulen
   while (!f.phys && c.vv > 0) { const t = c.orbit(f.ut).nextAp(f.ut); f.warpTo(t + 1); while (f.warpEnd) yield; }
   while (true) {
@@ -481,10 +496,14 @@ export function* land(f, thGoal = null) {
     if (k++ % 6 === 0) {
       bk = brake(c, c);
       if (!bk) { ctl.throttle = 0; if (!(yield* ready(f))) return 'Treibstoff alle im Anflug'; continue; }
-      if (!on && bk.agl < 90) { on = true; f.stopWarp(); say(f, 'Bremsschub'); }
-      if (on) ctl.throttle = clamp(0.92 + (90 - bk.agl) / 240, 0, 1);
+      const weit = thGoal === null ? null : wrapPi(bk.th - thGoal) * dir * b.R; // so weit käme das Schiff hinter dem Ziel zum Stehen
+      if (!on && (bk.agl < 90 || weit !== null && weit > 0 && weit < 2000 && bk.agl < 2500)) { on = true; f.stopWarp(); say(f, 'Bremsschub'); }
+      if (on) ctl.throttle = clamp(0.92 + (weit === null || abs(weit) > 5000 ? (90 - bk.agl) / 240 : max(weit / 300, (90 - bk.agl) / (bk.agl < 90 ? 240 : 60))), 0, 1);
       if (!on) { const m = bk.agl; f.warp = f.phys ? (m > 1500 ? 4 : m > 600 ? 2 : 1) : m > 9000 ? 50 : m > 3000 ? 10 : 5; }
     }
+    // Schwache Triebwerke bremsen minutenlang fast senkrecht. Die Zeit genügt, um sich leicht geneigt zum Ziel zu versetzen.
+    const dx = thGoal === null ? 0 : wrapPi(thGoal - c.th) * b.R;
+    if (on && abs(dx) > 300 && abs(dx) < 8000 && h > 260 && c.speed < 160 && c.vv < -8 && abs(c.vh) < 45 && g > 0.45) aimAt(f, c.th + clamp((clamp(dx * 0.02, -32, 32) - c.vh) * 0.04, -0.25, 0.25)); else ctl.sas = 'retro';
     if (h < 25 || (c.speed < (g < 0.45 ? 5 : 14) && h < 260) || (c.vv > -3 && c.vh < 14 && h < 400 && on)) break;
     if (on && c.vv > -1 && c.vh < 6) break;
     if (c.contacts) break;
@@ -506,9 +525,11 @@ function* touchdown(f, thGoal) {
     if (!spot || (k++ % 60 === 0 && h > 45 && thGoal === null)) spot = flatSpot(b, c.th + c.vh * 3 / b.R, clamp(h * 1.1, 14, 200));
     const { F } = thrustNow(c);
     if (!F) { ctl.throttle = 0; if (!(yield* ready(f))) { ctl.sas = 'oben'; for (const q of c.chutes) if (q.chute === 0) q.chute = 1; return 'Treibstoff alle kurz vor dem Aufsetzen'; } continue; }
-    const amax = F / c.mass, dx = wrapPi(spot - c.th) * b.R, net = max(0.05, amax - g), feather = g < 0.45;
+    const amax = F / c.mass, dx = wrapPi(spot - c.th) * b.R, haengt = c.chutes.some((q) => q.chute > 1 && q.chute < 4 && q.dep > 0.1), net = max(0.05, amax - g), feather = g < 0.45;
     let vhW = feather ? clamp(dx * 0.03, -4, 4) : clamp(dx * clamp(net / 9, 0.05, 0.16), -14, 14);
+    if (!feather) { const vmax = 0.6 * sqrt(0.6 * g * abs(dx)) + 0.3; vhW = clamp(vhW, -vmax, vmax); if (haengt) vhW = clamp(dx * 0.04, -3, 3); } // nur so schnell zur Seite, wie es sich geneigt wieder abbremsen lässt
     let vd = -clamp(min(0.16 * h + 0.7, 0.62 * sqrt(2 * net * max(h - 1, 0)) + 0.7), 0.7, 40);
+    if (!feather && h < 14 && (abs(c.vh) > 1.5 || abs(c.tilt) > 0.2)) vd = max(vd, -0.4); // erst aufrichten, dann aufsetzen
     if (abs(dx) > 7 && h < 40) {
       // Seitlich versetzen, dabei über das Gelände voraus hinwegsteigen
       let top = -1e9; const here = surface(b, c.th);
@@ -526,7 +547,7 @@ function* touchdown(f, thGoal) {
       ctl.throttle = (side || up) && offBy(f) < 0.25 ? clamp(need / amax, 0.01, 0.6) : 0;
       f.warp = h > 30 && !side ? 10 : h > 6 ? 4 : 2;
     } else {
-      const tilt = clamp(atan2(aH, max(aV, g * 0.55)), -0.38, 0.38);
+      const schraeg = haengt ? 0.12 : 0.38, tilt = clamp(atan2(aH, max(aV, g * 0.55)), -schraeg, schraeg); // der Schirm hält die Rakete aufrecht, sie dreht sich darunter nur träge
       aimAt(f, c.th + (h < 3 ? clamp(tilt, -0.05, 0.05) : tilt));
       ctl.throttle = clamp(aV * c.mass / (F * max(0.5, cos(c.tilt))), 0, 1);
     }

@@ -8,7 +8,7 @@ import * as B from '../js/game/base.js';
 import { expedition, homeward } from '../js/game/reise.js';
 import { capture, land } from '../js/sim/autopilot.js';
 import { BODIES } from '../js/data/bodies.js';
-import { DAY } from '../js/core/util.js';
+import { DAY, wrapPi } from '../js/core/util.js';
 import { preset } from './hilfe.js';
 
 const spiel = (o = {}) => new Game({ ...newState(12345), ...o });
@@ -121,6 +121,14 @@ test('B25: Geht beim Landen ein Seitentank aus, reicht der Bremsweg trotzdem', (
 
 test('B26: Wer der Erde ohne Treibstoff entflieht, wartet nicht ewig auf den Wiedereintritt', () => {
   const f = imUmlauf('huepfer', 'erde', 90e3); assert.match(fliege(f, expedition(f, BODIES.neptun, {})), /Treibstoff alle/); assert.match(fliege(f, homeward(f)) ?? '', /Treibstoff/);
+});
+
+test('B27: Bei einer Basis zu landen heißt neben ihr zu landen, auch mit Fallschirm und schwachem Triebwerk', () => {
+  // von: Von der Erde her ist die erste Stufe schon fort, aus der Marsumlaufbahn mit vollen Tanks hängt die Rakete schwer und träge am Schirm.
+  for (const [id, von, ziel, th] of [['marsvogel', 'erde', 'mars', 0.4], ['marsvogel', 'mars', 'mars', 1.9], ['mondfalke', 'erde', 'mars', 3.3], ['albatros', 'erde', 'mars', 1.9], ['packesel', 'erde', 'mars', 5.1], ['mondfalke', 'erde', 'mond', 0.4], ['albatros', 'erde', 'kallisto', 1.9]]) {
+    const g = new Game(newSandbox(3)), b = BODIES[ziel], basis = B.makeBase(g.S, b, th, 'Heimweh'), platz = B.landingSpot(g.S, basis), f = imUmlauf(id, von, BODIES[von].lowOrbit), wo = `${id} auf ${ziel} bei ${th}`;
+    assert.equal(fliege(f, expedition(f, b, { th: platz })), null, wo); assert.ok(f.craft.landed, wo + ': steht nicht'); const weit = Math.abs(wrapPi(f.craft.th - th)) * b.R; assert.ok(weit < 250, `${wo}: ${Math.round(weit)} m neben der Basis`);
+  }
 });
 
 test('Gegenproben: Fracht, Schiffe und Zeit vermehren sich nicht', () => {

@@ -2,7 +2,7 @@
 
 Gefunden durch Selbstspiel: feste Kernpfade, Zufallsspiel mit festen Saaten, gezielt verdrehte Spielstände, Vergleichsbilder und entzogene Grafikkontexte. Wie die Tests laufen, steht in [tests/README.md](tests/README.md).
 
-Schwere: **Crash** (Spiel stürzt ab), **Blocker** (es geht nicht mehr weiter), **Major** (falsches Ergebnis, Verlust oder Vorteil), **Minor** (störend), **Cosmetic** (nur Aussehen). Alle Tests zu B01 bis B12, B22 und B24 bis B26 stehen in `tests/fehler.test.js` und schlagen ohne die jeweilige Korrektur fehl. Wo keine Saat steht, hängt der Fehler nicht vom Zufall ab, die Tests laufen mit Saat 12345.
+Schwere: **Crash** (Spiel stürzt ab), **Blocker** (es geht nicht mehr weiter), **Major** (falsches Ergebnis, Verlust oder Vorteil), **Minor** (störend), **Cosmetic** (nur Aussehen). Alle Tests zu B01 bis B12, B22 und B24 bis B28 stehen in `tests/fehler.test.js` und schlagen ohne die jeweilige Korrektur fehl. Wo keine Saat steht, hängt der Fehler nicht vom Zufall ab, die Tests laufen mit Saat 12345.
 
 | ID | Ansicht | Beschreibung | Repro (Seed + Schritte) | Schwere | Fix (Datei + Änderung) | Regressionstest | Stand |
 |---|---|---|---|---|---|---|---|
@@ -32,6 +32,8 @@ Schwere: **Crash** (Spiel stürzt ab), **Blocker** (es geht nicht mehr weiter), 
 | B24 | Flug, KONRAD | Feststofftriebwerke zündeten schon beim Planen, Stunden zu früh und in die falsche Richtung. Das Schiff verglühte mit vollem Tank | „Kiebitz“ mit ungenutzten Boostern in 90 km Umlaufbahn, Reiseziel Mars | Major | `js/sim/autopilot.js`: erst ausrichten und warten, dann zünden, Überschuss zurückdrehen, Brennschluss abwarten. Eine Landung mit solchen Triebwerken lehnt KONRAD ab | `fehler.test.js` B24 | fixed + tested |
 | B25 | Flug, KONRAD | Absturz bei der Landung mit 314 m/s Seitentempo: Die Bremsrechnung kannte keinen Brennschluss einzelner Triebwerke | „Marsvogel“ aus 90 km Umlaufbahn nach Kallisto, „Albatros“ zum Mars (kippte um) | Major | `js/sim/autopilot.js`: `brake()` rechnet mit dem Schubverlauf bis zum letzten Tropfen | `fehler.test.js` B25 | fixed + tested |
 | B26 | Flug, KONRAD | Heimflug ohne Ende: Das Schiff verließ die Erde, KONRAD wartete ewig auf den Wiedereintritt | „Hüpfer“ mit Kurs Neptun, nach „Treibstoff alle“ den Heimflug wählen | Major | `js/sim/autopilot.js`: auf dem Weg hinaus erst einfangen, sonst mit Begründung abbrechen | `fehler.test.js` B26 | fixed + tested |
+| B27 | Flug, KONRAD | Reiseziel Basis auf dem Mars: KONRAD landete 10 bis 30 km daneben. Die Zielrechnung kannte die Fallschirme nicht, die in 8 km Höhe öffnen. Auf dem Mond je nach Gelände bis 1,5 km daneben | „Marsvogel“ zu einer Basis auf dem Mars | Major | `js/sim/autopilot.js`: Fallschirme in `brake()` und `fall()`, Bremsen auf das Ziel statt nur auf die Höhe, seitliches Versetzen im langsamen Abstieg, erst aufrichten, dann aufsetzen | `fehler.test.js` B27 | fixed + tested |
+| B28 | Flug, KONRAD | Am offenen Fallschirm pendelte eine schwere Rakete minutenlang über dem Boden, bis KONRAD aufgab. Bei seitlichem Versatz setzte er mitunter schräg auf und kippte | „Marsvogel“ mit vollen Tanks aus der Marsumlaufbahn landen, „Albatros“ auf Kallisto | Major | `js/sim/autopilot.js`: am Schirm nur kleine Neigungen, Seitentempo höchstens so hoch, wie es sich wieder abbremsen lässt | `fehler.test.js` B27 | fixed + tested |
 
 ## Offen
 
@@ -53,4 +55,4 @@ Kein bekannter Fehler ist offen.
 | 2 | 505 | 260 | keine |
 | 3 | 606 | 400 | keine |
 
-Jede Runde: die drei Kernpfade und das Zufallsspiel in drei Lagen (neues Spiel, Sandbox, laufende Agentur), alle nach der letzten Korrektur. Die festen Saaten 101, 202 und 303 laufen bei jedem `npm test` mit.
+Jede Runde: die drei Kernpfade und das Zufallsspiel in drei Lagen (neues Spiel, Sandbox, laufende Agentur), nach den Korrekturen B01 bis B26. B27 meldete danach ein Spieler. Das Zufallsspiel fand ihn nicht, weil es nur auf Abstürze achtet und nicht darauf, ob KONRAD sein Ziel trifft. Seitdem prüfen das 140 Probelandungen und ein fester Test. Die festen Saaten 101, 202 und 303 laufen bei jedem `npm test` mit.
