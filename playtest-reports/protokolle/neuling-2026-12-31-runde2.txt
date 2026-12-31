@@ -1,0 +1,407 @@
+# Durchgang: Seed 111, Bilder ab 1
+start 111
+klick 203 332
+texte
+klick 158 480
+klick 188 646
+texte
+klick 466 677
+klick 1110 682
+texte
+klick 767 658
+warten 5
+warten 15
+warten 20
+klick 97 507
+warten 1
+warten 10
+texte
+klick 767 658
+warten 1
+klick 466 29
+klick 466 29
+warten 10
+texte
+klick 97 507
+klick 1094 684
+warten 5
+texte
+klick 1138 29
+warten 1
+taste Tab
+klick 1018 684
+warten 5
+texte
+warten 15
+warten 15
+warten 20
+texte
+klick 266 507
+warten 5
+warten 5
+texte
+warten 5
+texte
+klick 158 190
+klick 318 507
+warten 5
+texte
+taste f
+warten 2
+texte
+halten a 3
+texte
+taste e
+warten 1
+halten Space 2
+texte
+klick 245 536
+warten 2
+texte
+taste g
+halten d 6
+texte
+taste r
+warten 1
+halten d 9.5
+texte
+taste e
+warten 1
+halten d 4.3
+taste e
+halten d 3.6
+taste e
+warten 1
+texte
+halten a 23
+texte
+taste f
+warten 1
+taste Enter
+warten 2
+texte
+klick 874 577
+warten 1
+texte
+klick 554 675
+klick 1094 682
+warten 1
+texte
+klick 554 675
+klick 94 457
+texte
+klick 282 457
+texte
+klick 282 152
+texte
+klick 1094 682
+klick 94 457
+klick 1094 682
+warten 1
+klick 30 28
+warten 1
+texte
+klick 209 479
+warten 1
+texte
+klick 158 677
+klick 257 459
+warten 1
+texte
+klick 257 643
+klick 257 643
+klick 257 643
+warten 1
+texte
+klick 30 28
+warten 1
+klick 186 646
+warten 2
+texte
+rad 1110 340 3
+klick 1110 682
+warten 2
+texte
+klick 210 244
+warten 10
+warten 25
+warten 30
+texte
+klick 127 507
+warten 2
+warten 20
+warten 15
+texte
+klick 158 190
+zeigen 305 660
+warten 2
+klick 1226 29
+warten 2
+texte
+klick 158 257
+klick 384 370
+warten 1
+texte
+klick 1122 675
+warten 1
+texte
+klick 1235 369
+klick 1235 369
+klick 1235 369
+warten 1
+texte
+klick 1238 331
+warten 1
+texte
+klick 1122 675
+warten 1
+texte
+klick 351 208
+warten 1
+texte
+taste Escape
+warten 1
+texte
+taste Tab
+warten 2
+taste Tab
+warten 1
+klick 1122 623
+warten 15
+texte
+warten 20
+warten 20
+warten 20
+warten 20
+texte
+warten 25
+texte
+warten 20
+texte
+warten 6
+texte
+klick 318 507
+warten 1
+texte
+klick 117 507
+warten 2
+texte
+klick 554 524
+warten 2
+texte
+klick 160 646
+warten 1
+texte
+klick 1094 682
+klick 282 457
+klick 1094 682
+klick 282 356
+klick 1094 682
+klick 30 28
+warten 1
+texte
+klick 172 646
+warten 2
+klick 525 99
+warten 1
+texte
+klick 141 150
+warten 1
+klick 41 150
+warten 1
+texte
+klick 252 243
+warten 1
+texte
+klick 626 688
+warten 1
+klick 41 208
+warten 1
+texte
+klick 258 120
+klick 626 688
+rad 1110 340 3
+warten 1
+texte
+klick 726 28
+klick 143 120
+klick 626 688
+warten 1
+texte
+blick
+klick 1110 369
+warten 3
+texte
+blick
+klick 1110 682
+warten 2
+texte
+blick
+taste Space
+warten 4
+halten d 1
+warten 1
+klick 1122 675
+warten 2
+texte
+blick
+warten 15
+texte
+blick
+klick 783 505
+warten 1
+klick 172 646
+warten 1
+klick 1110 682
+warten 2
+texte
+blick
+klick 365 363
+warten 2
+texte
+blick
+klick 512 458
+warten 10
+warten 40
+warten 40
+texte
+warten 20
+taste m
+warten 30
+texte
+warten 40
+taste m
+warten 15
+texte
+klick 96 507
+warten 3
+texte
+blick
+warten 10
+texte
+blick
+klick 1122 516
+warten 2
+texte
+blick
+klick 1077 674
+warten 2
+blick
+klick 30 28
+klick 515 674
+warten 2
+blick
+klick 30 28
+klick 888 336
+warten 2
+texte
+blick
+klick 158 677
+klick 923 28
+warten 8
+texte
+klick 851 28
+klick 30 28
+klick 162 646
+warten 1
+klick 1094 682
+klick 30 28
+warten 1
+texte
+blick
+klick 199 646
+warten 2
+blick
+klick 1110 682
+warten 2
+texte
+blick
+klick 365 363
+warten 2
+texte
+blick
+klick 480 470
+warten 60
+warten 60
+warten 60
+texte
+warten 40
+warten 40
+texte
+blick
+warten 12
+texte
+blick
+warten 7
+texte
+blick
+taste t
+taste f
+warten 1
+taste g
+warten 2
+texte
+blick
+taste f
+warten 1
+klick 1122 623
+warten 2
+texte
+blick
+neuladen
+warten 2
+texte
+blick
+klick 215 332
+warten 2
+texte
+blick
+klick 537 435
+warten 40
+texte
+blick
+taste Tab
+warten 2
+blick
+ende
+# Durchgang: Seed 112, Bilder ab 365
+start 112
+klick 203 332
+klick 158 480
+klick 188 646
+warten 1
+klick 466 677
+klick 41 150
+warten 1
+blick
+klick 41 208
+warten 1
+blick
+klick 525 99
+klick 41 90
+klick 141 150
+klick 41 150
+klick 252 243
+klick 626 688
+klick 41 208
+klick 143 120
+klick 626 688
+warten 1
+blick
+klick 1110 682
+warten 1
+taste Space
+warten 12
+texte
+blick
+taste Tab
+warten 1
+blick
+taste Tab
+klick 1122 675
+warten 1
+texte
+warten 40
+texte
+blick
+ende

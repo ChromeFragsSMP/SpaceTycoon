@@ -1,0 +1,1101 @@
+# Durchgang: Seed 222, Bilder ab 1
+start 222
+texte
+klick 216 332
+texte
+klick 158 479
+klick 346 646
+texte
+klick 640 473
+klick 804 667
+texte
+taste Escape
+texte
+klick 229 91
+texte
+rad 600 500 20
+texte
+klick 31 28
+klick 1124 365
+texte
+taste Escape
+rad 600 500 20
+texte
+klick 113 652
+texte
+klick 109 449
+texte
+klick 854 449
+texte
+klick 31 28
+klick 1079 667
+texte
+klick 158 677
+klick 410 91
+texte
+klick 559 91
+texte
+klick 31 28
+klick 516 667
+texte
+taste Escape
+klick 899 329
+texte
+klick 158 677
+klick 31 28
+klick 761 28
+texte
+taste Escape
+klick 815 28
+texte
+klick 774 127
+texte
+klick 532 127
+texte
+taste Escape
+klick 166 241
+texte
+klick 466 677
+klick 404 99
+texte
+klick 462 640
+texte
+klick 404 99
+klick 440 244
+klick 462 640
+texte
+klick 41 162
+texte
+klick 41 220
+texte
+klick 41 279
+texte
+klick 41 337
+texte
+klick 41 395
+texte
+klick 404 99
+klick 569 244
+blick
+klick 462 640
+texte
+klick 546 435
+texte
+klick 440 244
+klick 462 640
+klick 525 521
+texte
+klick 31 28
+klick 804 667
+klick 251 459
+texte
+klick 257 643
+klick 257 643
+klick 257 643
+texte
+klick 31 28
+klick 520 287
+texte
+klick 1123 681
+texte
+klick 1100 607
+warten 10
+texte
+klick 98 507
+warten 15
+texte
+warten 15
+warten 20
+texte
+klick 98 507
+warten 8
+texte
+klick 158 190
+klick 1112 675
+texte
+klick 640 655
+taste 1
+halten w 0.3
+warten 1
+texte
+taste q
+warten 0.5
+texte
+klick 1019 684
+warten 5
+texte
+klick 1238 29
+blick
+taste m
+texte
+klick 1112 505
+warten 20
+warten 20
+texte
+warten 20
+texte
+warten 20
+texte
+warten 20
+texte
+warten 20
+texte
+warten 15
+texte
+klick 158 190
+taste t
+warten 1
+taste f
+warten 3
+texte
+klick 158 190
+taste e
+warten 1
+taste g
+warten 1
+texte
+halten d 2
+texte
+blick
+halten d 3.4
+taste e
+halten d 4
+taste e
+halten a 10
+texte
+taste f
+texte
+taste Enter
+warten 1
+texte
+klick 554 589
+texte
+klick 761 28
+texte
+taste Escape
+klick 804 667
+texte
+klick 257 459
+klick 257 640
+texte
+klick 257 683
+klick 257 683
+texte
+blick
+texte
+blick
+klick 573 711
+rad 600 500 10
+texte
+klick 257 664
+texte
+klick 31 28
+klick 1120 380
+klick 96 253
+texte
+klick 300 347
+texte
+klick 291 143
+texte
+klick 96 253
+klick 1107 681
+texte
+klick 300 347
+klick 1107 681
+klick 291 143
+klick 1107 681
+texte
+klick 554 675
+klick 1107 681
+klick 404 99
+klick 569 244
+texte
+blick
+klick 572 675
+klick 1107 681
+klick 404 99
+klick 569 244
+texte
+blick
+klick 462 640
+warten 1
+texte
+blick
+klick 525 521
+texte
+blick
+klick 1110 546
+blick
+klick 1110 681
+warten 1
+texte
+klick 340 344
+texte
+klick 480 470
+warten 20
+texte
+warten 20
+texte
+warten 20
+texte
+warten 20
+texte
+warten 20
+texte
+warten 20
+texte
+warten 20
+texte
+warten 20
+texte
+warten 20
+texte
+taste t
+texte
+warten 6
+texte
+warten 6
+texte
+warten 6
+texte
+warten 6
+texte
+warten 6
+texte
+warten 6
+texte
+warten 6
+texte
+warten 6
+texte
+warten 6
+texte
+warten 6
+texte
+taste t
+texte
+warten 10
+texte
+warten 10
+texte
+warten 10
+texte
+warten 10
+texte
+warten 10
+texte
+warten 10
+texte
+warten 15
+warten 5
+texte
+blick
+warten 15
+texte
+blick
+klick 158 244
+taste t
+texte
+taste f
+warten 2
+taste g
+warten 1
+texte
+blick
+taste e
+texte
+halten d 2.5
+texte
+blick
+taste e
+halten d 0.8
+texte
+texte
+halten d 0.8
+texte
+texte
+halten d 0.8
+texte
+taste e
+texte
+halten d 0.8
+texte
+texte
+halten d 0.8
+texte
+texte
+halten d 0.8
+texte
+texte
+halten d 0.8
+texte
+taste e
+texte
+halten d 0.8
+texte
+texte
+halten d 0.8
+texte
+texte
+halten d 0.8
+texte
+texte
+halten d 0.8
+texte
+texte
+halten d 0.8
+texte
+texte
+blick
+halten d 0.8
+texte
+texte
+halten d 0.8
+texte
+texte
+halten d 0.8
+texte
+taste e
+texte
+texte
+halten d 0.8
+texte
+texte
+halten d 0.8
+texte
+taste e
+texte
+texte
+blick
+taste g
+texte
+halten a 15
+texte
+blick
+halten a 1.6
+texte
+taste b
+texte
+halten a 0.7
+texte
+halten a 0.7
+texte
+halten a 0.7
+texte
+taste e
+texte
+blick
+halten d 1.8
+taste f
+texte
+klick 1100 622
+warten 20
+texte
+warten 20
+texte
+warten 20
+texte
+warten 20
+texte
+warten 20
+texte
+warten 20
+texte
+warten 20
+texte
+warten 20
+texte
+warten 20
+texte
+blick
+taste t
+taste Enter
+texte
+blick
+klick 554 589
+texte
+klick 325 479
+klick 740 28
+texte
+blick
+taste Escape
+klick 794 667
+texte
+blick
+klick 1205 711
+texte
+klick 257 711
+texte
+blick
+rad 600 500 10
+texte
+klick 573 650
+klick 31 28
+klick 1120 380
+klick 473 347
+texte
+klick 663 245
+texte
+klick 670 347
+texte
+klick 671 449
+texte
+klick 480 245
+texte
+klick 292 245
+texte
+klick 295 449
+texte
+klick 680 551
+texte
+klick 292 245
+klick 1107 681
+texte
+texte
+blick
+klick 554 675
+texte
+blick
+klick 109 449
+klick 1107 681
+texte
+klick 295 449
+klick 1107 681
+texte
+blick
+klick 473 347
+klick 1107 681
+klick 480 245
+klick 1107 681
+klick 286 551
+klick 1107 681
+klick 473 551
+klick 1107 681
+texte
+klick 554 675
+texte
+blick
+klick 31 28
+texte
+klick 193 646
+texte
+blick
+klick 1123 542
+texte
+klick 404 99
+klick 440 244
+klick 532 420
+klick 330 500
+texte
+klick 462 640
+texte
+blick
+klick 525 518
+blick
+klick 1123 681
+texte
+blick
+klick 1100 607
+warten 15
+texte
+warten 15
+texte
+warten 15
+texte
+warten 15
+texte
+warten 15
+texte
+warten 15
+texte
+warten 15
+texte
+blick
+klick 129 507
+warten 1
+texte
+klick 230 507
+warten 2
+texte
+blick
+klick 34 29
+texte
+blick
+klick 514 399
+klick 1120 622
+warten 2
+texte
+blick
+klick 192 646
+texte
+blick
+klick 1123 542
+texte
+klick 404 99
+klick 569 244
+texte
+blick
+klick 404 99
+klick 569 244
+klick 395 406
+texte
+blick
+klick 503 500
+klick 462 640
+texte
+blick
+klick 773 521
+texte
+texte
+klick 404 99
+klick 569 244
+klick 511 420
+texte
+blick
+klick 503 500
+texte
+blick
+klick 462 654
+klick 462 640
+texte
+blick
+klick 404 99
+klick 569 244
+klick 511 420
+klick 503 500
+klick 462 654
+texte
+blick
+klick 525 518
+klick 1123 681
+klick 340 344
+texte
+blick
+klick 480 470
+texte
+warten 25
+texte
+warten 25
+texte
+warten 25
+texte
+warten 25
+texte
+warten 25
+texte
+warten 25
+texte
+warten 25
+texte
+warten 25
+texte
+warten 25
+texte
+warten 25
+texte
+warten 25
+texte
+warten 25
+texte
+warten 25
+texte
+warten 25
+texte
+blick
+warten 20
+texte
+warten 20
+texte
+warten 20
+texte
+warten 20
+texte
+warten 20
+texte
+texte
+blick
+klick 230 507
+warten 2
+texte
+blick
+klick 515 437
+warten 2
+texte
+blick
+klick 189 144
+warten 1
+texte
+blick
+klick 158 677
+rad 1100 600 10
+texte
+klick 1023 170
+texte
+klick 1092 170
+texte
+blick
+klick 1164 170
+texte
+klick 1235 170
+texte
+klick 953 160
+klick 1089 263
+texte
+blick
+klick 596 278
+texte
+klick 591 682
+klick 1100 440
+blick
+klick 501 366
+klick 606 682
+rad 1100 600 10
+klick 1092 430
+blick
+klick 596 366
+texte
+klick 1023 160
+klick 1106 406
+klick 1106 460
+texte
+blick
+klick 1107 521
+texte
+klick 1092 160
+texte
+klick 866 28
+warten 5
+texte
+blick
+warten 5
+texte
+warten 5
+texte
+warten 5
+texte
+warten 5
+texte
+warten 5
+texte
+warten 5
+texte
+klick 830 28
+klick 31 28
+texte
+klick 899 344
+texte
+klick 1226 108
+texte
+blick
+klick 1138 108
+texte
+klick 31 28
+klick 794 667
+texte
+blick
+klick 1152 495
+texte
+klick 1205 711
+rad 600 500 10
+texte
+blick
+klick 573 644
+texte
+klick 31 28
+klick 166 241
+klick 404 99
+klick 569 244
+klick 277 420
+klick 462 640
+texte
+blick
+klick 525 521
+blick
+texte
+klick 1123 681
+klick 340 344
+texte
+blick
+klick 480 470
+warten 15
+texte
+warten 15
+texte
+warten 15
+texte
+warten 15
+texte
+warten 15
+texte
+warten 15
+texte
+warten 15
+texte
+warten 15
+texte
+warten 15
+texte
+warten 15
+texte
+warten 15
+texte
+warten 15
+texte
+warten 15
+texte
+taste t
+texte
+blick
+warten 20
+texte
+warten 20
+texte
+warten 20
+texte
+warten 20
+texte
+warten 20
+texte
+warten 20
+texte
+warten 20
+texte
+warten 20
+texte
+texte
+blick
+taste f
+warten 1
+taste g
+texte
+blick
+texte
+halten d 0.8
+texte
+halten d 0.8
+texte
+halten d 0.8
+texte
+halten d 0.8
+texte
+halten d 0.8
+texte
+halten d 0.8
+texte
+halten d 0.8
+texte
+taste e
+texte
+halten d 0.8
+texte
+halten d 0.8
+texte
+halten d 0.8
+texte
+taste e
+texte
+halten d 0.8
+texte
+halten d 0.8
+texte
+halten d 0.8
+texte
+halten d 0.8
+texte
+halten d 0.8
+texte
+taste e
+texte
+halten d 0.8
+texte
+halten d 0.8
+texte
+halten d 0.8
+texte
+halten d 0.8
+texte
+halten d 0.8
+texte
+halten d 0.8
+texte
+halten d 0.8
+texte
+halten d 0.8
+texte
+halten d 0.8
+texte
+halten d 0.8
+texte
+halten d 0.8
+texte
+halten d 0.8
+texte
+taste e
+texte
+halten d 0.8
+texte
+halten d 0.8
+texte
+halten d 0.8
+texte
+halten d 0.8
+texte
+halten d 0.8
+texte
+halten d 0.8
+texte
+halten d 0.8
+texte
+halten d 0.8
+texte
+taste e
+texte
+halten d 0.8
+texte
+halten d 0.8
+texte
+taste e
+texte
+texte
+blick
+halten a 15
+texte
+halten a 14
+texte
+blick
+taste b
+texte
+halten a 0.8
+texte
+halten a 0.8
+texte
+halten a 0.8
+texte
+halten a 0.8
+texte
+halten a 0.8
+texte
+halten a 0.8
+texte
+halten a 0.8
+texte
+halten a 0.8
+texte
+halten a 0.8
+texte
+taste e
+texte
+blick
+halten d 6.3
+texte
+blick
+taste f
+texte
+blick
+warten 2
+taste f
+texte
+blick
+halten d 0.8
+texte
+halten d 0.8
+texte
+halten d 0.8
+texte
+halten d 0.8
+texte
+halten d 0.8
+texte
+halten d 0.8
+texte
+halten d 0.8
+texte
+halten d 0.8
+texte
+halten d 0.8
+texte
+halten d 0.8
+texte
+halten d 0.8
+texte
+halten d 0.8
+texte
+halten d 0.8
+texte
+halten d 0.8
+texte
+halten d 0.8
+texte
+halten d 0.8
+texte
+halten d 0.8
+texte
+halten d 0.8
+texte
+halten d 0.8
+texte
+halten d 0.8
+texte
+halten a 16.0
+texte
+taste b
+texte
+blick
+halten d 4.0
+halten d 0.4
+texte
+halten d 0.4
+texte
+halten d 0.4
+texte
+halten d 0.4
+texte
+halten d 0.4
+texte
+halten d 0.4
+texte
+halten d 0.4
+texte
+halten d 0.4
+texte
+halten d 0.4
+texte
+halten d 0.4
+texte
+halten d 0.4
+texte
+halten d 0.4
+texte
+halten d 0.4
+texte
+halten d 0.4
+texte
+blick
+halten a 9.6
+texte
+taste f
+texte
+klick 1100 622
+warten 25
+texte
+warten 25
+texte
+warten 25
+texte
+warten 25
+texte
+warten 25
+texte
+warten 25
+texte
+warten 25
+texte
+warten 25
+texte
+blick
+texte
+taste Enter
+warten 1
+texte
+blick
+klick 469 577
+texte
+klick 899 344
+klick 1050 108
+texte
+klick 31 28
+klick 794 667
+texte
+klick 910 28
+warten 10
+texte
+blick
+texte
+klick 257 459
+texte
+klick 249 355
+texte
+blick
+klick 768 423
+klick 31 28
+klick 899 344
+klick 1050 108
+klick 1043 170
+texte
+klick 892 28
+warten 10
+texte
+warten 10
+texte
+warten 10
+texte
+warten 10
+texte
+warten 10
+texte
+warten 10
+texte
+warten 10
+texte
+warten 10
+texte
+blick
+texte
+klick 730 28
+klick 31 28
+klick 740 28
+texte
+blick
+taste Escape
+klick 899 344
+klick 1050 108
+klick 1043 170
+klick 1003 299
+texte
+blick
+klick 1235 160
+texte
+klick 31 28
+klick 31 28
+klick 1120 380
+klick 297 652
+texte
+klick 1107 681
+texte
+blick
+klick 554 675
+texte
+blick
+klick 31 28
+klick 1056 667
+klick 559 91
+texte
+blick
+klick 410 91
+texte
+klick 31 28
+klick 516 667
+texte
+klick 31 28
+klick 1138 29
+blick
+ende
+ende
+# Durchgang: Seed 333, Bilder ab 1081
+start 333
+klick 216 332
+klick 158 479
+klick 166 241
+klick 466 677
+klick 41 162
+klick 41 220
+klick 41 337
+klick 1123 681
+texte
+taste Space
+warten 6
+texte
+blick
+klick 34 29
+texte
+ende
