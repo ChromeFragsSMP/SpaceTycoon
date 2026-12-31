@@ -12,7 +12,7 @@ export const KEY = 'space-tycoon.stand', VERSION = 1;
 
 export function newState(seed = (zufall() * 1e9) | 0) {
   const r = rng(seed), crew = [], names = new Set();
-  for (let i = 0; i < 3; i++) { const p = makePerson(r, i + 1, names); names.add(p.name); crew.push(p); }
+  for (let i = 0; i < 3; i++) { const p = makePerson(r, i + 1, names, crew.map((x) => x.bio)); names.add(p.name); crew.push(p); }
   // Damit jede Fachrichtung einmal vertreten ist
   ['flug', 'forschung', 'technik'].forEach((k, i) => { crew[i].skill = { flug: 1, forschung: 1, technik: 1, [k]: 2 }; });
   return {

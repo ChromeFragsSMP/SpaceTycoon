@@ -51,10 +51,12 @@ export const fmt0 = (x) => nf0.format(Math.round(x) + 0);
 export const fmt1 = (x) => nf1.format(Math.round(x * 10) / 10 + 0);
 export const fmt2 = (x) => nf2.format(Math.round(x * 100) / 100 + 0);
 
+/** „1 Probe“, „3 Proben“ */
+export const menge = (n, eins, viele) => `${fmt0(n)} ${n === 1 ? eins : viele}`;
+
 export function fmtMoney(m) {
   const a = Math.abs(m);
   if (a >= 1000) return nf2.format(m / 1000) + '\u00a0Mrd.\u00a0€';
-  if (a >= 100) return nf0.format(m) + '\u00a0Mio.\u00a0€';
   return nf1.format(m) + '\u00a0Mio.\u00a0€';
 }
 

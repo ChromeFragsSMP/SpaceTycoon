@@ -65,6 +65,7 @@ export class Hud {
     this.mode = h('b', ''); this.modeSub = h('small', ''); this.dot = h('i'); this.auto = btn('Autopilot', () => bridge.toggleAutopilot(), { ic: 'karte', cls: 'klein', key: 'A', tip: 'KONRAD übernimmt oder gibt das Steuer zurück' }); this.step = btn('Zünden', () => bridge.stage(), { ic: 'flamme', cls: 'klein gefahr', key: 'Leertaste', tip: 'Nächster Schritt der Rakete' }); this.stepText = this.step.querySelector('span') ?? this.step;
     this.goal = h('b', ''); this.goalSub = h('small', ''); this.line = h('p.egofunk', ''); this.meter = h('div.egomesser', { hidden: !debug }); this.tip = h('div.egotipp', { hidden: true }); this.cross = h('div.egokreuz', { hidden: true });
     this.el = h('div.egohud', h('div.egomodus', this.dot, h('div', this.mode, this.modeSub)), h('div.egoziel', icon('ziel', 18), h('div', this.goalSub, this.goal)), this.line, h('div.egoleiste', { role: 'status' }, cell('vSpeed', 'Tempo'), cell('vAlt', 'Höhe'), cell('vThr', 'Schub'), cell('vFuel', 'Treibstoff'), cell('vNext', 'Nächster Punkt'), h('div.egotasten', this.auto, this.step)), this.help = h('p.egohilfe', 'Maus: umsehen, Rad: heranholen, Doppelklick: Maus einfangen. Pfeile: drehen und Schub.'), this.tip, this.cross, this.meter); layer.append(this.el); this.layer = layer; this.fade();
+    this.watch = new ResizeObserver(() => { const n = this.line.offsetHeight; layer.parentElement?.style.setProperty('--funk', (n ? n + 8 : 0) + 'px'); }); this.watch.observe(this.line); // Warnlampen rücken unter KONRADs Zeile
   }
   fade() { clearTimeout(this.fading); this.help.classList.remove('weg'); this.fading = setTimeout(() => this.help.classList.add('weg'), 9000); }
   /** Ab der ersten Berührung liegen Griffe unter den Daumen: links Drehen und Fluglage, rechts der Schub. */
@@ -88,5 +89,5 @@ export class Hud {
     this.set('goalSub', s.target.body ? (Number.isFinite(s.target.eta) ? `Ankunft in ${eta(s.target.eta, s.ut)}` : `Entfernung ${fmtDist(s.target.dist)}`) : 'Kein Reiseziel'); this.set('goal', s.target.name || s.body.name); this.set('line', s.note); this.set('stepText', s.next);
     if (!this.meter.hidden && this.span > 0.45) { this.meter.textContent = `${fmt0(this.frames / this.span)} Bilder/s, ${fmt0(info.calls)} Aufrufe, ${fmt0(info.tris / 1000)} Tsd. Dreiecke, Stufe ${info.tier}`; } if (this.span > 0.5) { this.frames = 0; this.span = 0; }
   }
-  destroy() { clearTimeout(this.fading); if (this.b.touch) this.b.turn(0); this.el.remove(); }
+  destroy() { clearTimeout(this.fading); this.watch.disconnect(); if (this.b.touch) this.b.turn(0); this.el.remove(); }
 }

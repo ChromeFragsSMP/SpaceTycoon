@@ -2,7 +2,7 @@
 
 Gefunden durch Selbstspiel: feste Kernpfade, Zufallsspiel mit festen Saaten, gezielt verdrehte Spielstände, Vergleichsbilder und entzogene Grafikkontexte. Wie die Tests laufen, steht in [tests/README.md](tests/README.md).
 
-Schwere: **Crash** (Spiel stürzt ab), **Blocker** (es geht nicht mehr weiter), **Major** (falsches Ergebnis, Verlust oder Vorteil), **Minor** (störend), **Cosmetic** (nur Aussehen). Alle Tests zu B01 bis B12, B22 und B24 bis B28 stehen in `tests/fehler.test.js` und schlagen ohne die jeweilige Korrektur fehl. B29 bis B47 stammen aus dem [Blindtest vom 31. Dezember 2026](playtest-reports/summary.md) (P01 bis P20), ihre Tests stehen in `tests/blindtest.test.js` und `tests/browser/blindtest.spec.js`. Wo keine Saat steht, hängt der Fehler nicht vom Zufall ab, die Tests laufen mit Saat 12345.
+Schwere: **Crash** (Spiel stürzt ab), **Blocker** (es geht nicht mehr weiter), **Major** (falsches Ergebnis, Verlust oder Vorteil), **Minor** (störend), **Cosmetic** (nur Aussehen). Alle Tests zu B01 bis B12, B22 und B24 bis B28 stehen in `tests/fehler.test.js` und schlagen ohne die jeweilige Korrektur fehl. B29 bis B53 stammen aus dem [Blindtest vom 31. Dezember 2026](playtest-reports/summary.md) (P01 bis P26), ihre Tests stehen in `blindtest` und `feinschliff` unter `tests/` und `tests/browser/`. Wo keine Saat steht, hängt der Fehler nicht vom Zufall ab, die Tests laufen mit Saat 12345.
 
 | ID | Ansicht | Beschreibung | Repro (Seed + Schritte) | Schwere | Fix (Datei + Änderung) | Regressionstest | Stand |
 |---|---|---|---|---|---|---|---|
@@ -53,10 +53,16 @@ Schwere: **Crash** (Spiel stürzt ab), **Blocker** (es geht nicht mehr weiter), 
 | B45 | Flug, zu Fuß | P17: Forschungspunkte für erste Landung und erste Flagge kamen unbemerkt | Saat 202: erste Mondlandung | Minor | `js/game/mission.js`, `js/ui/flight.js`: Meldung mit Punktzahl | `blindtest.test.js` P17 | fixed + tested |
 | B46 | Basis, „Liefern“ | P19: „Günstiger geht es selbst“ stimmte nicht | Saat 202: Mondbasis, „Liefern“ | Minor | `js/ui/baseroom.js`: zutreffender Satz | keiner, reiner Text | fixed |
 | B47 | Einstellungen | P20: Reiter sprangen um bis zu 60 Bildpunkte | Saat 303: Reiter wechseln | Minor | `css/zimmer.css`: feste Höhe | `blindtest.spec.js` P20, Vergleichsbilder | fixed + tested |
+| B48 | Raumfahrtzentrum | P21: „1 Proben“, „1 Angebote“ | Saat 101: ersten Stein abgeben | Cosmetic | `js/core/util.js` `menge()`, `js/ui/hub.js`, `js/game/game.js` | `feinschliff.test.js` P21, `feinschliff.spec.js` P21 | fixed + tested |
+| B49 | Cockpit | P22: „Bodennähe in …“ lag auf KONRADs Text | Saat 303: „Hüpfer“ im Sinkflug, Cockpit | Cosmetic | `css/ego.css`, `js/ego/hud-display.js`: Warnlampen stehen unter KONRADs Zeile | `feinschliff.spec.js` P22 | fixed + tested |
+| B50 | Labor | P23: „Vakuumtriebwerke“ ragte aus dem Kästchen | Saat 101: Labor | Cosmetic | `js/ui/lab.js`, `css/zimmer.css`: Trennstelle in langen Namen | `feinschliff.spec.js` P23 | fixed + tested |
+| B51 | Flug, Telefon | P24: Hinweis nannte die Leertaste | Saat 303, Handyformat: „Hüpfer“ starten | Cosmetic | `js/ui/flight.js`: nennt den roten Knopf | `feinschliff.spec.js` P24 | fixed + tested |
+| B52 | Karte im Flug | P25: Der Hinweis blieb nach dem Verlassen der Karte stehen und verdeckte „Schiff“ | Saat 101: erster Flug, Karte, M | Cosmetic | `js/ui/konrad.js` `drop()`, `js/ui/flight.js`, `css/flug.css`, `css/basis.css` | `feinschliff.spec.js` P25 | fixed + tested |
+| B53 | Verschiedene | P26: „ohne sie“ beim Satelliten, doppelte Sprüche, falsche Summe im Glückwunsch, Museum zählte Sorten, Bauteilpreise ohne Einheit, Konto ab 100 Mio. € ohne Nachkommastelle, gelandete Leute „über der Erde“, Personalnummern mit Lücken, Scheitel unter Tiefpunkt (einer zählte ab dem Gelände, der andere ab Normalnull) | siehe [Auswertung](playtest-reports/summary.md) P26 | Cosmetic | `js/ui/entwurf.js`, `js/data/people.js`, `js/data/story.js`, `js/ui/hub.js`, `js/ui/hangar.js`, `js/core/util.js`, `js/ui/crew.js`, `js/ui/flight.js` | `feinschliff.test.js` P26, `feinschliff.spec.js` P26 (2); ohne Test: „ohne sie“ und der Glückwunsch, reiner Text | fixed + tested |
 
 ## Offen
 
-Aus dem Blindtest sind sechs Schönheitsfehler (P21 bis P26) und acht Reibungspunkte (P27 bis P34) offen, siehe [Auswertung](playtest-reports/summary.md). Sonst ist kein Fehler bekannt.
+Aus dem Blindtest sind acht Reibungspunkte (P27 bis P34) offen, siehe [Auswertung](playtest-reports/summary.md). Aus P26 bleiben „STANDBY“, „ENGAGED“ und „DOCKING“ im Cockpit englisch: So stand es im Auftrag zum Cockpit, die deutsche Zeile steht darunter. Sonst ist kein Fehler bekannt.
 
 ## Risiken
 

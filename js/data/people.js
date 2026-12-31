@@ -28,14 +28,18 @@ const BIO = [
 export const HAIR = [P.fels1, P.sand1, P.sand2, P.sand3, P.sand4, P.rost3, P.fels2, P.fels5];
 export const SKIN = [P.haut5, P.rost5, P.rost4, P.haut3, P.gold1, P.sand5];
 
-export function makePerson(r, seq, taken = new Set()) {
+/** Vom gewürfelten Spruch aus der nächste, den bisher die wenigsten haben. So wiederholt sich keiner, solange der Vorrat reicht. */
+function pickBio(i, used) { const count = (b) => used.filter((x) => x === b).length, least = Math.min(...BIO.map(count)); while (count(BIO[i]) > least) i = (i + 1) % BIO.length; return BIO[i]; }
+
+/** taken: vergebene Namen, bios: Sprüche der übrigen Besatzung */
+export function makePerson(r, seq, taken = new Set(), bios = []) {
   let name;
   for (let i = 0; i < 40; i++) { name = `${FIRST[Math.floor(r() * FIRST.length)]} ${LAST[Math.floor(r() * LAST.length)]}`; if (!taken.has(name)) break; }
   const keys = Object.keys(SKILLS), top = keys[Math.floor(r() * 3)], sk = {};
   for (const k of keys) sk[k] = k === top ? 2 + Math.floor(r() * 2) : 1 + Math.floor(r() * 1.6);
   return {
     id: 'a' + seq, name, skill: sk, xp: 0, trips: 0, days: 0, far: 0, at: 'erde', mood: 1,
-    bio: BIO[Math.floor(r() * BIO.length)],
+    bio: pickBio(Math.floor(r() * BIO.length), bios),
     face: { hair: HAIR[Math.floor(r() * HAIR.length)], skin: SKIN[Math.floor(r() * SKIN.length)], cut: Math.floor(r() * 6), brow: Math.floor(r() * 3), glasses: r() < 0.22, beard: r() < 0.2 ? 1 + Math.floor(r() * 2) : 0 },
   };
 }

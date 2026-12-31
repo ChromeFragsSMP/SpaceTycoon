@@ -2,7 +2,7 @@
 
 Grundlage: `neuling-`, `stratege-` und `grenzgaenger-2026-12-31.md` samt Protokollen. Nachgestellt mit der Sitzung `reviewer` im Fenster 1280 × 720. Bildnummern ohne Pfad liegen unter `reviewer-bilder/`.
 
-**Nachtrag:** P01 bis P20 (Major und Minor) sind behoben, siehe [BUGS.md](../BUGS.md) B29 bis B47. P21 bis P34 (Cosmetic und Player friction) sind unverändert offen. Der Text unten beschreibt das Spiel vor den Korrekturen.
+**Nachtrag:** P01 bis P26 (Major, Minor und Cosmetic) sind behoben, siehe [BUGS.md](../BUGS.md) B29 bis B53. Aus P26 bleiben nur die englischen Wörter im Cockpit, sie waren so bestellt. P27 bis P34 (Player friction) sind unverändert offen. Der Text unten beschreibt das Spiel vor den Korrekturen.
 
 ## 1. Kurzfassung
 

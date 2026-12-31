@@ -13,7 +13,7 @@ const ERAS = ['Grundlagen', 'Aufbruch', 'Ausbau', 'Siedlung', 'Fernziele'], NS =
 export class Lab {
   constructor(app, arg = {}) {
     this.app = app; this.g = app.g; this.nodes = new Map(); this.svg = document.createElementNS(NS, 'svg'); this.svg.setAttribute('viewBox', '0 0 500 600'); this.svg.setAttribute('preserveAspectRatio', 'none'); this.svg.setAttribute('aria-hidden', 'true');
-    this.tree = h('div.baum', this.svg, ERAS.map((e, i) => [h('h2.epoche', { style: { '--x': i } }, e), TECHS.filter((t) => t.x === i + 1).map((t) => { const b = h('button.technik', { type: 'button', style: { '--x': t.x - 1, '--y': t.y }, onclick: () => { sfx('tipp'); this.select(t.id, true); } }, h('span.bild', icon(t.icon, 26)), h('span', h('b', t.name), h('small', ''))); this.nodes.set(t.id, b); return b; })]));
+    this.tree = h('div.baum', this.svg, ERAS.map((e, i) => [h('h2.epoche', { style: { '--x': i } }, e), TECHS.filter((t) => t.x === i + 1).map((t) => { const b = h('button.technik', { type: 'button', style: { '--x': t.x - 1, '--y': t.y }, onclick: () => { sfx('tipp'); this.select(t.id, true); } }, h('span.bild', icon(t.icon, 26)), h('span', h('b', t.name.replace(/(?<=[a-zäöüß]{4})(?=triebwerk|technik|werk$)/, '\u00ad')), h('small', ''))); this.nodes.set(t.id, b); return b; })]));
     this.side = h('aside.tafel.akte'); this.el = h('main.raum.labor', app.bar('Labor', { ic: 'fp' }), h('div.laborraum', h('div.baumfeld', this.tree), this.side));
     const S = this.g.S, open = TECHS.filter((t) => canResearch(S, t)); this.way = arg.way ?? [this.g.goal?.tech]; this.cur = arg.show ?? wayTo(S, this.way)[0]?.id ?? (open.find((t) => t.cost <= S.fp) ?? open[0] ?? TECHS[0]).id; this.draw(); this.select(this.cur, false);
   }

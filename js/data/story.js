@@ -11,7 +11,7 @@ export const STORY = [
     done: 'Wir fallen nun ununterbrochen an der Erde vorbei. Genau das nennt man Umlaufbahn.' },
   { id: 'sat', name: 'Das erste Piepsen', goal: 'Setzen Sie einen Satelliten in einer Umlaufbahn aus.', eur: 10, fp: 16, tip: 'postbote', tech: 'sonden',
     brief: 'Satelliten verdienen Geld, während wir schlafen. Forschen Sie an „Unbemannter Flug“, der Rest ist Zustellung.',
-    done: 'Er piepst. Es ist das schönste Geräusch, das je zwölf Millionen gekostet hat.' },
+    done: 'Er piepst. Es ist das schönste Geräusch, das man für Geld bekommt.' },
   { id: 'mondnah', name: 'Kurs Mond', goal: 'Fliegen Sie in die Nähe des Mondes. Eine Sonde genügt.', eur: 16, fp: 24, tip: 'postbote', tech: 'sonden',
     brief: 'Der „Postbote“ hat in der Umlaufbahn noch genug im Tank für den Mond: „Weiterreisen“ wählen und den Satelliten erst dort aussetzen. Dann bekommen wir auch gleich eine Karte.',
     done: 'Der Mond füllt das ganze Fenster. Er sieht von nahem deutlich ungekämmter aus.' },

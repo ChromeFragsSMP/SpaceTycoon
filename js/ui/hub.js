@@ -6,7 +6,7 @@ import { TECHS, canResearch, missingTech, wayTo } from '../data/techs.js';
 import { PARTS } from '../data/parts.js';
 import { PRESETS } from '../data/presets.js';
 import { achievements } from '../data/story.js';
-import { fmt0, fmtMoney, fmtDate } from '../core/util.js';
+import { fmt0, fmtMoney, fmtDate, menge } from '../core/util.js';
 import { sfx } from '../core/audio.js';
 
 const NAMES = { halle: ['Montagehalle', 'rakete'], flug: ['Startrampe', 'hoehe'], kontrolle: ['Kontrollzentrum', 'karte'], labor: ['Labor', 'fp'], crew: ['Quartier', 'crew'], auftraege: ['Aufträge', 'post'], museum: ['Museum', 'museum'] };
@@ -42,7 +42,7 @@ export class Hub {
   }
   info() {
     const S = this.app.g.S, can = TECHS.filter((t) => canResearch(S, t) && t.cost <= S.fp).length, away = S.ships.length, free = S.crew.filter((p) => p.at === 'erde').length, bad = S.bases.filter((b) => b.crew.length && b.res.vorrat < 0.4).length;
-    const T = { halle: ['Raketen bauen'], flug: ['Zum Start'], kontrolle: [away + S.bases.length + S.stations.length ? [away && `${away} Schiff${away > 1 ? 'e' : ''}`, S.bases.length && `${S.bases.length} Basis${S.bases.length > 1 ? 'en' : ''}`.replace('Basisen', 'Basen'), S.stations.length && `${S.stations.length} Station${S.stations.length > 1 ? 'en' : ''}`].filter(Boolean).join(', ') : 'Karte und Flotte', bad ? '!' : 0], labor: [can ? `${can} Thema${can > 1 ? 'en' : ''} bezahlbar`.replace('Themaen', 'Themen') : `${S.tech.length} von ${TECHS.length} erforscht`, can], crew: [`${free} von ${S.crew.length} bereit`], auftraege: S.sandbox ? [`${achievements(S).done} von ${achievements(S).total} geschafft`] : [S.contracts.length ? `${S.contracts.length} angenommen` : `${S.offers.length} Angebote`, !S.contracts.length && S.done.alt1 ? S.offers.length : 0], museum: [Object.keys(S.coll).length + Object.keys(S.finds).length ? `${Object.keys(S.coll).length} Proben, ${Object.keys(S.finds).length} Fundstücke` : 'Noch viel Platz'] };
+    const T = { halle: ['Raketen bauen'], flug: ['Zum Start'], kontrolle: [away + S.bases.length + S.stations.length ? [away && `${away} Schiff${away > 1 ? 'e' : ''}`, S.bases.length && `${S.bases.length} Basis${S.bases.length > 1 ? 'en' : ''}`.replace('Basisen', 'Basen'), S.stations.length && `${S.stations.length} Station${S.stations.length > 1 ? 'en' : ''}`].filter(Boolean).join(', ') : 'Karte und Flotte', bad ? '!' : 0], labor: [can ? `${can} Thema${can > 1 ? 'en' : ''} bezahlbar`.replace('Themaen', 'Themen') : `${S.tech.length} von ${TECHS.length} erforscht`, can], crew: [`${free} von ${S.crew.length} bereit`], auftraege: S.sandbox ? [`${achievements(S).done} von ${achievements(S).total} geschafft`] : [S.contracts.length ? `${S.contracts.length} angenommen` : menge(S.offers.length, 'Angebot', 'Angebote'), !S.contracts.length && S.done.alt1 ? S.offers.length : 0], museum: [Object.keys(S.coll).length + Object.keys(S.finds).length ? `${menge(Object.values(S.coll).reduce((n, c) => n + c.n, 0), 'Probe', 'Proben')}, ${menge(Object.keys(S.finds).length, 'Fundstück', 'Fundstücke')}` : 'Noch viel Platz'] };
     for (const { b, e } of this.tags) { const [t, n] = T[b.id]; e.querySelector('small').textContent = t; const p = e.querySelector('.plakette'); p.hidden = !n; p.textContent = n || ''; }
   }
   goalCard() {

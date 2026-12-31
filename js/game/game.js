@@ -1,5 +1,5 @@
 // Die Raumfahrtagentur: Geld, Forschung, Etappen, Orden, Zeit. Kennt keinen Bildschirm, meldet alles als Ereignis.
-import { Emitter, DAY, rng, pick } from '../core/util.js';
+import { Emitter, DAY, rng, pick, menge } from '../core/util.js';
 import { BODIES, clearSites, addSite, biomeId } from '../data/bodies.js';
 import { TECH, canResearch } from '../data/techs.js';
 import { STORY, STORY_BY, AWARDS, achievements } from '../data/story.js';
@@ -81,7 +81,7 @@ export class Game extends Emitter {
   person(id) { return this.S.crew.find((p) => p.id === id); }
   get free() { return this.S.crew.filter((p) => p.at === 'erde'); }
   hireCost() { return Math.round((1.2 + 0.5 * Math.max(0, this.S.crew.length - 3)) * 10) / 10; }
-  hire() { const S = this.S, c = this.hireCost(); if (!this.spend(c, 'Neue Besatzung')) return null; const p = makePerson(this.rnd, S.seq++, new Set(S.crew.map((x) => x.name))); S.crew.push(p); this.emit('leute'); return p; }
+  hire() { const S = this.S, c = this.hireCost(); if (!this.spend(c, 'Neue Besatzung')) return null; const p = makePerson(this.rnd, S.seq++, new Set(S.crew.map((x) => x.name)), S.crew.map((x) => x.bio)); S.crew.push(p); this.emit('leute'); return p; }
   /** Erfahrung nach einer Mission. Liefert neue Stufen. */
   train(p, xp, kind) {
     p.xp += xp; const need = 10 * (p.skill.flug + p.skill.forschung + p.skill.technik - 3) ** 1.4 + 12;
@@ -134,7 +134,7 @@ export class Game extends Emitter {
       const t = b.trip, list = B.forage(b, t.biome, 3 + (this.rnd() * 3 | 0), this.rnd); b.trip = null; b.samples.push(...list);
       for (const id of t.crew) { const p = this.person(id); if (p) this.train(p, 6, 'forschung'); }
       const f = FINDS[b.body]; if ((S.scan[b.body] ?? 0) >= 1 && !S.finds[b.body] && biomeId(BODIES[b.body], thDeg(f.deg)) === t.biome && this.rnd() < 0.6) { b.samples.push(f.id); say(`${b.name}: Die Expedition hat etwas Merkwürdiges gefunden: ${f.name}.`, 'orden'); }
-      say(`${b.name}: Die Expedition ist zurück, mit ${list.length} Proben und viel Staub.`, 'info'); this.emit('expedition', { b, list });
+      say(`${b.name}: Die Expedition ist zurück, mit ${menge(list.length, 'Probe', 'Proben')} und viel Staub.`, 'info'); this.emit('expedition', { b, list });
     }
     if (b.body === 'mond' || b.body === 'mars') { if (!S.done.autark && b.crew.length >= 4) { const r = B.report(S, b); if (r.day.vorrat >= 0 && r.list.some((c) => c.m === 'gewaechs')) this.milestone('autark'); } }
     if (S.tick > b.ev) { b.ev = S.tick + (28 + this.rnd() * 45) * DAY; this.baseEvent(b, say); }
@@ -171,7 +171,7 @@ export class Game extends Emitter {
     if (o.kind === 'vorrat') { b.res.vorrat += 4; b.res.wasser += 1; say(`${b.name}: Linienflug gelandet, Vorräte und Post sind da.`, 'info'); }
     if (o.kind === 'crew') { for (const id of o.crew) { const p = this.person(id); if (p) { p.at = b.id; b.crew.push(id); } } say(`${b.name}: ${o.crew.length === 1 ? 'Ein neuer Bewohner ist' : o.crew.length + ' neue Bewohner sind'} eingezogen.`, 'info'); }
     // Der Rückflug nimmt gesammelte Proben mit
-    if (b.samples.length) { const s = b.samples.splice(0); this.news(`${b.name}: ${s.length} Proben gehen mit dem Rückflug zur Erde.`, 'info'); this.deliver(s); }
+    if (b.samples.length) { const s = b.samples.splice(0); this.news(`${b.name}: ${menge(s.length, 'Probe geht', 'Proben gehen')} mit dem Rückflug zur Erde.`, 'info'); this.deliver(s); }
     this.emit('basis', b);
   }
   /** Bewohner heimholen, im Linienflug enthalten. */

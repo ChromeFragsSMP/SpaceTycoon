@@ -61,7 +61,7 @@ canvas { display: block; } .vollbild, .karte { position: absolute; inset: 0; wid
 .tipp { position: fixed; z-index: 80; max-width: 270px; padding: var(--a2) var(--a2); border-radius: var(--radius); background: var(--creme); color: var(--ink); font-size: var(--g-text); line-height: 1.35; box-shadow: var(--platte); pointer-events: none; animation: rein var(--z-schnell), geht var(--z-normal) var(--z-lesen) forwards; } @keyframes geht { to { opacity: 0; } }
 
 /* Banner für Etappen */
-.banner { position: fixed; z-index: 45; left: 50%; top: calc(70px + var(--o) + var(--blase, 0px)); transition: top var(--z-normal); width: min(516px, calc(100vw - 24px)); transform: translateX(-50%); display: flex; gap: var(--a3); align-items: center; padding: var(--a3) var(--a4); border-radius: var(--radius); background: var(--creme); color: var(--ink); box-shadow: var(--schwebt); animation: vonoben var(--z-normal) ease-out; } @keyframes vonoben { from { transform: translate(-50%, -40px); opacity: 0; } } .banner.weg { opacity: 0; transition: opacity var(--z-normal); }
+.banner { position: fixed; z-index: 45; left: 50%; top: calc(70px + var(--o) + var(--navi, 0px) + var(--blase, 0px)); transition: top var(--z-normal); width: min(516px, calc(100vw - 24px)); transform: translateX(-50%); display: flex; gap: var(--a3); align-items: center; padding: var(--a3) var(--a4); border-radius: var(--radius); background: var(--creme); color: var(--ink); box-shadow: var(--schwebt); animation: vonoben var(--z-normal) ease-out; } @keyframes vonoben { from { transform: translate(-50%, -40px); opacity: 0; } } .banner.weg { opacity: 0; transition: opacity var(--z-normal); }
 .banner .siegel { flex: none; width: 58px; height: 58px; display: grid; place-items: center; border-radius: var(--rund); background: var(--accent); color: var(--ink);  } .banner h2 { font-size: var(--g-gross); margin-bottom: var(--a1); } .banner .lohn { display: flex; gap: var(--a2); margin-top: var(--a2); flex-wrap: wrap; } .lohn .marke { font-family: var(--text-schrift); font-weight: 700; background: var(--petrol1); color: var(--creme); font-variant-numeric: tabular-nums; }
 
 /* KONRAD */
@@ -74,5 +74,5 @@ canvas { display: block; } .vollbild, .karte { position: absolute; inset: 0; wid
 @media (prefers-reduced-motion: reduce) { *, *::before { animation-duration: var(--z-schnell) !important; animation-iteration-count: 1 !important; transition-duration: var(--z-schnell) !important; } }
 
 @media (min-width: 1081px) and (max-width: 1340px) { .meldungen { max-width: calc(50vw - 282px); } } /* rechts neben dem Banner */
-@media (max-width: 1080px) { .meldungen { top: calc(62px + var(--o) + var(--banner, 0px) + var(--blase, 0px)); } }
+@media (max-width: 1080px) { .meldungen { top: calc(62px + var(--o) + var(--navi, 0px) + var(--banner, 0px) + var(--blase, 0px)); } }
 @media (max-width: 700px) { :is(body:has(.zentrum), body:has(.kontrolle)) .meldungen { top: calc(112px + var(--o) + var(--banner, 0px) + var(--blase, 0px)); } }

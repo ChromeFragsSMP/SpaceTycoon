@@ -136,7 +136,7 @@ export class Hangar {
   }
   tile(d) {
     const ok = hasPart(this.S, d), im = h('div.bild'), stat = d.eng ? `${fmt0(d.eng.fv / 1000)} kN, Isp ${d.eng.iv}` : d.fuel ? `${fmtMass(d.fuel)} Treibstoff` : d.crew ? `${d.crew} ${d.crew === 1 ? 'Platz' : 'Plätze'}` : d.lm ? fmtMass(d.m + d.lm) : fmtMass(d.m);
-    const t = h('button.teil', { type: 'button', class: ok ? '' : 'zu', 'aria-label': `${d.name}, ${fmtMoney(d.cost)}` }, im, h('span', h('b', d.name), h('small', stat)), h('em', ok ? d.cost < 0.1 ? fmt2(d.cost) : fmt1(d.cost) : icon('schloss', 15)));
+    const t = h('button.teil', { type: 'button', class: ok ? '' : 'zu', 'aria-label': `${d.name}, ${fmtMoney(d.cost)}` }, im, h('span', h('b', d.name), h('small', stat)), h('em', ok ? d.cost < 0.1 ? fmt2(d.cost) + '\u00a0Mio.\u00a0€' : fmtMoney(d.cost) : icon('schloss', 15)));
     im.append(thumb([[d.id, 0, 0, false]], 76, 76, 2)); if (!ok) { t.addEventListener('click', () => { sfx('nein'); toast(`„${d.name}“ braucht die Technik „${TECH[d.tech].name}“.`, 'info', 'schloss'); }); return t; }
     // Am Fenster lauschen: Eine schnelle Bewegung hat die Kachel verlassen, ehe diese davon erfährt.
     t.addEventListener('pointerdown', (e) => {
