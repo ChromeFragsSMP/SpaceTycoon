@@ -14,7 +14,7 @@ Das Spiel läuft auf einem kleinen Server auf diesem Rechner. In der Regel läuf
 
 Adresse: `http://localhost:8080/?seed=101`
 
-**Seed:** Die Zahl hinter `seed=` legt den Zufall fest. Mit derselben Zahl und denselben Eingaben läuft das Spiel gleich ab. Geben Sie den Seed bei jedem Fund an, sonst kann ihn niemand nachstellen.
+**Seed:** Die Zahl hinter `seed=` legt den Zufall fest. Mit derselben Zahl und denselben Eingaben läuft das Spiel weitgehend gleich ab. Weicht ein zweiter Durchgang ab, notieren Sie auch das. Geben Sie den Seed bei jedem Fund an, sonst kann ihn niemand nachstellen.
 
 ## Bedienen
 
