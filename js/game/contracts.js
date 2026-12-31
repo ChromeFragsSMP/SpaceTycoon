@@ -51,8 +51,8 @@ const KINDS = {
     const l = reach(S), b = pick(l), k = distOf(b);
     const ins = pick(['thermo', ...(S.tech.includes('messtechnik') ? ['kamera', 'spektro'] : [])]), where = pick(['boden', 'nah', ...(BODIES[b].atmo ? ['luft'] : [])]);
     if (b === 'erde' && where === 'boden') return null;
-    const wn = { boden: `auf der Oberfläche ${des(b)}`, nah: `im niedrigen Orbit ${um(b)}`, luft: `in der Atmosphäre ${des(b)}` }[where], nn = { thermo: 'das Thermometer', kamera: 'die Kamera', spektro: 'das Spektrometer' }[ins];
-    return { icon: 'thermo', client: pick(CLIENTS.messung), title: `Messung ${am(b)}`, text: `Benutzen Sie ${nn} ${wn}.`, body: b, goal: { sci: ins, body: b, where }, eur: 1 + k * (where === 'boden' ? 5.2 : 3), fp: Math.round(2 + k * 1.2) };
+    const wn = { boden: `auf der Oberfläche ${des(b)}`, nah: `im nahen Weltraum ${um(b)}`, luft: `in der Atmosphäre ${des(b)}` }[where], nn = { thermo: 'das Thermometer', kamera: 'die Kamera', spektro: 'das Spektrometer' }[ins];
+    return { icon: 'thermo', client: pick(CLIENTS.messung), title: `Messung ${am(b)}`, text: `Benutzen Sie ${nn} ${wn}.${where === 'nah' ? ' Eine Umlaufbahn ist dafür nicht nötig, vorbeifliegen genügt.' : ''}`, body: b, goal: { sci: ins, body: b, where }, eur: 1 + k * (where === 'boden' ? 5.2 : 3), fp: Math.round(2 + k * 1.2) };
   },
   flagge(S) {
     const l = reach(S).filter((x) => x !== 'erde' && S.done.mond); if (!l.length) return null;

@@ -21,7 +21,7 @@ export const INSTRUMENTS = {
   kamera: { name: 'Kamera', fp: 6 },
   spektro: { name: 'Spektrometer', fp: 8 },
 };
-export const WHERE = { boden: 'am Boden', luft: 'in der Atmosphäre', nah: 'im niedrigen Orbit', fern: 'im freien Raum' };
+export const WHERE = { boden: 'am Boden', luft: 'in der Atmosphäre', nah: 'im nahen Weltraum', fern: 'im freien Raum' };
 
 /** Was die Bergung auf der Erde einbringt: am Startplatz 90 % des Materialwerts, ab 270 km Entfernung noch 60 % */
 export function salvage(c) { const km = Math.abs(wrapPi(c.landed.th - LAUNCH_THETA)) * c.body.R / 1e3, k = clamp(0.9 - km / 900, 0.6, 0.9); return { km, k, val: partsValue(c.live) * k }; }

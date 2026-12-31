@@ -75,7 +75,7 @@ export class BaseRoom {
   bauen() {
     const b = this.b, S = this.g.S, v = this.view, c = v?.sel, m = c && B.at(b, c.x, c.y); if (m) return this.detail(c, m);
     return [b.res.material < 1 ? h('p.hinweis', 'Das Baumaterial ist verbaut. Nachschub kommt per Linienflug oder aus eigener Schmelze.') : null, GROUPS.map(([t, l]) => [h('h3', t), h('div.modulliste', l.map((id) => {
-      const d = MODULES[id], lock = d.tech && !S.tech.includes(d.tech), no = d.only && !d.only.includes(b.body) ? `Lohnt sich nur ${d.only.map(auf).join(' und ')}` : d.ice && B.iceOf(b) <= 0 ? 'Hier gibt es kein Eis' : null, short = b.res.material < d.mat || S.money < d.cost;
+      const d = MODULES[id], lock = d.tech && !S.tech.includes(d.tech), no = d.only && !d.only.includes(b.body) ? `Lohnt sich nur ${d.only.map(auf).join(' und ')}` : d.ice && B.iceOf(b) <= 0 ? `Hier gibt es kein Eis${B.eisorte(b.body).length ? `, wohl aber hier: ${B.eisorte(b.body).join(', ')}` : ''}` : null, short = b.res.material < d.mat || S.money < d.cost;
       return h('button.modul', { type: 'button', class: [v?.pick === id ? 'an' : '', lock || no ? 'zu' : short ? 'knapp' : ''].join(' '), 'aria-pressed': String(v?.pick === id), onclick: () => { if (lock) { sfx('klick'); this.app.go('labor', { show: d.tech }); return; } if (no) { sfx('nein'); toast(no + '.', 'info'); return; } sfx('greifen'); this.setPick(v.pick === id ? null : id); this.draw(true); } }, moduleThumb(id, 74, 60, 2), h('span', h('b', d.name), lock ? h('small', icon('schloss', 14), ` Forschung: ${TECH[d.tech].name}`) : no ? h('small', no) : [h('small', `${fmt1(d.mat)} t, ${fmtMoney(d.cost)}, ${days(d.days)}`), this.facts(d)]));
     }))])];
   }

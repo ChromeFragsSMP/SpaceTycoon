@@ -98,6 +98,7 @@ export function migrate(S) {
   const orte = [S.flight, ...S.ships, ...S.bases, ...S.bases.flatMap((b) => b?.orders ?? []), ...S.stations], da = new Set(orte.flatMap((o) => o?.crew ?? []));
   for (const p of S.crew) if (p && p.at !== 'erde' && p.at !== 'erholung' && !da.has(p.id)) p.at = 'erde';
   if (S.sandbox) { S.money = ENDLESS; S.tech = TECHS.map((t) => t.id); }
+  for (const c of [...S.contracts, ...S.offers]) if (typeof c?.text === 'string') c.text = c.text.replace('im niedrigen Orbit', 'im nahen Weltraum'); // alte Fassung klang nach Umlaufbahn
   S.v = VERSION;
   return S;
 }

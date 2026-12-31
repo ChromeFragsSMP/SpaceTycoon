@@ -1,5 +1,5 @@
 // Die Raumfahrtagentur: Geld, Forschung, Etappen, Orden, Zeit. Kennt keinen Bildschirm, meldet alles als Ereignis.
-import { Emitter, DAY, rng, pick, menge, fmtMoney } from '../core/util.js';
+import { Emitter, DAY, rng, pick, menge, fmt0, fmtMoney } from '../core/util.js';
 import { BODIES, clearSites, addSite, biomeId } from '../data/bodies.js';
 import { TECH, canResearch } from '../data/techs.js';
 import { STORY, STORY_BY, AWARDS, achievements } from '../data/story.js';
@@ -134,6 +134,8 @@ export class Game extends Emitter {
     for (const o of [...b.orders]) if (S.tick >= o.eta) { b.orders.splice(b.orders.indexOf(o), 1); this.arrive(b, o, say); }
     // Dauerauftrag: rechtzeitig nachbestellen, damit der Eintopf nie ausgeht
     if (b.abo && b.crew.length && !b.orders.some((o) => o.kind === 'vorrat') && b.res.vorrat < b.crew.length * EAT * (this.orderDays(b) + 12) && S.money >= this.orderCost(b, 'vorrat')) { this.order(b, 'vorrat', [], S.tick); say(`${b.name}: Dauerauftrag, ein Linienflug mit Vorräten ist unterwegs.`, 'info'); }
+    // Vor dem Mangel warnen, solange ein Linienflug noch rechtzeitig käme
+    if (b.crew.length && b.res.vorrat > 0.001) { const netto = -B.report(S, b).day.vorrat, rest = netto > 1e-6 ? b.res.vorrat / netto : Infinity, frist = this.orderDays(b) + 3; if (rest > frist + 3) delete b.knapp; else if (rest <= frist && !b.knapp && !b.orders.some((o) => o.kind === 'vorrat')) { b.knapp = 1; say(`${b.name}: Die Vorräte reichen noch ${menge(Math.max(1, Math.round(rest)), 'Tag', 'Tage')}, ein Linienflug braucht ${fmt0(this.orderDays(b))}. Bestellt wird in der Basis unter „Liefern“.`, 'warn'); } }
     if (b.trip && S.tick >= b.trip.end) {
       const t = b.trip, list = B.forage(b, t.biome, 3 + (this.rnd() * 3 | 0), this.rnd); b.trip = null; b.samples.push(...list);
       for (const id of t.crew) { const p = this.person(id); if (p) this.train(p, 6, 'forschung'); }

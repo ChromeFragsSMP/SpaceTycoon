@@ -69,11 +69,13 @@ void main(){
    if(uFeat.x>0.&&px<.12)rel+=(bowl(q*5.)-bowl((q+T*.02)*5.))*.55*uFeat.x;}
   float lit=mix(step4(clamp(nd*1.25+.16,0.,1.),5.),clamp(nd*1.25+.16,0.,1.),uDisc*.5);lit=clamp(lit+rel*smoothstep(-.1,.25,nd),0.,1.12);
   vec3 nc=mix(${glsl(P.see2, 0.82)},uHaze*.2,.35);
+  if(uAtm<=0.&&uDisc<.5)nc=${glsl(P.stahl4, 0.4)}; // Nachtseite ohne Luft: Sternenlicht, sonst bliebe Schwarz vor Schwarz
   vec3 lc=uAtm>0.?mix(${glsl(P.rost5, 1.08)},vec3(1.),smoothstep(0.,.35,nd)):vec3(1.);if(uDet>0.){float f=smoothstep(-.08,.22,sunUp);lit=max(lit,f*.86);lc=mix(lc,vec3(1.),f*.8);}
   vec3 base=col;col=base*mix(nc,lc,lit);
   if(wet>.5){vec3 hv=normalize(L-dir);col+=${glsl(P.gold5, 1)}*pow(max(dot(n,hv),0.),90.)*.7*step(0.,nd);}
   if(uNight>.5&&nd<.05&&wet<.5){float cs=cos(uTh),sn=sin(uTh);vec3 q=vec3(n.x*cs+n.y*sn,-n.x*sn+n.y*cs,n.z);float w=smoothstep(.58,.7,fbm(q*16.,px*16.))*smoothstep(.6,.75,vn(q*160.));col+=${glsl(P.gold3, 1.05)}*w*.8*(1.-smoothstep(-.12,.05,nd))*(1.-smoothstep(.002,.02,px));}
   if(uAtm>0.){float f=1.-exp(-t*uDens*uFar);float rim=pow(1.-max(0.,-dot(n,dir)),3.);float lum=smoothstep(-.2,.25,nd);col=mix(col,uHaze*mix(.12,1.,lum),clamp(max(f,rim*.75*(1.-uDens*.92)),0.,1.));}
+  if(uAtm<=0.&&uDisc<.5){float saum=pow(1.-max(0.,-dot(n,dir)),5.);col+=${glsl(P.stahl5, 0.28)}*saum*(1.-smoothstep(-.1,.2,nd));}
   if(uDisc>.5){edge=smoothstep(0.,1.,sqrt(D)*uF/2.2/ max(.0001,1.));float r=sqrt(max(0.,1.-D/ (uEye*uEye-uC)));col*=1.;}
  }
  if(!hit){

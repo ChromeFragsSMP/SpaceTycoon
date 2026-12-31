@@ -102,4 +102,17 @@ Die Bedienung ist bei allen dreien die schwächste Note. Als Grund nennen neulin
 
 ## Nachtrag: P35 bis P49 behoben
 
-Nach Freigabe sind alle vier Major- und elf Minor-Befunde behoben und geprüft, Einzelheiten in [BUGS.md](../BUGS.md) unter B62 bis B76. Die neuen Tests (`tests/blindtest2.test.js`, `tests/browser/blindtest2.spec.js`) schlagen auf dem Stand vor der Korrektur fehl. Danach folgten nach eigener Freigabe die Schönheitsfehler P50 bis P54 (B77 bis B81, Tests in `feinschliff2`). Offen und nicht freigegeben: P55 bis P66 (Reibungspunkte).
+Nach Freigabe sind alle vier Major- und elf Minor-Befunde behoben und geprüft, Einzelheiten in [BUGS.md](../BUGS.md) unter B62 bis B76. Die neuen Tests (`tests/blindtest2.test.js`, `tests/browser/blindtest2.spec.js`) schlagen auf dem Stand vor der Korrektur fehl. Danach folgten nach eigener Freigabe die Schönheitsfehler P50 bis P54 (B77 bis B81, Tests in `feinschliff2`). Zuletzt folgten die Reibungspunkte P55, P56 und P58 bis P66 (B82 bis B92, Tests in `reibung2`). Geklärt ist dabei die Ursache von P61: Der Flug zum Mond dauert gut einen Tag, der Rest ist Warten auf das Startfenster.
+
+### P57, Wirtschaft: offen, wartet auf eine Entscheidung
+
+Beträge in Mio. €, gerechnet mit den Formeln des Spiels. Startgeld 26.
+
+| | Einnahme | Ausgabe |
+|---|---|---|
+| Etappen bis zur Mondbasis | 162 | je eine Rakete aller Entwürfe bis dahin: 52 |
+| Etappen bis zur Marsbasis | 492 | |
+| Ein Mondflug mit Probenauftrag und Gast, im Mittel | 65 | „Mondfalke“ 12,6 |
+| Satellitenauftrag Erde, im Mittel | 11 | „Postbote“ 7,1 |
+
+Der Überschuss entsteht ab „Kurs Mond“, nicht am Anfang.

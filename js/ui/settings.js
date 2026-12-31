@@ -7,8 +7,8 @@ import { tuning } from '../render/film.js';
 
 const KEYS = [
   ['Im Flug', [['A D', 'Rakete drehen'], ['W S', 'Schub mehr oder weniger'], ['E Q', 'Schub voll oder aus'], ['Leertaste', 'zünden, trennen, Schirm'], ['1 2', 'Nase in Flugrichtung, Gegenrichtung'], ['3 4', 'Lage halten, senkrecht'], ['M', 'Karte'], [', .', 'Zeit langsamer, schneller'], ['T', 'Messen'], ['L P', 'Landebeine, Fallschirm'], ['F', 'Aussteigen'], ['K', 'KONRAD ein- und ausklappen']]],
-  ['Im Cockpit', [['Tab', 'hinein und hinaus'], ['A', 'Autopilot'], ['Pfeile', 'drehen und Schub'], ['Leertaste', 'zünden, trennen, Schirm'], ['Maus', 'umsehen, Rad holt heran'], ['Doppelklick', 'Maus einfangen'], ['F2', 'Bildrate anzeigen']]],
-  ['Zu Fuß', [['A D', 'laufen'], ['Leertaste', 'springen, gehalten: Düsen'], ['E', 'aufheben'], ['F', 'einsteigen'], ['G', 'Flagge hissen'], ['R', 'Rover auf- und absteigen'], ['B', 'Beutel ins Schiff leeren']]],
+  ['Im Cockpit', [['Tab', 'hinein und hinaus'], ['A', 'Autopilot, statt zu drehen'], ['Pfeile', 'drehen und Schub'], ['Leertaste', 'zünden, trennen, Schirm'], ['Maus', 'umsehen, Rad holt heran'], ['Doppelklick', 'Maus einfangen'], ['F2', 'Bildrate anzeigen']]],
+  ['Zu Fuß', [['A D', 'laufen'], ['Leertaste', 'springen, gehalten: Düsen'], ['E', 'aufheben'], ['F', 'einsteigen'], ['G', 'Flagge hissen'], ['R', 'Rover auf- und absteigen'], ['B', 'Proben ins Schiff bringen']]],
   ['Montagehalle', [['Strg Z', 'rückgängig'], ['Strg Y', 'wiederholen'], ['Entf', 'Teil entfernen'], ['X', 'Spiegeln an und aus']]],
 ];
 
@@ -19,15 +19,20 @@ const WORDS = [
   ['Umlaufbahn', 'Wer schnell genug zur Seite fliegt, fällt ständig an der Erde vorbei. Oben bleibt man dann ohne Treibstoff.'],
   ['Scheitel, Tiefpunkt', 'Höchster und niedrigster Punkt der Bahn. Steht beim Tiefpunkt „im Boden“, fallen wir irgendwann wieder herunter.'],
   ['Schub 1,7×', 'So viel stärker als das Gewicht zieht das Triebwerk. Unter 1 hebt die Rakete nicht ab.'],
-  ['Isp', 'Wie sparsam ein Triebwerk ist. Je höher, desto weiter kommt man mit derselben Tankfüllung.'],
+  ['kN', 'Kilonewton, die Kraft eines Triebwerks. Zehn davon heben auf der Erde rund eine Tonne.'],
+  ['Isp', 'Wie sparsam ein Triebwerk ist. Je höher, desto weiter kommt man mit derselben Tankfüllung. Zum Abheben zählt die Kraft, danach die Sparsamkeit.'],
   ['Stufe', 'Teil der Rakete mit eigenem Tank und Triebwerk. Ist sie leer, wird sie abgeworfen.'],
   ['Startfenster', 'Der Tag, an dem Erde und Ziel günstig zueinander stehen. KONRAD sucht ihn heraus.'],
   ['Schirm halb offen', 'Bei hohem Tempo öffnet er erst einen Spalt, damit er nicht reißt. Weiter unten geht er ganz auf.'],
-  ['Grün, Gelb, Rot', 'In der Liste der Reiseziele: Grün reicht hin und zurück, Gelb nur hin, Rot nicht einmal das.'],
+  ['Grün, Gelb, Rot', 'In der Liste der Reiseziele: Grün reicht hin und zurück, Gelb nur hin, Rot nicht einmal das. Bei Schiffen, die am Ziel bleiben, genügt für Grün der Hinweg.'],
 ];
 /** Die Zeichen neben und in dem runden Instrument */
 const SIGNS = [['hoch', 'Nase in Flugrichtung'], ['runter', 'Nase gegen die Flugrichtung, zum Bremsen'], ['schloss', 'Lage halten'], ['hoehe', 'Nase senkrecht nach oben']];
 const DIAL = [['Goldener Pfeil', 'Dorthin zeigt die Nase.'], ['Grüner Kreis', 'Dorthin fliegen wir.'], ['Grün mit Kreuz', 'Genau entgegengesetzt. Nase dorthin, und das Triebwerk bremst.'], ['Blaues Kreuz', 'Dorthin gehört die Nase für das geplante Manöver.'], ['Helles Dreieck', 'Dorthin dreht sich die Rakete gerade.']];
+
+const worte = () => h('div.spalte', h('dl.begriffe', WORDS.map(([t, d]) => h('div', h('dt', t), h('dd', d)))), h('h3', 'Zeichen im Flug'), h('ul.zeichen', SIGNS.map(([ic, t]) => h('li', icon(ic, 18), h('span', t)))), h('h3', 'Zeichen im runden Instrument'), h('dl.begriffe', DIAL.map(([t, d]) => h('div', h('dt', t), h('dd', d)))));
+/** Das Wörterbuch für sich, erreichbar aus Montagehalle und Flug */
+export const begriffe = () => dialog({ title: 'Begriffe', ic: 'info', cls: 'einstellungen', body: worte(), actions: [{ t: 'Verstanden', cls: 'haupt' }] });
 
 export function settings(app) {
   const S = app.g?.S ?? app.saved, set = S?.set ?? newState().set, keep = () => { if (app.g) app.g.save(); else if (S) save(S); };
@@ -46,7 +51,7 @@ export function settings(app) {
       h('div.zeile', btn('Neu beginnen', () => dialog({ title: 'Alles auf Anfang?', ic: 'warn', body: h('p', 'Geld, Forschung, Basen und Sammlung dieses Spielstands gehen verloren. Der Text oben wäre die Versicherung dagegen.'), actions: [{ t: 'Neu beginnen', cls: 'gefahr', fn: () => { d.close(); app.fresh(); } }, { t: 'Doch nicht', cls: 'hell' }] }), { ic: 'muell', cls: 'klein hell' })));
   };
   const keys = () => h('div.tasten', KEYS.map(([t, l]) => h('section', h('h3', t), h('dl', l.map(([k, d]) => [h('dt', k.split(' ').map((x) => h('kbd', x))), h('dd', d)])))));
-  const words = () => h('div.spalte', h('dl.begriffe', WORDS.map(([t, d]) => h('div', h('dt', t), h('dd', d)))), h('h3', 'Zeichen im Flug'), h('ul.zeichen', SIGNS.map(([ic, t]) => h('li', icon(ic, 18), h('span', t)))), h('h3', 'Zeichen im runden Instrument'), h('dl.begriffe', DIAL.map(([t, d]) => h('div', h('dt', t), h('dd', d)))));
+  const words = worte;
   const about = () => h('div.spalte', h('p', 'Space Tycoon rechnet mit echten Bahngesetzen in einem Sonnensystem, das auf ein Zwanzigstel verkleinert ist. Reisen dauern dadurch Tage statt Monate, das Prinzip bleibt.'), h('p', 'Personen, Firmen und Orte der Kundschaft sind erfunden. Himmelskörper, Landschaften und Gesteine haben Vorbilder in der Wirklichkeit.'), h('p.matt', 'Schriften: Michroma und B612, beide unter der SIL Open Font License. Musik: „Interstellar“ von QuentinGaming. Bilder, Symbole und Geräusche entstehen im Browser.'));
   const body = h('div.seiten'), show = (id) => fill(body, { spiel: game, stand, tasten: keys, worte: words, ueber: about }[id]());
   const d = dialog({ title: 'Einstellungen', ic: 'regler', cls: 'einstellungen', body: [tabs([['spiel', 'Spiel', 'regler'], ['stand', 'Spielstand', 'speichern'], ['tasten', 'Tasten', 'hand'], ['worte', 'Begriffe', 'info'], ['ueber', 'Über', 'rakete']], 'spiel', show, 'hellreiter'), body] }); show('spiel'); return d;

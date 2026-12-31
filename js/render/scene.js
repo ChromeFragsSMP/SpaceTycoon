@@ -124,7 +124,7 @@ export class FlightView {
     V.th = atan2(py, px); V.x = px; V.y = py; V.rc = hypot(px, py); V.ux = cos(V.th); V.uy = sin(V.th); V.ex = -V.uy; V.ey = V.ux;
     const gh = b.terr ? surface(b, V.th) : 0, agl = V.rc - b.R - gh, alt = V.rc - b.R; this.agl = agl; this.alt = alt; this.gh = gh;
     // Automatischer Bildausschnitt
-    let z = min(V.h * (V.h > V.w ? 0.26 : 0.36) / size, V.w * 0.5 / wide, (w ? (ro ? 24 : 34) : 26) * this.dpr);
+    let z = min(V.h * min(V.h > V.w ? 0.26 : 0.36, (this.frei ?? 1) * 0.86) / size, V.w * 0.5 / wide, (w ? (ro ? 24 : 34) : 26) * this.dpr);
     if (!w && b.terr && !f.over) { const chute = c.chutes.some((h) => h.chute >= 2 && h.chute < 4 && h.dep > 0); const big = c.chutes.some((h) => h.d.chute > 2000); if (chute) z = min(z, V.h * this.anchor.y * 0.88 / (size * 0.5 + (big ? 24 : 18.5)), V.w * 0.9 / (big ? 30 : 18));
       // Bodennah weit genug hinaus, damit der Boden ins Bild kommt; weiter oben brächte das nichts, also wieder heran
       if (!c.landed) { const low = z * (c.vv >= 0 ? 0.46 : chute ? 0.85 : 0.17), out = V.h * 0.48 / low; z = lerp(max(min(z, V.h * 0.48 / (agl + size * 0.3 + 2)), low), z * (chute ? 1 : 0.85), smooth(out * 1.4, out * 4.5, agl)); } }
@@ -139,7 +139,7 @@ export class FlightView {
     const V = this.view, sun = sunAngle(b, V.th, this.m.f.ut); this.sun = sun; const el = sin(sun), day = smooth(-0.18, 0.2, el), air = airGlow(b, alt); this.air = air; this.day = day;
     this.sunLit = lampAngle(sun, b.terr && alt < 4000 || air > 0.3); this.night = 1 - day; this.dark = (1 - day) * (0.47 + 0.1 * air); this.dusk = Math.exp(-abs(el) * 6) * air;
     // Horizont knapp über der Geländekante halten, in der Höhe ins untere Bilddrittel
-    const line = (V.ay + agl * V.z) / V.h, yh = clamp(line - 0.5 - 0.055, -0.05, V.h > V.w ? 0.12 : 0.23); this.yh = this.yh === undefined ? yh : lerp(this.yh, yh, 1 - Math.exp(-dt * 5));
+    const line = (V.ay + agl * V.z) / V.h, yh = clamp(line - 0.5 - 0.055, -0.05, V.h > V.w ? 0.12 : 0.15); this.yh = this.yh === undefined ? yh : lerp(this.yh, yh, 1 - Math.exp(-dt * 5));
     this.skyN++; const every = this.warp > 60 ? 1 : air > 0.5 && agl < 60 ? 3 : 2; if (this.skyN % every && !this.fresh && !(this.film.on && !this.film.sky)) return; this.fresh = false;
     // Wird das Bild zäh, rechnet der Himmel gröber
     if (dt > 0.034 && dt < 0.3) this.slow += min(4, dt / 0.034); else this.slow = max(0, this.slow - 0.35); if (this.slow > 26 && tuning.auto) { this.slow = 0; if (this.skyScale > 0.42 && !(this.film.on && dt > 0.045)) this.skyScale *= 0.78; else if (!this.film.lower() && this.skyScale > 0.24) this.skyScale *= 0.78; else this.fresh = true; }
@@ -349,6 +349,6 @@ const V0 = (w, k) => [-sin(w.th) * w.vx * k, cos(w.th) * w.vx * k];
 const gHeight = (b, th) => terrain(b, th);
 
 function canopy(c, R, L, t, plain) {
-  const n = 7, H = R * 0.72; c.lineCap = 'round'; c.strokeStyle = al(FARBE.stahl1, 0.6); c.lineWidth = 0.07; for (let i = 0; i <= n; i++) { const x = lerp(-R, R, i / n); c.beginPath(); c.moveTo(0, 0); c.lineTo(x, -L + sin(t * 3 + i) * 0.12); c.stroke(); }
+  const n = 7, H = R * 0.72; c.lineCap = 'round'; for (const [farbe, b] of [[al(FARBE.stahl1, 0.6), 0.13], [al(CREAM, 0.8), 0.06]]) { c.strokeStyle = farbe; c.lineWidth = b; for (let i = 0; i <= n; i++) { const x = lerp(-R, R, i / n); c.beginPath(); c.moveTo(0, 0); c.lineTo(x, -L + sin(t * 3 + i) * 0.12); c.stroke(); } } // hell auf dunkel: bei Tag wie bei Nacht zu sehen
   for (let i = 0; i < n; i++) { const a = lerp(-1, 1, i / n), b = lerp(-1, 1, (i + 1) / n), ta = a * abs(a) ** 0.12, tb = b * abs(b) ** 0.12; c.fillStyle = tint(i % 2 ? CREAM : plain ? FARBE.petrol4 : ORANGE, i > n * 0.55 ? -0.14 : i < 2 ? 0.1 : 0); c.beginPath(); c.moveTo(ta * R, -L); c.bezierCurveTo(ta * R, -L - H * 0.75, ta * R * 0.6, -L - H, 0, -L - H); c.bezierCurveTo(tb * R * 0.6, -L - H, tb * R, -L - H * 0.75, tb * R, -L); c.quadraticCurveTo((ta + tb) / 2 * R, -L - R * 0.12, ta * R, -L); c.fill(); }
 }

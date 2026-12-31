@@ -57,6 +57,8 @@ export function build(S, b, id, x, y) {
   return null;
 }
 
+/** Gebiete eines Himmelskörpers, in denen sich ein Eisbohrer lohnt */
+export const eisorte = (id) => Object.values(BODIES[id].biomes ?? {}).filter((z) => z.ice > 0).map((z) => z.name);
 /** Stehen nach dem Abriss noch genug Betten für alle Bewohner? */
 export const bedsNeeded = (b, x, y) => { const c = at(b, x, y); return !!c && c.t <= 0 && !!MODULES[c.m].beds && room(b) < MODULES[c.m].beds; };
 /** Geht der Abriss, ohne dass jemand sein Bett oder ein Modul den Anschluss verliert? */

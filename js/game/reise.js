@@ -101,18 +101,18 @@ function* home(g, least) {
 
 /** Probeflug vom jetzigen Zustand aus. Als Generator, damit das Bild nicht stehen bleibt; gibt zwischendurch den Abschnitt aus.
  *  Fracht wird am Ziel abgeladen, ehe es heimgeht; Material und Vorräte aber nur, wo eine Basis steht (base). station: Bahnradius der Station, an der angelegt wird.
- *  oben: Das Schiff ist schon in der Umlaufbahn am Ziel, die kleinere Reserve genügt. at: Startzeit, there: Umlaufbahn erreicht, down: heil gelandet, back: danach wieder heim, orbitBack: heim ohne Landung. */
+ *  oben: Das Schiff ist schon in der Umlaufbahn am Ziel, die kleinere Reserve genügt. at: Startzeit, there: Umlaufbahn erreicht, down: heil gelandet, back: danach wieder heim, orbitBack: heim ohne Landung. hin, heim, orbitHeim: Dauer in Sekunden, beim Heimweg samt Warten auf das Startfenster. */
 export function* trial(f, target, { down = true, th = null, station = null, base = th !== null, oben = false } = {}) {
   const r = { there: false, down: false, back: false, orbitBack: false, spare: 0, orbitSpare: 0, why: null, used: {}, at: f.ut }, go = function* (it, name) { for (;;) { const s = it.next(); if (s.done) return s.value; yield name; } };
   if (station) down = false; if (f.craft.landed && f.craft.body !== target && (f.craft.body.par.star || target.par === f.craft.body)) r.at = yield* go(launchTime(f, target), 'hin');
   const unload = (c) => { for (const p of c.live.filter((q) => q.load && ORBITAL.includes(q.load) === !down && (base || !GOODS.includes(q.load)))) dropLoad(c, p); }, dock = station && ((q) => { const n = rendezvous(q.craft, q.ut, station); if (n.have < n.lost) return 'Für das Andocken fehlt Treibstoff'; spend(q.craft, n); q.craft.rail = null; return null; });
   let g = copy(f)(), a = fuel(g), b; const use = (k) => { b = fuel(g); r.used[k] = a - b; a = b; };
   r.why = yield* go(leg(g, expedition(g, target, { down: false, dock, at: r.at })), 'hin'); if (r.why) return r;
-  r.there = true; use('hin'); const again = copy(g), back = returns(g.craft);
+  r.there = true; r.hin = g.ut - r.at; use('hin'); const again = copy(g), back = returns(g.craft);
   if (down && target.landable) {
-    r.why = yield* go(leg(g, land(g, target.atmo?.rho0 > 0.6 ? null : th)), 'landung'); r.down = !r.why && !!g.craft.landed && Math.abs(g.craft.tilt) < 0.9; if (!r.down) r.why ??= 'Das Schiff kippte dabei um'; else use('landung');
-    if (r.down && back) { unload(g.craft); const h = yield* go(home(g, reserve(target, true, oben)), 'zurueck'); r.back = h.ok; r.spare = h.spare; r.why = h.why; r.used.zurueck = a - h.spare; }
+    r.why = yield* go(leg(g, land(g, target.atmo?.rho0 > 0.6 ? null : th)), 'landung'); r.down = !r.why && !!g.craft.landed && Math.abs(g.craft.tilt) < 0.9; if (!r.down) r.why ??= 'Das Schiff kippte dabei um'; else { use('landung'); r.hin = g.ut - r.at; }
+    if (r.down && back) { unload(g.craft); const los = g.ut, h = yield* go(home(g, reserve(target, true, oben)), 'zurueck'); r.back = h.ok; r.heim = g.ut - los; r.spare = h.spare; r.why = h.why; r.used.zurueck = a - h.spare; }
   }
-  if (!r.back && back) { const q = again(); if (!down) unload(q.craft); const h = yield* go(home(q, reserve(target, false, oben)), 'umkreist'); r.orbitBack = h.ok; r.orbitSpare = h.spare; r.why ??= h.why; }
+  if (!r.back && back) { const q = again(); if (!down) unload(q.craft); const los = q.ut, h = yield* go(home(q, reserve(target, false, oben)), 'umkreist'); r.orbitBack = h.ok; r.orbitHeim = q.ut - los; r.orbitSpare = h.spare; r.why ??= h.why; }
   return r;
 }

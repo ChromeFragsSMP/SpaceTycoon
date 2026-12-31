@@ -5,6 +5,7 @@ import { PARTS } from '../data/parts.js';
 import { MODULE_LIST } from '../data/modules.js';
 import { thumb } from '../render/rocketart.js';
 import { moduleThumb } from '../render/baseart.js';
+import { iceOf } from '../game/base.js';
 import { fmt0 } from '../core/util.js';
 import { sfx } from '../core/audio.js';
 
@@ -36,7 +37,13 @@ export class Lab {
     const S = this.g.S, mods = MODULE_LIST.filter((m) => m.tech === t.id), have = S.tech.includes(t.id);
     return [h('p', t.desc), t.parts.length ? [h('h3', t.parts.length === 1 ? 'Neues Bauteil' : 'Neue Bauteile'), h('div.neuteile', t.parts.map((id) => { const d = PARTS[id]; return h('div', thumb([[id, 0, 0, 0]], 54, 54, 2), h('span', h('b', d.name), h('small', d.desc))); }))] : null,
       mods.length ? [h('h3', mods.length === 1 ? 'Neues Modul für Basen' : 'Neue Module für Basen'), h('div.neuteile', mods.map((m) => h('div', moduleThumb(m.id, 54, 44, 2), h('span', h('b', m.name), h('small', m.desc)))))] : null,
+      mods.some((m) => m.ice) ? this.eis() : null,
       have || !t.req.length ? null : [h('h3', 'Voraussetzung'), h('div.zeile.bedarf', t.req.map((r) => h('button.marke', { type: 'button', class: S.tech.includes(r) ? 'gut' : 'schlecht', onclick: () => { sfx('tipp'); this.select(r, true); } }, icon(S.tech.includes(r) ? 'haken' : 'schloss', 15), TECH[r].name)))]];
+  }
+  /** Lohnt sich ein Eisbohrer? Das gehört vor den Kauf, nicht danach. */
+  eis() {
+    const S = this.g.S, l = S.bases.map((b) => [b.name, iceOf(b) > 0]), gut = l.filter((x) => x[1]).map((x) => `„${x[0]}“`), arm = l.filter((x) => !x[1]).map((x) => `„${x[0]}“`);
+    return h('p.hinweis', `Gebohrt wird nur, wo Eis im Boden liegt, auf dem Mond etwa am Südpol.${gut.length ? ` Eis gibt es bei ${gut.join(', ')}.` : ''}${arm.length ? ` Kein Eis gibt es bei ${arm.join(', ')}.` : ''}`);
   }
   actions(t) {
     const S = this.g.S, s = this.state(t); if (s === 'da') return [{ t: MODULE_LIST.some((m) => m.tech === t.id) && !t.parts.length ? 'Zum Raumfahrtzentrum' : 'In die Montagehalle', ic: 'rakete', cls: 'hell', fn: () => this.app.go(MODULE_LIST.some((m) => m.tech === t.id) && !t.parts.length ? 'zentrum' : 'halle') }];
