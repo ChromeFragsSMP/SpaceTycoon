@@ -1,4 +1,4 @@
-// Funde der Blindtester (playtest-reports/summary.md, Runde 2026-12-31), soweit sie die Bedienung betreffen. Die Regeln prüft ../blindtest.test.js.
+// Funde der Blindtester (playtest-reports/summary-runde1.md, Runde 2026-12-31), soweit sie die Bedienung betreffen. Die Regeln prüft ../blindtest.test.js.
 import { test, expect, neu, schritte, bis, lage, knopf } from './spiel.js';
 
 const rampe = async (page, preset = 'huepfer') => { await page.evaluate((id) => window.__game.app.go('halle', { preset: id }), preset); await schritte(page, 5); await knopf(page, 'Zur Startrampe').click(); await schritte(page, 5); if (await page.getByRole('dialog').count()) await page.keyboard.press('Escape'); await schritte(page, 2); };

@@ -1,118 +1,101 @@
-# Playtest-Summary „Space Tycoon“, Runde 2026-12-31
+# Summary der Runde 2026-12-31-runde2
 
-Grundlage: `neuling-`, `stratege-` und `grenzgaenger-2026-12-31.md` samt Protokollen. Nachgestellt mit der Sitzung `reviewer` im Fenster 1280 × 720. Bildnummern ohne Pfad liegen unter `reviewer-bilder/`.
-
-**Nachtrag:** P01 bis P34 sind behoben, siehe [BUGS.md](../BUGS.md) B29 bis B61. Die englischen Wörter im Cockpit (aus P26) bleiben auf Wunsch englisch. Der Text unten beschreibt das Spiel vor den Korrekturen.
+Grundlage: `neuling-`, `stratege-` und `grenzgaenger-2026-12-31-runde2.md`, die Protokolle und Bilder dazu sowie eigene Durchgänge in der Sitzung `reviewer` (Seeds 333, 112, 222). Bildnummern stehen mit Kürzel: N = neuling, S = stratege, G = grenzgaenger, R = reviewer, jeweils unter `runde2-bilder/<name>/`.
 
 ## 1. Kurzfassung
 
-Kein Absturz, kein Einfrieren, kein verlorener Spielstand: Es gibt keinen Blocker. Vier Funde sind Major, alle vier ließen sich nachstellen. Bei allen vieren verlässt sich der Spieler auf eine Auskunft des Spiels und verliert dadurch Geld, einen Auftrag, ein Messgerät oder eine Rakete. Am breitesten gemeldet sind die immer leeren Balken „Luft“ und „Düsen“ (alle drei Tester), sie kosten aber nichts außer Nerven. Den Testern gefielen vor allem KONRAD, das Aussehen und die erste Mondlandung, Geld und Zeit setzen dagegen niemanden unter Druck.
+Kein Blocker: Niemand sah einen Absturz des Programms, eine Browser-Fehlermeldung oder einen verlorenen Spielstand. Vier Funde sind Major, alle vier ließen sich nachstellen. Einer davon trifft jeden Flug und wurde von allen drei Testern gemeldet („Reserve Δv“ bleibt leer), die anderen drei kosten Proben oder ein ganzes Schiff, ohne dass das Spiel den wahren Grund nennt. Dazu kommen viele kleinere Mängel, vor allem in der Montagehalle. Alle drei Tester wollen weiterspielen (Noten 4 bis 5) und loben KONRAD und den Ton des Spiels.
 
 | Stufe | Anzahl |
-| --- | --- |
+| --- | ---: |
 | Blocker | 0 |
 | Major | 4 |
-| Minor | 16 |
-| Cosmetic | 6 |
-| Player friction | 8 |
-
-Gezählt sind Tabellenzeilen. P25, P26 und P34 fassen mehrere Kleinigkeiten zusammen.
+| Minor | 11 |
+| Cosmetic | 5 |
+| Player friction | 12 |
 
 ## 2. Priorisierte Liste
 
-N = Neuling, S = Stratege, G = Grenzgänger. Was sich nicht nachstellen ließ, steht in Abschnitt 3.
-
-### Major
+Nachgestellt: „ja“ heißt, ich habe es selbst im Spiel gesehen. Bei „nicht versucht“ steht dabei, ob das Bild des Testers den Fund zeigt.
 
 | Nr. | Stufe | Ansicht | Was geschieht | Schritte mit Seed | Gemeldet von | Nachgestellt | Folge für den Spieler |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| P01 | Major | Flug, Knopf „Messen“ | Wurde am Ort schon einmal gemessen, ist der Knopf blass und ohne „+FP“, auch wenn ein laufender Auftrag genau diese Messung verlangt. KONRAD sagt dazu: „Das kennen wir hier schon.“ Drückt man trotzdem, wird der Auftrag erfüllt und bezahlt. | Seed 303: „Hüpfer“ starten, in der Atmosphäre T drücken, landen. Auftrag „Messung über der Erde“ (Thermometer in der Atmosphäre) annehmen, erneut starten: Knopf grau (Bild 098). T drücken: +4,1 Mio. €, +3 FP (101). | N, S | Ja, mit Seeds 101, 202 und 303 | Wer der Anzeige glaubt, lässt bezahlte Aufträge liegen. S flog so an 3,9 Mio. € vorbei. |
-| P02 | Major | KONRAD, Mondflug mit knapper Reserve | Vor dem Start: „Hinflug, Landung und Rückflug sind gedeckt, am Ende bleiben 63 m/s Reserve.“ In der Mondumlaufbahn bricht KONRAD das Programm ohne Begründung ab und bietet die Landung nur noch an mit „Achtung, danach reicht es nicht mehr nach Hause“. Die Warnung ist falsch. | Seed 202: Protokoll des Strategen, Zeilen 1 bis 290, „Mondfahrer“ für 6,8 Mio. €, „Losfliegen“ (704). Abbruch bei 1T 04:20 (724). Trotzdem gelandet (738), „Zurückfliegen“, auf der Erde angekommen (768). | S | Ja. T war nicht gedrückt, ist also nicht der Auslöser. Tritt nicht immer auf: S flog einmal ohne Abbruch durch, bei mir ebenso zwei Flüge mit rund 200 m/s Reserve. | Wer umkehrt, verpasst die Etappe Mondlandung (35 Mio. €, 26 FP) und alle Mondaufträge an Bord, obwohl der Treibstoff reicht. |
-| P03 | Major | Flug mit „Hüpfer“, Taste P | P steht in der Tastenliste des Spiels als „Fallschirm“ (`grenzgaenger-bilder/fenster-040.png`), tut beim „Hüpfer“ aber nichts und meldet nichts. Leertaste und roter Knopf wirken, der Knopf ist auch mit „Leertaste“ beschriftet. Beim „Kiebitz“ wirkt P. | Seed 303: Neues Spiel, Montagehalle, „Zur Startrampe“, „Senkrecht hinauf“, nach 6 s „Selbst fliegen“, P drücken, warten. | G | Ja, zwei Flüge. Einmal Absturz mit 109 m/s (023). Einmal nach zweimal P die Leertaste gedrückt, der Schirm ging sofort auf (042). | Rakete verloren (3,1 Mio. €), Rettungsdienst 0,2 Mio. €, die Person fällt 2 Tage aus. Trifft gleich den ersten Flug. |
-| P04 | Major | Montagehalle, Messgeräte, „An die empfohlene Stelle“ | Bei KONRADs Mondrakete sitzt die empfohlene Stelle an Stufe 2. Die ist vor der Ankunft am Mond abgeworfen, das Gerät mit ihr. An der Landestufe wird kein Platz angeboten, einen Hinweis gibt es nicht. | Seed 202: Tankbau, Vakuumtriebwerke, Landetechnik, Messtechnik erforschen, „KONRAD baut“ → Mond → Landen und zurück, Kamera → „An die empfohlene Stelle“ (292, 294), losfliegen. | S (aus dem Aufbau geschlossen) | Ja, zweimal bis zum Mond geflogen. Die Kamera fehlt am gelandeten Schiff (361, 889). In der Atmosphäre bot „Messen“ mit Kamera noch +2 FP, nach dem Abwurf war der Knopf im Erdorbit grau (871). | Das Gerät ist bezahlt (Kamera 0,3, Spektrometer 0,8 Mio. €) und misst am Ziel nichts. |
-
-### Minor
-
-| Nr. | Stufe | Ansicht | Was geschieht | Schritte mit Seed | Gemeldet von | Nachgestellt | Folge für den Spieler |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| P05 | Minor | Zu Fuß, Balken „Luft“ und „Düsen“ | Beide Balken sind immer schwarz. Die Düsen gehen dabei wirklich zur Neige und erholen sich, der Balken zeigt es nicht. Luft ging auch nach über drei Tagen auf dem Mond nicht aus. | Seed 303: landen, F, Leertaste mehrmals lange halten. Seed 202: auf dem Mond aussteigen, Zeitraffer ×10.000. | N, S, G | Ja, Erde und Mond (140, 149, 402) | Alle drei lasen die Balken als leer, N und G rechneten damit zu ersticken. Den Stand der Düsen kann niemand ablesen. |
-| P06 | Minor | Umlaufbahn, „Weiterreisen“ | Fehlbetrag und Liste passen nicht zusammen. Mond „hin 842“, im Tank 654, gemeldet: „12 m/s fehlen“. | Seed 101: „Kiebitz“ in die Umlaufbahn, „Weiterreisen“ → „Mond“ → „Trotzdem versuchen“. | N, G | Ja (1067, 1076), auch das Stranden | 12 klingt nach fast geschafft. N strandete und verlor das Schiff. Dass es nicht reicht, sagt das Fenster allerdings deutlich. |
-| P07 | Minor | Flug und Karte | Die Karte „Etappe geschafft“ liegt über KONRADs Sprechblase. Auf dem Handy ist die Erklärung ganz und „Verstanden“ halb verdeckt. | Seed 202: erste Mondlandung. Seed 303 am Handy: „Hüpfer“, Karte bei rund 2 km öffnen. | N, G | Ja im Fenster (352), Handy nur am Bild des Testers geprüft (`handy-039.png`) | Der wichtigste Hinweis ist gerade dann einige Sekunden nicht lesbar. |
-| P08 | Minor | „KONRAD baut“, Mond | Eine der Mondraketen, die KONRAD entwirft (7,9 Mio. €, 23 Teile), hat kein Thermometer, obwohl der Auftrag „Messung am Mond“ läuft. Die andere (6,8 Mio. €, 22 Teile) hat eines. „Messen“ gibt es trotzdem, es liefert nur den Bordbericht. | Seed 202: vier Mondangebote annehmen, Technik wie bei P04, „KONRAD baut“ → Mond → Landen und zurück. | S | Ja, zweimal entworfen (289, 825), einmal damit gelandet: T brachte +3 FP, den Auftrag nicht (360) | Der Flug bringt den Auftrag über 14,4 Mio. € nicht ein. Man merkt es erst am Mond. |
-| P09 | Minor | „KONRAD baut“, Fracht | Mit „Landen und zurück“ springt die Fracht von „Satellit“ auf „Keine“. Kein Hinweis, auch das Ergebnis nennt keine Fracht. | Seed 202 oder 101: Unbemannter Flug und Landetechnik erforscht, Mond → Satellit → Landen und zurück. | N | Ja (815, 819) | Man fliegt ohne Satellit los, wenn man es nicht sieht. |
-| P10 | Minor | Karte, Kasten „Manöver“ | Nach dem ersten Klick auf + bei „Vorwärts“ kommt eine Zeile dazu, der Kasten rutscht hoch, unter der Maus liegt nun + von „Seitlich“. | Seed 101: „Kiebitz“ in der Umlaufbahn, Karte, eigene Bahn anklicken, bei „Vorwärts“ fünfmal +. | N | Ja: Vorwärts 1, Seitlich 4 (1048) | Falsches Manöver, das man zurückstellen muss. |
-| P11 | Minor | Montagehalle, „Zur Startrampe“ | Der zweite Klick eines Doppelklicks trifft auf der Rampe „Senkrecht hinauf“, der Countdown läuft. | Seed 303: Neues Spiel, Montagehalle, Hinweis schließen, Knopf doppelt klicken. | G | Ja (010) | Ungewollter Start. „Start absagen“ ist nur etwa 3 s möglich, KONRAD fliegt danach aber selbst und landet sicher. |
-| P12 | Minor | Aufträge, „Kundschaft anrufen“ | Ein Doppelklick ruft zweimal an und kostet 0,6 statt 0,3 Mio. €. | Seed 303: Aufträge, Knopf doppelt klicken. | G | Ja, 22,3 auf 21,7 Mio. € (061) | 0,3 Mio. € weg, vier Angebote ungesehen ersetzt. |
-| P13 | Minor | Aufträge, „Kundschaft anrufen“ | „Holt sofort vier neue Angebote ein“ bringt nur zwei, bei vollem Preis. | Seed 202: nach dem ersten Orbitflug alle vier Angebote annehmen, dann anrufen. | S | Ja (237) | Halbe Leistung für 0,3 Mio. €. |
-| P14 | Minor | Flug, „Selbst fliegen“ | Beim Übernehmen im Aufstieg springt der Schub von 100 auf 0. KONRAD sagt nichts dazu. | Seed 303: „Senkrecht hinauf“, nach 6 s „Selbst fliegen“. | G | Ja, zweimal (016) | Die Rakete fällt, bis man es bemerkt. Verschärft P03. |
-| P15 | Minor | Cockpit | In der Atmosphäre steht „Aufschlag in 0 s“ und „Bodennähe, 0 s“, obwohl der Boden weit weg ist. | Seed 303: „Hüpfer“ auf 50 km, Tab, A, in die Atmosphäre fallen. | G | Ja, bei 31,7 und 26,9 km (117, 120) | Falscher Alarm, die Zeit bis zum Boden ist nicht ablesbar. |
-| P16 | Minor | Zu Fuß, Taste 0 | Hält den Zeitraffer nicht an. Komma und Minusknopf wirken. | Seed 303: aussteigen, Zeitraffer hoch, 0 drücken. | G | Ja, auch im Fenster, ×1.000 und ×10.000 (161, 405) | Zeit läuft weiter, bis man eine andere Taste findet. |
-| P17 | Minor | Erste Mondlandung und Flagge | 8 FP zur Landung und 5 FP zur Flagge werden gutgeschrieben, ohne dass das Spiel es sagt. | Seed 202: FP vor dem Mondflug, nach der Landung und nach der Flagge im Zentrum ablesen. | S | Ja, 69 statt 61 FP, nach der Flagge 74 (372, 419) | Zugunsten des Spielers, aber die Buchführung geht nicht auf. |
-| P18 | Minor | Labor, „Erforschen“ | Ein Doppelklick erforscht und wechselt sofort in die Montagehalle, weil der Knopf dort seine Aufgabe wechselt. | Seed 303 oder 101: Thema wählen, „Erforschen“ doppelt klicken. | G | Ja (1228) | Man sieht nicht, was man bekommen hat. Bezahlt wird nur einmal. |
-| P19 | Minor | Mondbasis, „Liefern“ | „Günstiger geht es selbst“ stimmt mit KONRADs Frachter nicht: 10,2 Mio. € für 3 t, Linienflug 9,3 Mio. € für 6 t. | Seed 202: Basis errichten, „Liefern“ öffnen, dann Frachter von KONRAD bauen lassen. | S | Nicht versucht | Wer dem Rat folgt, zahlt mehr. Ein selbst gebauter Frachter wurde nicht verglichen. |
-| P20 | Minor | Einstellungen | Die Reiter springen je nach Inhalt um bis zu 60 Bildpunkte. | Seed 303: Einstellungen, Reiter wechseln. | G | Nicht versucht | Klicks gehen daneben. |
-
-### Cosmetic
-
-| Nr. | Stufe | Ansicht | Was geschieht | Schritte mit Seed | Gemeldet von | Nachgestellt | Folge für den Spieler |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| P21 | Cosmetic | Raumfahrtzentrum | „1 Proben“, „1 Angebote“. | Seed 101: ersten Stein abgeben. | N, S, G | Ja für „1 Proben“ (1108) | Keine |
-| P22 | Cosmetic | Cockpit, oben Mitte | „Bodennähe in …“ liegt auf KONRADs Text, beides kaum lesbar. | Seed 303: „Hüpfer“ über der Atmosphäre im Sinkflug, Tab, A. | N, G | Ja (114) | Kurz unlesbar |
-| P23 | Cosmetic | Labor | „Vakuumtriebwerke“ ragt aus dem Kästchen. | Seed 101: Labor öffnen. | N, S | Ja (986) | Keine |
-| P24 | Cosmetic | Handy, erster Flug | Hinweis nennt die Leertaste, die es am Telefon nicht gibt. | Seed 303 am Handy: „Hüpfer“ starten, 8 s warten. | G | Nicht versucht, Bild des Testers eindeutig (`handy-034.png`) | Kurzes Stutzen, der Knopf „Schirm“ ist zu sehen |
-| P25 | Cosmetic | Karte im Flug | Der Hinweis zum Manöver bleibt nach dem Verlassen der Karte stehen. Auf der Karte verdeckt KONRADs Kopf den Knopf „Schiff“. | Seed 101: erster Flug, Karte, Hinweis stehen lassen, M. | N | Nicht versucht | Gering |
-| P26 | Cosmetic | Verschiedene | „ENGAGED“ und „STANDBY“ auf Englisch (G). „ohne sie“ beim Satelliten (N). Zwei Leute mit demselben Spruch (N). Glückwunsch nennt zwölf Millionen statt 7,1 (S). Museum zählt Sorten statt Stücke (S). Preise ohne Einheit (S). Konto ab 100 Mio. € ohne Nachkommastelle (S). Ida laut Quartier „über der Erde“, obwohl die Rakete am Boden steht (G). Personalnummern springen von 003 auf 020 (G). „Scheitel“ kleiner als „Tiefpunkt“ (S). | siehe Berichte | N, S, G, je einzeln | „ENGAGED“, „STANDBY“, „ohne sie“ und das Konto ja, der Rest nicht versucht | Keine bis gering |
-
-### Player friction
-
-| Nr. | Stufe | Ansicht | Was geschieht | Schritte mit Seed | Gemeldet von | Nachgestellt | Folge für den Spieler |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| P27 | Player friction | Flug, gestrandet ohne Treibstoff | „Zur Erde zurück“ wird weiter angeboten und sagt erst nach dem Klick „Kein Treibstoff zum Abbremsen.“ Den Rettungsdienst gibt es nur im Kontrollzentrum, im Flug weist nichts darauf hin. | Seed 101: wie P06. | N, G | Ja (1090) | N war hier am nächsten am Aufhören. |
-| P28 | Player friction | Startrampe mit Satellitenrakete | Es öffnet sich die Planetenliste, der Erdorbit steht nicht darin. Man muss sie schließen, um „In die Umlaufbahn“ zu finden. | Seed 101 oder 202: Satellitenrakete für den Erdorbit, „Zur Startrampe“. | N, S | Nicht versucht | Suchen und Raten |
-| P29 | Player friction | Wirtschaft | Kaum Druck: 213 Mio. € nach drei Tagen, keine Gehälter, Vorspulen und Zurückgeben kosten nichts. Dieselben Steine zahlen mehrfach. Satelliten brauchen rund 180 Tage bis zur Deckung. | Seed 202: Kassenbuch im Bericht. | S, G | Nicht versucht | Geld verliert als Ziel den Reiz. |
-| P30 | Player friction | Flug und zu Fuß, Tasten | F und G tun in manchen Lagen nichts und sagen nichts, etwa F 8 m neben dem Schiff oder im Flug. | Seed 303: F am Fallschirm. | N, G | Ja für F im Flug (131) | Man weiß nicht, ob man etwas falsch macht. |
-| P31 | Player friction | Flug, Fachwörter | „Δv“, „FP“, „Scheitel“, „gerefft“, „1,7×“ und mehrere Zeichen bleiben unerklärt. In der Zielliste fehlt die Bedeutung von Rot. | Seed 101: erster Flug und „Weiterreisen“. | N | Nicht versucht | Laien raten oder ignorieren die Zahlen. |
-| P32 | Player friction | Kontrollzentrum und Bergung | Für den gelandeten „Hüpfer“ werden 2,9 Mio. € Rettungsdienst verlangt, „Übernehmen“ und „Bergen“ brächten 2,8 Mio. € ein. Wovon der Ertrag beim Bergen abhängt (vermutlich von der Entfernung), erfährt man vorher nicht. | Seed 303: „Hüpfer“ landen, ins Zentrum wechseln, Kontrollzentrum. | G, S (Bergung) | Nicht versucht | Teurer Irrtum möglich |
-| P33 | Player friction | Quartier und Besatzung | Was Flug, Forschung und Technik bewirken, steht nirgends. | Seed 202: Besatzung wählen. | S | Nicht versucht | Auswahl nach Gefühl |
-| P34 | Player friction | Erster Sinkflug, Karte am Handy | Der Sinkflug am Schirm zieht sich, Vorspulen muss man selbst entdecken (N). Auf der Handykarte bleibt nur ein schmaler Streifen frei (G). | Seed 101, Seed 303 am Handy. | N, G, je einzeln | Nicht versucht | Leerlauf, wenig Übersicht |
+| P35 | Major | Flug, Außenansicht, Fenster und Telefon | „Reserve Δv“ zeigt immer „–“, auf der Rampe, im Steigflug, in der Umlaufbahn und auf dem Mond. Cockpit und Reisefenster kennen den Wert zur selben Zeit. | Seed 112: „Hüpfer“ starten, Leertaste, 12 s warten, Feld unten links ansehen, dann Tabulator | neuling, stratege, grenzgaenger | ja, mit Seed 112, 222 und 333. Bei Seed 112 außen „–“, im Cockpit wenige Sekunden später 1.505 m/s (R 065, 067) | Die Zahl, die über Weiterflug oder Heimweg entscheidet, fehlt. Ausweg nur über Cockpit oder Reisefenster. Am Telefon gibt es laut grenzgaenger kein Cockpit. |
+| P36 | Major | Zu Fuß am Schiff | Liegen schon sechs Proben im Schiff, verschwindet jede weitere beim Einsteigen, ohne Meldung. „Beutel leeren“ wird dann weiter angeboten, tut aber nichts und sagt nichts. | Seed 222: mit KONRADs „Mondfahrer“ auf dem Mond landen, 6 Proben sammeln, am Schiff B, eine weitere aufheben, B (nichts geschieht), F, wieder F: Beutel leer | stratege | ja, zweimal im selben Flug. 8 Proben gesammelt, 6 kamen an (R 743–749, 809–813, 833) | Gesammelte Proben sind weg. Beim stratege blieb dadurch ein Auftrag über 27,8 Mio. € bei „4 von 5“ stehen und kostete einen weiteren Mondflug (S 423). |
+| P37 | Major | Telefon, Montagehalle → Startrampe | Ein Doppeltipp auf „Zur Startrampe“ verstellt den Kurs. Im Kompass steht danach ein kleiner Pfeil nach rechts unten, das Schloss ist nicht mehr gelb. Nach dem Zünden kippt die Rakete und schlägt auf, obwohl KONRAD sagt: „Die Nase halte ich gerade.“ | Seed 333, `--handy`: neues Spiel, Montagehalle, Reiter „Daten“, Doppeltipp auf (208, 805), „Zünden“, nichts weiter tun | grenzgaenger | ja, schon mit dem unveränderten „Hüpfer“ (die zweite Kapsel ist nicht nötig): Aufprall mit 33 m/s. Gegenprobe mit einfachem Tipp: fliegt gerade (R 019, 024, 034) | Schiff verloren, Person 2 Tage außer Gefecht, 0,2 Mio. € Rettung. Die Meldung nennt den Fallschirm als Grund und führt in die Irre. |
+| P38 | Major | Flug, KONRADs Vorschläge | KONRAD bietet „Am Schirm landen“ an, obwohl kein Fallschirm an Bord ist. Nach dem Klick schaltet er das Triebwerk ab, das Schiff schlägt ungebremst auf. Schon auf der Rampe verspricht er „am Schirm zurück“, im Steigflug erklärt er den Fallschirm. | Seed 112: Tisch leeren, Kapsel „Spatz“, Tank M-4, Triebwerk „Föhn“, starten, 12 s warten, „Am Schirm landen“ | neuling | ja: Aufprall mit 199 m/s (R 062, 065, 074) | Schiff verloren im Vertrauen auf den Autopiloten. Mildernd: Die Montagehalle warnt „Kein Fallschirm“, bei 1280 × 720 aber erst nach dem Rollen (siehe P55, R 056, 059). |
+| P39 | Minor | Montagehalle, Lager, Fenster | Karten unter Tanks, Antrieb und Struktur sind zu niedrig: Preis und Werte rutschen auf das Bild der nächsten Karte. Unter Antrieb und Landung ist die rechte Spalte abgeschnitten. | Seed 112, 222 oder 333: neues Spiel, Montagehalle, Reiter „Tanks“, dann „Antrieb“ | neuling, stratege | ja, Tanks und Antrieb (R 043, 056) | Preise sind schwer lesbar oder werden der falschen Karte zugeordnet. |
+| P40 | Minor | Flug und Montagehalle | Die Karte „Etappe geschafft“ liegt über dem, was man gerade braucht: über der gelandeten Rakete oder über dem halben Knopf „KONRAD baut“, der dann nicht reagiert. Sie erscheint auch noch, wenn man längst in einem anderen Raum ist. | Seed 111: mit „Mondfalke“ auf dem Mond landen. Seed 222: Satellit aussetzen, abschließen, sofort „Packesel“ bauen, „KONRAD baut“ | neuling, stratege | nicht versucht, Bilder zeigen es (N 336, S 530) | Klick ins Leere, der schönste Augenblick ist verdeckt. Geht von selbst weg. |
+| P41 | Minor | Labor | Nach dem Erforschen steht rechts unten „In die Montagehalle“. Binnen einer Sekunde wechselt die Auswahl von selbst auf KONRADs Empfehlung, und an derselben Stelle steht „Erforschen für 12 FP“. Ein Klick kauft ohne Rückfrage. | Seed 222: „Vakuumtriebwerke“ erforschen, 1 s warten, nichts anklicken | stratege | ja, zweimal. Auslöser ist die Zeit, nicht „Verstanden“, wie der Bericht annimmt (R 475, 476, 482–487) | Ungewollt ausgegebene Forschungspunkte, anfangs knapp. Das Thema behält man. |
+| P42 | Minor | Kontrollzentrum, Basen | Bedarf und Angebot sind vertauscht: „Strom 26 von 9 kW benötigt“. In der Basis steht richtig „9 kW von 26“. | Seed 222: Basis auf dem Mond mit Solarfeld, Wohnquartier, Labor und zwei Bewohnern, dann Kontrollzentrum, Basen, „Heimweh“ aufklappen | stratege | nicht versucht (langer Vorlauf), Bilder zeigen es (S 1022, 1053) | Liest sich wie schwerer Strommangel, wo reichlich Strom da ist. |
+| P43 | Minor | Montagehalle, „Entwurf sichern“ | Die Eingabetaste sichert den Entwurf, das Fenster steht aber sofort wieder da. | Seed 333: Diskette, „Abc“ tippen, Eingabetaste | grenzgaenger | ja, zweimal hintereinander. Es entsteht nur ein Eintrag (R 887, 891, 896) | Man glaubt, das Sichern sei misslungen. Mit der Maus kommt man heraus. |
+| P44 | Minor | Montagehalle, „Entwurf sichern“ | Escape schließt das Fenster nicht, solange das Namensfeld angewählt ist. Das ist es beim Öffnen von selbst. | Seed 333: Diskette, Escape | grenzgaenger | ja (R 883) | Mit P43 zusammen kommt man per Tastatur schwer heraus. |
+| P45 | Minor | Telefon, nach der Landung | Der dritte Knopf „Aussteigen“ liegt halb außerhalb des Bildes, zu sehen ist nur ein halbes Symbol. | Seed 333, `--handy`: „Hüpfer“ fliegen und landen | grenzgaenger | nicht versucht, Bild zeigt es (G 560) | Aussteigen und Sammeln wird leicht übersehen. Antippen geht. |
+| P46 | Minor | Flug, Leiste oben links | Wird der Ortsname länger, wandern die Zeitrafferknöpfe rund 50 Bildpunkte nach rechts. Wo „+“ war, steht „×1“. | Seed 111: „Hüpfer“ starten, über rund 35 km steigen | neuling | nicht gezielt versucht, Bilder zeigen es (N 017, 019) | Klicks gehen ins Leere. |
+| P47 | Minor | Montagehalle, „Reicht das für …“ | Grüne Haken bei Weltraum und Umlaufbahn für eine Rakete, die zu schwer zum Abheben ist. | Seed 111: „Spatz“, Tank M-4, „Zephir“ | neuling | ja, mit Seed 222 und Triebwerk „Mistral“: Schubverhältnis 0,5, beide Haken grün (R 865) | Widerspruch auf einem Schirm. Der Start ist mit Begründung gesperrt. |
+| P48 | Minor | Fenster nach Absturz, Landemeldung | Das gemeldete Tempo passt nicht zur Anzeige dahinter: 199 gegen 171 m/s, 97 gegen 125 m/s. Schirmlandungen melden „aufgesetzt mit 1,0 m/s“, kurz vorher sind es rund 7 m/s. | wie P38 | neuling | ja, beim Absturz (R 074). „1,0 m/s“ stand auch bei meiner Landung mit Seed 222 und bei G 560 | Man kann aus dem Absturz nicht lernen. Sonst folgenlos. |
+| P49 | Minor | Zu Fuß | Nach dem Neuladen sitzt die Person wieder im Schiff statt dort, wo sie stand. | Seed 333: landen, F, rund 13 m nach rechts, neu laden, „Weiterspielen“ | grenzgaenger | nicht versucht, Bilder zeigen es (G 037, 042) | Weg noch einmal gehen, der Stein bleibt erhalten. Vielleicht gewollt. |
+| P50 | Cosmetic | Museum, Zahlen | Das €-Zeichen sieht in der Zierschrift wie eine 0 aus: „333,4 Mio. 0“. | Seed 222: Museum, Zahlen | stratege | ja (R 842) | Betrag liest sich falsch, Leiste oben stimmt. |
+| P51 | Cosmetic | Texte | „Im Amt seit 1 Tagen“. „Wir stehen gut.“ bei schwimmender Kapsel. Schwerlast wirbt mit „Der Weg zum Mond führt hier entlang“, obwohl es ohne geht. | Seed 222: Museum an Tag 1, Wasserung, Labor | stratege | „Wir stehen gut.“ im Bild (S 994). Ohne Schwerlast zum Mond: ja | Keine. |
+| P52 | Cosmetic | Montagehalle, Entwürfe | Ein sehr langer Name läuft unter der Nachbarkarte durch, am Rand schaut ein „W“ heraus. | Seed 333: Entwurf `<b>WWWW…` sichern, „Entwürfe“ | grenzgaenger | nicht versucht, Bild zeigt es (G 267) | Keine. |
+| P53 | Cosmetic | Labor | Die Spalte „Fernziele“ steckt halb unter dem Seitenfeld. | Seed 222: Labor | stratege | ja (R 475) | Lesbar, wirkt abgeschnitten. |
+| P54 | Cosmetic | „KONRAD baut“, Flug | Zwei verschiedene Raketen heißen „Kreisläufer“. Der Knopf „Fertig“ ist außen grau, im Cockpit leuchtend rot, obwohl nichts mehr zu tun ist. | Seed 222: zwei Entwürfe für die Erdumlaufbahn. Seed 112: letzte Stufe, Tabulator | stratege, neuling | „Fertig“ ja (R 067), Name nicht versucht | Kurze Verwechslung. |
+| P55 | Player friction | Montagehalle, rechte Spalte, 1280 × 720 | Die Stufentabelle endet mitten in der ersten Zeile. Warnungen und „Probeflug rechnen“ liegen darunter, nichts zeigt, dass man rollen kann. | Seed 111, 112 oder 333: Montagehalle mit „Hüpfer“ | neuling, grenzgaenger | ja, mit dem Mausrad erscheint der Rest (R 056, 059) | Spieler verpassen Warnungen, etwa die zum fehlenden Fallschirm (P38). |
+| P56 | Player friction | Messen, Aufträge | „Niedriger Orbit“ gilt auch bei senkrechtem Flug, die nächste Etappe verlangt trotzdem erst „eine Umlaufbahn“. | Seed 111: „Hüpfer“, bei rund 50 km messen | neuling, grenzgaenger | nicht versucht, Bild zeigt es (N 130) | Unsicher, wann ein Auftrag erfüllt ist. |
+| P57 | Player friction | Wirtschaft | Geld ist nach dem ersten Flug nie knapp: neuling an Tag 26 fast 80 Mio. €, stratege an Tag 56 296,4 Mio. €. Mondraketen für 7,7 und 8,8 Mio. € brachten rund 129 und 84 Mio. €, „Kundschaft anrufen“ kostet 0,3 Mio. €. | Seed 111 und 222, jeweils ganzer Durchgang | neuling, stratege | nicht gezielt versucht. Mein Durchgang mit Seed 222 stand an Tag 4 bei 144,4 Mio. € | Entscheidungen verlieren an Gewicht, die Spannung lässt nach. |
+| P58 | Player friction | Karte, Montagehalle | KONRADs erste Hinweise verdecken, wovon sie sprechen: auf der Karte Startplatz und Schiff, in der Montagehalle die halbe Rakete. | Seed 333: im ersten Flug M | grenzgaenger, neuling | teils: auf der Startrampe am Telefon verdeckt der Hinweis die Rakete ebenso (R 019). Karte im Bild (G 319) | Man muss erst wegklicken und liest dann ohne Bild. |
+| P59 | Player friction | Flug und Cockpit, Tastatur | A dreht außen die Rakete und steht im Cockpit am Knopf „Autopilot“. | Seed 111: im Flug Tabulator | neuling, grenzgaenger | Beschriftung ja (R 067), Wirkung nicht geprüft | Spieler trauen sich nicht, die Taste zu drücken. |
+| P60 | Player friction | Montagehalle, Flug | Δv, Isp, kN, Schubverhältnis und die Kompasszeichen bleiben unerklärt. „Reichweite“ in m/s verwirrt, die Erklärung gibt es erst beim Daraufzeigen im Flug. | Seed 111: Montagehalle | neuling | nicht versucht | Wer selbst baut, kann Triebwerke nicht vergleichen. |
+| P61 | Player friction | Reise zum Mond | Die Flugdauer steht vorher nirgends und schwankt stark: bemannt gut 1 Tag, der Frachter gut 7 Tage. | Seed 222: „Mondfahrer“ und „Mond-Frachter“ jeweils zu KONRADs Termin | stratege | teils: „Mondfahrer“ auch bei mir gut 1 Tag und ohne Angabe vorab, Frachter nicht versucht (S 603) | Nicht planbar, wann Schiff und Basis ankommen. Ursache unklar. |
+| P62 | Player friction | Raumfahrtzentrum, Montagehalle | Die Etappe schlägt eine teurere Rakete vor als „KONRAD baut“: „Postbote“ 7,1 gegen 4,6 Mio. €, „Packesel“ 22,8 gegen 20,5 Mio. €. | Seed 222, Tag 4: Etappe „Das erste Piepsen“, dann „KONRAD baut“ | stratege | nicht versucht | Wer der Empfehlung folgt, zahlt ohne Hinweis mehr. |
+| P63 | Player friction | Basis | Eisabbau für 30 FP erforscht, dann hieß es am Standort „Hier gibt es kein Eis“. Die Zeit hielt erst an, als die Vorräte ganz aufgebraucht waren. | Seed 222: Eisabbau erforschen, Basis auf dem Mond, vorspulen bis Tag 56 | stratege | nicht versucht, Eishinweis im Bild (S 1053) | Forschungspunkte vorerst nutzlos, Mangel kommt ohne Vorwarnung. |
+| P64 | Player friction | Außenansicht | In 10,5 km Höhe über dem Mond ist nur schwarzer Himmel zu sehen, bei der Landung nachts im Meer sind die Fallschirmleinen unsichtbar. | Seed 111: „Postbote“ zum Mond | neuling | nicht versucht, Bild zeigt es (N 273). Dass es an der Nacht liegt, ist nicht belegt | Die Ankunft am Ziel verpufft. |
+| P65 | Player friction | Bauen und Sichern | Am Telefon schließt sich die Karte nach jedem Teil, der nächste Tipp trifft die Rakete. Beim Sichern eines leeren Tisches geschieht wortlos nichts. | Seed 333, `--handy`: mehrere Kapseln nacheinander aufsetzen. Fenster: Papierkorb, Diskette | grenzgaenger | nicht versucht | Kurzes Stocken. |
+| P66 | Player friction | Verschiedene | Unklare Beschriftungen: „Startrampe – Zum Start“ öffnet die Montagehalle. „Beutel leeren“ klingt nach Wegwerfen. Warum Messen einmal +1 und einmal +2 bringt, steht nirgends. Grün bei den Reisezielen heißt „Hin- und Rückweg“, auch bei Schiffen ohne Rückflug. | Seed 111 und 222 | neuling, stratege | nicht versucht | Raten, kleine Umwege. |
 
 ## 3. Nicht bestätigt oder aussortiert
 
-- **Nach dem Neuladen im Aufstieg fehlt der Weg in die Umlaufbahn (G, Fund 12).** Zweimal mit dem „Kiebitz“ bei 45,2 km während „Beschleunige auf Kreisbahngeschwindigkeit“ neu geladen (Seed 101 statt 303). Beide Male stand „In die Umlaufbahn“ zur Wahl (1141, 1209), einmal habe ich es gedrückt und KONRAD erreichte die Umlaufbahn. G hat es einmal bei 46 km gesehen, ohne Bild. Ausschließen kann ich es für diese Lage nicht.
-- **T als Auslöser des Programmabbruchs (S, Fund 7).** Widerlegt, siehe P02.
-- **Einzelne Klicks ohne Wirkung (N, S, G).** Alle drei nennen das, jeder an anderer Stelle und nie wiederholbar. Alle drei vermuten das Spielwerkzeug, weil zwischen zwei Befehlen kaum Spielzeit vergeht. Nicht gezielt nachgestellt, Ursache offen.
-- **Basis: +0,33 FP oben, +0,28 FP im Labor (S).** Einmal gesehen, Herkunft des Rests unklar, nicht nachgestellt.
-- **Nach dem Neuladen zu Fuß sitzt die Person im Schiff (G).** Kein Verlust, vom Tester selbst als praktisch beschrieben.
-- **Bitten um neue Funktionen:** keine gemeldet.
+| Meldung | Gemeldet von | Grund |
+| --- | --- | --- |
+| „Verstanden“ im Labor wechselt das Thema | stratege | So nicht bestätigt. Direkt nach „Verstanden“ blieb die Auswahl stehen, sie wechselte erst mit der Zeit und auch ohne jeden Klick (R 475, 476, 484, 487). Der Fund selbst bleibt als P41. |
+| Doppelklick auf „Rettungsdienst rufen“ bleibt ohne Wirkung | grenzgaenger | Einmal probiert, die Erklärung ist eine Vermutung. Ein einfacher Klick öffnet die Rückfrage (G 440, 447). Nicht nachgestellt. |
+| Für die Flagge gibt es keinen Knopf | neuling | Trifft nicht zu: Zu Fuß steht „Flagge hissen“ neben „Einsteigen“ (R 749). Der Tester hatte das selbst für möglich gehalten. |
+| Die zwei Fehlklicks auf „+“ beim Zeitraffer | neuling | Der Tester zielte ohne neuen Blick auf die alte Stelle, das liegt am Werkzeug. Das Wandern der Knöpfe bleibt als P46. |
+| Die Kapsel „Spatz“ fasst nur sechs Proben | stratege | Als Grenze plausibel und bei mir ebenso (8 gesammelt, 6 angekommen). Kein Fehler für sich, gemeldet ist in P36 nur der stumme Verlust. |
+| Satellit zum Mond statt in die Erdumlaufbahn zählt für die Etappe | neuling | Kein Fehler: Die Etappe verlangt „in einer Umlaufbahn“, ohne die Erde zu nennen. |
+| „Förderverein“ füllt auf 6,0 Mio. € auf, der empfohlene „Kiebitz“ kostet 6,2 Mio. € | grenzgaenger | Vom Tester absichtlich herbeigeführte Pleite, ein billigerer „Hüpfer“ (3,1 Mio. €) bleibt bezahlbar. |
+| Von „Losfliegen“ bis zur Mondlandung vergehen 4,7 min ohne Zutun | neuling | Einzelner Eindruck, der Tester fand es beim ersten Mal schön. |
+
+**Wünsche der Tester** (keine Fehler, keine Reibung): eine Warnung einige Tage, bevor die Vorräte der Basis ausgehen, ein Hinweis auf fehlendes Eis vor dem Aufstellen der Basis und eine Wirtschaft, in der Geld wieder knapp wird (alle stratege).
 
 ## 4. Was den Testern gefallen hat
 
-- **KONRAD** (alle drei): baut, rechnet, fliegt und hat trockenen Humor. S fand seine Treibstoffzahlen bei der Ankunft bestätigt.
-- **Aussehen** (alle drei): einheitlich und detailreich, besonders Raketen, Mond und Montagehalle.
-- **Die erste Mondlandung** mit Flagge und Steinen (N, S und G, auch am Handy).
-- **Klarer Einstieg** (alle drei): Das nächste Ziel steht unten links, nach wenigen Klicks ist man in der Luft.
-- **Scheitern ist erlaubt** (N, G): Die Besatzung überlebt, der Rettungsdienst hilft, dazu gibt es einen Orden.
-- **Neuladen ist sicher** (S, G): Geld, Ort und Flug stimmten auch mitten im Schub.
-- **Planung** (S): Probeflug, „Reicht das für“, gebündelte Aufträge, Schiffe, die im Flug warten.
-- **Unsinn wird freundlich abgefangen** (S, G): leerer Bautisch, seltsame Namen, kaputter Spielstand.
+- **KONRAD und der trockene Ton**, von allen dreien genannt, zum Beispiel „Ein Fallschirm bremst zuverlässiger als der Boden“ und „Aussteigen geht erst nach der Landung.“
+- **Der rote Faden:** Alle drei wussten nach zwei Minuten, was zu tun ist. neuling: „Der Faden reißt nie ab.“
+- **Neuladen ist sicher:** Geld, Tag, Forschungspunkte und Leute stimmten jedes Mal, auch mitten im Aufstieg. Danach bietet KONRAD an zu übernehmen (neuling, grenzgaenger).
+- **Das Konto stimmt:** stratege hat 56 Tage Buch geführt und keine Abweichung gefunden.
+- **„KONRAD baut“** hielt bei allen fünf geflogenen Entwürfen, was es versprach (stratege).
+- **Bauen** mit „An die empfohlene Stelle“ (neuling) und mit den Plus-Punkten am Telefon (grenzgaenger).
+- **Milde Misserfolge:** Trotz Warnung losfliegen ist erlaubt, Rettung ist möglich, Pleite ist kein Ende (grenzgaenger).
+- **Mehrere Aufträge in einem Flug bündeln** (stratege), die „Auffälligkeit“ auf dem Mond (neuling), Mondlandung bei Tag, Gelände, Basis und Cockpit.
 
 ## 5. Noten
 
-| | Neuling | Stratege | Grenzgänger |
-| --- | --- | --- | --- |
-| Verständlichkeit | 3 | 4 | 4 |
-| Bedienung | 3 | 4 | 3 |
+| Bereich | neuling | stratege | grenzgaenger |
+| --- | :---: | :---: | :---: |
+| Verständlichkeit | 4 | 4 | 4 |
+| Bedienung | 3 | 3 | 3 |
 | Spielspaß | 4 | 4 | 4 |
-| Aussehen | 5 | 5 | 4 |
-| Lust weiterzuspielen | 4 | 4 | 4 |
+| Aussehen | 4 | 4 | 5 |
+| Lust weiterzuspielen | 5 | 4 | 4 |
 
-Die Tester nennen keine Skala. Nach ihren Begründungen ist 5 die beste Note.
+Die Bedienung ist bei allen dreien die schwächste Note. Als Grund nennen neuling und stratege die überlappenden Karten (P39), grenzgaenger den Doppeltipp zur Startrampe (P37).
 
 ## 6. Grenzen dieser Runde
 
-- **Nicht gespielt:** Landung auf Mars oder weiter draußen, Rover, Stationen, Eisabbau, späte Forschung, Raketen von Hand bauen. Selbst geflogen wurde nur stückweise, fast alles Weite flog KONRAD.
-- **Kaum gespielt:** Handy nur durch G (10,6 min), Sandbox nur durch G, Mondbasis nur durch S (Lauf 1).
-- **Nicht beurteilbar:** Ton, Flüssigkeit und das Gefühl der Steuerung. Die Tester sahen Standbilder, zwischen zwei Eingaben stand die Zeit.
-- **Belege:** Bilder und Protokolle früherer Durchgänge von S und G sind gelöscht. Für P19 und Teile von P29 gibt es nur Notizen.
-- **Seed:** Gleiche Eingaben führten nicht immer zum gleichen Ergebnis. Mit Seed 202 und demselben Protokoll entwarf KONRAD einmal eine Mondrakete für 7,9 Mio. €, einmal eine für 6,8. P02 und P08 brauchen deshalb eventuell mehrere Anläufe.
-- **Nachstellung:** nur im Fenster, nicht am Handy. Die meisten Player-friction-Punkte beruhen allein auf den Berichten.
+- **Telefon:** nur grenzgaenger, 5,4 Minuten, nur Hochformat. P37 und P45 stützen sich auf diesen einen Durchgang, P37 zusätzlich auf meinen.
+- **Nicht gespielt:** Planeten jenseits des Mondes, Orbitalstation, Rover, Gastflüge, Sandbox, eine Basis über Tag 56 hinaus, Einlesen eines gültigen Spielstands. Selbst gebaute Raketen gab es nur einfache.
+- **Nicht zu beurteilen:** Klang und Flüssigkeit. Das Werkzeug liefert Standbilder, zwischen zwei Eingaben steht die Zeit. Wie lange Meldungen im Weg sind (P40) und wie leicht P37 und P41 im echten Spiel passieren, lässt sich deshalb nur schätzen.
+- **Wiederholbarkeit:** Mit Seed 222 und denselben Eingaben wie stratege landete mein erster Flug im Meer statt an Land, danach liefen die Durchgänge auseinander. P36 habe ich deshalb mit gleichen Schritten, aber anderem Verlauf nachgestellt.
+- **Nicht nachgestellt** sind vor allem P40, P42, P45, P46 und P49. Alle fünf sind auf Bildern der Tester zu sehen.
+- **Spielzeit:** neuling 21,1 min, stratege rund 40 min und damit doppelt so lang wie beauftragt, grenzgaenger 19,7 min. Eine spätere Spielphase kennt nur stratege.

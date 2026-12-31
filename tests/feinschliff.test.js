@@ -1,4 +1,4 @@
-// Schönheitsfehler aus dem Blindtest (playtest-reports/summary.md, P21 bis P26), soweit sie ohne Browser prüfbar sind
+// Schönheitsfehler aus dem Blindtest (playtest-reports/summary-runde1.md, P21 bis P26), soweit sie ohne Browser prüfbar sind
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { fmtMoney, menge, rng } from '../js/core/util.js';

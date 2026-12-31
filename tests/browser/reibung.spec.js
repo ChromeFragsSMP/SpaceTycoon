@@ -1,4 +1,4 @@
-// Reibungspunkte aus dem Blindtest (playtest-reports/summary.md, P27 bis P34)
+// Reibungspunkte aus dem Blindtest (playtest-reports/summary-runde1.md, P27 bis P34)
 import { test, expect, neu, schritte, bis, knopf } from './spiel.js';
 import { reich } from './staende.js';
 

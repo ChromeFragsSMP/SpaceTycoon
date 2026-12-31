@@ -1,4 +1,4 @@
-// Funde der Blindtester (playtest-reports/summary.md, Runde 2026-12-31), soweit sie Regeln betreffen. Die Oberfläche prüft browser/blindtest.spec.js.
+// Funde der Blindtester (playtest-reports/summary-runde1.md, Runde 2026-12-31), soweit sie Regeln betreffen. Die Oberfläche prüft browser/blindtest.spec.js.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { newState } from '../js/game/state.js';

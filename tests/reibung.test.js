@@ -1,4 +1,4 @@
-// Reibungspunkte aus dem Blindtest (playtest-reports/summary.md, P27 bis P34), soweit sie ohne Browser prüfbar sind
+// Reibungspunkte aus dem Blindtest (playtest-reports/summary-runde1.md, P27 bis P34), soweit sie ohne Browser prüfbar sind
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { DAY } from '../js/core/util.js';

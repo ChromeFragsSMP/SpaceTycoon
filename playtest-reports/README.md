@@ -6,4 +6,4 @@ Eine neue Runde: Server mit `node tests/server.mjs 8080` starten, die drei Agent
 
 Die Bilder in `grenzgaenger-bilder/` gehören zum Bericht des Grenzgängers vom 31.12.2026. Von ihm und vom Strategen gibt es aus dieser Runde nur das Protokoll des letzten Durchgangs, das Werkzeug überschrieb damals frühere.
 
-Runde 2 vom selben Tag trägt den Zusatz `-runde2`. Rollen und Briefing waren unverändert, nur die Seeds neu (111, 222, 333 statt 101, 202, 303). Gespielt wurde der Stand `82b726b`.
+Runde 2 vom selben Tag trägt den Zusatz `-runde2`. Rollen und Briefing waren unverändert, nur die Seeds neu (111, 222, 333 statt 101, 202, 303). Gespielt wurde der Stand `82b726b`. Die Auswertung der ersten Runde heißt jetzt `summary-runde1.md`. Unter `runde2-bilder/` liegen die Bilder, die die Auswertung nennt; die übrigen Bildnummern in den drei Berichten verweisen auf Dateien, die nicht aufbewahrt wurden.

@@ -1,4 +1,4 @@
-// Schönheitsfehler aus dem Blindtest (playtest-reports/summary.md, P21 bis P26)
+// Schönheitsfehler aus dem Blindtest (playtest-reports/summary-runde1.md, P21 bis P26)
 import { test, expect, neu, schritte, knopf } from './spiel.js';
 
 const halle = async (page, preset) => { await page.evaluate((id) => window.__game.app.go('halle', { preset: id }), preset); await schritte(page, 5); };
