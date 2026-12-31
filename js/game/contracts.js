@@ -39,7 +39,7 @@ const KINDS = {
   probe(S) {
     const l = reach(S).filter((x) => x !== 'erde'); if (!l.length) return null;
     const b = pick(l), n = pick([2, 3, 4, 5]), k = distOf(b);
-    return { icon: 'stein', client: pick(CLIENTS.probe), title: `${n} Proben ${vom(b)}`, text: `Bringen Sie ${n} Gesteinsproben ${vom(b)} zur Erde. Welche genau, ist egal, Hauptsache echt.`, body: b, goal: { samples: b, n }, have: 0, eur: 7 + n * 1.6 + k * 5.5, fp: Math.round(3 + k * 2) };
+    return { icon: 'stein', client: pick(CLIENTS.probe), title: `${n} Proben ${vom(b)}`, text: `Bringen Sie ${n} Gesteinsproben ${vom(b)} zur Erde. Welche genau, ist egal, Hauptsache echt. Jede Probe zählt für einen Auftrag.`, body: b, goal: { samples: b, n }, have: 0, eur: 7 + n * 1.6 + k * 5.5, fp: Math.round(3 + k * 2) };
   },
   gast(S) {
     if (!S.done.space) return null;
@@ -85,13 +85,13 @@ export const wanted = (S, ins, body, where) => S.contracts.find((c) => c.goal.sc
 
 /** Prüft ein Ereignis gegen die laufenden Aufträge. Liefert die erfüllten. */
 export function check(S, type, d) {
-  const done = [];
-  for (const c of [...S.contracts]) {
+  const done = [], pool = type === 'proben' ? d.ids.map((id) => SAMPLES[id]?.body) : []; // jede Probe zählt für einen einzigen Auftrag, der eiligste kommt zuerst
+  for (const c of [...S.contracts].sort((a, b) => a.due - b.due)) {
     const g = c.goal; let ok = false;
     if (g.alt && type === 'heim') ok = d.maxAlt >= g.alt && d.crew;
     else if (g.speed && type === 'tempo') ok = d.v >= g.speed;
     else if (g.sat && type === 'sat') ok = d.body === g.sat;
-    else if (g.samples && type === 'proben') { c.have = (c.have ?? 0) + d.ids.filter((id) => SAMPLES[id]?.body === g.samples).length; ok = c.have >= g.n; }
+    else if (g.samples && type === 'proben') { for (let i; (c.have ?? 0) < g.n && (i = pool.indexOf(g.samples)) >= 0; pool.splice(i, 1)) c.have = (c.have ?? 0) + 1; ok = (c.have ?? 0) >= g.n; }
     else if (g.sci && type === 'messung') ok = c === wanted(S, d.ins, d.body, d.where);
     else if (g.flag && type === 'flagge') ok = d.body === g.flag;
     else if (g.cargo && type === 'fracht') ok = d.base === g.cargo;

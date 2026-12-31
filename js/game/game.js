@@ -1,5 +1,5 @@
 // Die Raumfahrtagentur: Geld, Forschung, Etappen, Orden, Zeit. Kennt keinen Bildschirm, meldet alles als Ereignis.
-import { Emitter, DAY, rng, pick, menge } from '../core/util.js';
+import { Emitter, DAY, rng, pick, menge, fmtMoney } from '../core/util.js';
 import { BODIES, clearSites, addSite, biomeId } from '../data/bodies.js';
 import { TECH, canResearch } from '../data/techs.js';
 import { STORY, STORY_BY, AWARDS, achievements } from '../data/story.js';
@@ -8,6 +8,7 @@ import { makePerson } from '../data/people.js';
 import { EAT } from '../data/modules.js';
 import * as B from './base.js';
 import * as C from './contracts.js';
+import { KASSE_FREI, giveBackFee, satPay, wages } from '../data/wirtschaft.js';
 import { Der, auf, um } from '../data/sprache.js';
 import { save } from './state.js';
 
@@ -51,6 +52,8 @@ export class Game extends Emitter {
   // ---------- Aufträge ----------
   accept(id) { const S = this.S, i = S.offers.findIndex((o) => o.id === id); if (i < 0 || S.contracts.length >= C.MAX_ACTIVE) return false; const [c] = S.offers.splice(i, 1); S.contracts.push(c); this.emit('auftrag-neu', c); return true; }
   drop(id) { const S = this.S, i = S.contracts.findIndex((o) => o.id === id); if (i < 0) return; S.contracts.splice(i, 1); this.emit('auftrag-weg', id); }
+  /** Auftrag zurückgeben. Die Kundschaft verlangt eine Entschädigung, höchstens das, was da ist. */
+  giveBack(id) { const S = this.S, c = S.contracts.find((o) => o.id === id); if (!c) return 0; const fee = Math.min(giveBackFee(c), Math.max(0, S.money)); this.spend(fee, 'Entschädigung'); this.drop(id); return fee; }
   /** Gäste, die noch auf einen Flug warten. Wer schon an Bord eines Schiffs ist, bucht nicht noch einmal. */
   bookable() { const S = this.S, fort = new Set([...S.ships.flatMap((s) => s.crew), ...(this.live?.f.craft?.crew ?? [])]); return S.contracts.filter((c) => c.goal.guest && !fort.has('gast:' + c.id)); }
   check(type, d) { for (const c of C.check(this.S, type, d)) { this.earn(c.eur, c.title); this.learn(c.fp, c.title); this.news(`Auftrag erfüllt: ${c.title}`, 'auftrag'); this.emit('auftrag', c); } }
@@ -111,15 +114,16 @@ export class Game extends Emitter {
   day(d) {
     const S = this.S, now = S.tick; let money = 0;
     for (const s of S.sats) {
-      const age = (now - s.ut) / DAY, m = s.rate * Math.exp(-age / 420) * d; money += m; s.got += m;
+      const m = satPay(s, now) * d; money += m; s.got += m;
       const b = BODIES[s.body]; if (b.landable && (S.scan[s.body] ?? 0) < 1) { S.scan[s.body] = Math.min(1, (S.scan[s.body] ?? 0) + d / 12); if (S.scan[s.body] >= 1) { this.learn(Math.max(4, Math.round(6 * Math.sqrt(b.mult))), 'Kartierung'); this.news(`${Der(b.id)} ist kartiert. Die Karte zeigt eine Auffälligkeit im Gebiet „${b.biomes[biomeId(b, thDeg(FINDS[b.id].deg))].name}“.`, 'forschung'); } }
     }
     for (const st of S.stations) if (st.crew.length) { const b = BODIES[st.body], g = 0.35 * st.lvl * Math.sqrt(b.mult) * Math.max(0.05, 1 - st.known / (60 * Math.sqrt(b.mult) * st.lvl)) * d; st.known += g; this.quietFp = (this.quietFp ?? 0) + g; if (S.tech.includes('tourismus')) money += 0.05 * st.lvl * d; }
     for (const b of S.bases) this.baseDay(b, d, (r) => { money += r.money; this.quietFp = (this.quietFp ?? 0) + r.fp; });
     if (money) { S.money += money; S.stats.verdient += money; this.passive = (this.passive ?? 0) + money; if (S.money >= 1000) this.award('reich'); }
+    const pay = wages(S, d); if (pay) { S.money -= pay; S.stats.ausgegeben += pay; }
     if (this.quietFp >= 1) { const f = Math.floor(this.quietFp); this.quietFp -= f; S.fp += f; S.stats.fp += f; }
     for (const p of S.crew) if (p.at === 'erholung' && now >= p.back) { p.at = 'erde'; delete p.back; this.emit('leute'); }
-    for (const c of [...S.contracts]) if (now > c.due) { this.drop(c.id); this.news(`Auftrag verfallen: ${c.title}`, 'warn'); }
+    for (const c of [...S.contracts]) if (now > c.due) { const fee = S.sandbox ? 0 : Math.min(giveBackFee(c), Math.max(0, S.money - KASSE_FREI)); this.spend(fee, 'Entschädigung'); this.drop(c.id); this.news(`Auftrag verfallen: ${c.title}${fee >= 0.05 ? `, Entschädigung ${fmtMoney(fee)}` : ''}`, 'warn'); }
     if (!this.live) this.rescueBudget(30); // im Flug entscheidet erst die Landung, ob das Geld reicht
     if (now - S.offerUt > 25 * DAY && !S.sandbox) { S.ut = Math.max(S.ut, now); C.rollOffers(S); this.emit('angebote'); }
   }

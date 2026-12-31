@@ -15,6 +15,7 @@ import { konradBuilds, goalName } from './entwurf.js';
 import { drawPart, legArt, thumb, tint, ORANGE, CREAM, INK } from '../render/rocketart.js';
 import { drawSuit, portrait, JOB } from '../render/people.js';
 import { clamp, fmt0, fmt1, fmt2, fmtMoney, fmtMass, fmtDur, crunch, TAU } from '../core/util.js';
+import { skillLegend } from './crew.js';
 import { sfx } from '../core/audio.js';
 
 const { hits } = A;
@@ -125,7 +126,7 @@ export class Hangar {
   drawCrew() {
     const S = this.S, v = this.v, seats = v?.crewMax ?? 0, free = S.crew.filter((p) => p.at === 'erde'), con = this.app.g.bookable(), used = this.crew.length + this.guestSeats();
     const pick = (p) => { const i = this.crew.indexOf(p.id); if (i >= 0) this.crew.splice(i, 1); else { if (this.crew.length + this.guestSeats() >= seats) { if (seats - this.guestSeats() < 1) { sfx('nein'); return; } this.crew.pop(); } this.crew.push(p.id); } sfx('tipp'); this.drawCrew(); this.drawData(); };
-    fill(this.crewBox, h('h3', 'Besatzung', h('span.marke', `${used} von ${seats} Plätzen`)), !seats ? h('p.matt', v?.live.some((p) => p.d.probe) ? 'Diese Rakete fliegt sich selbst. Die Besatzung hat frei.' : 'Ohne Kapsel gibt es keine Plätze.') : h('div.leute', free.map((p) => h('button.mensch', { type: 'button', 'aria-pressed': String(this.crew.includes(p.id)), class: this.crew.includes(p.id) ? 'an' : '', onclick: () => pick(p) }, portrait(p, 46), h('span', h('b', p.name), h('small', `Flug ${p.skill.flug}, Forschung ${p.skill.forschung}, Technik ${p.skill.technik}`)))), !free.length ? h('p.matt', 'Alle sind unterwegs oder auf Erholung.') : null),
+    fill(this.crewBox, h('h3', 'Besatzung', h('span.marke', `${used} von ${seats} Plätzen`)), !seats ? h('p.matt', v?.live.some((p) => p.d.probe) ? 'Diese Rakete fliegt sich selbst. Die Besatzung hat frei.' : 'Ohne Kapsel gibt es keine Plätze.') : h('div.leute', free.map((p) => h('button.mensch', { type: 'button', 'aria-pressed': String(this.crew.includes(p.id)), class: this.crew.includes(p.id) ? 'an' : '', onclick: () => pick(p) }, portrait(p, 46), h('span', h('b', p.name), h('small', `Flug ${p.skill.flug}, Forschung ${p.skill.forschung}, Technik ${p.skill.technik}`)))), !free.length ? h('p.matt', 'Alle sind unterwegs oder auf Erholung.') : null), seats && free.length ? skillLegend() : null,
       con.length && seats ? h('div.leute', h('h3', 'Zahlende Gäste'), con.map((c) => h('button.mensch', { type: 'button', class: this.guests.includes(c.id) ? 'an' : '', 'aria-pressed': String(this.guests.includes(c.id)), onclick: () => { const i = this.guests.indexOf(c.id); if (i >= 0) this.guests.splice(i, 1); else { while (this.crew.length + this.guestSeats() + c.goal.n > seats && this.crew.length > (v.live.some((p) => p.d.probe) ? 0 : 1)) this.crew.pop(); if (this.crew.length + this.guestSeats() + c.goal.n > seats) { sfx('nein'); toast('Dafür fehlen Sitzplätze.', 'warn'); return; } this.guests.push(c.id); } sfx('tipp'); this.drawCrew(); this.drawData(); } }, h('span.gastbild', icon('koffer', 26)), h('span', h('b', c.client), h('small', c.title))))) : null);
   }
 

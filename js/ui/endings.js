@@ -30,7 +30,7 @@ export function recovered(app, r, m) {
   dialog({
     title: 'Willkommen zurück', ic: 'bergen', cls: r.samples.length > 2 ? 'breit' : '', closable: false, body: [
       h('div.sprech', face(64, 'froh', true), h('p', r.crew.length || r.guests.length ? CHEER[Math.floor(Math.random() * CHEER.length)] : 'Die Sonde ist heil zurück. Sie hat nicht viel erzählt.')),
-      h('dl.abrechnung', h('dt', `Fahrzeug, ${fmtDist(r.km * 1000)} vom Startplatz`), h('dd', '+' + fmtMoney(r.value)), h('dt', `Flugdauer ${fmtDur(r.flight)}`), h('dd', m.meta.maxAlt < 9e5 ? `${fmtDist(m.meta.maxAlt)} hoch` : ''), r.samples.length ? [h('dt', `${r.samples.length} ${r.samples.length === 1 ? 'Probe' : 'Proben'} für das Museum`), h('dd', (eur >= 0.05 ? `+${fmtMoney(eur)}, ` : '') + `+${fmt0(fp)} FP`)] : null),
+      h('dl.abrechnung', h('dt', `Fahrzeug, ${fmtDist(r.km * 1000)} vom Startplatz, ${fmt0(r.share * 100)} % des Materialwerts`), h('dd', '+' + fmtMoney(r.value)), h('dt', `Flugdauer ${fmtDur(r.flight)}`), h('dd', m.meta.maxAlt < 9e5 ? `${fmtDist(m.meta.maxAlt)} hoch` : ''), r.samples.length ? [h('dt', `${r.samples.length} ${r.samples.length === 1 ? 'Probe' : 'Proben'} für das Museum`), h('dd', (eur >= 0.05 ? `+${fmtMoney(eur)}, ` : '') + `+${fmt0(fp)} FP`)] : null),
       groups.size ? h('div.fundreihe', [...groups.values()].map((x) => h('div', { class: x.first || x.find ? 'neu' : '' }, itemCanvas(x.find ?? x.s, 58, 2), h('span', h('b', (x.n > 1 ? x.n + '× ' : '') + (x.find ?? x.s).name), h('small', { class: x.find ? 'r3' : 'r' + x.s.rar }, x.find ? 'Fundstück' : RARITY[x.s.rar].name), h('small', `+${fmt0(x.fp)} FP`)), x.first || x.find ? h('i', 'neu') : null))) : null,
       r.crew.length ? h('div.rueckkehr', r.crew.map(({ p, up }) => h('div', portrait(p, 52), h('span', h('b', p.name), h('small', up ? `${SKILLS[up].name} jetzt ${p.skill[up]}` : `${p.trips}. Reise`)), up ? icon('hoch', 18) : null))) : null,
       r.guests.length ? h('p', 'Die Gäste wurden mit einem Fotoalbum verabschiedet.') : null,
@@ -64,17 +64,18 @@ export function ownPlaces(app, m) {
 function hopCost(c, b) { const off = c.landed ? 0 : TO_ORBIT; if (b.id === 'erde') return { hin: c.landed ? TO_ORBIT + 60 : 60, lander: null, back: c.landed ? TO_ORBIT + 200 : 200 }; const n = needs(b.id); return { hin: n.orbit - off, lander: n.land === null ? null : n.land - n.orbit, back: n.back === null ? null : n.back - off }; }
 
 /** Reiseziel wählen. fn(Ziel, { down, guard, at }) startet die Reise, nachdem KONRAD sie durchgerechnet hat. */
-export function travelPick(app, m, fn) {
+export function travelPick(app, m, fn, { orbit = null } = {}) {
   const c = m.f.craft, here = c.body, S = app.g.S, dv = analyze(c).dv, fromEarth = here.id === 'erde', own = ownPlaces(app, m), light = !!(m.hasLoad('satellit') || m.hasLoad('station')); // solche Fracht bleibt oben, gelandet wird dann nicht
   const cost = (b) => hopCost(c, b);
   const list = BODY_LIST.filter((b) => !b.star && b !== here && b.id !== 'erde' && (routeHop(here, b) || here.par?.par && !here.par.gas)).map((b) => ({ b, ...cost(b) })).sort((a, b) => (b.b.par === here) - (a.b.par === here) || a.hin - b.hin);
   const pick = (z) => () => { d.close(); sfx('klick'); tripCheck(app, m, z, fn); }, tone = ({ hin, back }, orbit) => (!fromEarth ? '' : back !== null && dv >= (orbit || light ? hin : back) * 1.02 ? 'gruen' : dv >= hin * 1.03 ? 'gelb' : 'rot');
   const d = dialog({
     title: 'KONRAD, fliegen Sie …', ic: 'karte', cls: 'breit', body: [
-      h('p', fromEarth ? `In den Tanks stecken noch ${fmt0(dv)} m/s. Grün reicht wohl für Hin- und Rückweg, Gelb nur für den Hinweg. Genau rechne ich es nach der Auswahl aus, samt passendem Starttag.` : `In den Tanks stecken noch ${fmt0(dv)} m/s. Ob es reicht, rechne ich nach der Auswahl aus.`),
+      h('p', fromEarth ? `In den Tanks stecken noch ${fmt0(dv)} m/s. Grün reicht wohl für Hin- und Rückweg, Gelb nur für den Hinweg, Rot nicht einmal dafür. Genau rechne ich es nach der Auswahl aus, samt passendem Starttag.` : `In den Tanks stecken noch ${fmt0(dv)} m/s. Ob es reicht, rechne ich nach der Auswahl aus.`),
+      orbit ? h('div.ziele', h('button.ziel', { type: 'button', class: dv >= TO_ORBIT * 0.95 ? 'gruen' : 'rot', onclick: () => { d.close(); sfx('klick'); orbit(); } }, globe('erde', 54), h('span', h('b', 'Erdumlaufbahn'), h('small', light ? 'Hier wird die Fracht ausgesetzt' : 'Oben kreisen, dann in Ruhe weitersehen'), h('small', `hin ${fmt0(TO_ORBIT)} m/s`)), h('span.marken', icon('umlauf', 18)))) : null,
       own.length ? h('h3.zieltitel', 'Zu unseren Basen und Stationen') : null,
       own.length ? h('div.ziele', own.map((z) => { const x = z.base ?? z.station, n = x.crew.length; return h('button.ziel', { type: 'button', class: tone(cost(z.b), !!z.station), onclick: pick(z) }, globe(z.b.id, 54), h('span', h('b', x.name), h('small', z.base ? `Basis ${auf(z.b.id)}` : `Station ${um(z.b.id)}`), h('small', n ? `${n} Bewohner` : 'unbewohnt')), h('span.marken', icon(z.base ? 'basis' : 'station', 18))); })) : null,
-      own.length && list.length ? h('h3.zieltitel', 'Zu Planeten und Monden') : null,
+      (own.length || orbit) && list.length ? h('h3.zieltitel', 'Zu Planeten und Monden') : null,
       list.length ? h('div.ziele', list.map((x) => { const { b, hin, lander } = x; return h('button.ziel', { type: 'button', class: tone(x, !lander), onclick: pick({ b }) }, globe(b.id, 54), h('span', h('b', b.name), h('small', b.par.star ? 'umkreist die Sonne' : `Mond ${b.par.id === 'erde' ? 'der Erde' : 'von ' + b.par.name}`), fromEarth ? h('small', lander ? `hin ${fmt0(hin)}, Landung ${fmt0(lander)} m/s` : `hin ${fmt0(hin)} m/s, kein Boden`) : null), h('span.marken', S.visited[b.id] ? icon('flagge', 16) : null, S.bases.some((q) => q.body === b.id) ? icon('basis', 16) : null, S.stations.some((q) => q.body === b.id) ? icon('station', 16) : null)); })) : own.length ? null : h('p', 'Von hier aus führt kein direkter Weg weiter. Die Heimreise beherrsche ich aber.'),
     ], actions: [{ t: m.onPad ? 'Ich fliege selbst' : 'Schließen', cls: 'hell' }],
   });

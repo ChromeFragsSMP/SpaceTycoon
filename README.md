@@ -30,6 +30,7 @@ Läuft auf Rechner, Tablet und Telefon. Keine Installation, keine Pflicht zur An
 - KONRAD nennt im Raumfahrtzentrum immer die nächste Etappe und den passenden Entwurf.
 - Der „Hüpfer“ kommt bis an den Rand des Weltraums, der „Kiebitz“ in die Umlaufbahn, der „Postbote“ bringt Satelliten hinauf und kommt bis zum Mond, der „Mondfalke“ landet dort und kehrt zurück.
 - Satelliten verdienen jeden Tag Geld und kartieren den Himmelskörper unter ihnen. Fertige Karten verraten, wo etwas Merkwürdiges liegt.
+- Die Belegschaft bekommt Gehalt, je Person 0,01 Mio. € am Tag. Wer einen Auftrag zurückgibt oder verfallen lässt, zahlt ein Zehntel der Belohnung. Sinkt die Kasse auf 6 Mio. €, werden Gehälter gestundet. Alle Stellschrauben stehen in `js/data/wirtschaft.js`, die Sandbox bleibt davon frei.
 - Im Labor führt die gelbe Umrandung zur nächsten nützlichen Technik.
 
 ## Sandbox

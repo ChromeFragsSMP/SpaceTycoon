@@ -113,8 +113,8 @@ export class Flight extends Emitter {
     const ctl = this.ctl, am = c.turnRate(ctl.throttle, c.rho ?? 0);
     if (!c.controlled) { ctl.acc = 0; return; }
     if (ctl.turn) {
-      const lim = 1.1;
-      ctl.acc = abs(c.w) > lim && sign(c.w) === sign(ctl.turn) ? 0 : ctl.turn * am;
+      const lim = 1.1, hand = 1 + 0.1 * ((this.pilot?.() ?? 1) - 1); // Fähigkeit „Flug“: nur von Hand, KONRADs Vorausrechnung bleibt für alle gleich
+      ctl.acc = abs(c.w) > lim && sign(c.w) === sign(ctl.turn) ? 0 : ctl.turn * am * hand;
       ctl.hold = null;
       if (ctl.sas !== 'halten' && ctl.sas !== 'aus') { ctl.sas = 'halten'; this.emit('sas'); }
       return;

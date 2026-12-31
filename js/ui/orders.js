@@ -6,6 +6,7 @@ import { PRESETS } from '../data/presets.js';
 import { MAX_ACTIVE } from '../game/contracts.js';
 import { DAY, fmt0, fmtMoney, fmtDate } from '../core/util.js';
 import { sfx } from '../core/audio.js';
+import { giveBackFee } from '../data/wirtschaft.js';
 
 export class Orders {
   constructor(app) {
@@ -20,8 +21,8 @@ export class Orders {
   sheet(c, active) {
     const S = this.g.S, left = Math.max(0, Math.ceil((c.due - S.ut) / DAY)), full = S.contracts.length >= MAX_ACTIVE;
     return h('article.zettel', { class: active ? 'laeuft' : '' }, h('header', h('span.bild', icon(c.icon, 24)), h('div', h('small', c.client), h('h3', c.title))), h('p', c.text), c.goal.n && c.goal.samples && active ? h('div.fortschritt', h('div.balken', h('i', { style: { width: Math.min(100, (c.have ?? 0) / c.goal.n * 100) + '%' } })), h('small', `${c.have ?? 0} von ${c.goal.n}`)) : null,
-      h('div.lohn', h('b', '+' + fmtMoney(c.eur)), h('b', `+${fmt0(c.fp)} FP`), h('span', { class: active && left < 15 ? 'eilig' : '' }, icon('uhr', 15), active ? (left > 1 ? `noch ${fmt0(left)} Tage` : 'letzter Tag') : `${fmt0(left)} Tage Zeit`)),
-      h('footer', active ? btn('Zurückgeben', () => confirmBox('Auftrag zurückgeben?', `${c.client} wird enttäuscht sein, aber gefasst.`, 'Zurückgeben', () => { this.g.drop(c.id); sfx('weg'); this.draw(); }, { ic: 'post' }), { cls: 'klein hell' }) : btn('Annehmen', () => { if (this.g.accept(c.id)) { sfx('stempel'); toast(`Angenommen: ${c.title}`, 'gut', 'post'); this.g.save(); this.draw(); } }, { cls: 'klein haupt', ic: 'stift', off: full, tip: full ? 'Mehr als vier Aufträge gleichzeitig nimmt das Büro nicht an.' : undefined })));
+      h('div.lohn', h('b', '+' + fmtMoney(c.eur)), h('b', `+${fmt0(c.fp)} FP`), h('span', { class: active && left < 15 ? 'eilig' : '' }, icon('uhr', 15), active ? (left > 1 ? `noch ${fmt0(left)} Tage` : 'letzter Tag') : `${fmt0(left)} Tage Zeit`), S.sandbox ? null : h('small.pfand', `sonst −${fmtMoney(giveBackFee(c))}`)),
+      h('footer', active ? btn('Zurückgeben', () => confirmBox('Auftrag zurückgeben?', `${c.client} wird enttäuscht sein, aber gefasst. Als Entschädigung zahlen wir ${fmtMoney(giveBackFee(c))}.`, 'Zurückgeben', () => { this.g.giveBack(c.id); sfx('weg'); this.draw(); }, { ic: 'post' }), { cls: 'klein hell' }) : btn('Annehmen', () => { if (this.g.accept(c.id)) { sfx('stempel'); toast(`Angenommen: ${c.title}`, 'gut', 'post'); this.g.save(); this.draw(); } }, { cls: 'klein haupt', ic: 'stift', off: full, tip: full ? 'Mehr als vier Aufträge gleichzeitig nimmt das Büro nicht an.' : undefined })));
   }
   board() {
     const S = this.g.S, wait = Math.max(0, Math.ceil(12 - (S.ut - S.offerUt) / DAY));

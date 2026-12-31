@@ -1,9 +1,10 @@
 // Besatzung und Kundschaft, alles frei erfunden.
 import { P } from '../core/tokens.js';
+/** Es zählt jeweils die beste Person an Bord oder in der Basis. */
 export const SKILLS = {
-  flug: { name: 'Flug', desc: 'Dreht schneller und schont den Treibstoff bei Manövern.' },
-  forschung: { name: 'Forschung', desc: 'Holt mehr Forschungspunkte aus Proben und Messungen.' },
-  technik: { name: 'Technik', desc: 'Lässt Basen schneller bauen und besser arbeiten.' },
+  flug: { name: 'Flug', desc: 'Die Rakete dreht bei Handsteuerung schneller, je Punkt um 10 %.' },
+  forschung: { name: 'Forschung', desc: 'Mehr Forschungspunkte, je Punkt 8 % beim Messen und 5 % aus Proben.' },
+  technik: { name: 'Technik', desc: 'Basen bauen schneller und leisten je Punkt 5 % mehr.' },
 };
 
 const FIRST = ['Mira', 'Jonte', 'Selma', 'Bela', 'Runa', 'Karl', 'Ayla', 'Henrik', 'Ida', 'Tarek', 'Lotte', 'Emil', 'Zeynep', 'Gustav', 'Nele', 'Anton', 'Femke', 'Matteo', 'Wilma', 'Oskar', 'Thea', 'Jaron', 'Frieda', 'Ilias', 'Greta', 'Piet', 'Samira', 'Hannes', 'Liv', 'Konstantin'];

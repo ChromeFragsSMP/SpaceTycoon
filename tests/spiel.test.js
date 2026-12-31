@@ -85,7 +85,7 @@ test('Mondbasis: Bausatz aufstellen, bauen, produzieren', () => {
 
 test('Dauerauftrag: ohne ihn wird gehungert, mit ihm nicht', () => {
   for (const abo of [false, true]) {
-    const g = fresh(), S = g.S; S.money = 900;
+    const g = fresh(), S = g.S; S.money = 900; S.crew = []; // ohne Belegschaft keine Gehälter: hier zählt nur die Lieferung
     const b = g.foundBase(BODIES.mond, 1.2, 'Speisekammer'); b.abo = abo; b.crew.push('x', 'y');
     let low = 1e9; for (let i = 0; i < 30; i++) { g.advance(10 * DAY); low = Math.min(low, b.res.vorrat); }
     assert.equal(low > 0, abo, `Vorrat ${low}`); assert.equal(S.stats.ausgegeben > 0, abo);

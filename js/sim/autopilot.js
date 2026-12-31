@@ -607,7 +607,7 @@ export function* landChute(f) {
   while (!c.landed) {
     const h = c.alt - surface(b, c.th);
     if (h < 11e3 && c.vv < 0) for (const q of c.chutes) if (q.chute === 0) { q.chute = 1; say(f, 'Fallschirm ist scharf'); }
-    if (c.chutes.some((q) => q.chute >= 2)) { ctl.sas = 'oben'; say(f, c.chutes.some((q) => q.chute > 2) ? 'Schweben am Fallschirm' : 'Fallschirm gerefft'); } else ctl.sas = 'retro';
+    if (c.chutes.some((q) => q.chute >= 2)) { ctl.sas = 'oben'; say(f, c.chutes.some((q) => q.chute > 2) ? 'Schweben am Fallschirm' : 'Fallschirm halb offen'); } else ctl.sas = 'retro';
     if (h < 400 && !c.legsOut && c.legs.length) c.legsOut = true;
     f.warp = f.phys ? (h < 60 ? 1 : c.chutes.some((q) => q.chute === 3 && q.dep > 0.95) ? 10 : c.chutes.some((q) => q.chute === 2) ? (h > 2500 ? 10 : 4) : c.heat > 900 ? 2 : c.speed < 260 && h > 2500 ? 50 : 4) : 10;
     if (!c.chutes.length && c.legs.length && thrustNow(c).F && h < 1500) { const bk = brake(c, c); if (bk && bk.agl < 80) { f.stopWarp(); ctl.sas = 'retro'; ctl.throttle = 1; while (c.vv < -12 && !c.contacts) yield; return yield* touchdown(f, null); } }

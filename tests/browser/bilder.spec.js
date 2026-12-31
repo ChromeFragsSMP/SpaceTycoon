@@ -26,9 +26,9 @@ const mitModellen = async (page, name, arg) => {
 };
 for (const [bild, name, arg] of [['modelle-halle', 'halle', { preset: 'mondfalke' }], ['modelle-flug', 'flug', 1], ['modelle-basis', 'basis', 'basis']]) test(`Mit Blender-Modellen: ${bild}`, async ({ seite: page }) => { await mitModellen(page, name, arg); await foto(page, bild); });
 test('Kontrollzentrum: Erde und Sonnensystem', async ({ seite: page }) => { await bereit(page, 'kontrolle'); await foto(page, 'kontrolle-erde'); await page.getByRole('button', { name: 'Sonnensystem' }).click(); await schritte(page, 90); await foto(page, 'kontrolle-sonne'); });
-test('Einstellungen, alle vier Seiten', async ({ seite: page }) => {
+test('Einstellungen, alle fünf Seiten', async ({ seite: page }) => {
   await bereit(page, 'zentrum'); await page.evaluate(() => window.__game.app.settings()); await page.waitForTimeout(250);
-  for (const t of ['Spiel', 'Tasten', 'Über']) { await page.getByRole('tab', { name: t, exact: true }).click(); await expect(page.locator('.fenster')).toHaveScreenshot(`einstellungen-${t.toLowerCase().replace('ü', 'ue')}.png`); }
+  for (const t of ['Spiel', 'Tasten', 'Begriffe', 'Über']) { await page.getByRole('tab', { name: t, exact: true }).click(); await expect(page.locator('.fenster')).toHaveScreenshot(`einstellungen-${t.toLowerCase().replace('ü', 'ue')}.png`); }
   await page.getByRole('tab', { name: 'Spielstand' }).click(); await expect(page.locator('.fenster')).toHaveScreenshot('einstellungen-spielstand.png', { mask: [page.locator('textarea')] });
 });
 test('Cockpit in der Umlaufbahn, weit und nah', async ({ seite: page }) => {
