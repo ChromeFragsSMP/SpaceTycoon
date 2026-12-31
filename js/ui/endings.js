@@ -14,7 +14,7 @@ import { auf, um, vom, zum } from '../data/sprache.js';
 import { away, beds, landingSpot, room } from '../game/base.js';
 import { routeHop } from '../sim/autopilot.js';
 import { analyze } from '../sim/vessel.js';
-import { fmt0, fmtMoney, fmtDist, fmtDur, fmtSpeed, crunch, DAY } from '../core/util.js';
+import { menge, fmt0, fmtMoney, fmtDist, fmtDur, fmtSpeed, crunch, DAY } from '../core/util.js';
 import { sfx } from '../core/audio.js';
 
 export const askName = (title, value, fn) => askText(title, 'Name', value, 'Einweihen', fn);
@@ -45,7 +45,7 @@ export function lostShip(app, r, m) {
   dialog({
     title: `„${m.f.craft.name}“ ist verloren`, ic: 'warn', closable: false, body: [
       h('div.sprech', face(64, 'sorge', true), h('p', `${r.why}${r.v > 3 && !/m\/s/.test(r.why) ? ` bei ${fmtSpeed(r.v)}` : ''}. ${tip}`)),
-      r.crew.length ? h('p', `Schleudersitz und Rettungskapsel haben funktioniert. ${r.crew.length === 1 ? 'Die Person' : 'Die Besatzung'} erholt sich ${fmt0(Math.max(1, back))} Tage lang${r.fee > 0.05 ? `, der Rettungsdienst berechnet ${fmtMoney(r.fee)}` : ''}.`) : h('p', 'Es war niemand an Bord.'),
+      r.crew.length ? h('p', `Schleudersitz und Rettungskapsel haben funktioniert. ${r.crew.length === 1 ? 'Die Person' : 'Die Besatzung'} erholt sich ${menge(Math.max(1, Math.round(back)), 'Tag', 'Tage')} lang${r.fee > 0.05 ? `, der Rettungsdienst berechnet ${fmtMoney(r.fee)}` : ''}.`) : h('p', 'Es war niemand an Bord.'),
       r.crew.length ? h('div.rueckkehr', r.crew.map((id) => g.person(id)).filter(Boolean).map((p) => h('div', portrait(p, 52, { tired: true }), h('span', h('b', p.name), h('small', 'braucht Ruhe'))))) : null, r.samples ? h('p', `${r.samples} ${r.samples === 1 ? 'Probe ging' : 'Proben gingen'} mit verloren.`) : null,
     ],
     actions: [{ t: 'Zurück in die Montagehalle', ic: 'rakete', cls: 'haupt', fn: () => app.go('halle') }, { t: 'Zum Raumfahrtzentrum', ic: 'haus', fn: () => app.go('zentrum') }],

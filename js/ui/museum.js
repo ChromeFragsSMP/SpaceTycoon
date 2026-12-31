@@ -8,7 +8,7 @@ import { distOf } from '../game/contracts.js';
 import { itemCanvas } from '../render/itemart.js';
 import { vom, auf } from '../data/sprache.js';
 import { globe } from './endings.js';
-import { DAY, fmt0, fmt1, fmtDate, fmtDist, fmtMoney, fmtSpeed } from '../core/util.js';
+import { DAY, menge, fmt0, fmt1, fmtDate, fmtDist, fmtMoney, fmtSpeed } from '../core/util.js';
 import { sfx } from '../core/audio.js';
 
 /** Ordenwand, auch im Erfolgsbüro der Sandbox */
@@ -36,7 +36,7 @@ export class Museum {
   }
   orden() { return awardWall(this.S); }
   zahlen() {
-    const S = this.S, s = S.stats, L = [['Im Amt seit', `${fmt0(Math.max(1, Math.floor(S.ut / DAY) + 1))} Tagen`], ['Starts', fmt0(s.starts)], ['Landungen', fmt0(s.landungen)], ['Verlorene Fahrzeuge', fmt0(s.verloren)], ['Verlorene Menschen', '0'], ['Besuchte Himmelskörper', fmt0(Object.keys(S.visited).filter((k) => k !== 'erde').length)], ['Größte Höhe über der Erde', fmtDist(s.hoch)], ['Höchstes Tempo', fmtSpeed(s.schnell)], ['Proben abgeliefert', fmt0(s.proben)], ['Forschungspunkte gesammelt', fmt0(s.fp)], ['Eingenommen', fmtMoney(s.verdient)], ['Ausgegeben', fmtMoney(s.ausgegeben)], ['Satelliten im Dienst', fmt0(S.sats.length)], ['Bewohner in Basen', fmt0(S.bases.reduce((a, b) => a + b.crew.length, 0))], ['Flaggen gehisst', fmt0(S.flags.length)], ['Kaffee je Start', `${fmt1(7.4 + (s.starts % 5) * 0.3)} Tassen`]];
+    const S = this.S, s = S.stats, L = [['Im Amt seit', menge(Math.max(1, Math.floor(S.ut / DAY) + 1), 'Tag', 'Tagen')], ['Starts', fmt0(s.starts)], ['Landungen', fmt0(s.landungen)], ['Verlorene Fahrzeuge', fmt0(s.verloren)], ['Verlorene Menschen', '0'], ['Besuchte Himmelskörper', fmt0(Object.keys(S.visited).filter((k) => k !== 'erde').length)], ['Größte Höhe über der Erde', fmtDist(s.hoch)], ['Höchstes Tempo', fmtSpeed(s.schnell)], ['Proben abgeliefert', fmt0(s.proben)], ['Forschungspunkte gesammelt', fmt0(s.fp)], ['Eingenommen', fmtMoney(s.verdient)], ['Ausgegeben', fmtMoney(s.ausgegeben)], ['Satelliten im Dienst', fmt0(S.sats.length)], ['Bewohner in Basen', fmt0(S.bases.reduce((a, b) => a + b.crew.length, 0))], ['Flaggen gehisst', fmt0(S.flags.length)], ['Kaffee je Start', `${fmt1(7.4 + (s.starts % 5) * 0.3)} Tassen`]];
     return h('div.zahlenwand', L.map(([k, v]) => h('div', h('small', k), h('b', v))));
   }
 }

@@ -16,7 +16,12 @@ const FREIGHT = [['sat', 'Satellit'], ['station', 'Station'], ['basis', 'Basis']
 const NAMED = { sat: 'Der Satellit', station: 'Die Station', basis: 'Die Basis', kiste: 'Das Material', vorrat: 'Der Vorrat', rover: 'Der Rover' }, named = (id) => NAMED[id];
 const PLACES = [['raum', 'Weltraum'], ['erde', 'Erdumlaufbahn'], ...BODY_LIST.filter((b) => !b.star && b.id !== 'erde').sort((a, b) => needs(a.id).orbit - needs(b.id).orbit).map((b) => [b.id, b.name])];
 export const goalName = (to) => (to === 'raum' ? 'in den Weltraum' : to === 'erde' ? 'in die Umlaufbahn' : zum(to));
-const NAMES = { raum: 'Luftikus', erde: 'Kreisläufer' };
+const NAMES = { raum: 'Luftikus', erde: 'Kreisläufer' }, LADUNG = { sat: 'Satellitenträger', station: 'Stationsträger' };
+/** Name für KONRADs Entwurf. Trägt schon eine andere Rakete im Regal denselben, bekommt er eine Nummer. */
+export function taufe(S, job, rows) {
+  const land = BODIES[job.to]?.name, name = job.to === 'erde' && LADUNG[job.load] || NAMES[job.to] || (job.load && !job.seats ? `${land}-Frachter` : job.kind === 'orbit' ? `${land}-Umrunder` : `${land}fahrer`), k = (l) => l.map((r) => r.join()).sort().join('|'), eigen = k(rows), da = [...(S.designs ?? []), ...(S.recent ?? [])];
+  for (let i = 1; ; i++) { const n = i === 1 ? name : `${name} ${['II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X'][i - 2] ?? i}`; if (!da.some((p) => p.name === n && k(p.rows) !== eigen)) return n; }
+}
 
 /** fn({ rows, name, job }) legt den Entwurf auf den Tisch. wish: Vorauswahl. */
 export function konradBuilds(S, wish, fn) {
@@ -46,7 +51,7 @@ function work(S, job, fn) {
   stop = crunch(design(S, order), (s) => { if (s.step !== 'probe' || s.n === n) return; n = s.n; fill(pic, picture(s.rows)); text.textContent = n === 1 ? 'Der erste Entwurf steht. Ich fliege ihn zur Probe, auf dem Papier.' : `Entwurf ${n} ist auf Probeflug. Die vorigen waren zu knapp.`; }, (r) => {
     stop = null; d.close(); setTimeout(() => {
       if (!r?.rows) { const e = r?.why && !/ging nicht/.test(r.why) ? ` Zuletzt scheiterte es so: ${r.why}.` : ''; dialog({ title: 'Dafür reicht es nicht', ic: 'warn', body: h('div.sprech', face(64, 'sorge', true), h('p', `Mit den ${S.sandbox ? 'vorhandenen' : 'erforschten'} Teilen finde ich keine Rakete, die das schafft.${e} ${job.seats && job.load ? 'Getrennt gelingt es eher: die Fracht unbemannt voraus, die Leute mit der zweiten Rakete hinterher.' : S.sandbox ? 'Umkreisen statt landen wäre eine Möglichkeit.' : 'Ein leichterer Auftrag oder neue Technik aus dem Labor würde helfen.'}`)), actions: [{ ...again, cls: 'haupt' }, { t: 'Schließen', cls: 'hell' }] }); return; }
-      const short = r.cost > S.money, name = r.preset ?? NAMES[job.to] ?? `${BODIES[job.to].name}${cargo ? '-Frachter' : 'fahrer'}`, spare = !cargo && job.to !== 'raum' ? ` Am Ende bleiben ${fmt0(r.spare)} m/s Reserve.` : '';
+      const short = r.cost > S.money, name = r.preset ?? taufe(S, job, r.rows), spare = !cargo && job.to !== 'raum' ? ` Am Ende bleiben ${fmt0(r.spare)} m/s Reserve.` : '';
       dialog({ title: `„${name}“`, ic: 'haken', body: h('div.entwurfsblatt', h('div.modell', picture(r.rows)), h('div', h('div.sprech', face(58, 'froh', true), h('p', `${cargo ? 'Bringt die Fracht heil ans Ziel.' : `Der Probeflug ist bestanden, hin und zurück${job.load ? ', die Fracht bleibt am Ziel' : ''}.`}${spare}`)), h('dl.abrechnung', h('dt', 'An Bord'), h('dd', [job.seats === 3 ? 'Drei Personen' : job.seats ? 'Eine Person' : 'Niemand', job.load && FREIGHT.find((x) => x[0] === job.load)[1], !job.load && job.to !== 'raum' && 'keine Fracht'].filter(Boolean).join(', ')), h('dt', 'Preis'), h('dd', fmtMoney(r.cost)), h('dt', 'Teile'), h('dd', String(r.rows.length)), h('dt', 'Probeflüge'), h('dd', String(r.tried))), short ? h('p.knapp', `Im Budget fehlen dafür noch ${fmtMoney(r.cost - S.money)}.`) : null)), actions: [{ t: 'Auf den Tisch', ic: 'rakete', cls: 'haupt', fn: () => fn({ rows: r.rows.map((x) => [...x]), name, job }) }, again] });
     }, 0);
   });

@@ -1,7 +1,7 @@
 /* Art Rules (style-guide.md): Farben, Radien, Striche und Dauern kommen aus tokens.css. Verläufe nur für Licht, Himmel, Füllstand, nie als Schmuck.
    Leuchten darf nur, was eingeschaltet ist. Teilchen brauchen eine Ursache, Details eine Funktion. Die Silhouette entscheidet. Symbole: 24er-Raster, 2 px, runde Enden. */
 /* Grundlage: Farben, Schrift, Knöpfe, Fenster. Vorbild sind Cockpits der Siebziger: türkise Tafeln, Glasinstrumente, warme Schrift. */
-@font-face { font-family: Michroma; src: url(../fonts/michroma.woff2) format('woff2'); font-display: swap; }
+@font-face { font-family: Michroma; src: url(../fonts/michroma.woff2) format('woff2'); font-display: swap; unicode-range: U+0-20AB, U+20AD-FFFF; } /* ohne €: Dort zeichnet die Zierschrift eine Null */
 @font-face { font-family: B612; src: url(../fonts/b612-400.woff2) format('woff2'); font-weight: 400; font-display: swap; }
 @font-face { font-family: B612; src: url(../fonts/b612-700.woff2) format('woff2'); font-weight: 700; font-display: swap; }
 :root { --l: env(safe-area-inset-left, 0px); --r: env(safe-area-inset-right, 0px); --o: env(safe-area-inset-top, 0px); --u: env(safe-area-inset-bottom, 0px); }

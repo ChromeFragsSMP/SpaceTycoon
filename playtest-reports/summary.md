@@ -102,4 +102,4 @@ Die Bedienung ist bei allen dreien die schwächste Note. Als Grund nennen neulin
 
 ## Nachtrag: P35 bis P49 behoben
 
-Nach Freigabe sind alle vier Major- und elf Minor-Befunde behoben und geprüft, Einzelheiten in [BUGS.md](../BUGS.md) unter B62 bis B76. Die neuen Tests (`tests/blindtest2.test.js`, `tests/browser/blindtest2.spec.js`) schlagen auf dem Stand vor der Korrektur fehl. Offen und nicht freigegeben: P50 bis P54 (Aussehen) und P55 bis P66 (Reibungspunkte).
+Nach Freigabe sind alle vier Major- und elf Minor-Befunde behoben und geprüft, Einzelheiten in [BUGS.md](../BUGS.md) unter B62 bis B76. Die neuen Tests (`tests/blindtest2.test.js`, `tests/browser/blindtest2.spec.js`) schlagen auf dem Stand vor der Korrektur fehl. Danach folgten nach eigener Freigabe die Schönheitsfehler P50 bis P54 (B77 bis B81, Tests in `feinschliff2`). Offen und nicht freigegeben: P55 bis P66 (Reibungspunkte).

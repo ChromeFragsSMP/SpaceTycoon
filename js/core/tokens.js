@@ -38,7 +38,7 @@ export const KARTE = Object.freeze({ raster: 24, zeichen: 20, klein: 14, ebenen:
 /** Kanten im Cockpit in Metern: Fase für Bauteile, feine Fase für Bedienelemente */
 export const FASE = Object.freeze({ bauteil: 0.008, fein: 0.004, segmente: 2 });
 
-export const SCHRIFT = Object.freeze({ titel: 'Michroma, "Arial Black", sans-serif', text: 'B612, "Segoe UI", sans-serif', sperrung: 0.06 });
+export const SCHRIFT = Object.freeze({ titel: 'Michroma, B612, "Arial Black", sans-serif', text: 'B612, "Segoe UI", sans-serif', sperrung: 0.06 });
 export const GRAD = Object.freeze({ klein: 12, text: 14, gross: 16, titel: 20, kopf: 28, plakat: 72 });
 export const ABSTAND = Object.freeze([4, 8, 12, 16, 24]);
 /** Millisekunden: Rückmeldung, Übergang, Taktschlag für Anzeigen */

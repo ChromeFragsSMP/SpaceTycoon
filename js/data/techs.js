@@ -7,7 +7,7 @@ export const TECHS = [
   { id: 'sonden', name: 'Unbemannter Flug', cost: 12, x: 1, y: 5, req: [], icon: 'satellit', desc: 'Steuerring und Satelliten. Niemand muss mit, niemand beschwert sich.' },
 
   { id: 'vakuum', name: 'Vakuumtriebwerke', cost: 12, x: 2, y: 0, req: ['stufen'], icon: 'triebwerk', desc: 'Große Glocken für Orte ohne Luft. Am Boden taugen sie nichts.' },
-  { id: 'schwerlast', name: 'Schwerlast', cost: 20, x: 2, y: 1, req: ['stufen'], icon: 'tank', desc: 'Drei Meter Durchmesser. Der Weg zum Mond führt hier entlang.' },
+  { id: 'schwerlast', name: 'Schwerlast', cost: 20, x: 2, y: 1, req: ['stufen'], icon: 'tank', desc: 'Drei Meter Durchmesser. Wer mehr mitnehmen möchte als sich selbst, fängt hier an.' },
   { id: 'landetechnik', name: 'Landetechnik', cost: 12, x: 2, y: 2, req: ['stufen'], icon: 'bein', desc: 'Landebeine und eine Kabine für Orte ohne Wetter.' },
   { id: 'hitzeschutz', name: 'Hitzeschutz', cost: 8, x: 2, y: 3, req: ['messtechnik'], icon: 'flamme', desc: 'Wer vom Mond kommt, ist schnell. Schnell heißt heiß.' },
   { id: 'geologie', name: 'Geologie', cost: 22, x: 2, y: 4, req: ['messtechnik'], icon: 'stein', desc: 'Kernbohrer und Probentresor. Steine werden mehr wert.' },

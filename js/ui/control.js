@@ -10,7 +10,7 @@ import { Orbit } from '../sim/orbit.js';
 import { am, auf, um } from '../data/sprache.js';
 import { globe, recovered } from './endings.js';
 import { Mission, salvage } from '../game/mission.js';
-import { fmt0, fmt1, fmt2, fmtDist, fmtMoney } from '../core/util.js';
+import { menge, fmt0, fmt1, fmt2, fmtDist, fmtMoney } from '../core/util.js';
 import { sfx } from '../core/audio.js';
 import { GEHALT, satPay } from '../data/wirtschaft.js';
 
@@ -48,7 +48,7 @@ export class Control {
   }
   basen() {
     const S = this.g.S; if (!S.bases.length) return h('p.leer', 'Noch keine Basis. Der „Packesel“ bringt einen Bausatz zum Mond, sobald „Basisbau“ erforscht ist.');
-    return S.bases.map((b) => { const r = report(S, b), hungry = b.crew.length && b.res.vorrat < 0.4, days = r.day.vorrat < 0 ? b.res.vorrat / -r.day.vorrat : Infinity; return this.row(b.id, globe(b.body, 42), b.name, `${BODIES[b.body].name}, ${b.crew.length} ${b.crew.length === 1 ? 'Bewohner' : 'Bewohner'}${hungry ? ', Vorräte fast leer' : ''}`, b.body, () => [this.faces(b.crew), h('p', `Strom: ${fmt0(r.use)} von ${fmt0(r.gen)} kW verbraucht${r.power < 1 ? ', das ist zu knapp' : ''}. Vorräte ${days === Infinity ? 'reichen dauerhaft' : `für ${fmt0(days)} Tage`}.`), h('div.zeile', btn('Basis öffnen', () => this.app.go('basis', { id: b.id }), { cls: 'haupt klein', ic: 'basis' }))]); });
+    return S.bases.map((b) => { const r = report(S, b), hungry = b.crew.length && b.res.vorrat < 0.4, days = r.day.vorrat < 0 ? b.res.vorrat / -r.day.vorrat : Infinity; return this.row(b.id, globe(b.body, 42), b.name, `${BODIES[b.body].name}, ${b.crew.length} ${b.crew.length === 1 ? 'Bewohner' : 'Bewohner'}${hungry ? ', Vorräte fast leer' : ''}`, b.body, () => [this.faces(b.crew), h('p', `Strom: ${fmt0(r.use)} von ${fmt0(r.gen)} kW verbraucht${r.power < 1 ? ', das ist zu knapp' : ''}. Vorräte ${days === Infinity ? 'reichen dauerhaft' : `für ${menge(Math.round(days), 'Tag', 'Tage')}`}.`), h('div.zeile', btn('Basis öffnen', () => this.app.go('basis', { id: b.id }), { cls: 'haupt klein', ic: 'basis' }))]); });
   }
   stationen() {
     const S = this.g.S; if (!S.stations.length) return h('p.leer', 'Noch keine Station. Das Stationsmodul setzt man in einer Umlaufbahn aus. Danach dient es als Tankstelle und Labor.');

@@ -11,7 +11,7 @@ import { expedition, homeward } from '../game/reise.js';
 import { landingSpot } from '../game/base.js';
 import { ascend, circularize, capture, land, landChute, goHome, burnNode, hop, routeHop } from '../sim/autopilot.js';
 import { analyze } from '../sim/vessel.js';
-import { BODIES, biomeAt, thOf } from '../data/bodies.js';
+import { BODIES, biomeAt, isWater, thOf } from '../data/bodies.js';
 import { fallTime } from '../sim/orbit.js';
 import { SAMPLES, RARITY, FINDS } from '../data/samples.js';
 import { am, auf, des, um } from '../data/sprache.js';
@@ -239,7 +239,7 @@ export class FlightRoom {
     const f = this.f, a = f.auto, now = this.note && this.note.until > this.t ? this.note : null, mood = now?.mood ?? 'normal', list = a || this.done ? [] : this.programs(), sk = a ? [] : this.skips(), n = !a && f.node && !f.craft.landed && f.node.t > f.ut ? f.node : null;
     const sig = [a?.name, a?.step, now?.text, list.map((x) => x.t + (x.main ? '*' : '') + (x.off ? '-' : '')).join(), sk.map((x) => x[0]).join(), !!n, this.m.walk ? 1 : 0].join('|'); if (n && this.nodeEls) this.nodeText(n); if (sig === this.sig.k || this.counting) return; this.sig.k = sig; // nicht unter dem Finger umbauen
     fill(this.kFace, face(40, mood, !!now && now !== this.spoken)); if (now && now !== this.spoken) { this.spoken = now; setTimeout(() => this.kFace.querySelector('.kkopf')?.classList.remove('redet'), 1300); }
-    this.kText.textContent = a ? a.step || a.name : now?.text ?? (f.over ? 'Das war so nicht vorgesehen.' : this.m.walk ? 'Ich passe hier auf das Schiff auf.' : list.length ? 'Womit kann ich dienen?' : f.craft.landed ? 'Wir stehen gut.' : 'Alle Systeme laufen normal.'); this.comp.classList.toggle('arbeitet', !!a);
+    this.kText.textContent = a ? a.step || a.name : now?.text ?? (f.over ? 'Das war so nicht vorgesehen.' : this.m.walk ? 'Ich passe hier auf das Schiff auf.' : list.length ? 'Womit kann ich dienen?' : f.craft.landed ? (isWater(f.craft.body, f.craft.th) ? 'Wir schwimmen.' : 'Wir stehen gut.') : 'Alle Systeme laufen normal.'); this.comp.classList.toggle('arbeitet', !!a);
     fill(this.kBody, a ? [h('div.programm', h('small', 'Programm'), h('b', a.name)), btn('Selbst fliegen', () => this.handOver(), { ic: 'hand', cls: 'klein' })] : [n ? this.nodeEditor(n) : null, h('div.programme', list.map((x) => h('button.prog', { type: 'button', class: x.main ? 'main' : x.off ? 'blass' : '', onclick: () => { sfx('klick'); x.fn(); } }, icon(x.ic, 22), h('span', h('b', x.t), h('small', x.sub))))), sk.length ? h('div.spruenge', h('small', 'Vorspulen bis'), sk.map(([t], i) => btn(t, () => { const s = this.skips()[i]; if (s) { sfx('tipp'); f.warpTo(s[1]); } }, { cls: t.startsWith('Ankunft') && !list.some((x) => x.main) ? 'klein haupt' : 'klein' }))) : null]);
   }
   nodeEditor(n) {

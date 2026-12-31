@@ -51,7 +51,7 @@
   --haar: 1px;
   --strich: 2px;
   /* Schrift */
-  --titel: Michroma, "Arial Black", sans-serif;
+  --titel: Michroma, B612, "Arial Black", sans-serif;
   --text-schrift: B612, "Segoe UI", sans-serif;
   --sperrung: 0.06em;
   --g-klein: 12px;

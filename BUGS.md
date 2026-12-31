@@ -82,10 +82,15 @@ Schwere: **Crash** (Spiel stürzt ab), **Blocker** (es geht nicht mehr weiter), 
 | B74 | Montagehalle | P47: Grüne Haken für Ziele, obwohl die Rakete nicht abhebt | „Zephir“ unter den „Hüpfer“ | Minor | `js/ui/hangar.js`: Haken nur, wenn der Schub reicht | `blindtest2.spec.js` P47 | fixed + tested |
 | B75 | Flug, Landung | P48: Das gemeldete Aufsetztempo stimmte nicht mit der Anzeige überein. Derselbe Messfehler machte den Orden „Federleicht“ unerreichbar | Absturz, Fenster und Anzeige vergleichen | Minor | `js/sim/craft.js`, `js/sim/flight.js`, `js/game/mission.js`: Es zählt die härteste Berührung | `blindtest2.test.js` P48, `blindtest2.spec.js` P48 | fixed + tested |
 | B76 | Zu Fuß | P49: Nach dem Neuladen saß die Person wieder im Schiff | Aussteigen, weggehen, neu laden | Minor | `js/game/mission.js` `snapshot()`, `resume()`: Ort, Luft und Beutel werden gesichert, alte Stände bleiben lesbar | `blindtest2.test.js` P49, `blindtest2.spec.js` P49 | fixed + tested |
+| B77 | Museum, Titelzeilen | P50: Das €-Zeichen sah in der Zierschrift wie eine 0 aus: „333,4 Mio. 0“ | Museum, Zahlen | Cosmetic | `css/basis.css`, `js/core/tokens.js`: € kommt überall aus der Textschrift | `feinschliff2.spec.js` P50 | fixed + tested |
+| B78 | Texte | P51: „1 Tagen“, „Wir stehen gut.“ im Wasser, Schwerlast als angeblicher Pflichtweg zum Mond. „1 Tage“ stand auch bei Aufträgen, Vorräten und Erholung | Museum an Tag 1, Wasserung, Labor | Cosmetic | `js/ui/museum.js`, `orders.js`, `control.js`, `endings.js`, `flight.js`, `js/data/techs.js` | `feinschliff2.test.js`, `feinschliff2.spec.js` P51 | fixed + tested |
+| B79 | Montagehalle, Entwürfe | P52: Lange Namen liefen unter die Nachbarkarte und unter den Papierkorb | Entwurf mit 24-mal W sichern | Cosmetic | `css/halle.css`: Namen brechen um | `feinschliff2.spec.js` P52, drei Fenstergrößen | fixed + tested |
+| B80 | Labor | P53: Die Spalte „Fernziele“ steckte halb unter dem Seitenfeld, auf dem Tablet fehlten fast zwei Spalten | 1280 × 720 und 1024 × 768 | Cosmetic | `css/zimmer.css`: schmaleres Seitenfeld, auf dem Tablet steht das Zeichen über dem Namen | `feinschliff2.spec.js` P53, sechs Fenstergrößen | fixed + tested |
+| B81 | „KONRAD baut“, Cockpit | P54: Verschiedene Raketen hießen gleich; „Fertig“ leuchtete im Cockpit rot | Zwei Entwürfe für die Erdumlaufbahn; letzte Stufe, Cockpit | Cosmetic | `js/ui/entwurf.js` `taufe()`: Name nach Aufgabe, sonst Nummer; `js/ego/hud-display.js`, `css/ego.css`: grau wie außen | `feinschliff2.test.js`, `feinschliff2.spec.js` P54 | fixed + tested |
 
 ## Offen
 
-Aus der zweiten Blindrunde sind P50 bis P54 (Aussehen) und P55 bis P66 (Reibungspunkte) offen und nicht freigegeben, siehe [Auswertung](playtest-reports/summary.md). Aus der ersten ist nichts mehr offen. „STANDBY“, „ENGAGED“ und „DOCKING“ im Cockpit bleiben englisch, so ist es entschieden; die deutsche Zeile steht darunter. Darüber hinaus ist kein Fehler bekannt.
+Aus der zweiten Blindrunde sind P55 bis P66 (Reibungspunkte) offen und nicht freigegeben, siehe [Auswertung](playtest-reports/summary.md). Aus der ersten ist nichts mehr offen. „STANDBY“, „ENGAGED“ und „DOCKING“ im Cockpit bleiben englisch, so ist es entschieden; die deutsche Zeile steht darunter. Darüber hinaus ist kein Fehler bekannt.
 
 ## Risiken
 
