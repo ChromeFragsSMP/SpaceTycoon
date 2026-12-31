@@ -1,0 +1,152 @@
+start 303
+klick 216 332
+klick 158 479
+klick 201 646
+warten 1
+klick 466 677
+doppelklick 1123 681
+blick
+warten 1
+blick
+warten 6
+texte
+klick 1135 684
+blick
+texte
+taste p
+warten 1
+texte
+blick
+taste .
+taste .
+texte
+taste 0
+texte
+taste .
+taste .
+warten 14
+blick
+texte
+warten 8
+texte
+blick
+klick 783 505
+warten 1
+klick 803 28
+warten 1
+klick 729 156
+warten 1
+texte
+blick
+klick 578 127
+warten 1
+texte
+blick
+taste Escape
+warten 1
+texte
+klick 803 28
+warten 1
+klick 578 127
+warten 1
+klick 402 541
+warten 1
+blick
+texte
+klick 640 490
+tippen {"tag":999,"geld":-5} Unfug <b>
+klick 402 541
+warten 1
+blick
+texte
+klick 578 156
+warten 1
+klick 402 541
+warten 1
+blick
+texte
+klick 640 477
+tippen ST1:Unfug {"tag":999}
+klick 402 541
+warten 1
+blick
+texte
+taste Escape
+klick 804 667
+warten 1
+klick 158 677
+warten 1
+blick
+texte
+doppelklick 1152 243
+warten 1
+blick
+texte
+klick 1152 243
+warten 1
+texte
+klick 30 28
+klick 1124 365
+warten 1
+blick
+klick 554 675
+doppelklick 1107 681
+warten 1
+blick
+texte
+blick
+texte
+klick 448 677
+doppelklick 1123 681
+warten 50
+blick
+texte
+warten 15
+texte
+taste t
+taste f
+texte
+taste Tab
+warten 1
+blick
+texte
+taste Tab
+warten 25
+blick
+texte
+taste Enter
+warten 1
+texte
+taste Enter
+warten 1
+texte
+klick 176 226
+warten 1
+texte
+doppelklick 1123 681
+warten 2
+texte
+warten 28
+texte
+taste t
+taste Tab
+warten 1
+blick
+texte
+taste t
+warten 1
+blick
+texte
+taste a
+warten 1
+blick
+texte
+warten 5
+taste t
+warten 1
+blick
+texte
+taste Space
+warten 1
+blick
+ende

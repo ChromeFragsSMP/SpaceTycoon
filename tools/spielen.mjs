@@ -2,7 +2,7 @@
 // Zwischen zwei Befehlen steht die Zeit im Spiel. Ein Tester sieht und tut nur, was ein Mensch vor dem Bildschirm sehen und tun könnte.
 // Anleitung: docs/playtest-briefing.md. Aufruf: node tools/spielen.mjs <Name> <Befehl> [Werte]
 import { spawn } from 'node:child_process';
-import { appendFileSync, mkdirSync, openSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { appendFileSync, mkdirSync, openSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { createServer } from 'node:http';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -29,7 +29,8 @@ if (befehl === '_browser') await browser(); else await sende();
 async function sende() {
   if (befehl === 'start') {
     try { const s = JSON.parse(readFileSync(AKTE, 'utf8')); await fetch(`http://127.0.0.1:${s.port}/`, { method: 'POST', body: JSON.stringify(['ende']) }); } catch { /* es lief keiner */ }
-    rmSync(ORT, { recursive: true, force: true }); mkdirSync(ORT, { recursive: true }); const aus = openSync(join(ORT, 'browser.log'), 'a');
+    rmSync(AKTE, { force: true }); mkdirSync(ORT, { recursive: true }); // Bilder und Protokoll früherer Durchgänge bleiben liegen
+    const aus = openSync(join(ORT, 'browser.log'), 'a');
     spawn(process.execPath, [fileURLToPath(import.meta.url), name, '_browser', ...werte], { detached: true, stdio: ['ignore', aus, aus] }).unref();
   }
   for (let i = 0; i < (befehl === 'start' ? 120 : 1); i++) {
@@ -42,7 +43,7 @@ async function sende() {
 async function browser() {
   const { chromium } = await import('playwright'), handy = werte.includes('--handy'), seed = Number(werte.find((w) => /^\d+$/.test(w)) ?? 101), url = `${process.env.SPIEL_URL ?? 'http://localhost:8080'}/?seed=${seed}`;
   const b = await chromium.launch(), page = await b.newPage(handy ? { viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true, locale: 'de-DE' } : { viewport: { width: 1280, height: 720 }, locale: 'de-DE' });
-  let n = 0, zeit = 0, neu = [], langsam = false; const T0 = Date.parse('2026-01-05T10:00:00Z'), protokoll = join(ORT, 'protokoll.txt'), pause = (ms) => new Promise((r) => setTimeout(r, ms));
+  let n = Math.max(0, ...readdirSync(ORT).map((f) => parseInt(f, 10) || 0)), zeit = 0, neu = [], langsam = false; const T0 = Date.parse('2026-01-05T10:00:00Z'), protokoll = join(ORT, 'protokoll.txt'), pause = (ms) => new Promise((r) => setTimeout(r, ms));
   page.on('pageerror', (e) => neu.push('Fehler der Seite: ' + e.message)); page.on('console', (m) => { if (m.type() === 'error' || m.type() === 'warning' && !/ReadPixels/.test(m.text())) neu.push(`Konsole (${m.type()}): ${m.text()}`); });
   // Die Uhr der Seite gehört diesem Werkzeug. 20 Bilder je Sekunde genügen, gesehen wird ohnehin nur das letzte. Kommt der Rechner nicht mit, sind es 10.
   await page.clock.install({ time: T0 }); await page.addInitScript(() => { window.requestAnimationFrame = (f) => setTimeout(() => f(performance.now()), window.__takt ?? 50); window.cancelAnimationFrame = (i) => clearTimeout(i); });
@@ -69,6 +70,7 @@ async function browser() {
   const bild = async () => { await pause(120); const p = join(ORT, String(++n).padStart(3, '0') + '.png'); await page.screenshot({ path: p }); return p; };
   try { await lade(() => page.goto(url, { waitUntil: 'load', timeout: 60000 })); } catch (e) { neu.push('Das Spiel lädt nicht: ' + e.message.split('\n')[0]); }
   let kette = Promise.resolve(), letzte = Date.now();
+  appendFileSync(protokoll, `# Durchgang: Seed ${seed}${handy ? ', Handy' : ''}, Bilder ab ${n + 1}\n`);
   const antwort = async (roh) => {
     const [was, ...w] = JSON.parse(roh); letzte = Date.now(); appendFileSync(protokoll, [was, ...w].join(' ') + '\n'); if (was === 'ende') { setTimeout(async () => { await b.close(); process.exit(0); }, 100); return [200, 'Browser geschlossen. Gespielt: ' + (zeit / 60000).toFixed(1) + ' min. Protokoll: ' + protokoll]; }
     let extra = ''; if (was !== 'start') { if (!Object.hasOwn(tun, was)) return [400, `Unbekannter Befehl „${was}“\n` + HILFE]; try { extra = await tun[was](...w) ?? ''; if (!['blick', 'texte'].includes(was)) await laufe(0.3); } catch (e) { return [400, 'Ging nicht: ' + e.message.split('\n')[0]]; } }
