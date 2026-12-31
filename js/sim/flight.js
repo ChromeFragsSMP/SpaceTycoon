@@ -184,15 +184,15 @@ export class Flight extends Emitter {
   impact(c, hits) {
     const hard = hits.filter((h) => !h.soft);
     if (!hard.length) { for (const h of hits) this.emit('stoss', { c, v: h.v }); hits.length = 0; return false; }
-    const v = max(...hard.map((h) => h.v));
+    const v = max(...hard.map((h) => h.v)), s = Math.round(max(...hard.map((h) => h.s))); // v entscheidet über den Schaden, s ist das Tempo wie auf der Anzeige
     hits.length = 0;
     if (v > 55) {
-      this.kill(c, [...c.live], `Aufprall mit ${Math.round(v)} m/s`);
+      this.kill(c, [...c.live], `Aufprall mit ${s} m/s`);
     } else {
       const mass = c.mass, ps = [...new Set(hard.map((h) => h.p))];
       const f = 1 - clamp(0.12 + ps.reduce((s, p) => s + c.partMass(p), 0) / mass * 0.5, 0, 0.8);
       c.vx *= f; c.vy *= f;
-      this.kill(c, ps, `Aufprall mit ${Math.round(v)} m/s`);
+      this.kill(c, ps, `Aufprall mit ${s} m/s`);
     }
     return this.over || c !== this.craft;
   }
@@ -288,7 +288,7 @@ export class Flight extends Emitter {
     const c = this.craft;
     for (const h of c.chutes) if (h.chute === 4) { h.chute = 0; h.dep = 0; }
     const from = c.landed;
-    c.landed = null; c.rest = 0; c.lift = { ut: this.ut, th: from.th };
+    c.landed = null; c.rest = 0; c.touch = 0; c.lift = { ut: this.ut, th: from.th };
     this.emit('abheben', { c, body: c.body, th: from.th });
   }
 

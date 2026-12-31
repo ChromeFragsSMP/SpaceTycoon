@@ -120,7 +120,7 @@ export function contact(c, dt, hits) {
     const Tx = -Ny, Ty = Nx;
     const vx = c.vx - c.w * oy, vy = c.vy + c.w * ox, vn = vx * Nx + vy * Ny, vt = vx * Tx + vy * Ty;
     const wet = isWater(b, th);
-    if (!q.p.hit) { q.p.hit = true; if (-vn > q.p.d.tol * (wet ? 1.6 : 1)) hits.push({ p: q.p, v: -vn }); else if (-vn > 1) hits.push({ p: q.p, v: -vn, soft: true }); }
+    if (!q.p.hit) { q.p.hit = true; c.touch = max(c.touch ?? 0, -vn); if (-vn > q.p.d.tol * (wet ? 1.6 : 1)) hits.push({ p: q.p, v: -vn, s: max(-vn, hypot(c.vx, c.vy)) }); else if (-vn > 1) hits.push({ p: q.p, v: -vn, soft: true }); }
     n++;
     const w0 = q.leg ? 9 : wet ? 5 : 20, z = q.leg ? 1.1 : 0.8;
     let k = c.mass * w0 * w0 * 0.5, d = c.mass * w0 * z;

@@ -43,3 +43,6 @@ test('Cockpit: Reihenfolge der Nachbearbeitung, scharfe Anzeigen, keine harten Q
   assert.match(js['js/ego/hud-display.js'], /512 \* FINE/);
 });
 test('al() und mix() rechnen richtig', () => { assert.equal(al('#ffffff', 0.5), 'rgba(255,255,255,0.5)'); assert.equal(al('#000000', 2), 'rgba(0,0,0,1)'); assert.equal(mix('#000000', '#ffffff'), '#808080'); });
+test('Kein Code hinter einem Kommentar: Er wäre stumm, und niemand merkt es (so verschwand die Anzeige „Reserve Δv“)', () => {
+  for (const [f, s] of Object.entries(js)) s.split('\n').forEach((z, i) => { const m = /(?<![:'"`\\/])\/\/\s(.*)$/.exec(z); if (m && z.slice(0, m.index).trim()) assert.doesNotMatch(m[1], /(?:\)|\]|\w) *; *(?:\/\/.*)?$|\bthis\.\w+(?:\.\w+)*\(.*\)/, `${f}:${i + 1}`); });
+});

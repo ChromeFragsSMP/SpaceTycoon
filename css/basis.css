@@ -76,3 +76,11 @@ canvas { display: block; } .vollbild, .karte { position: absolute; inset: 0; wid
 @media (min-width: 1081px) and (max-width: 1340px) { .meldungen { max-width: calc(50vw - 282px); } } /* rechts neben dem Banner */
 @media (max-width: 1080px) { .meldungen { top: calc(62px + var(--o) + var(--navi, 0px) + var(--banner, 0px) + var(--blase, 0px)); } }
 @media (max-width: 700px) { :is(body:has(.zentrum), body:has(.kontrolle)) .meldungen { top: calc(112px + var(--o) + var(--banner, 0px) + var(--blase, 0px)); } }
+
+/* Glückwünsche stehen dem nicht im Weg, was man gerade braucht: im Flug rechts neben der Rakete, in der Montagehalle neben oder unter „KONRAD baut“ */
+@media (min-width: 1081px) {
+  body:has(.flug) .banner { left: auto; right: calc(12px + var(--r)); top: calc(62px + var(--o)); width: 384px; transform: none; animation: none; } body:has(.flug) .meldungen { top: calc(62px + var(--o) + var(--banner, 0px)); max-width: 384px; }
+}
+@media (max-width: 1239px) { body:has(.halle) .banner { top: calc(122px + var(--o) + var(--blase, 0px)); width: min(420px, calc(100vw - 24px)); } } /* unter der Knopfreihe */
+@media (max-width: 1080px) { body:has(.halle) .meldungen { top: calc(114px + var(--o) + var(--banner, 0px) + var(--blase, 0px)); } }
+@media (min-width: 1240px) { body:has(.halle) .banner { top: calc(70px + var(--o)); bottom: auto; left: calc(552px + var(--l)); width: min(516px, calc(100vw - 908px)); transform: none; } }

@@ -45,9 +45,11 @@ test('P07: Erfolgsbanner und Meldungen liegen nicht über KONRADs Sprechblase', 
   for (const [w, h] of [[1280, 720], [390, 844]]) {
     await page.setViewportSize({ width: w, height: h }); await neu(page); await rampe(page);
     await page.evaluate(async () => { const { toast } = await import('/js/ui/dom.js'); const a = window.__game.app; a.konrad.say('Das ist eine Ansage von einiger Länge, damit die Blase auch wirklich zwei Zeilen hat und Platz braucht.'); a.g.emit('etappe', (await import('/js/data/story.js')).STORY_BY.alt1); toast('Orden „Handarbeit“: Ohne Bordrechner auf einem fremden Himmelskörper gelandet', 'gut'); });
-    await page.locator('.banner').waitFor(); await page.waitForTimeout(700); const r = await page.evaluate(() => ['.konrad', '.banner', '.meldungen > *'].map((s) => { const e = document.querySelector(s); if (!e) return null; const q = e.getBoundingClientRect(); return { l: q.left, r: q.right, t: q.top, b: q.bottom }; }));
-    expect(r[0], 'Blase').not.toBeNull(); expect(r[1], 'Banner').not.toBeNull(); const drauf = (a, b) => a && b && Math.min(a.r, b.r) - Math.max(a.l, b.l) > 1 && Math.min(a.b, b.b) - Math.max(a.t, b.t) > 1;
+    // Auf dem Telefon wartet der Banner, bis KONRAD ausgeredet hat: Zusammen verdecken beide die Rakete (P40)
+    if (w > 700) await page.locator('.banner').waitFor(); await page.waitForTimeout(700); const r = await page.evaluate(() => ['.konrad', '.banner', '.meldungen > *'].map((s) => { const e = document.querySelector(s); if (!e) return null; const q = e.getBoundingClientRect(); return { l: q.left, r: q.right, t: q.top, b: q.bottom }; }));
+    expect(r[0], 'Blase').not.toBeNull(); if (w > 700) expect(r[1], 'Banner').not.toBeNull(); else expect(r[1], 'Banner wartet').toBeNull(); const drauf = (a, b) => !!a && !!b && Math.min(a.r, b.r) - Math.max(a.l, b.l) > 1 && Math.min(a.b, b.b) - Math.max(a.t, b.t) > 1;
     expect(drauf(r[0], r[1]), `Banner über Blase bei ${w}: ${JSON.stringify(r)}`).toBe(false); expect(drauf(r[0], r[2]), `Meldung über Blase bei ${w}: ${JSON.stringify(r)}`).toBe(false); expect(drauf(r[1], r[2]), `Meldung über Banner bei ${w}: ${JSON.stringify(r)}`).toBe(false);
+    if (w <= 700) { await page.evaluate(() => window.__game.app.konrad.clear()); await expect(page.locator('.banner')).toBeVisible(); }
   }
 });
 

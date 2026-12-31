@@ -48,7 +48,8 @@ export class Mission extends Emitter {
   }
   static resume(game, ship) {
     const S = game.S, c = unpackCraft(ship, S.ut), i = S.ships.indexOf(ship); if (i >= 0) S.ships.splice(i, 1);
-    const m = new Mission(game, c, { ...ship.meta, id: ship.id }); m.left = ship.left ?? (c.body.id === 'erde' && c.landed && m.meta.maxAlt < 50 ? undefined : c.body.id); if (ship.held) m.held = ship.held; m.drills = ship.drills ?? 0; m.docked = S.stations.find((s) => s.id === ship.docked) ?? null; return m;
+    const m = new Mission(game, c, { ...ship.meta, id: ship.id }); m.left = ship.left ?? (c.body.id === 'erde' && c.landed && m.meta.maxAlt < 50 ? undefined : c.body.id); if (ship.held) m.held = ship.held; m.drills = ship.drills ?? 0; m.docked = S.stations.find((s) => s.id === ship.docked) ?? null;
+    const w = ship.walk; if (w && c.landed && c.crew.includes(w.who)) { m.walk = new Walker(c.body, w.th, w.who); Object.assign(m.walk, { air: w.air, jet: w.jet, face: w.face, pack: c.samples.splice(w.from) }); } return m; // wer draußen war, steht wieder dort
   }
 
   // ---------- Verdrahtung ----------
@@ -61,7 +62,6 @@ export class Mission extends Emitter {
     f.on('weltraum', ({ body }) => { if (body.id === 'erde') this.meta.space = true; });
     f.on('soi', ({ body }) => { if (!this.meta.bodies.includes(body.id)) this.meta.bodies.push(body.id); if (body.id === 'mond') g.milestone('mondnah'); });
     f.on('gelandet', (d) => this.touchdown(d));
-    f.on('stoss', ({ v }) => { this.lastHit = v; });
     f.on('zerstoert', (d) => this.lost(d));
     f.on('schaden', () => { if (S.stats.starts) this.damaged = true; });
   }
@@ -93,7 +93,7 @@ export class Mission extends Emitter {
   safe() { const c = this.f.craft; if (c.landed) return true; if (this.f.phys) return false; return !predict(c.body, c, this.f.ut, { patches: 5 }).some((p) => p.end === 'boden'); }
 
   touchdown({ body, biome, wasser, kippt }) {
-    const g = this.g, S = g.S, c = this.f.craft, m = this.meta;
+    const g = this.g, S = g.S, c = this.f.craft, m = this.meta; this.lastHit = c.touch ?? 0; c.touch = 0; // Tempo der härtesten Berührung, nicht das des letzten Nachfederns
     S.stats.landungen++;
     if (!m.landed.includes(body.id)) m.landed.push(body.id);
     if (body.id !== 'erde') {
@@ -105,7 +105,7 @@ export class Mission extends Emitter {
       const n = Object.keys(S.visited).filter((k) => k !== 'erde').length; if (n >= 5) g.award('fernweh'); if (n >= 16) g.award('grandtour');
       if (m.hand && !kippt) g.award('handarbeit');
     } else if (wasser) g.award('daneben');
-    if ((this.lastHit ?? 9) < 1 && !kippt) g.award('feder');
+    if (this.lastHit > 0 && this.lastHit < 1 && !kippt) g.award('feder');
     if (body.id === 'erde' && m.space && c.crew.length) g.milestone('space');
     this.emit('gelandet', { body, biome, wasser, kippt });
   }
@@ -153,9 +153,13 @@ export class Mission extends Emitter {
   }
   /** Entfernung der Person zum Schiff in Metern */
   gap(th = this.walk?.th) { const c = this.f.craft; return wrapPi(th - c.th) * c.body.R; }
+  /** Freie Plätze im Schiff. Fundstücke sind Einzelstücke und reisen immer mit, sie belegen keinen Platz. */
+  room() { const c = this.f.craft; return Math.max(0, c.slots - c.samples.filter((id) => !id.startsWith('fund.')).length); }
+  /** Beutel ins Schiff laden, soweit Platz ist. Der Rest bleibt im Beutel. */
+  stow(w) { let room = this.room(); const put = [], rest = []; for (const id of w.pack) (id.startsWith('fund.') || room-- > 0 ? put : rest).push(id); w.pack = rest; this.f.craft.samples.push(...put); return put; }
   enter() {
     const w = this.walk; if (!w || Math.abs(this.gap()) > this.reach()) return false;
-    const c = this.f.craft, room = c.slots - c.samples.length, put = w.pack.splice(0, room); c.samples.push(...put);
+    const put = this.stow(w);
     const left = w.pack.length; this.walk = null; this.rover = null;
     this.emit('einsteigen', { put, left }); return true;
   }
@@ -169,7 +173,8 @@ export class Mission extends Emitter {
   }
   pick() {
     const w = this.walk, n = this.near(); if (!n || w.act > 0) return null;
-    if (w.pack.length >= 6) { this.emit('voll', w); return null; }
+    if (w.pack.length >= 6) { this.emit('voll', {}); return null; }
+    if (n.rock && this.room() <= w.pack.filter((id) => !id.startsWith('fund.')).length) { this.emit('voll', { schiff: true, slots: this.f.craft.slots }); return null; } // lieber liegen lassen als beim Einsteigen verlieren
     w.act = 0.9;
     if (n.find) { (this.held ??= {})[w.body.id] = true; w.pack.push(n.find.id); this.emit('fund', n.find); return n.find; }
     ((this.g.S.taken ??= {})[w.body.id] ??= {})[n.rock.cell] = 1; w.pack.push(n.rock.s.id);
@@ -177,7 +182,7 @@ export class Mission extends Emitter {
     this.emit('probe', { s: n.rock.s, n: w.pack.length, max: 6 }); return n.rock.s;
   }
   /** Beim Schiff abladen, ohne einzusteigen. */
-  drop() { const w = this.walk; if (!w || Math.abs(this.gap()) > this.reach()) return 0; const c = this.f.craft, put = w.pack.splice(0, c.slots - c.samples.length); c.samples.push(...put); if (put.length) this.emit('verstaut', { n: put.length, room: c.slots - c.samples.length }); return put.length; }
+  drop() { const w = this.walk; if (!w || Math.abs(this.gap()) > this.reach()) return 0; const put = this.stow(w); if (put.length) this.emit('verstaut', { n: put.length, room: this.room() }); return put.length; }
   flag() {
     const w = this.walk; if (!w || !w.ground) return null; const S = this.g.S, b = w.body;
     if (S.flags.some((x) => x.body === b.id && Math.abs(wrapPi(x.th - w.th)) * b.R < 12)) return null;
@@ -197,7 +202,7 @@ export class Mission extends Emitter {
     const w = this.walk; if (!w) return;
     if (this.rover) { this.rover.update(dt, ctl); this.rover.ref.th = this.rover.th; w.th = this.rover.th; w.air = Math.max(0, w.air - dt * 0.5); } else w.update(dt, ctl);
     if (Math.abs(this.gap()) < this.reach() + 6) w.air = Math.min(w.airMax, w.air + dt * 40);
-    if (w.air <= 0) { this.walk = null; this.rover = null; this.f.craft.samples.push(...w.pack.splice(0, Math.max(0, this.f.craft.slots - this.f.craft.samples.length))); this.emit('luft-alle', w); }
+    if (w.air <= 0) { this.walk = null; this.rover = null; this.stow(w); this.emit('luft-alle', w); }
   }
 
   // ---------- Nutzlast ----------
@@ -278,7 +283,8 @@ export class Mission extends Emitter {
   /** Momentaufnahme für die Sicherung mitten im Flug. */
   snapshot() {
     const c = this.f.craft; if (this.ended || this.f.over || !c) return null;
-    const o = packCraft(c, this.f.ut, { ...this.extras(), left: this.left ?? null }); if (this.walk) o.samples = [...o.samples, ...this.walk.pack].slice(0, c.slots); return o;
+    const o = packCraft(c, this.f.ut, { ...this.extras(), left: this.left ?? null }); const w = this.walk, r = this.rover; if (!w) return o; if (r) r.ref.th = r.th;
+    o.walk = { th: r ? wrapPi(r.th + 1.9 / r.body.R) : w.th, who: w.who, air: w.air, jet: w.jet, face: w.face, from: o.samples.length }; o.samples = [...o.samples, ...w.pack]; return o; // was im Beutel ist, steht hinten in der Liste, ab `from`
   }
   get onPad() { const c = this.f.craft; return !!c?.landed && !this.left && c.body.id === 'erde'; }
   /** Start abbrechen, solange die Rakete unberührt auf der Rampe steht. */

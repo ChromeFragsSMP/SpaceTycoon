@@ -44,8 +44,8 @@ export class Lab {
   }
   research(t) {
     if (!this.g.research(t.id)) { sfx('nein'); return; } sfx('forschung'); this.g.save(); this.draw(); const b = this.nodes.get(t.id); b.classList.add('frisch'); setTimeout(() => b.classList.remove('frisch'), 900); this.select(t.id, false);
-    const next = wayTo(this.g.S, this.way)[0]; if (next) setTimeout(() => { if (this.cur !== t.id || this.app.room !== this) return; this.select(next.id, false); this.nodes.get(next.id).scrollIntoView({ block: 'nearest', inline: 'nearest', behavior: 'smooth' }); }, 1500);
-    const p = this.g.goal, k = this.app.konrad; k.place = 'laborecke'; if (p?.tech === t.id) k.say(`Damit ist der Weg frei für „${p.name}“.`, { mood: 'froh', ms: 6000, now: true }); else k.say(`„${t.name}“ ist verstanden. ${next ? `Als Nächstes empfehle ich „${next.name}“.` : t.parts.length ? 'Die Bauteile liegen in der Montagehalle.' : 'Die Pläne liegen in jeder Basis bereit.'}`, { mood: 'froh', ms: 5000, now: true });
+    const next = wayTo(this.g.S, this.way)[0], actions = next ? [{ t: 'Ansehen', ic: 'fp', fn: () => { this.select(next.id, true); this.nodes.get(next.id).scrollIntoView({ block: 'nearest', inline: 'nearest', behavior: 'smooth' }); } }] : []; // Die Auswahl wechselt nur auf Wunsch: Unter der Maus würde aus dem Knopf sonst ein Kaufknopf
+    const p = this.g.goal, k = this.app.konrad; k.place = 'laborecke'; if (p?.tech === t.id) k.say(`Damit ist der Weg frei für „${p.name}“.`, { mood: 'froh', ms: 6000, now: true }); else k.say(`„${t.name}“ ist verstanden. ${next ? `Als Nächstes empfehle ich „${next.name}“.` : t.parts.length ? 'Die Bauteile liegen in der Montagehalle.' : 'Die Pläne liegen in jeder Basis bereit.'}`, { mood: 'froh', ms: next ? 9000 : 5000, now: true, actions });
   }
   resize() { this.select(this.cur, false); }
 }

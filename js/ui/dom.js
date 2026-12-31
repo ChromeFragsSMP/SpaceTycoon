@@ -49,7 +49,7 @@ export const closeTop = () => { const d = open.at(-1); if (d?.closable) d.close(
 export const closeAll = () => { for (const d of [...open]) d.close(); };
 export const confirmBox = (title, text, yes, fn, { cls = 'gefahr', no = 'Abbrechen', ic = 'warn' } = {}) => dialog({ title, ic, body: h('p', text), actions: [{ t: yes, fn, cls }, { t: no, cls: 'hell' }] });
 export function askText(title, label, value, ok, fn, { max = 28 } = {}) {
-  const inp = h('input.feld', { type: 'text', value, maxLength: max, 'aria-label': label, onkeydown: (e) => { e.stopPropagation(); if (e.key === 'Enter') { d.close(); fn(inp.value.trim() || value); } } });
+  const inp = h('input.feld', { type: 'text', value, maxLength: max, 'aria-label': label, onkeydown: (e) => { e.stopPropagation(); if (e.key === 'Enter') { e.preventDefault(); d.close(); fn(inp.value.trim() || value); } else if (e.key === 'Escape') { e.preventDefault(); d.close(); } } });
   const d = dialog({ title, ic: 'stift', body: h('label.feldzeile', h('span', label), inp), actions: [{ t: ok, cls: 'haupt', fn: () => fn(inp.value.trim() || value) }, { t: 'Abbrechen', cls: 'hell' }] }); setTimeout(() => { inp.focus(); inp.select(); }, 30); return d;
 }
 
@@ -67,10 +67,12 @@ export function toast(text, kind = 'info', ic, ms = 4200) {
  *  inzwischen anders, verfällt er. Sonst startet, wer „Zur Startrampe“ doppelt anklickt, gleich die Rakete. */
 export function initClicks() {
   let last = null;
+  // Der zweite Tipp trifft den Kompass oder den Schubhebel schon beim Aufsetzen, noch vor dem Klick. Ist der Raum oder das Fenster des ersten Tipps weg, zählt er nicht.
+  document.addEventListener('pointerdown', (e) => { if (last?.ort && (!last.ort.isConnected || last.ort.classList.contains('weg')) && e.timeStamp - last.t < 450 && Math.hypot(e.clientX - last.x, e.clientY - last.y) < 24) { e.stopImmediatePropagation(); e.preventDefault(); } }, true);
   document.addEventListener('click', (e) => {
     if (!e.detail) return; const b = e.target.closest?.('button'), name = b ? b.getAttribute('aria-label') ?? b.textContent : null, near = last && Math.hypot(e.clientX - last.x, e.clientY - last.y) < 14, twice = near && (e.detail > 1 || e.timeStamp - last.t < 300);
     if (twice && b && last.name !== null && (name !== last.name || 'einmal' in b.dataset)) { e.stopImmediatePropagation(); e.preventDefault(); last.t = e.timeStamp; return; }
-    last = { name, x: e.clientX, y: e.clientY, t: e.timeStamp };
+    last = { ort: b?.closest('.raum, .schleier'), name, x: e.clientX, y: e.clientY, t: e.timeStamp };
   }, true);
 }
 

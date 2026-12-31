@@ -50,7 +50,8 @@
 .konrad.halleneck { left: calc(322px + var(--l)); max-width: min(400px, max(290px, calc(50vw - 390px))); }
 
 /* Große Schirme: Teile als Karten mit großem Bild */
-@media (min-width: 1081px) { .teile { display: grid; grid-template-columns: 1fr 1fr; align-content: start; gap: var(--a2); } .teil { display: flex; flex-direction: column; align-items: center; justify-content: flex-start; gap: var(--a1); padding: var(--a2) var(--a1) var(--a2); text-align: center; } .teil canvas { width: 76px; height: 76px; } .teil em { margin-top: auto; } .teil small { font-size: var(--g-klein); } }
+.teil b { overflow-wrap: anywhere; }
+@media (min-width: 1081px) { .teile { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-rows: max-content; align-content: start; gap: var(--a2); } .teil { display: flex; flex-direction: column; align-items: center; justify-content: flex-start; gap: var(--a1); padding: var(--a2) var(--a1) var(--a2); text-align: center; } .teil canvas { width: 76px; height: 76px; } .teil em { margin-top: auto; } .teil small { font-size: var(--g-klein); } }
 /* Schmale Querformate: Spalten enger, Lager nur mit Symbolen */
 @media (max-width: 1080px) and (orientation: landscape) { .werk { grid-template-columns: 226px minmax(0, 1fr) 250px; } .palette { grid-template-columns: 46px minmax(0, 1fr); } .gruppen span { display: none; } .teil { grid-template-columns: 40px minmax(0, 1fr); min-height: 48px; } .teil canvas { width: 40px; height: 40px; } .teil em { grid-column: 2; margin-top: calc(var(--a1) * -1); } .teil small { display: none; } .konrad.halleneck { left: calc(240px + var(--l)); } .leiste .entw span { display: none; } }
 /* Hochformat: Tisch oben, Lager oder Pult darunter */

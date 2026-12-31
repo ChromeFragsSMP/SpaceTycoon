@@ -99,3 +99,7 @@ Die Bedienung ist bei allen dreien die schwächste Note. Als Grund nennen neulin
 - **Wiederholbarkeit:** Mit Seed 222 und denselben Eingaben wie stratege landete mein erster Flug im Meer statt an Land, danach liefen die Durchgänge auseinander. P36 habe ich deshalb mit gleichen Schritten, aber anderem Verlauf nachgestellt.
 - **Nicht nachgestellt** sind vor allem P40, P42, P45, P46 und P49. Alle fünf sind auf Bildern der Tester zu sehen.
 - **Spielzeit:** neuling 21,1 min, stratege rund 40 min und damit doppelt so lang wie beauftragt, grenzgaenger 19,7 min. Eine spätere Spielphase kennt nur stratege.
+
+## Nachtrag: P35 bis P49 behoben
+
+Nach Freigabe sind alle vier Major- und elf Minor-Befunde behoben und geprüft, Einzelheiten in [BUGS.md](../BUGS.md) unter B62 bis B76. Die neuen Tests (`tests/blindtest2.test.js`, `tests/browser/blindtest2.spec.js`) schlagen auf dem Stand vor der Korrektur fehl. Offen und nicht freigegeben: P50 bis P54 (Aussehen) und P55 bis P66 (Reibungspunkte).

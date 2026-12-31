@@ -43,7 +43,7 @@
 .leute.hell .mensch { background: var(--sheet); color: var(--ink); } .mensch > .ico { margin-left: auto; color: var(--surface); } .tausch { display: grid; grid-template-columns: 1fr 1fr; gap: var(--a4); } .tausch section { display: grid; gap: var(--a2); align-content: start; } .tausch h3 { display: flex; justify-content: space-between; gap: var(--a2); } .tausch .marke { background: var(--kohle-20); font: var(--g-text) var(--text-schrift); }
 body:has(.flug > .kartennavi:not([hidden])) { --navi: 44px; } .konrad.imflug { top: calc(62px + var(--o) + var(--navi, 0px)); bottom: auto; align-items: flex-start; max-width: min(446px, calc(100vw - 24px)); }
 
-@media (max-width: 1240px) { .konsole:not(.zufuss) { grid-template-columns: minmax(232px, 280px) 48px 42px 132px 42px 108px; gap: var(--a2); padding: var(--a2); } .rose { width: 132px; height: 132px; } .messwerte b { font-size: var(--g-gross); } .bordrechner { width: 258px; } }
+@media (max-width: 1240px) { .konsole:not(.zufuss) { grid-template-columns: minmax(clamp(232px, calc(100vw - 756px), 268px), 280px) 48px 42px 132px 42px 108px; gap: var(--a2); padding: var(--a2); } .rose { width: 132px; height: 132px; } .messwerte b { font-size: var(--g-gross); } .messwerte b.eng { font-size: var(--g-text); line-height: 1.6; } .bordrechner { width: 258px; } }
 /* Telefon hochkant */
 @media (max-width: 900px) and (orientation: portrait) {
   .fleiste { gap: var(--a2); padding-left: calc(var(--a2) + var(--l)); padding-right: calc(var(--a2) + var(--r)); } .fuhr { display: none; } .flug .karteknopf span, .flug .egoknopf span { position: absolute; width: var(--haar); height: var(--haar); overflow: hidden; clip-path: inset(50%); } .fort { flex: 1; padding: var(--a1) var(--a2) var(--a1); } .fort b { font-size: var(--g-klein); } .fort small { font-size: var(--g-klein); } .fleiste .luft { display: none; } .fwarp b { min-width: 58px; font-size: var(--g-text); } .fwarp .knopf { padding: var(--a2) var(--a2); }
@@ -52,6 +52,7 @@ body:has(.flug > .kartennavi:not([hidden])) { --navi: 44px; } .konrad.imflug { t
   .konsole, .konsole:not(.zufuss) { width: 100%; border-radius: var(--radius); padding: var(--a2) var(--a2) calc(var(--a2) + var(--u)); grid-template-columns: 46px 44px minmax(0, 1fr) 44px minmax(76px, 92px); gap: var(--a2); justify-items: stretch; } .messwerte { grid-column: 1 / -1; } .messwerte div { padding: var(--a1) var(--a1) var(--a1) var(--a2); } .messwerte b { font-size: var(--g-gross); } .messwerte small { font-size: var(--g-klein); }
   .rose { justify-self: center; width: 136px; height: 136px; } .hebel { min-height: 136px; } .stufe { min-height: 70px; } .stufe b { font-size: var(--g-klein); } .stufe kbd { display: none; }
   .konsole.zufuss { grid-template-columns: 1fr 88px; } .zufuss .anzug { order: -1; grid-column: 1 / -1; grid-template-columns: 1fr 1fr; gap: var(--a2) var(--a3); } .zufuss .weg { justify-content: flex-end; } .fundspur { grid-column: 1 / -1; } .laufen { grid-template-columns: 1fr 1fr; } .laufen .dreh, .sprung { height: 78px; } .beutel span { width: 27px; height: 30px; } .beutel canvas { width: 25px; height: 25px; }
+  .taten { flex-wrap: wrap; overflow: visible; }
   .karte-an .konsole:not(.zufuss) > :not(.messwerte) { display: none; } /* Auf der Karte wird geplant, gesteuert wird im Fenster. */
   .tausch { grid-template-columns: 1fr; } .konrad.imflug { max-width: calc(100vw - 20px); left: 10px; } .ziele, .fundreihe { grid-template-columns: 1fr; } .kartenblatt { width: calc(100vw - 24px); }
 }
@@ -66,3 +67,6 @@ body:has(.flug > .kartennavi:not([hidden])) { --navi: 44px; } .konrad.imflug { t
 /* Probeflug: Abschnitte der Reise */
 .probe { list-style: none; margin: var(--a3) 0 0; padding: 0; display: flex; gap: var(--a2); } .probe li { flex: 1; padding: var(--a2) var(--a2) var(--a2); border-radius: var(--radius); border-bottom: var(--strich) solid var(--line); background: var(--sheet); color: var(--ink-soft); } .probe .jetzt { color: var(--ink); font-weight: 700; border-color: var(--gold3); animation: probe var(--z-langsam) infinite alternate; } .probe .fertig { color: var(--ink); border-color: var(--moos4); } @keyframes probe { to { border-color: var(--gold3); } } @media (prefers-reduced-motion: reduce) { .probe .jetzt { animation: none; } }
 .zieltitel { margin: var(--a3) 0 var(--a2); font: 400 var(--g-text) var(--titel); }
+
+/* Feste Breite: Sonst schiebt ein längerer Ortsname die Zeitrafferknöpfe unter der Maus weg. */
+@media (min-width: 1000px) { .fort { flex: none; width: 214px; } .fuhr { flex: none; width: 152px; } .fwarp b { min-width: 84px; } }

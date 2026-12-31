@@ -98,10 +98,11 @@ class App extends Emitter {
   banner({ title, text, eur, fp, ic = 'stern', ms = 7500 }) {
     this.pending.push({ title, text, eur, fp, ic, ms }); this.calm(() => { if (!this.bannerEl) this.nextBanner(); });
   }
-  /** Fenster gehen vor: Glückwünsche warten, bis keines mehr offen ist. */
-  calm(fn) { setTimeout(() => (dialogOpen() ? this.calm(fn) : fn()), dialogOpen() ? 400 : 60); }
+  /** Fenster gehen vor: Glückwünsche warten, bis keines mehr offen ist. Auf Telefon und Tablet warten sie im Flug auch auf KONRADs Sprechblase, zusammen verdecken beide die Rakete. */
+  get voll() { return dialogOpen() || this.name === 'flug' && !!this.konrad.el && matchMedia('(max-width: 1080px)').matches; }
+  calm(fn) { setTimeout(() => (this.voll ? this.calm(fn) : fn()), this.voll ? 400 : 60); }
   nextBanner() {
-    if (!this.pending.length) return; if (dialogOpen()) { this.calm(() => { if (!this.bannerEl) this.nextBanner(); }); return; }
+    if (!this.pending.length) return; if (this.voll) { this.calm(() => { if (!this.bannerEl) this.nextBanner(); }); return; }
     const b = this.pending.shift(); sfx('erfolg');
     const el = this.bannerEl = document.body.appendChild(h('div.banner', { role: 'status', onclick: () => bye() }, h('div.siegel', icon(b.ic, 30)), h('div', h('h2', b.title), h('p', b.text), h('div.lohn', b.eur ? h('span.marke', '+' + fmtMoney(b.eur)) : null, b.fp ? h('span.marke', `+${fmt0(b.fp)} FP`) : null))));
     const room = (n) => document.body.style.setProperty('--banner', n + 'px'); room(el.offsetHeight + 16);

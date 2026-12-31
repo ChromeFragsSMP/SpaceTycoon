@@ -2,10 +2,11 @@
 // Nach jedem Zug prüft er, ob das Spiel noch heil ist. Den ganzen Lauf gibt er als Liste zurück, damit sich ein Fund nachspielen lässt.
 import { appendFileSync } from 'node:fs';
 
-export async function zufallsspiel(page, saat, zuege, { datei = null, frist = 100000 } = {}) {
+export async function zufallsspiel(page, saat, zuege, { datei = null, frist = 60000 } = {}) {
   // Jeder Zug wird sofort gemeldet. Hängt die Seite, steht trotzdem fest, wobei.
-  const live = [], los = Date.now(); page.on('console', (m) => { if (m.type() === 'debug') { live.push(m.text()); if (datei) appendFileSync(datei, `${((Date.now() - los) / 1000).toFixed(1)} ` + m.text() + '\n'); } }); let uhr;
-  const haengt = new Promise((f) => { uhr = setTimeout(() => f({ funde: [`Nach ${frist / 1000} s nicht fertig. Zuletzt: ${live.slice(-3).join(' | ')}`], log: live, ende: null }), frist); });
+  // Die Frist zählt ab dem letzten Zug, nicht ab dem Start: Ohne Grafikkarte dauert ein Blick ins Cockpit bis zu 10 s, das ist langsam, aber kein Hänger
+  const live = [], los = Date.now(); let zuletzt = los; page.on('console', (m) => { if (m.type() === 'debug') { live.push(m.text()); zuletzt = Date.now(); if (datei) appendFileSync(datei, `${((Date.now() - los) / 1000).toFixed(1)} ` + m.text() + '\n'); } }); let uhr;
+  const haengt = new Promise((f) => { uhr = setInterval(() => { if (Date.now() - zuletzt > frist) f({ funde: [`Seit ${frist / 1000} s kein Zug mehr. Zuletzt: ${live.slice(-3).join(' | ')}`], log: live, ende: null }); }, 1000); });
   const lauf = page.evaluate(async ([seed, n]) => {
     const { rng } = await import('/js/core/util.js'), G = window.__game, A = G.app, r = rng(seed), eins = (l) => l[Math.floor(r() * l.length)], log = [], funde = [], pause = (ms = 0) => new Promise((f) => setTimeout(f, ms));
     const TASTEN = [['a', 'KeyA'], ['d', 'KeyD'], ['w', 'KeyW'], ['s', 'KeyS'], ['e', 'KeyE'], ['q', 'KeyQ'], [' ', 'Space'], ['1', 'Digit1'], ['2', 'Digit2'], ['3', 'Digit3'], ['4', 'Digit4'], ['m', 'KeyM'], ['.', 'Period'], [',', 'Comma'], ['t', 'KeyT'], ['l', 'KeyL'], ['p', 'KeyP'], ['f', 'KeyF'], ['g', 'KeyG'], ['r', 'KeyR'], ['b', 'KeyB'], ['k', 'KeyK'], ['h', 'KeyH'], ['x', 'KeyX'], ['Enter', 'Enter'], ['Escape', 'Escape'], ['Delete', 'Delete'], ['5', 'Digit5'], ['6', 'Digit6'], ['7', 'Digit7']];
@@ -54,5 +55,5 @@ export async function zufallsspiel(page, saat, zuege, { datei = null, frist = 10
     }
     return { funde, log, ende: G.dumpState() };
   }, [saat, zuege]);
-  try { return await Promise.race([lauf, haengt]); } finally { clearTimeout(uhr); lauf.catch(() => {}); }
+  try { return await Promise.race([lauf, haengt]); } finally { clearInterval(uhr); lauf.catch(() => {}); }
 }
