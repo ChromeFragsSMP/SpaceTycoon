@@ -47,6 +47,8 @@ export class Modelle {
   }
   /** Gibt ein einzelnes Modell frei. Wer es noch zeigt, muss es vorher weglegen. */
   async vergiss(id) { const p = this.da.get(id); if (!p) return; this.da.delete(id); try { leere(await p); } catch { /* war nie da */ } }
+  /** Die Grafikkarte ist weg: Netze und Karten bleiben im Arbeitsspeicher, vergessen aber ihre Puffer. Sonst gäbe Three.js später Puffer eines Kontexts frei, den es nicht mehr gibt. */
+  verloren() { for (const p of this.da.values()) p.then((g) => freigeben(g), () => {}); }
   /** Eigene Instanz eines geladenen Bauteils, Netze und Karten werden geteilt */
   async teil(id) { const g = await this.da.get(id), o = g.scene.clone(); if (g.animations.length) { const m = new AnimationMixer(o); m.clipAction(g.animations[0]).play(); const dauer = g.animations[0].duration; o.userData.stelle = (k) => m.setTime(Math.min(0.9999, Math.max(0, k)) * dauer); o.userData.stelle(0); } return o; }
   /** Rakete aus Bauzeilen [id, x, y, gespiegelt], Ursprung unten in der Mitte, 1 Einheit = 1 m */
@@ -133,7 +135,8 @@ export class Modelle {
   async dispose() { for (const s of this.skelette) s.dispose(); this.skelette.clear(); for (const m of [...this.viele, this.scheibe, this.linse]) m?.dispose(); this.viele.clear(); this.scheibe = this.linse = null; for (const m of this.licht.values()) m.dispose(); this.licht.clear(); const alle = [...this.da.values()]; this.da.clear(); for (const p of alle) try { leere(await p); } catch { /* war nie da */ } this.draco.dispose(); }
 }
 /** Netze, Werkstoffe und Karten freigeben. Entpackte Bilder liegen außerhalb der Speicherbereinigung und werden eigens geschlossen. */
-function leere(g) { for (const t of karten(g.scene)) { t.dispose(); t.source.data?.close?.(); } g.scene.traverse((o) => { o.geometry?.dispose(); if (o.isMesh) for (const m of [o.material].flat()) m.dispose(); }); }
+function leere(g) { freigeben(g); for (const t of karten(g.scene)) t.source.data?.close?.(); }
+function freigeben(g) { for (const t of karten(g.scene)) t.dispose(); g.scene.traverse((o) => { o.geometry?.dispose(); if (o.isMesh) for (const m of [o.material].flat()) m.dispose(); }); }
 async function verkleinere(t, kante) { const b = t.image, k = kante / Math.max(b.width, b.height); if (k >= 1 || t.source.klein || typeof createImageBitmap !== 'function') return; t.source.klein = true; try { t.source.data = await createImageBitmap(b, { resizeWidth: Math.round(b.width * k), resizeHeight: Math.round(b.height * k), resizeQuality: 'high' }); b.close?.(); t.needsUpdate = true; } catch { /* dann in voller Größe */ } }
 export function karten(o) { const s = new Set(); o.traverse((n) => { if (n.isMesh) for (const m of [n.material].flat()) for (const k of ['map', 'normalMap', 'aoMap', 'roughnessMap', 'metalnessMap']) if (m[k]) s.add(m[k]); }); return s; }
 /** Gezeichnete Dreiecke, Ausgeblendetes zählt nicht */

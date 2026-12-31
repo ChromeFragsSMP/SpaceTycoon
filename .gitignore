@@ -1,5 +1,6 @@
-node_modules/
+node_modules
 .DS_Store
 assets/blender/karten/
 __pycache__/
 build/models/.sperre
+test-results/

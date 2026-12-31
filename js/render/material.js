@@ -66,7 +66,7 @@ void main(){float e=1./512.;vec2 p=vec2(v.x,1.-v.y);float h=H(p);vec2 g=vec2(H(p
 
 /** Gebrauchsspuren 0 bis 1: genug, damit Lack nach Lack aussieht, zu wenig für Schrott */
 const WEAR = 0.32;
-let gl, cv, prog = null, dead = false;
+let gl, cv = null, prog = null, dead = false, lost = false; // dead: dieser Browser kann es nicht, lost: die Grafikkarte ist nur gerade weg
 const compile = (fs) => {
   const mk = (t, s) => { const o = gl.createShader(t); gl.shaderSource(o, s); gl.compileShader(o); if (!gl.getShaderParameter(o, gl.COMPILE_STATUS)) throw new Error('Werkstoff: ' + gl.getShaderInfoLog(o)); return o; }, p = gl.createProgram();
   gl.attachShader(p, mk(gl.VERTEX_SHADER, VS)); gl.attachShader(p, mk(gl.FRAGMENT_SHADER, fs)); gl.bindAttribLocation(p, 0, 'a'); gl.linkProgram(p); if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error('Werkstoff: ' + gl.getProgramInfoLog(p));
@@ -74,15 +74,19 @@ const compile = (fs) => {
 };
 /** Werkbank anwerfen. Liefert false, wenn der Browser kein WebGL hergibt, dann bleibt es bei der einfachen Zeichnung. */
 function ready() {
-  if (prog) return true; if (dead) return false;
+  if (prog) return true; if (dead || lost) return false;
   try {
-    cv = document.createElement('canvas'); cv.width = cv.height = 512; gl = cv.getContext('webgl', { alpha: true, antialias: false, depth: false, premultipliedAlpha: true }); if (!gl) throw new Error('kein WebGL');
-    cv.addEventListener('webglcontextlost', () => { dead = true; prog = null; sets.clear(); });
+    if (!cv) {
+      cv = document.createElement('canvas'); cv.width = cv.height = 512; gl = cv.getContext('webgl', { alpha: true, antialias: false, depth: false, premultipliedAlpha: true }); if (!gl) throw new Error('kein WebGL');
+      cv.addEventListener('webglcontextlost', (e) => { e.preventDefault(); lost = true; prog = null; sets.clear(); }); cv.addEventListener('webglcontextrestored', () => { lost = false; }); // der nächste Aufruf richtet alles neu ein
+    }
     gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW); gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
     prog = { part: compile(PART), tile: compile(TILE) }; return true;
   } catch (e) { console.warn(e.message); dead = true; prog = null; return false; }
 }
 export const materials = () => ready();
+/** Hat die Grafikkarte die Werkbank gerade hergegeben? Dann lohnt es sich zu warten. */
+export const vergriffen = () => lost;
 const sets = new Map(); // Karten auf der Grafikkarte
 function texture(c, pre) {
   const t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, pre); gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, true); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, c);

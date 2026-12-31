@@ -80,7 +80,7 @@ export class BaseView {
     const e = S.ships.length ? this.extent(1) : null; for (const o of S.ships) { const side = this.parked(o); if (side) { const rows = o.parts.filter((q) => PARTS[q[0]]), lo = Math.min(...rows.map((q) => q[2])); c.save(); c.translate(side > 0 ? e.r - 6 : e.l + 6, 0); c.scale(0.9, 0.9); drawRows(c, rows.map((q) => [q[0], q[1], q[2] - lo, !!q[3]]), s * this.d * 0.9, (f) => light(2.3, 0, B.atmo ? 1 : 0, f)); c.restore(); break; } }
     drawBase(c, b, { t: this.t, S, sun: b.storm > 0 ? 0.15 : 0.85, rock: col[1], dust: col[0], power: r.power }); this.marks(c, r); c.restore();
     if (b.storm > 0) { c.fillStyle = B.id === 'titan' ? al(FARBE.gold2, 0.34) : al(FARBE.rost4, 0.36); c.fillRect(0, 0, this.w, this.y0); c.strokeStyle = al(FARBE.sand5, 0.4); c.lineWidth = FORM.strich; c.beginPath(); for (const q of this.dust) { q.x += dt * q.v * 0.7; if (q.x > 1.1) q.x -= 1.2; const x = q.x * this.w, y = q.y * this.y0; c.moveTo(x, y); c.lineTo(x - 26 * q.v, y + 2); } c.stroke(); }
-    if (this.film.on) { this.film.draw(dt, { day: B.atmo && !b.storm ? 1 : 0.55, air: 0, con: 0.55 }); this.film.watch(dt); } if (!this.film.on && this.fv.style.display !== 'none') this.fv.style.display = 'none';
+    if (this.film.on) { this.film.draw(dt, { day: B.atmo && !b.storm ? 1 : 0.55, air: 0, con: 0.55 }); this.film.watch(dt); } const show = this.film.on ? '' : 'none'; if (this.fv.style.display !== show) this.fv.style.display = show; // nach einem Ausfall der Grafikkarte auch wieder einblenden
   }
 
   /** Baufelder, Auswahl, Störungen. Zeichnet in Metern. */

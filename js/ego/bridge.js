@@ -14,8 +14,8 @@ import { clamp } from '../core/util.js';
 
 const { hypot, atan2, max } = Math;
 export const MAX_WAYPOINTS = 6;
-/** Zeichenfläche der Karte im Armaturenbrett: Punkte und Auflösung */
-export const CHART = { w: 320, h: 200, px: 1024 };
+/** Zeichenfläche der Karte im Armaturenbrett: Punkte und Auflösung, dazu die Statuszeilen oben und unten, die über der Karte liegen */
+export const CHART = { w: 320, h: 200, px: 1024, kopf: 17, fuss: 18 };
 
 // ---------- Voraussetzungen ----------
 let gl2 = null;
@@ -59,7 +59,8 @@ export class Bridge {
   constructor(room) {
     this.room = room; this.state = makeState(); this.touch = false; // true, sobald jemand mit dem Finger bedient
     // Die Bahnkarte des Spiels zeichnet in eine Leinwand, die nie in der Seite hängt. So zeigt das Armaturenbrett dieselbe Karte.
-    const frame = { clientWidth: CHART.w, clientHeight: CHART.h, appendChild: (c) => c }; this.chart = new MapView(frame, room.g, room.m); this.chart.edit = false; this.chart.always = true; // das Armaturenbrett zeichnet auf dieselbe Leinwand weiter
+    const frame = { clientWidth: CHART.w, clientHeight: CHART.h, appendChild: (c) => c }; this.chart = new MapView(frame, room.g, room.m); this.chart.edit = false; this.chart.pad.t = CHART.kopf; this.chart.pad.b = CHART.fuss; this.chart.masks = [{ id: null, x0: 0, y0: 0, x1: CHART.w, y1: CHART.kopf }, { id: null, x0: 0, y0: CHART.h - CHART.fuss, x1: CHART.w, y1: CHART.h }]; // unter den Statuszeilen steht kein Schild
+    this.chart.always = true; // das Armaturenbrett zeichnet auf dieselbe Leinwand weiter
     this.chart.scaleTo(CHART.px / CHART.w); this.read(); this.plot(0); this.chart.z = this.chart.zt;
   }
 

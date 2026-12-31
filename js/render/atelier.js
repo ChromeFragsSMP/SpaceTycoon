@@ -2,7 +2,7 @@
 // sonst null, und die Zeichnung des Spiels springt ein, bis das Modell geladen ist. Ohne WebGL 2, ohne Netz und mit Grafik „sparsam“ bleibt es bei ihr.
 // Art Rules (style-guide.md): Farben, Radien, Striche und Dauern kommen aus tokens.js. Verläufe nur für Licht, Himmel, Füllstand, nie als Schmuck.
 // Leuchten darf nur, was eingeschaltet ist. Teilchen brauchen eine Ursache, Details eine Funktion. Die Silhouette entscheidet. Symbole: 24er-Raster, 2 px, runde Enden.
-import { mapped, materials, relight, studio } from './material.js';
+import { mapped, materials, relight, studio, vergriffen } from './material.js';
 
 /** Bildpunkte je Meter. Das ist zugleich die Entfernungsstufe: Ein fernes Raumschiff ist ein kleines Bild. */
 const STUFEN = [10, 20, 40, 80, 160, 240], GROSS = 4.2e6, SPEICHER = 30e6, ZUSAMMEN = 1200, PECH = 4, PAUSE = 60000;
@@ -15,6 +15,8 @@ export function einrichten(grafik, klein = false) {
 }
 function leere() { stand++; speicher.clear(); wunsch.clear(); zuschauer.clear(); offen.clear(); belegt = 0; foto?.dispose(); foto = null; }
 export const aktiv = () => an;
+/** Ist die Grafikkarte gerade weg? Dann bleibt stehen, was da ist, und Bestellungen warten. */
+const fort = () => vergriffen() || !!foto?.kaputt;
 /** Wie viele Bilder dürfen in diesem Bild neu entstehen? Der Rest zeigt so lange die vorige Beleuchtung. */
 export const vorrat = (n) => { frei = n; };
 /** Bildpunkte je Einheit im gerade gesetzten Maßstab */
@@ -39,7 +41,7 @@ function raeume() { if (belegt < SPEICHER) return; for (const e of [...speicher.
 export function bild(m, s, L = studio(false)) {
   if (!an || gesperrt.has(m.obj)) return null; let q = STUFEN[STUFEN.length - 1]; for (const k of STUFEN) if (k >= s * 0.95) { q = k; break; } const key = m.key + '|' + q; let e = speicher.get(key);
   if (e?.da) { e.zeit = ++uhr; const i = e.m.get(L.key); if (i) { e.last = i; return e; } }
-  if (frei > 0 && foto && (e?.da ? mapped(key) || foto.hat(m) : !e && offen.has(m.obj) && foto.hat(m))) try { e ??= eintrag(m, key, q); e.zeit = ++uhr; if (beleuchte(e, L)) { e.da = true; raeume(); return e; } } catch (x) { sperre(m, x); return null; }
+  if (frei > 0 && foto && !fort() && (e?.da ? mapped(key) || foto.hat(m) : !e && offen.has(m.obj) && foto.hat(m))) try { e ??= eintrag(m, key, q); e.zeit = ++uhr; if (beleuchte(e, L)) { e.da = true; raeume(); return e; } } catch (x) { sperre(m, x); return null; }
   if (!e?.da || !mapped(key) && !foto?.hat(m)) { const darf = performance.now() >= ruhe; if (darf && !wunsch.has(key)) wunsch.set(key, { m, q, key, L }); notiz?.add(key); if (darf && !laeuft) { laeuft = true; setTimeout(arbeite, 0); } }
   if (e?.da) return e; for (const k of STUFEN) { const o = speicher.get(m.key + '|' + k); if (o?.da) { o.zeit = ++uhr; return o; } } return null;
 }
@@ -53,16 +55,16 @@ const pause = () => new Promise((r) => setTimeout(r, 0));
 /** Arbeitet die Wünsche ab. Was zusammen bestellt wurde, erscheint zusammen, damit keine Rakete halb gezeichnet, halb gebaut dasteht. */
 async function arbeite() {
   const meiner = stand; try {
-    if (!materials()) { an = false; return; } if (!foto) { const { Fotograf } = await import('./fotograf.js'); if (meiner !== stand) return; foto = new Fotograf(kante); }
+    if (fort()) return; if (!materials()) { an = false; return; } if (!foto) { const { Fotograf } = await import('./fotograf.js'); if (meiner !== stand) return; foto = new Fotograf(kante); }
     while (wunsch.size && an) {
       const schub = [...wunsch.values()], fertig = []; let seit = performance.now(); const zeige = () => { for (const e of fertig.splice(0)) { e.da = true; offen.add(e.motiv.obj); } seit = performance.now(); raeume(); melde(); };
       for (let i = 0; i < schub.length; i++) {
         const { m, q, key, L } = schub[i]; if (!wunsch.has(key)) continue; for (const w of schub.slice(i + 1, i + 4)) foto.vorab(w.m);
-        try { await foto.baue(m); if (meiner !== stand) return; pech = 0; let e = speicher.get(key); if (!e?.da || !e.m.has(L.key)) { e ??= eintrag(m, key, q); const war = frei; const ok = beleuchte(e, L); frei = war; if (ok) fertig.push(e); } } catch (x) { if (meiner !== stand) return; sperre(m, x); }
+        try { await foto.baue(m); if (meiner !== stand) return; pech = 0; let e = speicher.get(key); if (!e?.da || !e.m.has(L.key)) { e ??= eintrag(m, key, q); const war = frei; const ok = beleuchte(e, L); frei = war; if (ok) fertig.push(e); } } catch (x) { if (meiner !== stand || fort()) return; sperre(m, x); }
         wunsch.delete(key); if (performance.now() - seit > ZUSAMMEN) zeige(); await pause(); if (meiner !== stand) return;
       } zeige();
     }
-  } catch (x) { console.warn('Modelle bleiben aus: ' + x.message); an = false; } finally { laeuft = false; if (an && wunsch.size) { laeuft = true; setTimeout(arbeite, 0); } }
+  } catch (x) { console.warn('Modelle bleiben aus: ' + x.message); an = false; } finally { laeuft = false; if (an && wunsch.size) { laeuft = true; setTimeout(arbeite, fort() ? 500 : 0); } }
 }
 /** Bereit, sobald nichts mehr offen ist. Für Prüfungen. */
 export const ruhig = () => !laeuft && !wunsch.size;

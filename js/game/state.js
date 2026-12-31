@@ -1,6 +1,7 @@
 // Spielstand: anlegen, laden, sichern, als Text weitergeben. Alles hier ist reines JSON.
 import { TECHS } from '../data/techs.js';
 import { rng } from '../core/util.js';
+import { zufall } from '../core/takt.js';
 import { Craft } from '../sim/craft.js';
 import { coast } from '../sim/orbit.js';
 import { BODIES } from '../data/bodies.js';
@@ -9,7 +10,7 @@ import { makePerson } from '../data/people.js';
 
 export const KEY = 'space-tycoon.stand', VERSION = 1;
 
-export function newState(seed = (Math.random() * 1e9) | 0) {
+export function newState(seed = (zufall() * 1e9) | 0) {
   const r = rng(seed), crew = [], names = new Set();
   for (let i = 0; i < 3; i++) { const p = makePerson(r, i + 1, names); names.add(p.name); crew.push(p); }
   // Damit jede Fachrichtung einmal vertreten ist
@@ -19,7 +20,7 @@ export function newState(seed = (Math.random() * 1e9) | 0) {
     tech: [], designs: [], recent: [], draft: null, crew,
     flight: null, ships: [], bases: [], stations: [], sats: [], flags: [], rovers: [],
     coll: {}, finds: {}, sci: {}, scan: {}, visited: {},
-    done: {}, awards: {}, contracts: [], offers: [], offerUt: 0,
+    done: {}, awards: {}, contracts: [], offers: [], offerUt: 0, spende: null,
     news: [], hints: {}, dead: [],
     stats: { starts: 0, landungen: 0, verloren: 0, verdient: 0, ausgegeben: 0, fp: 0, proben: 0, hoch: 0, schnell: 0, fern: 0 },
     set: { ton: 0.7, musik: 0.5, stueck: true, hilfe: true, grafik: 'hoch' },
@@ -85,12 +86,17 @@ export function wipe(sandbox = false) { const k = slot(sandbox); delete memory[k
 export const ENDLESS = 1e9;
 export function newSandbox(seed) { const S = newState(seed); S.sandbox = true; S.tech = TECHS.map((t) => t.id); S.money = ENDLESS; return S; }
 
-/** Ergänzt fehlende Felder älterer Spielstände. */
+/** Hat das Feld die Art, die das Spiel erwartet? Aus einer kaputten Zahl macht JSON null. Wo null erlaubt ist, darf alles stehen. */
+const passt = (x, soll) => (soll === null ? x !== undefined : typeof soll === 'object' ? !!x && typeof x === 'object' && Array.isArray(x) === Array.isArray(soll) : typeof soll === 'number' ? Number.isFinite(x) : typeof x === typeof soll);
+/** Ergänzt fehlende Felder älterer Spielstände und ersetzt unbrauchbare. */
 export function migrate(S) {
   if (!S || typeof S !== 'object' || !Array.isArray(S.crew)) return null;
   const n = newState(1);
-  for (const k of Object.keys(n)) if (S[k] === undefined) S[k] = n[k];
-  for (const k of ['stats', 'set']) for (const j of Object.keys(n[k])) S[k][j] ??= n[k][j];
+  for (const k of Object.keys(n)) if (!passt(S[k], n[k])) S[k] = n[k];
+  for (const k of ['stats', 'set']) for (const j of Object.keys(n[k])) if (!passt(S[k][j], n[k][j])) S[k][j] = n[k][j];
+  // Wer unterwegs sein soll, aber in keinem Flug, Schiff, Haus und keiner Lieferung sitzt, wäre für immer verschollen. Er steht wieder auf der Erde.
+  const orte = [S.flight, ...S.ships, ...S.bases, ...S.bases.flatMap((b) => b?.orders ?? []), ...S.stations], da = new Set(orte.flatMap((o) => o?.crew ?? []));
+  for (const p of S.crew) if (p && p.at !== 'erde' && p.at !== 'erholung' && !da.has(p.id)) p.at = 'erde';
   if (S.sandbox) { S.money = ENDLESS; S.tech = TECHS.map((t) => t.id); }
   S.v = VERSION;
   return S;

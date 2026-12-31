@@ -107,7 +107,7 @@ startet einen kleinen Webserver auf http://localhost:8080. Jeder andere statisch
 npm test
 ```
 
-prüft Bahnmechanik, Autopilot und Spielregeln: Unter anderem fliegt KONRAD dabei zum Mond und zurück.
+prüft erst Bahnmechanik, Autopilot und Spielregeln, dann das ganze Spiel im Browser: Unter anderem fliegt KONRAD dabei zum Mond und zurück, ein Zufallsspieler drückt wahllos Knöpfe, und jede Ansicht wird mit einem Vergleichsbild verglichen. Dafür braucht es einmalig `npm install` und `npx playwright install chromium`. Näheres in [tests/README.md](tests/README.md), gefundene Fehler in [BUGS.md](BUGS.md).
 
 | Ordner | Inhalt |
 | --- | --- |

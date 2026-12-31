@@ -1,4 +1,5 @@
 // Kleine Helfer, die überall gebraucht werden: Mathematik, Zufall, Zahlenformat.
+import { zufall, jetzt } from './takt.js';
 export const TAU = Math.PI * 2;
 export const G0 = 9.80665;
 export const DAY = 86400;
@@ -38,7 +39,7 @@ export function noise1(seed, x, period) {
   return (a + (b - a) * t) * 2 - 1;
 }
 
-export const pick = (arr, r = Math.random) => arr[Math.floor(r() * arr.length) % arr.length];
+export const pick = (arr, r = zufall) => arr[Math.floor(r() * arr.length) % arr.length];
 
 // ---------- Zahlen für Menschen ----------
 // \u00a0 ist ein geschütztes Leerzeichen: Zahl und Einheit bleiben in einer Zeile
@@ -115,7 +116,7 @@ export class Emitter {
 /** Lange Rechnung als Generator in Häppchen abarbeiten, damit das Bild nicht stehen bleibt. Liefert eine Funktion zum Abbrechen. */
 export function crunch(it, step, done, ms = 40) {
   let stop = false; const work = () => {
-    if (stop) return; const t = performance.now(); let s; try { do s = it.next(); while (!s.done && performance.now() - t < ms); } catch (e) { console.error(e); done(null); return; }
+    if (stop) return; const t = jetzt(); let s; try { do s = it.next(); while (!s.done && jetzt() - t < ms); } catch (e) { console.error(e); done(null); return; }
     if (s.done) done(s.value); else { step(s.value); setTimeout(work, 0); }
   }; setTimeout(work, 60); return () => { stop = true; };
 }

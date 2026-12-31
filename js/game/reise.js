@@ -7,6 +7,7 @@ import { BODIES } from '../data/bodies.js';
 import { ascend, capture, land, goHome, transfer, rejoin, firstBurn, say } from '../sim/autopilot.js';
 import { packCraft, unpackCraft } from './state.js';
 import { um } from '../data/sprache.js';
+import { jetzt } from '../core/takt.js';
 
 /** Knapper als so viele m/s darf die Heimkehr nicht ausgehen, denn kein Flug gleicht dem anderen aufs Haar. */
 export const RESERVE = 40;
@@ -26,7 +27,7 @@ export function rendezvous(c, ut, a) {
 export const spend = (c, { lost, have }) => { for (const p of c.live) if (p.fuel && !p.d.eng?.solid) p.fuel *= 1 - lost / have; c.massProps(); c.ucx = c.cx; c.ucy = c.cy; };
 
 /** Lange Rechnung innerhalb eines Bordprogramms, in Häppchen je Bild */
-function* sliced(it) { for (;;) { const t = performance.now(); let r; do r = it.next(); while (!r.done && performance.now() - t < 9); if (r.done) return r.value; yield; } }
+function* sliced(it) { for (;;) { const t = jetzt(); let r; do r = it.next(); while (!r.done && jetzt() - t < 9); if (r.done) return r.value; yield; } }
 
 /** Der richtige Starttag: Der Aufstieg wird zur Probe geflogen, dann verschiebt sich der Start, bis der Weg zum Ziel
  *  gleich nach Erreichen der Umlaufbahn beginnt. So wartet niemand tagelang im All. Liefert die Startzeit. */

@@ -27,6 +27,10 @@ export const sunOf = (b) => BODIES[b.body].sun ?? 1;
 export const capacity = (b) => cells(b).reduce((s, c) => s + (c.t <= 0 ? c.d.store ?? 0 : 0), 0);
 /** Freier Landeplatz neben der Basis, für jedes weitere Schiff ein Stück weiter außen */
 export function landingSpot(S, b) { const R = BODIES[b.body].R, k = S.ships.filter((s) => s.landed && s.body === b.body && Math.abs(wrapPi(s.landed.th - b.th)) * R < 420).length; return wrapPi(b.th + (100 + 34 * k) / R); }
+/** Ist diese Person gerade mit dem Rover unterwegs? */
+export const away = (b, id) => !!b.trip?.crew.includes(id);
+/** Freie Plätze in Basis oder Station. Wer schon im Linienflug sitzt, hat sein Bett sicher. */
+export const room = (b) => (b.lvl !== undefined ? 3 * b.lvl : beds(b)) - b.crew.length - (b.orders ?? []).reduce((s, o) => s + (o.crew?.length ?? 0), 0);
 export const beds = (b) => cells(b).reduce((s, c) => s + (c.t <= 0 ? c.d.beds ?? 0 : 0), 0);
 
 /** Darf das Modul an diese Stelle? Liefert null oder den Grund dagegen. */
@@ -53,9 +57,11 @@ export function build(S, b, id, x, y) {
   return null;
 }
 
-/** Würde beim Abriss etwas den Anschluss verlieren? */
+/** Stehen nach dem Abriss noch genug Betten für alle Bewohner? */
+export const bedsNeeded = (b, x, y) => { const c = at(b, x, y); return !!c && c.t <= 0 && !!MODULES[c.m].beds && room(b) < MODULES[c.m].beds; };
+/** Geht der Abriss, ohne dass jemand sein Bett oder ein Modul den Anschluss verliert? */
 export function canRemove(b, x, y) {
-  const c = at(b, x, y); if (!c || MODULES[c.m].fix) return false;
+  const c = at(b, x, y); if (!c || MODULES[c.m].fix || bedsNeeded(b, x, y)) return false;
   const seen = new Set([key(0, 0)]), q = [[0, 0]];
   while (q.length) { const [a, d] = q.pop(); for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const k = key(a + dx, d + dy); if (b.grid[k] && !seen.has(k) && k !== key(x, y)) { seen.add(k); q.push([a + dx, d + dy]); } } }
   return seen.size === Object.keys(b.grid).length - 1;

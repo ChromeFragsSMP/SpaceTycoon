@@ -4,6 +4,7 @@ import { CLIENTS } from '../data/people.js';
 import { SAMPLES } from '../data/samples.js';
 import { am, auf, des, um, vom } from '../data/sprache.js';
 import { DAY, pick, fmt0 } from '../core/util.js';
+import { zufall } from '../core/takt.js';
 
 /** Himmelskörper, die für Kundschaft schon in Frage kommen: alles Besuchte und der nächste Schritt. */
 function reach(S) {
@@ -72,7 +73,7 @@ export function rollOffers(S, n = 4, keep = []) {
     const kind = pick(kinds), c = KINDS[kind](S);
     if (!c || seen.has(c.title) || out.filter((o) => o.kind === kind).length > 1) continue;
     seen.add(c.title);
-    out.push({ id: 'c' + S.seq++, kind, ...c, eur: Math.round(c.eur * (0.9 + Math.random() * 0.25) * 10) / 10, due: deadline(S, c.body ?? 'erde') });
+    out.push({ id: 'c' + S.seq++, kind, ...c, eur: Math.round(c.eur * (0.9 + zufall() * 0.25) * 10) / 10, due: deadline(S, c.body ?? 'erde') });
   }
   S.offers = out; S.offerUt = S.ut;
   return out;

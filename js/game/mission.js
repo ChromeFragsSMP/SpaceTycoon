@@ -1,5 +1,6 @@
 // Eine Mission verbindet die Flugsimulation mit der Agentur: Messungen, Etappen, Fracht, Aussteigen, Bergung.
 import { Emitter, DAY, clamp, wrapPi } from '../core/util.js';
+import { zufall } from '../core/takt.js';
 import { dropLoad, rendezvous, spend } from './reise.js';
 import { BODIES, LAUNCH_THETA, biomeId, surface, isWater } from '../data/bodies.js';
 import { SAMPLES_OF } from '../data/samples.js';
@@ -11,6 +12,7 @@ import { packCraft, unpackCraft } from './state.js';
 import { Walker, Rover } from './eva.js';
 import { rocksNear, findNear } from './rocks.js';
 import { distOf } from './contracts.js';
+import { room, away } from './base.js';
 import { am } from '../data/sprache.js';
 
 export const INSTRUMENTS = {
@@ -35,7 +37,7 @@ export class Mission extends Emitter {
   static launch(game, rows, name, crew = [], guests = [], pad = null) {
     const cost = designCost(rows), c = new Craft(rows, name);
     if (!game.spend(cost, `Bau „${name}“`)) return null;
-    c.crew = [...guests.map((g) => 'gast:' + g), ...crew];
+    c.crew = [...guests.flatMap((g) => Array(game.S.contracts.find((x) => x.id === g)?.goal.n ?? 1).fill('gast:' + g)), ...crew]; // je Gast ein Platz
     for (const id of crew) game.person(id).at = 'flug';
     c.placeOn(BODIES.erde, LAUNCH_THETA);
     const m = new Mission(game, c, { cost, guests }); m.startMass = c.mass; m.pad = pad;
@@ -43,7 +45,7 @@ export class Mission extends Emitter {
   }
   static resume(game, ship) {
     const S = game.S, c = unpackCraft(ship, S.ut), i = S.ships.indexOf(ship); if (i >= 0) S.ships.splice(i, 1);
-    const m = new Mission(game, c, { ...ship.meta, id: ship.id }); m.left = ship.left ?? (c.body.id === 'erde' && c.landed && m.meta.maxAlt < 50 ? undefined : c.body.id); if (ship.held) m.held = ship.held; return m;
+    const m = new Mission(game, c, { ...ship.meta, id: ship.id }); m.left = ship.left ?? (c.body.id === 'erde' && c.landed && m.meta.maxAlt < 50 ? undefined : c.body.id); if (ship.held) m.held = ship.held; m.drills = ship.drills ?? 0; m.docked = S.stations.find((s) => s.id === ship.docked) ?? null; return m;
   }
 
   // ---------- Verdrahtung ----------
@@ -67,6 +69,7 @@ export class Mission extends Emitter {
   /** Laufende Prüfung von Höhen, Geschwindigkeiten und Bahnen. */
   watch() {
     const c = this.f.craft; if (!c || this.f.over) return;
+    if (this.docked && (this.f.thrusting || c.landed || c.body.id !== this.docked.body)) this.docked = null; // wer wegfliegt, hat abgelegt
     const m = this.meta, S = this.g.S;
     if (c.body.id === 'erde') m.maxAlt = Math.max(m.maxAlt, c.alt); else m.maxAlt = Math.max(m.maxAlt, 1e6);
     const v = c.landed ? 0 : c.speed;
@@ -130,7 +133,7 @@ export class Mission extends Emitter {
   drill() {
     if (!this.canDrill()) return null; this.drills++;
     const c = this.f.craft, bio = biomeId(c.body, c.th), l = SAMPLES_OF[c.body.id].filter((s) => !s.bio || s.bio.includes(bio));
-    const w = l.map((s) => [0, 4, 3, 1.6][s.rar]); let r = Math.random() * w.reduce((a, x) => a + x, 0), k = 0; while (r > w[k] && k < l.length - 1) r -= w[k++];
+    const w = l.map((s) => [0, 4, 3, 1.6][s.rar]); let r = zufall() * w.reduce((a, x) => a + x, 0), k = 0; while (r > w[k] && k < l.length - 1) r -= w[k++];
     c.samples.push(l[k].id); this.emit('probe', { s: l[k], n: c.samples.length, max: c.slots }); return l[k];
   }
 
@@ -217,8 +220,8 @@ export class Mission extends Emitter {
     let n = 0; for (const p of this.loads()) { if (p.load === 'material') { b.res.material += p.d.amount; n++; } else if (p.load === 'vorrat') { b.res.vorrat += p.d.amount * 0.75; b.res.wasser += p.d.amount * 0.25; n++; } else continue; this.strip(p); }
     if (n) { this.g.check('fracht', { base: b.id }); this.emit('entladen', { b, n }); } return n;
   }
-  moveIn(b, id) { const c = this.f.craft, i = c.crew.indexOf(id); if (i < 0) return false; c.crew.splice(i, 1); b.crew.push(id); this.g.person(id).at = b.id; return true; }
-  moveOut(b, id) { const c = this.f.craft; if (c.crew.length >= c.crewMax) return false; b.crew.splice(b.crew.indexOf(id), 1); c.crew.push(id); this.g.person(id).at = 'flug'; return true; }
+  moveIn(b, id) { const c = this.f.craft, i = c.crew.indexOf(id); if (i < 0 || room(b) < 1) return false; c.crew.splice(i, 1); b.crew.push(id); this.g.person(id).at = b.id; return true; }
+  moveOut(b, id) { const c = this.f.craft; if (c.crew.length >= c.crewMax || !b.crew.includes(id) || away(b, id)) return false; b.crew.splice(b.crew.indexOf(id), 1); c.crew.push(id); this.g.person(id).at = 'flug'; return true; }
   loadSamples(b) { const c = this.f.craft, n = b.samples.splice(0, c.slots - c.samples.length); c.samples.push(...n); return n.length; }
   /** Tankt aus einem Vorrat (Tonnen). Liefert die getankte Menge in t. */
   refuel(have) {
@@ -231,7 +234,7 @@ export class Mission extends Emitter {
   dock(st) {
     const c = this.f.craft, v = Math.sqrt(c.body.mu / st.a), n = rendezvous(c, this.f.ut, st.a);
     if (n.have < n.lost) return `Für das Rendezvous fehlt Treibstoff (${Math.round(n.need)} m/s nötig)`; spend(c, n);
-    const dt = 5400 + Math.random() * 5400; this.f.ut += dt; this.g.advance(this.f.ut - this.g.S.ut);
+    const dt = 5400 + zufall() * 5400; this.f.ut += dt; this.g.advance(this.f.ut - this.g.S.ut);
     const th = st.ph + this.f.ut * v / st.a; Object.assign(c, { x: st.a * Math.cos(th), y: st.a * Math.sin(th), vx: -v * Math.sin(th), vy: v * Math.cos(th), rail: null, w: 0, dir: th + Math.PI / 2 }); this.f.node = null;
     this.docked = st; this.emit('angedockt', st); return null;
   }
@@ -239,7 +242,7 @@ export class Mission extends Emitter {
   // ---------- Ende ----------
   /** Auf der Erde gelandet: Fahrzeug, Leute und Proben bergen. */
   recover() {
-    const c = this.f.craft, g = this.g, S = g.S; if (!c?.landed || c.body.id !== 'erde') return null;
+    const c = this.f.craft, g = this.g, S = g.S; if (this.ended || !c?.landed || c.body.id !== 'erde') return null;
     const km = Math.abs(wrapPi(c.th - LAUNCH_THETA)) * c.body.R / 1e3, k = clamp(0.9 - km / 900, 0.6, 0.9), val = partsValue(c.live) * k;
     const res = { value: val, km, share: k, crew: [], samples: [], guests: [], flight: this.f.ut - this.meta.launch };
     g.earn(val, 'Bergung');
@@ -262,19 +265,21 @@ export class Mission extends Emitter {
     const c = this.f.craft, S = this.g.S; if (this.ended) return; if (this.walk) { this.walk.th = c.th; this.rover = null; this.enter(); }
     if (this.f.over || !c) { this.ended = 'weg'; return; }
     if (!this.safe()) { this.f.destroy('Unbemannt in die Atmosphäre gefallen'); return; }
-    S.ships.push(packCraft(c, this.f.ut, { id: this.meta.id, meta: { ...this.meta } })); this.ended = 'verlassen'; this.g.save(); this.emit('ende', null);
+    S.ships.push(packCraft(c, this.f.ut, this.extras())); this.ended = 'verlassen'; this.g.save(); this.emit('ende', null);
   }
   /** Unbemannter Träger ohne Schirm, dessen Fracht abgeliefert ist: er darf planmäßig verglühen. */
   spentCarrier() { const c = this.f.craft; return !!c && !c.landed && !c.crew.length && !c.chutes.length && !this.loads().length && !c.samples.length && this.safe(); }
   retire() { if (this.ended || !this.spentCarrier()) return false; this.ended = 'entsorgt'; const c = this.f.craft; this.g.news(`„${c.name}“ ${c.body.id === 'erde' ? 'ist nach getaner Arbeit planmäßig verglüht' : `bleibt nach getaner Arbeit ${am(c.body.id)} zurück`}`); this.g.save(); this.emit('ende', null); return true; }
+  /** Was außer dem Fahrzeug selbst aufgehoben werden muss */
+  extras() { return { id: this.meta.id, meta: { ...this.meta }, held: this.held ?? null, drills: this.drills, docked: this.docked?.id ?? null }; }
   /** Momentaufnahme für die Sicherung mitten im Flug. */
   snapshot() {
     const c = this.f.craft; if (this.ended || this.f.over || !c) return null;
-    const o = packCraft(c, this.f.ut, { id: this.meta.id, meta: { ...this.meta }, left: this.left ?? null, held: this.held ?? null }); if (this.walk) o.samples = [...o.samples, ...this.walk.pack].slice(0, c.slots); return o;
+    const o = packCraft(c, this.f.ut, { ...this.extras(), left: this.left ?? null }); if (this.walk) o.samples = [...o.samples, ...this.walk.pack].slice(0, c.slots); return o;
   }
   get onPad() { const c = this.f.craft; return !!c?.landed && !this.left && c.body.id === 'erde'; }
   /** Start abbrechen, solange die Rakete unberührt auf der Rampe steht. */
-  scrub() { const c = this.f.craft; if (!this.onPad) return false; for (const id of c.crew) { const p = this.g.person(id); if (p) p.at = 'erde'; } this.g.earn(this.meta.cost, 'Start abgesagt'); this.ended = 'abgesagt'; this.emit('ende', null); return true; }
+  scrub() { const c = this.f.craft; if (this.ended || !this.onPad) return false; for (const id of c.crew) { const p = this.g.person(id); if (p) p.at = 'erde'; } this.g.earn(this.meta.cost, 'Start abgesagt'); this.ended = 'abgesagt'; this.emit('ende', null); return true; }
 
   lost({ why, c }) {
     const g = this.g, S = g.S; if (this.ended) return; this.ended = 'verloren'; S.stats.verloren++; g.award('feuerwerk'); if (c.body.star) g.award('sonne');

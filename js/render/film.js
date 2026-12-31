@@ -55,7 +55,7 @@ export class Film {
   /** gl: Kontext des Himmels (oder eigener), out: dessen Leinwand, scene: Zeichnung, die danach nur noch als Vorlage dient */
   constructor(gl, out, scene, level = 3) {
     this.gl = gl; this.out = out; this.scene = scene; this.level = 0; this.slow = 0; level = Math.min(level, tuning.cap); this.t = 0; this.sky = null; if (!gl || !level) return;
-    try { this.init(); this.set(level); out.addEventListener('webglcontextlost', () => this.lost()); } catch (e) { console.warn('Filmlook aus: ' + e.message); this.gl = null; this.set(0); }
+    try { this.init(); this.set(level); out.addEventListener('webglcontextlost', (e) => { e.preventDefault(); this.lost(); }); out.addEventListener('webglcontextrestored', () => this.found(gl)); } catch (e) { console.warn('Filmlook aus: ' + e.message); this.gl = null; this.set(0); }
   }
   init() {
     const gl = this.gl, mk = (t, s) => { const o = gl.createShader(t); gl.shaderSource(o, s); gl.compileShader(o); if (!gl.getShaderParameter(o, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(o)); return o; }, vs = mk(gl.VERTEX_SHADER, VS);
@@ -75,7 +75,9 @@ export class Film {
   lower() { if (!this.on) return false; tuning.cap = this.level === 3 ? 2 : 0; this.set(tuning.cap); return true; }
   /** Bildzeiten beobachten, für Räume ohne eigene Drosselung */
   watch(dt) { if (!tuning.auto || !this.on) return false; if (dt > 0.036 && dt < 0.3) this.slow += Math.min(4, dt / 0.036); else this.slow = Math.max(0, this.slow - 0.4); return this.slow > 40 && this.lower(); }
-  lost() { this.gl = null; this.level = 0; this.scene.style.opacity = ''; }
+  lost() { if (this.gl) this.before = this.level; this.gl = null; this.level = 0; this.scene.style.opacity = ''; }
+  /** Die Grafikkarte ist wieder da: neu einrichten und weiter wie zuvor */
+  found(gl) { this.gl = gl; this.sky = null; try { this.init(); this.set(Math.min(this.before ?? 0, tuning.cap)); } catch (e) { console.warn('Filmlook aus: ' + e.message); this.lost(); } }
   /** Der Himmel zeichnet hierhin statt auf die Leinwand. */
   target(w, h) { const f = this.buf('sky', w, h); this.gl.bindFramebuffer(this.gl.FRAMEBUFFER, f.f); this.gl.viewport(0, 0, f.w, f.h); this.sky = f; }
   pass(name, to, w, h, tex) {

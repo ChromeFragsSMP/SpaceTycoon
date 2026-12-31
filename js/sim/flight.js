@@ -5,6 +5,7 @@ import { nextEvent, crossSOI, Orbit } from './orbit.js';
 import { density, surface, biomeId, isWater, flatSpot } from '../data/bodies.js';
 import { CELL } from '../data/parts.js';
 import { Emitter, clamp, wrapPi } from '../core/util.js';
+import { zufall } from '../core/takt.js';
 
 const { cos, sin, hypot, abs, max, min, atan2, sign, sqrt, PI } = Math;
 export const TICK = 1 / 60;
@@ -223,7 +224,7 @@ export class Flight extends Emitter {
       if (push) {
         const nx = cos(c.dir), ny = sin(c.dir), side = d.cx - c.cx;
         if (abs(side) > 0.8) { const s = sign(side) * 3.2; d.vx += -ny * s; d.vy += nx * s; d.w += sign(side) * 0.12; }
-        else { d.vx -= nx * push; d.vy -= ny * push; d.w += (Math.random() - 0.5) * 0.04; }
+        else { d.vx -= nx * push; d.vy -= ny * push; d.w += (zufall() - 0.5) * 0.04; }
       }
       this.debris.push(d); out.push(d);
     }

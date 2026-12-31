@@ -29,6 +29,13 @@ function* ready(f) {
   return false;
 }
 
+/** Zündet als Nächstes ein Feststofftriebwerk? Das brennt ab der Zündung mit vollem Schub und lässt sich nicht mehr abstellen, darum erst ausrichten und abwarten. */
+function festVoran(c) {
+  if (c.thrust(1, 0).F > 0) return false; const v = c.clone();
+  for (let i = 0; i < 10 && !(v.thrust(1, 0).F > 0); i++) { const pl = v.plan(); if (!pl || pl.type === 'schirme') return false; v.stage(pl); }
+  return v.live.some((e) => e.on && e.d.eng?.solid && v.hasFuel(e));
+}
+
 /** Leere Booster und Außentanks sofort loswerden, auch wenn der Kern noch brennt. */
 function shed(f) {
   const c = f.craft;
@@ -42,9 +49,7 @@ function burnTime(c, dv) {
   for (let i = 0; i < 30 && left > 0; i++) {
     let { F, flow } = v.thrust(1, p);
     if (!F) { const pl = v.plan(); if (!pl || pl.type === 'schirme') break; v.stage(pl); t += 1; continue; }
-    let run = Infinity; const need = new Map();
-    for (const e of v.live) if (e.on && v.hasFuel(e)) { const mf = e.d.eng.fv / (e.d.eng.iv * G0); if (e.d.eng.solid) run = min(run, e.fuel / mf); else need.set(e.seg, (need.get(e.seg) ?? 0) + mf); }
-    for (const [s, mf] of need) run = min(run, v.segs[s].tanks.reduce((x, q) => x + q.fuel, 0) / mf);
+    const run = brennt(v);
     const ve = F / flow, full = ve * Math.log(v.mass / max(v.mass - flow * run, 1));
     if (full >= left) return t + v.mass / flow * (1 - exp(-left / ve));
     left -= full; t += run; v.burn(run, 1, p); for (const q of v.live) if (q.fuel < 0.05) q.fuel = 0; v.massProps();
@@ -61,7 +66,7 @@ export function* burnNode(f, { quiet = false, text = 'Führe Manöver aus' } = {
   const s = c.orbit(f.ut).at(n.t), v = fromNode(s, n), dv = hypot(v.dvx, v.dvy);
   if (dv < 0.03) { f.node = null; return; }
   if (c.landed) return 'Erst abheben, dann Manöver fliegen';
-  if (!(yield* ready(f))) return 'Kein Triebwerk mit Treibstoff';
+  if (!festVoran(c) && !(yield* ready(f))) return 'Kein Triebwerk mit Treibstoff';
   const T = burnTime(c, dv), start = n.t - burnTime(c, dv / 2);
   if (!quiet) say(f, start - f.ut > 60 ? 'Warte auf den Zündzeitpunkt' : 'Richte aus');
   if (start - f.ut > 90) { f.warpTo(start - 45); while (f.warpEnd) yield; }
@@ -76,7 +81,8 @@ export function* burnNode(f, { quiet = false, text = 'Führe Manöver aus' } = {
   while (true) {
     rx = v.dvx - f.burnDv.x; ry = v.dvy - f.burnDv.y;
     const rem = hypot(rx, ry), along = (rx * v.dvx + ry * v.dvy) / dv;
-    if (along <= 0.02 || rem < 0.04) break;
+    // Feststoff brennt bis zum Schluss: Was über das Ziel hinausgeht, dreht das Schiff zurück, erst danach steht die Bahn fest
+    if (along <= 0.02 || rem < 0.04) { if (!c.burning(0)) break; f.ctl.throttle = 0; if (rem > 3) f.ctl.dir = atan2(ry, rx); yield; continue; }
     const F = thrustNow(c).F;
     if (!F) { f.ctl.throttle = 0; if (!(yield* ready(f))) { f.stopWarp(); return `Treibstoff alle, ${Math.round(rem)} m/s fehlen`; } continue; }
     if (guard % 12 === 0) shed(f);
@@ -337,13 +343,33 @@ export function routeHop(a, z) {
 }
 
 // ---------- Landung ----------
+/** Schubverlauf bei Vollgas: Abschnitte { bis, F, flow, m } bis zum letzten Tropfen. Fällt ein Triebwerk aus oder wird abgestuft, beginnt ein neuer. */
+const verlaeufe = new WeakMap();
+function verlauf(c, k) {
+  const p = pressure(c.body, density(c.body, c.alt)), key = [c.mass, c.live.length, c.live.filter((e) => e.on).length, p, k].join(), alt = verlaeufe.get(c); if (alt?.key === key) return alt.l;
+  const v = c.clone(), l = []; let t = 0;
+  for (let i = 0; i < 12; i++) {
+    const { F, flow } = v.thrust(1, p), m = v.mass; if (!F) { const pl = v.plan(); if (!pl || pl.type === 'schirme' || !l.length) break; v.stage(pl); t += 1; l.push({ bis: t, F: 0, flow: 0, m }); continue; }
+    const run = brennt(v); t += run / k; l.push({ bis: t, F: F * k, flow: flow * k, m }); v.burn(run, 1, p); for (const q of v.live) if (q.fuel < 0.05) q.fuel = 0; v.massProps();
+  }
+  verlaeufe.set(c, { key, l }); return l;
+}
+/** Wie lange brennt alles, was gerade läuft, unverändert weiter? */
+function brennt(v) {
+  let run = Infinity; const need = new Map();
+  for (const e of v.live) if (e.on && v.hasFuel(e)) { const mf = e.d.eng.fv / (e.d.eng.iv * G0); if (e.d.eng.solid) run = min(run, e.fuel / mf); else need.set(e.seg, (need.get(e.seg) ?? 0) + mf); }
+  for (const [s, mf] of need) run = min(run, v.segs[s].tanks.reduce((x, q) => x + q.fuel, 0) / mf);
+  return run;
+}
+
 /** Rechnet eine Vollbremsung gegen die Flugrichtung durch. */
 function brake(c, s, k = 0.92) {
-  const b = c.body; let { x, y, vx, vy } = s, m = c.mass, t = 0;
-  const th = thrustNow(c), F = th.F * k, fl = th.flow * k; let lowest = Infinity;
-  if (!F) return null;
-  const dt = max(0.08, hypot(vx, vy) / (F / m) / 220);
+  const b = c.body; let { x, y, vx, vy } = s, t = 0, lowest = Infinity;
+  const l = verlauf(c, k); if (!l.length) return null;
+  let j = 0, { F, flow: fl, m } = l[0], T = 0, dv = hypot(vx, vy); for (const a of l) { const n = a.bis - T; if (a.F) { const ve = a.F / a.flow, voll = ve * Math.log(a.m / max(a.m - a.flow * n, 1)); if (voll >= dv) { T += a.m / a.flow * (1 - exp(-dv / ve)); break; } dv -= voll; } T = a.bis; }
+  const dt = max(0.08, T / 220);
   for (let i = 0; i < 700; i++) {
+    while (t >= l[j].bis && j < l.length - 1) { j++; ({ F, flow: fl, m } = l[j]); } if (t >= l[j].bis) F = fl = 0;
     const r = hypot(x, y), v = hypot(vx, vy), g = b.mu / r ** 3, alt = r - b.R, vv = (x * vx + y * vy) / r;
     if (v < 2 || (vv > 0 && i > 4 && v < 25)) break;
     let a = F / m; if (b.atmo) a += 0.5 * density(b, alt) * v * v * c.cdaB / m;
@@ -415,6 +441,7 @@ export function* land(f, thGoal = null) {
   if (c.landed) return 'Wir stehen bereits';
   const dense = b.atmo && b.atmo.rho0 > 0.6;
   if (dense) return yield* landChute(f);
+  if (festVoran(c)) return 'Feststofftriebwerke lassen sich nicht drosseln, damit setze ich nicht auf. Erst zünden oder abwerfen';
   if (!(yield* ready(f))) return 'Kein Triebwerk mit Treibstoff';
   const g = b.mu / b.R ** 2;
   if (thrustNow(c).F / (c.mass * g) < 1.25) return 'Schub reicht nicht für eine Landung';
@@ -536,6 +563,7 @@ const HOT = 5600;
 export function* landChute(f) {
   const c = f.craft, b = c.body, ctl = f.ctl;
   let o = c.orbit(f.ut);
+  if ((o.a < 0 || o.ra > b.soi) && c.vv > 0) { const e = yield* capture(f); if (e) return e; o = c.orbit(f.ut); } // auf dem Weg hinaus: erst einfangen, sonst kommt der Eintritt nie
   if (b.id === 'erde' && !c.chutes.length && !c.legs.length) say(f, 'Kein Fallschirm an Bord. Das wird interessant.');
   if (o.a > 0 && o.rp > b.R + b.atmo.h * 0.62) {
     if (!c.live.some((e) => e.d.eng && c.hasFuel(e))) return 'Kein Treibstoff zum Abbremsen';

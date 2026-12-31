@@ -8,6 +8,7 @@ import {
   PCFShadowMap, PerspectiveCamera, PlaneGeometry, PMREMGenerator, PointLight, Quaternion, Raycaster, RenderPass, Scene, SMAAPass, SphereGeometry, SRGBColorSpace, UnrealBloomPass, Vector2, Vector3, WebGLRenderer, WebGLRenderTarget,
 } from './vendor/three.js';
 import { clamp, hash2, lerp, smooth } from '../core/util.js';
+import { jetzt } from '../core/takt.js';
 import { Bin, Kit, ball, bezel, box, capsule, cylinder, lathe, put, ring, slots, weld } from './kit.js';
 import { makeMaterials } from './textures.js';
 import { Pace, lens } from './pace.js';
@@ -46,7 +47,8 @@ export class Cockpit {
     const R = this.renderer = new WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance', stencil: false }); R.outputColorSpace = SRGBColorSpace; R.toneMapping = ACESFilmicToneMapping; R.toneMappingExposure = LICHT3D.belichtung; R.shadowMap.enabled = this.tier === 0; R.shadowMap.type = PCFShadowMap; R.shadowMap.autoUpdate = false; R.info.autoReset = false; this.listen(canvas, 'webglcontextlost', (e) => { e.preventDefault(); if (!this.dead) this.onLost(); });
     this.scene = new Scene(); this.camera = new PerspectiveCamera(FOV, 1.6, 0.03, 3000); this.camera.rotation.order = 'YXZ'; this.scene.add(this.camera); const fine = R.capabilities.getMaxAnisotropy(), models = this.fetchModels(Math.min(8, fine)), steps = [() => { this.mats = makeMaterials(this.bin, fine); }, async () => { this.cabin = await models; }, () => { this.sky = new Starfield(R, this.bin, { rich: this.rich, anisotropy: fine, models: this.cabin && this.models }); this.scene.add(this.sky.build()); }, () => { this.motion = new Motion(this.bin, this.calm); if (this.cabin) this.motion.outside.add(this.cabin.getObjectByName('gondeln')); else this.motion.podMeshes(this.mats); this.scene.add(this.motion.outside); this.buildRoom(); }, () => { this.screens = new Screens(this.bin, this.bridge, fine, this.mats); this.buildDash(); }, () => { this.crew = new Crew(this.bin, this.mats, this.cabin && this.models); this.scene.add(this.crew.group); this.crew.sync(this.bridge.state); }, () => this.buildLight(), () => this.buildComposer()];
     for (const s of steps) { await s(); await wait(); if (this.dead) return; }
-    this.hud = new Hud(this.layer, this.bridge, this.leave, /[?&]debug\b/.test(location.search)); if (this.touch) this.hud.finger(); this.bindInput(); const s = this.bridge.read(); this.motion.update(0.016, s); this.sky.update(0.016, s, this.motion.view, this.camera); this.sky.worlds.update(true); await this.renderer.compileAsync(this.scene, this.camera); if (!this.dead) this.resize();
+    this.hud = new Hud(this.layer, this.bridge, this.leave, /[?&]debug\b/.test(location.search)); if (this.touch) this.hud.finger(); this.bindInput(); const s = this.bridge.read(); this.motion.update(0.016, s); this.sky.update(0.016, s, this.motion.view, this.camera); this.sky.worlds.update(true); if (this.renderer.extensions.has('KHR_parallel_shader_compile')) await this.renderer.compileAsync(this.scene, this.camera); else this.renderer.compile(this.scene, this.camera); // ohne die Erweiterung wartete compileAsync blind und warnte in der Konsole
+    if (!this.dead) this.resize();
   }
 
   // ---------- Modelle aus Blender ----------
@@ -163,7 +165,7 @@ export class Cockpit {
   get ratio() { return Math.min(devicePixelRatio || 1, [2, 1.5, 1, 0.6][this.tier]); }
   resize() { if (this.dead || !this.composer) return; const w = this.layer.clientWidth, h = this.layer.clientHeight; if (!w || !h) return; this.w = w; this.h = h; this.renderer.setPixelRatio(this.ratio); this.renderer.setSize(w, h, false); this.composer.setPixelRatio(this.ratio); this.composer.setSize(w, h); this.camera.aspect = w / h; this.camera.fov = lens(this.look.fov, w / h); this.camera.updateProjectionMatrix(); }
   /** Wird das Bild zäh, fällt eine Stufe weg. Gemessen wird echte Zeit, denn dt ist im Spiel nach oben begrenzt. */
-  ease(now = performance.now()) {
+  ease(now = jetzt()) {
     const step = this.pace.step((now - (this.prev ?? now)) / 1000, this.tier); this.prev = now; if (step === this.tier) return;
     this.tier = step; this.sun.castShadow = this.renderer.shadowMap.enabled && step === 0; this.bloom.enabled = this.smaa.enabled = step < 2; this.shadowT = 9; this.resize();
   }
@@ -209,6 +211,6 @@ export class Cockpit {
   dispose() {
     if (this.dead) return; this.dead = true; for (const o of this.offs) o(); this.offs.length = 0; this.watch?.disconnect(); if (document.pointerLockElement === this.canvas) document.exitPointerLock(); this.hud?.destroy(); this.scene?.traverse((o) => { if (o.isMesh || o.isPoints || o.isSprite) { o.geometry?.dispose(); } }); if (this.scene) { this.scene.environment = null; this.scene.clear(); } const R = this.renderer; if (R && this.mats) { // Three.js legt für Standardmaterialien eine eigene Nachschlagetabelle an, die sonst liegen bliebe
       R.properties.get(this.mats.hull).uniforms?.dfgLUT?.value?.dispose(); }
-    this.bin.dispose(); this.models?.dispose(); if (R) { R.renderLists?.dispose(); Cockpit.leftover = { ...R.info.memory }; R.dispose(); R.forceContextLoss(); } this.canvas?.remove(); this.composer = this.renderer = this.scene = null;
+    this.bin.dispose(); this.models?.dispose(); if (R) { R.renderLists?.dispose(); Cockpit.leftover = { ...R.info.memory }; const lost = R.getContext().isContextLost(); R.dispose(); if (!lost) R.forceContextLoss(); } this.canvas?.remove(); this.composer = this.renderer = this.scene = null;
   }
 }

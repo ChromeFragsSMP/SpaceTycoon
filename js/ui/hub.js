@@ -13,7 +13,7 @@ const NAMES = { halle: ['Montagehalle', 'rakete'], flug: ['Startrampe', 'hoehe']
 
 export class Hub {
   constructor(app) {
-    this.app = app; this.stage = h('div.buehne'); this.signs = h('div.schilder'); this.card = h('section.zielkarte');
+    app.g.rescueBudget(30); this.app = app; this.stage = h('div.buehne'); this.signs = h('div.schilder'); this.card = h('section.zielkarte');
     this.el = h('main.raum.zentrum', app.bar('Raumfahrtzentrum', { back: false, clock: true, extra: [btn('', () => this.news(), { ic: 'post', cls: 'leise', tip: 'Nachrichten', label: 'Nachrichten', size: 22 }), btn('', () => app.settings(), { ic: 'regler', cls: 'leise', tip: 'Einstellungen', label: 'Einstellungen', size: 22 })] }), h('div.platz', this.stage, this.signs, this.card));
     this.tags = HOUSES.map((b) => { const e = h('button.schild', { type: 'button', class: b.row ? 'unten' : 'oben', onclick: () => this.enter(b.id), onpointerenter: () => { if (this.view) this.view.hover = b.id; }, onpointerleave: () => { if (this.view) this.view.hover = null; } }, icon(NAMES[b.id][1], 18), h('span', h('b', b.id === 'auftraege' && app.g.S.sandbox ? 'Erfolge' : NAMES[b.id][0]), h('small', '')), h('i.plakette', { hidden: true })); this.signs.append(e); return { b, e }; });
     this.info(); this.goalCard(); this.offs = ['orden', 'etappe', 'technik', 'angebote', 'auftrag', 'leute', 'fp'].map((k) => app.g.on(k, () => { this.info(); this.goalCard(); }));

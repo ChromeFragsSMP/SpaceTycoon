@@ -51,6 +51,8 @@ export class Game extends Emitter {
   // ---------- Aufträge ----------
   accept(id) { const S = this.S, i = S.offers.findIndex((o) => o.id === id); if (i < 0 || S.contracts.length >= C.MAX_ACTIVE) return false; const [c] = S.offers.splice(i, 1); S.contracts.push(c); this.emit('auftrag-neu', c); return true; }
   drop(id) { const S = this.S, i = S.contracts.findIndex((o) => o.id === id); if (i < 0) return; S.contracts.splice(i, 1); this.emit('auftrag-weg', id); }
+  /** Gäste, die noch auf einen Flug warten. Wer schon an Bord eines Schiffs ist, bucht nicht noch einmal. */
+  bookable() { const S = this.S, fort = new Set([...S.ships.flatMap((s) => s.crew), ...(this.live?.f.craft?.crew ?? [])]); return S.contracts.filter((c) => c.goal.guest && !fort.has('gast:' + c.id)); }
   check(type, d) { for (const c of C.check(this.S, type, d)) { this.earn(c.eur, c.title); this.learn(c.fp, c.title); this.news(`Auftrag erfüllt: ${c.title}`, 'auftrag'); this.emit('auftrag', c); } }
   refreshOffers(force) { const S = this.S; if (S.sandbox) return; if (force || S.ut - S.offerUt > 12 * DAY || !S.offers.length) { C.rollOffers(S); this.emit('angebote'); } }
 
@@ -118,6 +120,7 @@ export class Game extends Emitter {
     if (this.quietFp >= 1) { const f = Math.floor(this.quietFp); this.quietFp -= f; S.fp += f; S.stats.fp += f; }
     for (const p of S.crew) if (p.at === 'erholung' && now >= p.back) { p.at = 'erde'; delete p.back; this.emit('leute'); }
     for (const c of [...S.contracts]) if (now > c.due) { this.drop(c.id); this.news(`Auftrag verfallen: ${c.title}`, 'warn'); }
+    if (!this.live) this.rescueBudget(30); // im Flug entscheidet erst die Landung, ob das Geld reicht
     if (now - S.offerUt > 25 * DAY && !S.sandbox) { S.ut = Math.max(S.ut, now); C.rollOffers(S); this.emit('angebote'); }
   }
 
@@ -172,7 +175,7 @@ export class Game extends Emitter {
     this.emit('basis', b);
   }
   /** Bewohner heimholen, im Linienflug enthalten. */
-  recall(b, id) { const i = b.crew.indexOf(id); if (i < 0) return; const c = this.orderCost(b, 'crew') * 0.5; if (!this.spend(c, 'Heimflug')) return; b.crew.splice(i, 1); this.person(id).at = 'erde'; this.emit('basis', b); }
+  recall(b, id) { const i = b.crew.indexOf(id); if (i < 0 || B.away(b, id)) return false; const c = this.orderCost(b, 'crew') * 0.5; if (!this.spend(c, 'Heimflug')) return false; b.crew.splice(i, 1); this.person(id).at = 'erde'; this.emit('basis', b); return true; }
   repair(b, x, y) { const c = B.at(b, x, y); if (!c?.kaputt || b.res.material < 0.5) return false; b.res.material -= 0.5; delete c.kaputt; this.emit('basis', b); return true; }
   expedition(b, biome) {
     if (b.trip || b.crew.length < 2 || !B.cells(b).some((c) => c.m === 'garage' && c.t <= 0 && !c.kaputt)) return false;
@@ -210,7 +213,10 @@ export class Game extends Emitter {
   stationMax(st) { return 10 + 14 * st.lvl; }
   upgradeCost(st) { return 14 * st.lvl + 4 * C.distOf(st.body); }
 
-  /** Notgroschen, damit niemand festsitzt: Reicht das Geld nicht mehr für den kleinsten Start, springt der Förderverein ein. */
-  rescueBudget() { const S = this.S; if (S.money >= 3.4 || S.ships.some((x) => x.crew.length)) return false; S.money = 6; this.news('Der Förderverein hat gesammelt: Das Konto ist wieder bei 6 Mio. €.', 'info'); return true; }
+  /** Notgroschen, damit niemand festsitzt: Reicht das Geld nicht mehr für den kleinsten Start, springt der Förderverein ein.
+   *  Wer noch Leute im All hat und ihre Heimholung bezahlen kann, sitzt nicht fest. pause: so viele Tage liegen mindestens zwischen zwei Sammlungen. */
+  rescueBudget(pause = 0) {
+    const S = this.S; if (S.sandbox || S.money >= 3.4 || S.ships.some((x) => x.crew.length && this.rescueCost(x) <= S.money) || pause && S.spende !== null && S.ut - S.spende < pause * DAY) return false; S.money = 6; S.spende = S.ut; this.news('Der Förderverein hat gesammelt: Das Konto ist wieder bei 6 Mio. €.', 'info'); return true;
+  }
 }
 const thDeg = (deg) => { let t = deg * Math.PI / 180 - Math.PI / 2; if (t > Math.PI) t -= 2 * Math.PI; return t; };

@@ -1,5 +1,5 @@
 // Fenster rund um den Flug: Abrechnung nach der Heimkehr, Verlustmeldung, Reiseziele, Besatzungswechsel.
-import { h, icon, fill, dialog, askText } from './dom.js';
+import { h, icon, fill, dialog, askText, toast } from './dom.js';
 import { face } from './konrad.js';
 import { portrait } from '../render/people.js';
 import { itemCanvas } from '../render/itemart.js';
@@ -11,7 +11,7 @@ import { TECH } from '../data/techs.js';
 import { needs, TO_ORBIT } from '../game/reach.js';
 import { trial, returns } from '../game/reise.js';
 import { auf, um, vom, zum } from '../data/sprache.js';
-import { beds, landingSpot } from '../game/base.js';
+import { away, beds, landingSpot, room } from '../game/base.js';
 import { routeHop } from '../sim/autopilot.js';
 import { analyze } from '../sim/vessel.js';
 import { fmt0, fmtMoney, fmtDist, fmtDur, fmtSpeed, crunch, DAY } from '../core/util.js';
@@ -101,7 +101,7 @@ export function tripCheck(app, m, z, fn) {
 /** Leute zwischen Schiff und Basis oder Station verschieben */
 export function crewSwap(app, m, b, done) {
   const g = app.g, station = b.lvl !== undefined, max = station ? 3 * b.lvl : beds(b), body = h('div.tausch');
-  const col = (title, ids, cap, fn, full) => h('section', h('h3', title, h('span.marke', `${ids.length} von ${cap}`)), h('div.leute.hell', ids.length ? ids.map((id) => { const p = g.person(id); return p ? h('button.mensch', { type: 'button', onclick: () => { if (full()) { sfx('nein'); return; } fn(id); sfx('tipp'); draw(); } }, portrait(p, 44), h('span', h('b', p.name), h('small', `Flug ${p.skill.flug}, Forschung ${p.skill.forschung}, Technik ${p.skill.technik}`)), icon('tauschen', 18)) : h('div.mensch', h('span.gastbild', icon('koffer', 22)), h('span', h('b', 'Zahlender Gast'), h('small', 'bleibt im Schiff'))); }) : h('p.matt', 'Niemand.')));
-  const draw = () => { const c = m.f.craft; fill(body, col('An Bord', c.crew, c.crewMax, (id) => m.moveIn(b, id), () => b.crew.length >= max), col(b.name, b.crew, max, (id) => m.moveOut(b, id), () => c.crew.length >= c.crewMax)); };
+  const col = (title, ids, cap, fn, full, gone = () => false) => h('section', h('h3', title, h('span.marke', `${ids.length} von ${cap}`)), h('div.leute.hell', ids.length ? ids.map((id) => { const p = g.person(id); return p ? h('button.mensch', { type: 'button', onclick: () => { if (gone(id)) { sfx('nein'); toast(`${p.name} ist gerade mit dem Rover unterwegs.`, 'info', 'rover'); return; } if (full()) { sfx('nein'); return; } fn(id); sfx('tipp'); draw(); } }, portrait(p, 44), h('span', h('b', p.name), h('small', `Flug ${p.skill.flug}, Forschung ${p.skill.forschung}, Technik ${p.skill.technik}`)), icon('tauschen', 18)) : h('div.mensch', h('span.gastbild', icon('koffer', 22)), h('span', h('b', 'Zahlender Gast'), h('small', 'bleibt im Schiff'))); }) : h('p.matt', 'Niemand.')));
+  const draw = () => { const c = m.f.craft; fill(body, col('An Bord', c.crew, c.crewMax, (id) => m.moveIn(b, id), () => room(b) < 1), col(b.name, b.crew, max, (id) => m.moveOut(b, id), () => c.crew.length >= c.crewMax, (id) => away(b, id))); };
   draw(); dialog({ title: 'Besatzung wechseln', ic: 'leute', cls: 'breit', body: [body, h('p.matt', station ? 'Wer auf der Station wohnt, forscht dort und kostet nichts.' : 'Bewohner halten die Basis am Laufen. Sie brauchen Betten und Vorräte.')], actions: [{ t: 'Fertig', cls: 'haupt' }], onClose: done });
 }

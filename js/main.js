@@ -2,6 +2,7 @@
 import { Game } from './game/game.js';
 import { newState, newSandbox, load, wipe, storable } from './game/state.js';
 import { Emitter, DAY, clamp, fmt0, fmtMoney, fmtDate } from './core/util.js';
+import { bild, jetzt } from './core/takt.js';
 import { h, btn, icon, toast, initTips, hideTip, dialogOpen, closeTop, closeAll } from './ui/dom.js';
 import { Konrad } from './ui/konrad.js';
 import { wake, sfx, setVolume, setMood, tickMusic, ambience } from './core/audio.js';
@@ -34,7 +35,7 @@ class App extends Emitter {
     document.addEventListener('visibilitychange', () => { if (document.hidden) { this.g?.save(); this.konto.eilig(); ambience({}); this.room?.blur?.(); } else this.konto.gleiche(); });
     window.addEventListener('pagehide', () => { this.g?.save(); this.konto.eilig(); }); window.addEventListener('online', () => this.konto.gleiche());
     const kept = this.saved?.set; this.modelle(kept?.grafik); if (kept) setVolume(kept); // wer die Musik abgestellt hat, will sie auch auf dem Titelbild nicht hören
-    this.last = performance.now(); this.go('titel'); this.konto.gleiche(); requestAnimationFrame(this.tick);
+    this.last = jetzt(); this.go('titel'); this.konto.gleiche(); bild(this.tick);
   }
 
   /** Modelle aus Blender einschalten, „sparsam“ bleibt bei den Zeichnungen und lädt nichts nach */
@@ -43,6 +44,8 @@ class App extends Emitter {
   // ---------- Spielstand ----------
   get saved() { return load(); }
   play(S) {
+    // Das alte Spiel schließen: Ein anderer Spielstand sichert sich samt laufendem Flug, derselbe wird ersetzt und darf den neuen nicht überschreiben.
+    const alt = this.g; if (alt) { if (!!alt.S.sandbox === !!S.sandbox) alt.save = () => false; else alt.save(); }
     this.g?.map?.clear(); this.g = new Game(S); this.shownMoney = S.money; setVolume(S.set); this.listen();
     if (!storable()) toast('Dieser Browser merkt sich nichts. Bitte den Spielstand vor dem Schließen in den Einstellungen als Text sichern.', 'warn', null, 12000);
     // Lief beim Schließen des Fensters noch ein Flug, geht es genau dort weiter.
@@ -50,7 +53,7 @@ class App extends Emitter {
   }
   /** Ein neuerer Stand aus dem Konto liegt jetzt auf dem Gerät. Läuft dieses Spiel gerade, geht es damit weiter. */
   adopt(sandbox) {
-    if (this.g && !!this.g.S.sandbox === sandbox) { const S = load(sandbox); if (S) { this.g.live = null; this.play(S); toast('Weiter mit dem neueren Spielstand aus dem Konto.', 'gut'); } return; }
+    if (this.g && !!this.g.S.sandbox === sandbox) { const S = load(sandbox); if (S) { this.play(S); toast('Weiter mit dem neueren Spielstand aus dem Konto.', 'gut'); } return; }
     if (this.name === 'titel') this.calm(() => { if (this.name === 'titel' && !this.g) this.go('titel'); });
   }
   fresh(sandbox = !!this.g?.S.sandbox) { wipe(sandbox); this.play(sandbox ? newSandbox() : newState()); }
@@ -118,7 +121,10 @@ class App extends Emitter {
       if ((this.since += dt) > 12) { this.since = 0; if (this.g && this.name !== 'flug') this.g.save(); }
       this.barTick(dt); this.room?.frame?.(dt); tickMusic();
     } catch (err) { if (this.faults++ < 6) console.error(err); }
-    requestAnimationFrame(this.tick);
+    bild(this.tick);
   };
 }
-const app = new App(document.getElementById('app')); window.spacetycoon = app; app.start();
+const app = new App(document.getElementById('app')); window.spacetycoon = app;
+// Der Prüfstand für Tests lädt nur auf dem eigenen Rechner und nur mit ?seed= oder ?debug, nie auf der veröffentlichten Seite.
+if (['localhost', '127.0.0.1', '[::1]'].includes(location.hostname) && /[?&](seed|debug)\b/.test(location.search)) (await import('./debug.js')).einrichten(app);
+app.start();

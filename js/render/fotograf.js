@@ -16,7 +16,7 @@ gl_FragColor=vec4(aus,diffuseColor.a);`;
 
 export class Fotograf {
   constructor(kante = 0) {
-    const cv = this.cv = document.createElement('canvas'); cv.width = cv.height = 512; const R = this.R = new WebGLRenderer({ canvas: cv, antialias: true, alpha: true }); R.toneMapping = NoToneMapping; this.kaputt = false; cv.addEventListener('webglcontextlost', () => { this.kaputt = true; });
+    const cv = this.cv = document.createElement('canvas'); cv.width = cv.height = 512; const R = this.R = new WebGLRenderer({ canvas: cv, antialias: true, alpha: true }); R.toneMapping = NoToneMapping; this.kaputt = false; cv.addEventListener('webglcontextlost', () => { this.kaputt = true; this.M.verloren(); for (const e of this.objekte.values()) for (const q of e.eigene.values()) q.dispose(); }); cv.addEventListener('webglcontextrestored', () => { this.kaputt = false; }); // Three.js bittet selbst um Rückgabe und lädt danach alles neu hoch
     this.M = new Modelle(Math.min(8, R.capabilities.getMaxAnisotropy()), SPIEL, kante); this.szene = new Scene(); this.cam = new OrthographicCamera(-1, 1, 1, -1, 0.1, 200); this.cam.position.z = 100; this.gang = { value: 1 }; this.objekte = new Map(); this.zuletzt = new Map(); this.uhr = 0;
   }
   hat(m) { return this.objekte.has(m.obj); }
@@ -46,5 +46,5 @@ export class Fotograf {
     for (const g of [1, 2, 3]) { this.gang.value = g; R.setClearColor(g === 2 ? 0x8080ff : 0x008c00, g === 1 ? 0 : 1); R.render(this.szene, cam); const c = document.createElement('canvas'); c.width = w; c.height = h; c.getContext('2d').drawImage(cv, 0, cv.height - h, w, h, 0, 0, w, h); aus.push(c); }
     this.szene.remove(o); return aus;
   }
-  dispose() { this.M.dispose(); this.objekte.clear(); this.R.dispose(); this.R.forceContextLoss(); }
+  dispose() { this.M.dispose(); this.objekte.clear(); this.R.dispose(); if (!this.kaputt) this.R.forceContextLoss(); }
 }
