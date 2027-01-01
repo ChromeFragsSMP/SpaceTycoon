@@ -7,7 +7,7 @@ import { mapped, materials, relight, studio, vergriffen } from './material.js';
 /** Bildpunkte je Meter. Das ist zugleich die Entfernungsstufe: Ein fernes Raumschiff ist ein kleines Bild. */
 const STUFEN = [10, 20, 40, 80, 160, 240], GROSS = 4.2e6, SPEICHER = 30e6, ZUSAMMEN = 1200, PECH = 4, PAUSE = 60000;
 const speicher = new Map(), wunsch = new Map(), gesperrt = new Map(), offen = new Set(), zuschauer = new Set();
-let an = false, foto = null, laeuft = false, kante = 0, belegt = 0, uhr = 0, frei = Infinity, notiz = null, stand = 0, pech = 0, ruhe = 0;
+let an = false, foto = null, laeuft = false, kante = 0, belegt = 0, uhr = 0, frei = Infinity, notiz = null, stand = 0, pech = 0, ruhe = 0, luecke = false;
 
 /** grafik: Stufe aus den Einstellungen. klein: Tablet, dort genügt die halbe Kartengröße. */
 export function einrichten(grafik, klein = false) {
@@ -39,10 +39,10 @@ function raeume() { if (belegt < SPEICHER) return; for (const e of [...speicher.
 
 /** Bild eines Motivs bei s Bildpunkten je Meter im Licht L oder null */
 export function bild(m, s, L = studio(false)) {
-  if (!an || gesperrt.has(m.obj)) return null; let q = STUFEN[STUFEN.length - 1]; for (const k of STUFEN) if (k >= s * 0.95) { q = k; break; } const key = m.key + '|' + q; let e = speicher.get(key);
+  if (!an) return null; if (gesperrt.has(m.obj)) { luecke = true; return null; } let q = STUFEN[STUFEN.length - 1]; for (const k of STUFEN) if (k >= s * 0.95) { q = k; break; } const key = m.key + '|' + q; let e = speicher.get(key);
   if (e?.da) { e.zeit = ++uhr; const i = e.m.get(L.key); if (i) { e.last = i; return e; } }
   if (frei > 0 && foto && !fort() && (e?.da ? mapped(key) || foto.hat(m) : !e && offen.has(m.obj) && foto.hat(m))) try { e ??= eintrag(m, key, q); e.zeit = ++uhr; if (beleuchte(e, L)) { e.da = true; raeume(); return e; } } catch (x) { sperre(m, x); return null; }
-  if (!e?.da || !mapped(key) && !foto?.hat(m)) { const darf = performance.now() >= ruhe; if (darf && !wunsch.has(key)) wunsch.set(key, { m, q, key, L }); notiz?.add(key); if (darf && !laeuft) { laeuft = true; setTimeout(arbeite, 0); } }
+  luecke = true; if (!e?.da || !mapped(key) && !foto?.hat(m)) { const darf = performance.now() >= ruhe; if (darf && !wunsch.has(key)) wunsch.set(key, { m, q, key, L }); notiz?.add(key); if (darf && !laeuft) { laeuft = true; setTimeout(arbeite, 0); } }
   if (e?.da) return e; for (const k of STUFEN) { const o = speicher.get(m.key + '|' + k); if (o?.da) { o.zeit = ++uhr; return o; } } return null;
 }
 /** Zeichnet ein Motiv. Der Kontext steht auf Metern, y nach unten, der Ursprung des Modells im Nullpunkt. */
@@ -66,11 +66,15 @@ async function arbeite() {
     }
   } catch (x) { console.warn('Modelle bleiben aus: ' + x.message); an = false; } finally { laeuft = false; if (an && wunsch.size) { laeuft = true; setTimeout(arbeite, fort() ? 500 : 0); } }
 }
+/** Zeichnet und meldet, ob jedes Bild dabei schon das endgültige war. Nur dann darf jemand das Ergebnis aufheben, statt beim nächsten Bild neu zu zeichnen. */
+export function endgueltig(zeichne) { const war = luecke; luecke = false; try { zeichne(); return !luecke && !vergriffen(); } finally { luecke ||= war; } }
 /** Bereit, sobald nichts mehr offen ist. Für Prüfungen. */
 export const ruhig = () => !laeuft && !wunsch.size;
 
+/** Wer auf ein Modell wartet, wird nur lose gehalten. Sonst bliebe ein längst verlassener Raum samt Knöpfen im Speicher, bis sein letztes Vorschaubild fertig ist. */
+const zeichner = new WeakMap();
 /** Für Bilder, die nur einmal gezeichnet werden, etwa Vorschaubilder: zeichnet jetzt und noch einmal, wenn die fehlenden Modelle da sind. */
 export function dauerhaft(cv, zeichne) {
-  const alt = notiz, war = frei; notiz = new Set(); frei = Infinity; const c = cv.getContext('2d'); c.save(); try { zeichne(c); } finally { c.restore(); const fehlt = notiz; notiz = alt; frei = war; if (fehlt.size) zuschauer.add({ cv, zeichne, fehlt }); } return cv;
+  const alt = notiz, war = frei; notiz = new Set(); frei = Infinity; const c = cv.getContext('2d'); c.save(); try { zeichne(c); } finally { c.restore(); const fehlt = notiz; notiz = alt; frei = war; if (fehlt.size) { zeichner.set(cv, zeichne); zuschauer.add({ cv: new WeakRef(cv), fehlt }); } } return cv;
 }
-function melde() { for (const z of [...zuschauer]) { for (const k of z.fehlt) if (speicher.get(k)?.da || !wunsch.has(k)) z.fehlt.delete(k); if (z.fehlt.size) continue; zuschauer.delete(z); const c = z.cv.getContext('2d'); c.save(); c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, z.cv.width, z.cv.height); c.restore(); dauerhaft(z.cv, z.zeichne); } }
+function melde() { for (const z of [...zuschauer]) { const cv = z.cv.deref(); if (!cv) { zuschauer.delete(z); continue; } for (const k of z.fehlt) if (speicher.get(k)?.da || !wunsch.has(k)) z.fehlt.delete(k); if (z.fehlt.size) continue; zuschauer.delete(z); const c = cv.getContext('2d'); c.save(); c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, cv.width, cv.height); c.restore(); dauerhaft(cv, zeichner.get(cv)); } }

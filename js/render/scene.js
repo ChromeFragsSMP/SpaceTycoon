@@ -65,6 +65,12 @@ export function drawCraftBody(c, v, s, comp = true, lit = undefined) {
   for (const p of live) if (p.d.eng && !p.d.eng.solid && !p.on && v.blocked(p)) shroud(c, p.x, p.y, p.d.w, p.d.h - 0.35, s, lit);
 }
 
+/** Geländelinie eines Bilds: Ort im Bild, Winkel und Höhe je Stützpunkt. Die Felder bleiben bestehen und wachsen nur, damit beim Flug kein Abfall entsteht. */
+class Linie {
+  constructor() { this.n = 0; this.platz = 0; }
+  beginne(n) { this.n = 0; if (n <= this.platz) return; this.platz = n + 512; for (const k of 'xydh') this[k] = new Float64Array(this.platz); }
+  add(x, y, d, h) { const i = this.n++; this.x[i] = x; this.y[i] = y; this.d[i] = d; this.h[i] = h; }
+}
 export class FlightView {
   constructor(root, game, mission) {
     this.g = game; this.m = mission; this.root = root;
@@ -74,7 +80,7 @@ export class FlightView {
     this.fx = new Particles(game.S.set.grafik === 'niedrig' ? 170 : 430);
     this.view = { x: 0, y: 0, z: 8, ax: 0, ay: 0, ux: 0, uy: -1, ex: 1, ey: 0, th: 0, w: 1, h: 1 };
     this.plain = game.S.set.grafik === 'niedrig'; this.zoom = 1; this.shake = 0; this.t = 0; this.anchor = { x: 0.5, y: 0.5 }; this.fo = null; this.skyScale = { hoch: 0.72, mittel: 0.5, niedrig: 0.34 }[game.S.set.grafik] ?? 0.6; this.skyN = 0; this.slow = 0;
-    this.tc = new Map(); this.tcKey = ''; this.ships = new Map(); this.em = 0; this.dark = 0; this.flash = 0; this.arm = mission.f.craft.landed && mission.f.craft.body.id === 'erde' ? 1 : 0; this.gone = null;
+    this.tc = new Map(); this.linie = new Linie(); this.tcKey = ''; this.ships = new Map(); this.em = 0; this.dark = 0; this.flash = 0; this.arm = mission.f.craft.landed && mission.f.craft.body.id === 'erde' ? 1 : 0; this.gone = null;
     this.wire(); this.resize();
   }
   /** Sonnenlicht für alles, was aufrecht am Boden steht, und für frei Schwebendes nach seiner Lage im Bild */
@@ -192,33 +198,33 @@ export class FlightView {
   ground(b) {
     const c = this.c, V = this.view, want = 3.2 * this.dpr / V.z; let ds = 0.125; while (ds < want) ds *= 2;
     const key = b.id + ds + (SITES[b.id]?.length ?? 0); if (key !== this.tcKey || this.tc.size > 9000) { this.tc.clear(); this.tcKey = key; }
-    const xm = (max(V.ax, V.w - V.ax) + 60) / V.z / b.R, dm = xm >= 0.98 ? PI : min(PI, Math.asin(xm) * 1.03 + 2 * ds / b.R), s0 = V.th * b.R, i0 = Math.floor((s0 - dm * b.R) / ds), i1 = Math.ceil((s0 + dm * b.R) / ds), pts = []; let lo = 1e9, hi = -1e9, water = false;
-    for (let i = i0; i <= i1; i++) { const h = this.height(i, ds), d = i * ds / b.R - V.th, r = b.R + h, x = V.ax + r * sin(d) * V.z, y = V.ay - (r * cos(d) - V.rc) * V.z; pts.push([x, y, d, h]); if (y < lo) lo = y; if (y > hi) hi = y; if (b.liquid && h < 0) water = true; }
+    const xm = (max(V.ax, V.w - V.ax) + 60) / V.z / b.R, dm = xm >= 0.98 ? PI : min(PI, Math.asin(xm) * 1.03 + 2 * ds / b.R), s0 = V.th * b.R, i0 = Math.floor((s0 - dm * b.R) / ds), i1 = Math.ceil((s0 + dm * b.R) / ds), pts = this.linie; let lo = 1e9, hi = -1e9, water = false;
+    pts.beginne(i1 - i0 + 1); for (let i = i0; i <= i1; i++) { const h = this.height(i, ds), d = i * ds / b.R - V.th, r = b.R + h, x = V.ax + r * sin(d) * V.z, y = V.ay - (r * cos(d) - V.rc) * V.z; pts.add(x, y, d, h); if (y < lo) lo = y; if (y > hi) hi = y; if (b.liquid && h < 0) water = true; }
     if (lo > V.h + 30 && !water) return; const full = dm >= PI, cyc = V.ay + V.rc * V.z, zm = zoneMix(b, V.th), col = [0, 1, 2].map((k) => mix(zm[1].col[k], zm[0].col[k], zm[2])); this.gcol = col;
     if (water) { // Meer: Fläche vom Wasserspiegel bis tief hinunter, der Meeresboden kommt davor
       const L = b.liquid.col, y0 = V.ay - (b.R - V.rc) * V.z, g = c.createLinearGradient(0, y0, 0, y0 + 260 * V.z ** 0.5); g.addColorStop(0, L[0]); g.addColorStop(0.25, L[1]); g.addColorStop(1, L[2]); c.fillStyle = g; c.beginPath(); let on = false;
-      for (const [x, , d, h] of pts) { const wv = h < 0 ? sin(d * b.R * 0.5 + this.t * 1.4) * 0.16 + sin(d * b.R * 0.21 - this.t) * 0.2 : 0, yy = V.ay - ((b.R + wv) * cos(d) - V.rc) * V.z; if (!on) { c.moveTo(x, yy); on = true; } else c.lineTo(x, yy); } c.lineTo(V.w + 80, V.h + 80); c.lineTo(-80, V.h + 80); c.fill();
-      c.strokeStyle = al(FARBE.creme, 0.55); c.lineWidth = max(1, 0.14 * V.z); c.beginPath(); on = false; for (const [x, , d, h] of pts) { if (h >= 0) { on = false; continue; } const wv = sin(d * b.R * 0.5 + this.t * 1.4) * 0.16 + sin(d * b.R * 0.21 - this.t) * 0.2, yy = V.ay - ((b.R + wv) * cos(d) - V.rc) * V.z; if (on) c.lineTo(x, yy); else { c.moveTo(x, yy); on = true; } } c.stroke();
+      for (let i = 0; i < pts.n; i++) { const x = pts.x[i], d = pts.d[i], h = pts.h[i], wv = h < 0 ? sin(d * b.R * 0.5 + this.t * 1.4) * 0.16 + sin(d * b.R * 0.21 - this.t) * 0.2 : 0, yy = V.ay - ((b.R + wv) * cos(d) - V.rc) * V.z; if (!on) { c.moveTo(x, yy); on = true; } else c.lineTo(x, yy); } c.lineTo(V.w + 80, V.h + 80); c.lineTo(-80, V.h + 80); c.fill();
+      c.strokeStyle = al(FARBE.creme, 0.55); c.lineWidth = max(1, 0.14 * V.z); c.beginPath(); on = false; for (let i = 0; i < pts.n; i++) { const x = pts.x[i], d = pts.d[i], h = pts.h[i]; if (h >= 0) { on = false; continue; } const wv = sin(d * b.R * 0.5 + this.t * 1.4) * 0.16 + sin(d * b.R * 0.21 - this.t) * 0.2, yy = V.ay - ((b.R + wv) * cos(d) - V.rc) * V.z; if (on) c.lineTo(x, yy); else { c.moveTo(x, yy); on = true; } } c.stroke();
     }
-    const path = (dy, wob = 0) => { c.beginPath(); pts.forEach(([x, y, d], i) => { const q = y + dy * V.z * (wob ? 1 + wob * (hash2(Math.round(d * b.R / 37 + V.th * b.R / 37), 7) - 0.5) : 1); if (i) c.lineTo(x, q); else c.moveTo(x, q); }); };
-    const close = () => { if (full) c.closePath(); else if (cyc < 9000) { c.lineTo(V.ax, cyc); } else { c.lineTo(V.w + 80, V.h + 80); c.lineTo(-80, V.h + 80); } };
+    // Umriss einmal je Bild, danach füllen, schneiden und ziehen alle Schichten denselben Pfad
+    const kante = (p, dy) => { const q = dy * V.z; p.moveTo(pts.x[0], pts.y[0] + q); for (let i = 1; i < pts.n; i++) p.lineTo(pts.x[i], pts.y[i] + q); return p; }, rand = kante(new Path2D(), 0), feld = new Path2D(rand); if (full) feld.closePath(); else if (cyc < 9000) feld.lineTo(V.ax, cyc); else { feld.lineTo(V.w + 80, V.h + 80); feld.lineTo(-80, V.h + 80); }
     const bio0 = biomeAt(b, V.th), soil = bio0?.plants === 'gras' || bio0?.plants === 'tanne' ? [FARBE.sand2, FARBE.haut2, FARBE.haut1] : col;
-    const top = tint(soil[1], soil === col ? -0.16 : 0.06), g = c.createLinearGradient(0, lo, 0, max(lo + 90, min(V.h + 40, lo + 46 * V.z))); g.addColorStop(0, top); g.addColorStop(0.35, mix(soil[1], soil[2], 0.45)); g.addColorStop(1, tint(soil[2], -0.12)); path(0); close(); c.fillStyle = g; c.fill();
+    const top = tint(soil[1], soil === col ? -0.16 : 0.06), g = c.createLinearGradient(0, lo, 0, max(lo + 90, min(V.h + 40, lo + 46 * V.z))); g.addColorStop(0, top); g.addColorStop(0.35, mix(soil[1], soil[2], 0.45)); g.addColorStop(1, tint(soil[2], -0.12)); c.fillStyle = g; c.fill(feld);
     if (V.z > 0.9 * this.dpr) { // Schichten im Boden und eingeschlossene Steine
-      c.save(); path(0); close(); c.clip(); c.lineJoin = 'round';
-      for (const [dep, k, deck] of [[2.6, 1.1, 0.35], [6.5, 1.6, 0.3], [13, 2.4, 0.26], [24, 3, 0.22]]) { path(dep); c.strokeStyle = tint(soil[2], dep > 10 ? 0.14 : -0.3); c.globalAlpha = deck; c.lineWidth = k * V.z; c.stroke(); }
+      c.save(); c.clip(feld); c.lineJoin = 'round';
+      for (const [dep, k, deck] of [[2.6, 1.1, 0.35], [6.5, 1.6, 0.3], [13, 2.4, 0.26], [24, 3, 0.22]]) { c.strokeStyle = tint(soil[2], dep > 10 ? 0.14 : -0.3); c.globalAlpha = deck; c.lineWidth = k * V.z; c.beginPath(); kante(c, dep).stroke(); }
       c.globalAlpha = 1; const cell = 5, k0 = Math.floor((s0 - V.w * 0.6 / V.z) / cell), k1 = Math.ceil((s0 + V.w * 0.6 / V.z) / cell);
       if (k1 - k0 < 420) for (let k = k0; k <= k1; k++) for (let j = 0; j < 3; j++) { const q = hash2(k, j * 7 + 11); if (q > 0.42) continue; const s = (k + hash2(k, j + 40)) * cell, th = s / b.R, h = this.height(Math.round(s / ds), ds), r = b.R + h - 1.7 - hash2(k, j + 70) * 17, X = this.X(r * cos(th), r * sin(th)), Y = this.Y(r * cos(th), r * sin(th)), R = (0.22 + q * 1.5) * V.z; if (R < 1.4 || Y > V.h + R) continue; c.fillStyle = tint(soil[2], q < 0.12 ? 0.3 : -0.35); c.beginPath(); c.ellipse(X, Y, R * 1.35, R * 0.8, q * 2.4 - 0.5, 0, TAU); c.fill(); }
       c.restore();
     }
-    this.relief(b, pts, path, close);
-    const lw = clamp(0.62 * V.z, 2.2 * this.dpr, 15 * this.dpr); c.lineJoin = 'round'; path(0); c.save(); path(0); close(); c.clip(); path(0); c.strokeStyle = col[1]; c.lineWidth = lw * 2; c.stroke(); path(0); c.strokeStyle = col[0]; c.lineWidth = lw * 0.8; c.stroke(); c.restore();
+    this.relief(b, feld);
+    const lw = clamp(0.62 * V.z, 2.2 * this.dpr, 15 * this.dpr); c.lineJoin = 'round'; c.save(); c.clip(feld); c.strokeStyle = col[1]; c.lineWidth = lw * 2; c.stroke(rand); c.strokeStyle = col[0]; c.lineWidth = lw * 0.8; c.stroke(rand); c.restore();
   }
 
   /** Körniger Boden: ein Relief, das dem Sonnenstand folgt, fest mit dem Gelände verbunden */
-  relief(b, pts, path, close) {
+  relief(b, feld) {
     const c = this.c, V = this.view, zz = V.z / this.dpr, a = this.plain ? 0 : smooth(0.8, 3, zz); if (a <= 0.02) return; const T = 2 ** Math.round(Math.log2(560 * this.dpr / V.z)), q = T * V.z, s = ((V.th * b.R) % T + T) % T, m = pattern(c, 1, this.sunLit, V.ax - s * V.z, V.ay + ((V.rc - b.R) * V.z) % q, q); if (!m) return;
-    c.save(); path(0); close(); c.globalAlpha = a * 0.2; c.fillStyle = m; c.fill(); c.restore();
+    c.save(); c.globalAlpha = a * 0.2; c.fillStyle = m; c.fill(feld); c.restore();
   }
   /** Angaben für den Filmdurchgang: Sonne, Lampen, Triebwerksschein, nasse Flächen, Stimmung */
   look(b) {
@@ -236,12 +242,13 @@ export class FlightView {
 
   /** Was hinter der Geländekante steht: Gebäude, Türme, Bäume in zweiter Reihe. */
   behind(b, O) {
-    if (b.id !== 'erde') return; const r = b.R + surface(b, LAUNCH_THETA), at = (x, fn, m = 60) => { const th = LAUNCH_THETA + x / b.R; if (this.seen(th, r, m)) this.place(th, r, fn); };
-    at(-168, (c) => P.hall(c, { ...O, open: 0.12 }), 70); at(-96, (c) => P.waterTower(c, O), 40); at(152, (c) => P.control(c, O), 60); at(212, (c) => P.lab(c, O), 50); at(262, (c) => P.museum(c, O), 50); at(-232, (c) => P.quarters(c, O), 50);
-    at(52, (c) => P.sphereTank(c, FARBE.petrol3, 'O2', O), 20); at(64, (c) => P.sphereTank(c, ORANGE, 'RP1', O), 20); at(-28, (c) => P.floodlight(c, O, 1), 30); at(30, (c) => P.floodlight(c, O, -1), 30);
+    if (b.id !== 'erde') return; const r = b.R + surface(b, LAUNCH_THETA), steht = [], at = (x, fn, m = 60, links = 30, rechts = 30, hoch = 30) => { const th = LAUNCH_THETA + x / b.R; if (this.seen(th, r, m)) { this.place(th, r, fn); steht.push([x - links, x + rechts, hoch]); } }, kegel = O.film ? 4 : 36;
+    at(-168, (c) => P.hall(c, { ...O, open: 0.12 }), 70, 30, 30, 60); at(-96, (c) => P.waterTower(c, O), 40, 10, 10); at(152, (c) => P.control(c, O), 60, 28, 28, 44); at(212, (c) => P.lab(c, O), 50, 26, 26); at(262, (c) => P.museum(c, O), 50, 24, 32); at(-232, (c) => P.quarters(c, O), 50, 24, 30);
+    at(52, (c) => P.sphereTank(c, FARBE.petrol3, 'O2', O), 20, 7, 7, 14); at(64, (c) => P.sphereTank(c, ORANGE, 'RP1', O), 20, 7, 7, 14); at(-28, (c) => P.floodlight(c, O, 1), 30, 4, kegel, 18); at(30, (c) => P.floodlight(c, O, -1), 30, kegel, 4, 18);
     const c0 = this.m.f.craft, near = c0.landed && abs(wrapPi(c0.th - LAUNCH_THETA)) * b.R < 6 && !this.m.left; this.arm = clamp(this.arm + (near && !this.m.f.thrusting ? 1 : -1.4) * this.dt * 0.7, 0, 1); this.padH ??= near ? (c0.box.y1 - c0.box.y0) * CELL : 20; this.padW ??= near ? -c0.box.x0 * CELL : 3;
-    at(0, (c) => P.tower(c, this.padH, max(2.2, this.padW), this.arm, O), 60);
-    if (this.seen(LAUNCH_THETA, r, 260)) this.place(LAUNCH_THETA, r, (c) => O.wear(c, -262, -70, 560, 72, 0.5)); // Wetter und Rost auf allen Gebäuden
+    at(0, (c) => P.tower(c, this.padH, max(2.2, this.padW), this.arm, O), 60, max(2.2, this.padW) + 10, 8, this.padH + 18);
+    // Wetter und Rost auf allen Gebäuden. Dazwischen ist nichts gemalt, also auch nichts zu altern: nur die Spalten, in denen etwas steht, jede genau einmal.
+    if (this.seen(LAUNCH_THETA, r, 260) && steht.length) this.place(LAUNCH_THETA, r, (c) => { steht.sort((p, q) => p[0] - q[0]); let [x0, x1, h] = steht[0]; const male = () => { const a = max(x0, -262), e = min(x1, 298), t = min(h, 70); if (e > a) O.wear(c, a, -t, e - a, t + 2, 0.5); }; for (const [a, e, t] of steht) { if (a > x1) { male(); x0 = a; x1 = e; h = t; } else { x1 = max(x1, e); h = max(h, t); } } male(); });
   }
 
   onGround(b, O, S) {

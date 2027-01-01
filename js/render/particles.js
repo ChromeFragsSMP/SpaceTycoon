@@ -17,15 +17,17 @@ function puff(col, v) {
   sprites.set(k, c); return c;
 }
 
+const VORGABE = { k: '', col: '', x: 0, y: 0, vx: 0, vy: 0, age: 0, life: 1, r0: 1, r1: 2, rot: 0, vr: 0, a: 1, g: 0, drag: 0, front: false, v: 0, hit: 0, wind: 0, light: false, fade: undefined, len: undefined };
 export class Particles {
-  constructor(max = 420) { this.max = max; this.p = []; }
-  clear() { this.p.length = 0; }
-  add(o) { if (this.p.length >= this.max) this.p.splice(0, 8); this.p.push({ age: 0, life: 1, r0: 1, r1: 2, rot: Math.random() * 6.3, vr: 0, a: 1, g: 0, drag: 0, front: false, v: (Math.random() * 3) | 0, ...o }); }
+  constructor(max = 420) { this.max = max; this.p = []; this.frei = []; }
+  clear() { for (const q of this.p) this.frei.push(q); this.p.length = 0; }
+  /** Ausgediente Teilchen werden wiederverwendet. Darum setzt VORGABE jede Eigenschaft zurück, auch die seltenen. */
+  add(o) { const P = this.p; if (P.length >= this.max) { for (let i = 0; i < 8; i++) this.frei.push(P[i]); P.copyWithin(0, 8); P.length -= 8; } const q = Object.assign(this.frei.pop() ?? {}, VORGABE); q.rot = Math.random() * 6.3; q.v = (Math.random() * 3) | 0; P.push(Object.assign(q, o)); }
   /** env: { g: Beschleunigung, rho, body } */
   update(dt, env) {
     const P = this.p; let n = 0;
     for (const q of P) {
-      q.age += dt; if (q.age >= q.life) continue;
+      q.age += dt; if (q.age >= q.life) { this.frei.push(q); continue; }
       const r = Math.hypot(q.x, q.y) || 1, ux = q.x / r, uy = q.y / r, gg = env.g * q.g;
       q.vx -= ux * gg * dt; q.vy -= uy * gg * dt;
       const d = Math.exp(-q.drag * dt); q.vx *= d; q.vy *= d;

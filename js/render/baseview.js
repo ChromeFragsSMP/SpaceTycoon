@@ -11,6 +11,7 @@ import { biomeOf, iceOf, at, why, report } from '../game/base.js';
 import { PARTS } from '../data/parts.js';
 import { light, pattern } from './material.js';
 import { Film, LEVEL } from './film.js';
+import { endgueltig } from './atelier.js';
 import { clamp, hash2, noise1, wrapPi, TAU } from '../core/util.js';
 
 const SKY = 23, DEEP = GAP + GRID_Y * CH + 5, HALF = (GRID_X + 0.5) * CW + 2;
@@ -73,12 +74,21 @@ export class BaseView {
     for (let i = 0; i < 26; i++) { const x = hash2(i, seed + 20) * W; stone(x, y0 - 0.08 * S, (0.16 + hash2(i, seed + 21) ** 3 * 0.8) * S, shade(col[i % 2], i % 3 ? 0.86 : 1.12)); }
   }
 
+  /** Kasten in Gerätepunkten, in dem sich eine ruhige Basis regt: alle Module samt Antennen und Dampf. Der Rest des Bilds bleibt stehen. */
+  kasten() {
+    let x0 = 0, x1 = 0, y1 = 0; for (const k in this.b.grid) { const i = k.indexOf(','), a = +k.slice(0, i), q = +k.slice(i + 1); x0 = Math.min(x0, a); x1 = Math.max(x1, a); y1 = Math.max(y1, q); }
+    const d = this.d, a = clamp(Math.floor(this.X((x0 - 0.5) * CW - 4) * d), 0, this.cv.width), b = clamp(Math.floor(this.Y(-CH - 6) * d), 0, this.cv.height); return [a, b, clamp(Math.ceil(this.X((x1 + 0.5) * CW + 4) * d), a, this.cv.width) - a, clamp(Math.ceil(this.Y(cellTop(y1) + CH + 2) * d), b, this.cv.height) - b];
+  }
   frame(dt) {
-    this.t += dt; if (this.count !== this.size()) this.grown(); if (!this.back) this.paint(); const c = this.c, b = this.b, S = this.g.S, s = this.s, B = BODIES[b.body], col = biomeOf(b).col, r = report(S, b);
+    this.t += dt; if (this.count !== this.size()) this.grown(); const neu = !this.back; if (neu) this.paint(); const c = this.c, b = this.b, S = this.g.S, s = this.s, B = BODIES[b.body], col = biomeOf(b).col, r = report(S, b);
+    // Liegt das Bild still, wird nur der Kasten um die Basis erneuert. Bauen, Zeigen, Schwenken und Sturm malen alles.
+    const lage = `${this.cx}|${this.s}|${this.y0}|${this.w}|${this.h}|${this.d}|${this.count}|${this.sel?.x},${this.sel?.y}|${B.id}`, still = !neu && !this.pick && !this.hover && !(b.storm > 0) && lage === this.lage && b === this.gemalt; this.lage = lage; this.gemalt = null;
+    const fertig = endgueltig(() => { c.save(); if (still) { const [x, y, bw, bh] = this.kasten(); c.setTransform(1, 0, 0, 1, 0, 0); c.beginPath(); c.rect(x, y, bw, bh); c.clip(); }
     c.setTransform(this.d, 0, 0, this.d, 0, 0); c.drawImage(this.back, this.X(0) - this.bw / 2, 0, this.bw, this.h);
     c.save(); c.translate(this.X(0), this.y0); c.scale(s, s);
     const e = S.ships.length ? this.extent(1) : null; for (const o of S.ships) { const side = this.parked(o); if (side) { const rows = o.parts.filter((q) => PARTS[q[0]]), lo = Math.min(...rows.map((q) => q[2])); c.save(); c.translate(side > 0 ? e.r - 6 : e.l + 6, 0); c.scale(0.9, 0.9); drawRows(c, rows.map((q) => [q[0], q[1], q[2] - lo, !!q[3]]), s * this.d * 0.9, (f) => light(2.3, 0, B.atmo ? 1 : 0, f)); c.restore(); break; } }
-    drawBase(c, b, { t: this.t, S, sun: b.storm > 0 ? 0.15 : 0.85, rock: col[1], dust: col[0], power: r.power }); this.marks(c, r); c.restore();
+    drawBase(c, b, { t: this.t, S, sun: b.storm > 0 ? 0.15 : 0.85, rock: col[1], dust: col[0], power: r.power }); this.marks(c, r); c.restore(); c.restore(); }); if (fertig && !this.pick && !this.hover && !(b.storm > 0)) this.gemalt = b;
+    c.setTransform(this.d, 0, 0, this.d, 0, 0);
     if (b.storm > 0) { c.fillStyle = B.id === 'titan' ? al(FARBE.gold2, 0.34) : al(FARBE.rost4, 0.36); c.fillRect(0, 0, this.w, this.y0); c.strokeStyle = al(FARBE.sand5, 0.4); c.lineWidth = FORM.strich; c.beginPath(); for (const q of this.dust) { q.x += dt * q.v * 0.7; if (q.x > 1.1) q.x -= 1.2; const x = q.x * this.w, y = q.y * this.y0; c.moveTo(x, y); c.lineTo(x - 26 * q.v, y + 2); } c.stroke(); }
     if (this.film.on) { this.film.draw(dt, { day: B.atmo && !b.storm ? 1 : 0.55, air: 0, con: 0.55 }); this.film.watch(dt); } const show = this.film.on ? '' : 'none'; if (this.fv.style.display !== show) this.fv.style.display = show; // nach einem Ausfall der Grafikkarte auch wieder einblenden
   }

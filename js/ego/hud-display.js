@@ -28,7 +28,11 @@ export class Screens {
   mesh(which, w, h) { const s = this[which], m = new Mesh(this.bin.add(new PlaneGeometry(w, h)), s.mat); m.userData.screen = s.id; (this.meshes[s.id] ??= []).push(m); return m; }
 
   update(dt) { this.t += dt; if ((this.beat += dt) < 0.05) return; const d = this.beat; this.beat = 0; this.step = (this.step + 1) % 4; this.since = (this.since ?? 0) + d; if (this.step % 2 === 0) { this.draw(0, this.since); this.since = 0; } else this.draw(this.step === 1 ? 1 : (this.odd = !this.odd) ? 2 : 3, d); }
-  draw(i, dt) { const s = [this.chart, this.left, this.right, this.wing][i]; [this.drawChart, this.drawLeft, this.drawRight, this.drawWing][i].call(this, s.c, dt); s.tex.needsUpdate = true; }
+  /** Steht auf einem Instrument noch dasselbe, bleibt es, wie es ist: weder malen noch an die Grafikkarte schicken. */
+  same(i) { const k = i === 1 ? this.keyLeft() : this.keyRight(), m = i === 1 ? this.left : this.right; if (m.key === k) return true; m.key = k; return false; }
+  keyLeft() { const s = this.bridge.state; return `${fmtSpeed(s.speed)}|${fmtDist(s.alt < 2e4 ? s.agl : s.alt)}|${fmtSpeed(Math.abs(s.vv))}|${s.vv < -0.5}|${s.vv < -13 && s.agl < 900 && !s.landed}|${s.throttle}|${!!s.thrust}`; }
+  keyRight() { const s = this.bridge.state, n = s.route.count ? s.route.points[0] : null; return `${s.fuel}|${s.dv === null ? '–' : fmt0(s.dv)}|${n ? n.name : '–'}|${n ? eta(n.t, s.ut) : '–'}|${s.auto.status}|${s.auto.on}|${s.auto.status === STATUS.dock && this.t % 1 < 0.35}`; }
+  draw(i, dt) { if ((i === 1 || i === 2) && this.same(i)) return; const s = [this.chart, this.left, this.right, this.wing][i]; [this.drawChart, this.drawLeft, this.drawRight, this.drawWing][i].call(this, s.c, dt); s.tex.needsUpdate = true; }
 
   // ---------- Karte ----------
   drawChart(c, dt) {

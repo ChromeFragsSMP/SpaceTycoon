@@ -12,7 +12,8 @@ const anfang = (page) => page.evaluate(async () => { const { rng } = await impor
 async function aufnehmen(ref, p) {
   const S = await stand(ref, p), browser = await chromium.launch({ args: CHROM }), bilder = {}, fehler = []; try {
     const page = await browser.newPage({ viewport: { width: +nimm('breite', 1280), height: +nimm('hoehe', 720) }, deviceScaleFactor: +nimm('dpr', 1), locale: 'de-DE', timezoneId: 'Europe/Berlin' }); page.on('pageerror', (e) => fehler.push(e.message)); page.on('console', (m) => { if (m.type() === 'error') fehler.push(m.text()); });
-    await oeffne(page, S.url, { hand: true, grafik: nimm('grafik', 'hoch') }); await page.addStyleTag({ content: '.meldungen, .konrad, .banner, .tipp, .plus { display: none !important; } *, *::before, *::after { animation: none !important; transition: none !important; }' });
+    await page.addInitScript(() => { Date.now = () => 1.75e12; }); // beide Seiten beginnen im selben Augenblick, auch wenn eine langsamer lädt
+    await oeffne(page, S.url, { hand: true, grafik: nimm('grafik', 'hoch') }); await page.addStyleTag({ content: '.meldungen, .konrad, .banner, .tipp, .plus, .feier { display: none !important; } *, *::before, *::after { animation: none !important; transition: none !important; }' });
     const schritt = (n) => page.evaluate((k) => window.__game.stepFrames(k), n);
     for (const n of namen) {
       const kabine = n.startsWith('cockpit'); await anfang(page); await gehe(page, n); if (!kabine) { await schritt(20); await ruhig(page, true); await anfang(page); await gehe(page, n); }

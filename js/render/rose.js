@@ -8,14 +8,16 @@ const { sin, cos } = Math;
 const GREEN = P.moos4, BLUE = P.petrol5, NOSE = P.gold3, CREAM = P.creme;
 
 export class Rose {
-  constructor(cv) { this.cv = cv; this.c = cv.getContext('2d'); this.w = 0; }
-  size() { const d = Math.min(devicePixelRatio || 1, 2), w = this.cv.clientWidth || 130; if (w !== this.w || d !== this.d) { this.w = w; this.d = d; this.cv.width = this.cv.height = Math.round(w * d); } }
+  constructor(cv) { this.cv = cv; this.c = cv.getContext('2d'); this.w = 0; this.frisch = true; this.alt = new Array(6).fill(NaN); this.wache = new ResizeObserver(() => { this.frisch = true; }); this.wache.observe(cv); }
+  /** Die Breite wird nur nach einer Größenänderung gelesen. In jedem Bild danach zu fragen hieße, in jedem Bild die Seite neu umbrechen zu lassen. */
+  size() { const d = Math.min(devicePixelRatio || 1, 2); if (!this.frisch && d === this.d) return; this.frisch = false; const w = this.cv.clientWidth || 130; if (w !== this.w || d !== this.d) { this.alt[0] = NaN; this.w = w; this.d = d; this.cv.width = this.cv.height = Math.round(w * d); } }
   /** Richtung unter dem Zeiger, gemessen ab oben im Uhrzeigersinn; null in der Mitte */
   angleAt(ev) { const r = this.cv.getBoundingClientRect(), x = ev.clientX - r.left - r.width / 2, y = ev.clientY - r.top - r.height / 2; return Math.hypot(x, y) < 10 ? null : Math.atan2(x, -y); }
 
   /** Alle Winkel relativ zur Senkrechten: nose, vel (oder null), node, want */
   draw({ nose, vel = null, node = null, want = null, air = 0, ground = P.fels3 }) {
-    this.size(); const c = this.c, S = this.w, R = S / 2; c.setTransform(this.d, 0, 0, this.d, R * this.d, R * this.d); c.clearRect(-R, -R, S, S);
+    this.size(); const o = this.alt; if (o[0] === nose && o[1] === vel && o[2] === node && o[3] === want && o[4] === air && o[5] === ground) return; // steht alles still, steht auch das Instrument
+    o[0] = nose; o[1] = vel; o[2] = node; o[3] = want; o[4] = air; o[5] = ground; const c = this.c, S = this.w, R = S / 2; c.setTransform(this.d, 0, 0, this.d, R * this.d, R * this.d); c.clearRect(-R, -R, S, S);
     // Gehäuse
     let g = c.createLinearGradient(0, -R, 0, R); g.addColorStop(0, P.creme); g.addColorStop(1, P.fels4); c.fillStyle = g; c.beginPath(); c.arc(0, 0, R - 0.5, 0, TAU); c.fill();
     c.fillStyle = P.kohle; c.beginPath(); c.arc(0, 0, R - 5, 0, TAU); c.fill();

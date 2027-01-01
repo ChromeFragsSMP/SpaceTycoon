@@ -31,6 +31,15 @@ const warnung = (c, o, x, y, r, p = 0) => { const an = lamp(o.t, p) === P.rot3; 
 /** Pflanze oder Fahrzeug im Maßstab k, gespiegelt mit richtigem Licht */
 function eins(c, o, id, k = 1, flip = false, wind = 0) { if (!aktiv()) return false; c.save(); if (wind) c.transform(1, 0, wind, 1, 0, 0); c.scale(flip ? -k : k, k); const ok = satz(c, { lit: () => o?.lit?.(flip) }, [[bau(id)]]); c.restore(); return ok; }
 
+/** Wo sich an einem Haus von allein etwas regt: Rechteck [links, oben, rechts, unten] in Metern, großzügig genug für Zeichnung und Modell. Alles außerhalb steht still,
+ *  solange sich Licht und Blick nicht ändern. Wer oben etwas bewegt, muss es hier eintragen; tests/browser/leistung.spec.js vergleicht beides Punkt für Punkt.
+ *  takt: Bild ändert sich nur mit diesem Wert. */
+export const REGT = {
+  halle: { kasten: () => [0.9, -54.2, 3.1, -52], takt: (t) => blinkt(t) },
+  flug: { kasten: ({ h, l, r }, k) => { const x = -l - 6, H = h + 7; return [Math.min(x, 0) * k, (-H - 7.2) * k, Math.max(x + 3.2, r + 8.2) * k, Math.max(2.6 - H * 0.25, 1.2 - h * 0.35) * k]; } },
+  kontrolle: { kasten: () => [-4.8, -37.6, 32.8, -7.7] }, labor: { kasten: () => [-16, -24.8, 13.5, -9.4] },
+  crew: { kasten: () => [7, -6.8, 24, -3.2] }, auftraege: { kasten: () => [15.1, -6.9, 17, 0.6] },
+};
 /** Baukörper nach der gemeinsamen Formel: Front, lichtferne Seite, Lichtkante links, Schatten unter dem Dach, Sockel. */
 function block(c, x, y, w, h, col, side = 0, foot = 1) {
   rect(c, x, y, w, h, col); if (side) rect(c, x + w - side, y, side, h, tint(col, -0.17)); rect(c, x, y, 0.5, h, tint(col, 0.4)); rect(c, x, y, w, 0.8, al(P.kohle, 0.16)); rect(c, x, y + h - foot, w, foot, P.stahl3); rect(c, x, y + h - foot, w - side, 0.22, P.stahl4);
@@ -42,7 +51,7 @@ const pipe = (c, x, y, h) => { rect(c, x, y, 0.34, h, P.stahl3); rect(c, x, y, 0
 /** Fensterreihe; bei Nacht leuchten die meisten. o.modell: Die Fenster selbst stehen schon im Modell, es fehlt nur ihr Licht. */
 function windows(c, x, y, n, w, h, gap, o, seed = 0) { for (let i = 0; i < n; i++) { const on = o.night > 0.45 && hash2(i, seed + 3) < 0.72; if (on) shine(c, o, x + i * (w + gap), y, w, h); if (o.modell) { if (on) rect(c, x + i * (w + gap), y, w, h, lit); continue; } rect(c, x + i * (w + gap) - 0.18, y - 0.18, w + 0.36, h + 0.36, P.stahl2); rect(c, x + i * (w + gap) - 0.3, y + h + 0.1, w + 0.6, 0.3, P.stahl5); rect(c, x + i * (w + gap), y, w, h, on ? lit : i % 3 === 1 ? tint(glass, -0.12) : glass); if (!on) poly(c, [[x + i * (w + gap), y + h], [x + i * (w + gap), y + h * 0.4], [x + i * (w + gap) + w * 0.6, y], [x + i * (w + gap) + w, y], [x + i * (w + gap) + w * 0.25, y + h]], al(P.creme, 0.28)); } }
 const sign = (c, x, y, w, h, s, size, bg = INK, fg = CREAM) => { rr(c, x - w / 2, y, w, h, 0.3, bg); text(c, s, x, y + h * 0.54, size, fg); };
-const lamp = (t, p = 0) => (Math.sin(t * 2.6 + p) > 0.2 ? P.rot3 : P.rost2);
+const blinkt = (t, p = 0) => Math.sin(t * 2.6 + p) > 0.2, lamp = (t, p = 0) => (blinkt(t, p) ? P.rot3 : P.rost2);
 
 /** Montagehalle, 46 m breit. open: Tor 0..1 */
 export function hall(c, o) {
