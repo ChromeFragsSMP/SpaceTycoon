@@ -31,7 +31,10 @@ for (const [name, hin] of Object.entries(HIN)) test(`Aufgehobenes Bild gleicht d
 test('Cockpit: unter 100 Zeichenaufrufe, auch wenn der Schatten neu entsteht', async ({ seite: page }) => {
   test.setTimeout(180000); await neu(page); await reich(page); await page.evaluate(() => { const a = window.__game.app; a.g.S.set.grafik = 'hoch'; a.modelle('hoch'); a.go('flug', { ship: a.g.S.ships[0] }); }); await schritte(page, 5); expect(await page.evaluate(() => window.__game.toggleMode())).toBe('cockpit');
   const r = await page.evaluate(() => { const C = window.__game.app.room.ego.cockpit; C.pace.step = () => C.tier; const l = []; for (let i = 0; i < 4; i++) { C.shadowT = i % 2 ? 9 : 0; window.__game.stepFrames(1); l.push(C.renderer.info.render.calls); } return { ohne: l[2], mit: l[3], netz: !!C.umriss, doppelt: (() => { let n = 0; C.scene.traverse((o) => { if (o.isMesh && o.castShadow) n++; }); return n; })() }; });
-  expect(r.netz).toBe(true); expect(r.doppelt).toBeLessThan(20); expect(r.mit).toBeGreaterThan(r.ohne); expect(r.mit, JSON.stringify(r)).toBeLessThan(100);
+  expect(r.netz).toBe(true);
+  // Volle Besatzung: fünf an Bord, jede Figur ist ein Netz
+  const voll = await page.evaluate(async () => { const a = window.__game.app, c = a.room.f.craft, C = a.room.ego.cockpit; for (const p of a.g.S.crew) if (c.crew.length < 5 && !c.crew.includes(p.id)) c.crew.push(p.id); window.__game.stepFrames(1); for (let i = 0; i < 400 && !C.crew.members.every((m) => m.figure); i++) await new Promise((q) => setTimeout(q, 50)); window.__game.stepFrames(1); C.shadowT = 9; window.__game.stepFrames(1); return { figuren: C.crew.members.filter((m) => m.figure).length, mit: C.renderer.info.render.calls }; });
+  expect(voll.figuren).toBe(4); expect(voll.mit, JSON.stringify(voll)).toBeLessThan(100); expect(r.doppelt).toBeLessThan(20); expect(r.mit).toBeGreaterThan(r.ohne); expect(r.mit, JSON.stringify(r)).toBeLessThan(100);
 });
 
 test('Schattennetz wirft denselben Schatten wie die einzelnen Teile', async ({ seite: page }) => {
@@ -42,5 +45,30 @@ test('Schattennetz wirft denselben Schatten wie die einzelnen Teile', async ({ s
     const vergleich = (a, b) => { let k = 0; for (let i = 0; i < a.length; i++) if (a[i] !== b[i]) k++; return k; };
     const netz = bild(); C.umriss.castShadow = false; const ohne = bild(); for (const o of teile) o.castShadow = true; const einzeln = bild(); return { teile: teile.length, anders: vergleich(netz, einzeln), schatten: vergleich(netz, ohne) };
   });
-  expect(n.teile).toBeGreaterThan(20); expect(n.schatten, 'Ohne das Netz müssten Schatten fehlen').toBeGreaterThan(500); expect(n.anders).toBe(0);
+  expect(n.teile).toBeGreaterThan(10); expect(n.schatten, 'Ohne das Netz müssten Schatten fehlen').toBeGreaterThan(500); expect(n.anders).toBe(0);
+});
+
+test('Zusammengelegte Figur sieht aus wie ihre Einzelteile', async ({ seite: page }) => {
+  test.setTimeout(180000); await neu(page); await reich(page); await page.evaluate(() => { const a = window.__game.app; a.g.S.set.grafik = 'hoch'; a.modelle('hoch'); a.go('flug', { ship: a.g.S.ships[0] }); }); await schritte(page, 5); expect(await page.evaluate(() => window.__game.toggleMode())).toBe('cockpit');
+  const n = await page.evaluate(async () => {
+    const C = window.__game.app.room.ego.cockpit, R = C.renderer, gl = R.getContext(), { einNetz } = await import('/js/ego/einnetz.js'), { Bin } = await import('/js/ego/kit.js'), { Scene, Group, DirectionalLight, PerspectiveCamera } = await import('/js/ego/vendor/three.js');
+    const f = await C.models.figur('bordanzug', { face: { hair: '#51412c', skin: '#a86a48', cut: 1, brow: 1, glasses: true, beard: 1 } }), s = new Scene(), k = new Group(), l = new DirectionalLight('#ffffff', 3), cam = new PerspectiveCamera(40, gl.drawingBufferWidth / gl.drawingBufferHeight, 0.1, 20), bin = new Bin();
+    k.add(f); s.add(k, l); l.position.set(2, 3, 4); s.environment = C.scene.environment; cam.position.set(0.9, 1.1, 2.1); cam.lookAt(0, 0.8, 0);
+    const bild = () => { R.info.reset(); R.setRenderTarget(null); R.render(s, cam); const w = gl.drawingBufferWidth, h = gl.drawingBufferHeight, p = new Uint8Array(w * h * 4); gl.readPixels(0, 0, w, h, gl.RGBA, gl.UNSIGNED_BYTE, p); return [p, R.info.render.calls]; };
+    const [a, vorher] = bild(), gespart = einNetz(k, bin), [b, nachher] = bild(); let anders = 0, gemalt = 0; for (let i = 0; i < a.length; i += 4) { if (a[i] + a[i + 1] + a[i + 2] > 0) gemalt++; if (a[i] !== b[i] || a[i + 1] !== b[i + 1] || a[i + 2] !== b[i + 2]) anders++; } f.userData.frei(); bin.dispose(); return { vorher, nachher, gespart, anders, gemalt };
+  });
+  expect(n.gemalt).toBeGreaterThan(5000); expect(n.vorher - n.nachher).toBe(n.gespart); expect(n.nachher).toBeLessThan(4); expect(n.anders, JSON.stringify(n)).toBeLessThan(4); // die Softwaregrafik flackert an einzelnen Kantenpunkten von selbst
+});
+
+test('Planeten: weniger Dreiecke mit der Entfernung, keine Aufrufe außerhalb des Blickfelds', async ({ seite: page }) => {
+  test.setTimeout(180000); await neu(page); await reich(page); await page.evaluate(() => { const a = window.__game.app; a.g.S.set.grafik = 'hoch'; a.modelle('hoch'); a.go('flug', { ship: a.g.S.ships[0] }); }); await schritte(page, 5); expect(await page.evaluate(() => window.__game.toggleMode())).toBe('cockpit');
+  const r = await page.evaluate(() => {
+    const C = window.__game.app.room.ego.cockpit, R = C.renderer, N = C.sky.near, blick = C.camera.position.clone(); window.__game.stepFrames(2); R.setRenderTarget(null);
+    const male = () => { R.info.reset(); R.render(C.scene, C.camera); return { aufrufe: R.info.render.calls, dreiecke: R.info.render.triangles }; };
+    N.root.visible = false; const ohne = male(), stelle = (a, vorn) => { C.camera.getWorldDirection(blick); blick.applyQuaternion(C.sky.space.quaternion.clone().invert()).multiplyScalar(vorn); N.place(blick, a, C.sky.sun, 1, 0, C.camera); const m = male(); return { stufe: N.lod.getCurrentLevel(), aufrufe: m.aufrufe - ohne.aufrufe, dreiecke: m.dreiecke - ohne.dreiecke }; };
+    return { nah: stelle(0.4, 1), mitte: stelle(0.1, 1), fern: stelle(0.03, 1), hinten: stelle(0.1, -1) };
+  });
+  await test.info().attach('stufen', { body: JSON.stringify(r), contentType: 'application/json' });
+  expect([r.nah.stufe, r.mitte.stufe, r.fern.stufe]).toEqual([0, 1, 2]); expect(r.nah.dreiecke).toBeGreaterThan(r.mitte.dreiecke * 2); expect(r.mitte.dreiecke).toBeGreaterThan(r.fern.dreiecke * 2); expect(r.fern.dreiecke).toBeGreaterThan(0);
+  expect(r.hinten, JSON.stringify(r)).toMatchObject({ aufrufe: 0, dreiecke: 0 });
 });

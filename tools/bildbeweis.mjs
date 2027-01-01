@@ -8,7 +8,7 @@ import { ANSICHTEN, CHROM, gehe, oeffne, ruhig, stand } from './ansichten.mjs';
 const arg = process.argv.slice(2), nimm = (n, v) => { const i = arg.indexOf('--' + n); return i < 0 ? v : arg[i + 1]; }, nur = nimm('nur', '').split(',').filter(Boolean), ablage = nimm('ablage', ''), port = +nimm('port', 8170), BILDER = [40, 23, 77];
 const namen = Object.keys(ANSICHTEN).filter((n) => !nur.length || nur.includes(n)), seiten = [nimm('gegen', 'main'), nimm('stand', '.')]; if (ablage) mkdirSync(ablage, { recursive: true });
 /** Nichts darf vom Warten abhängen: der Zufall steht vor der Aufnahme wieder auf Anfang. */
-const anfang = (page) => page.evaluate(async () => { const { rng } = await import('/js/core/util.js'); Math.random = rng(4242); });
+const anfang = (page) => page.evaluate(async () => { const { rng } = await import('/js/core/util.js'); Math.random = rng(4242); const C = window.__game.app.room?.ego?.cockpit; for (const m of C?.crew.members ?? []) m.mind = new m.mind.constructor(); });
 async function aufnehmen(ref, p) {
   const S = await stand(ref, p), browser = await chromium.launch({ args: CHROM }), bilder = {}, fehler = []; try {
     const page = await browser.newPage({ viewport: { width: +nimm('breite', 1280), height: +nimm('hoehe', 720) }, deviceScaleFactor: +nimm('dpr', 1), locale: 'de-DE', timezoneId: 'Europe/Berlin' }); page.on('pageerror', (e) => fehler.push(e.message)); page.on('console', (m) => { if (m.type() === 'error') fehler.push(m.text()); });
@@ -16,7 +16,7 @@ async function aufnehmen(ref, p) {
     await oeffne(page, S.url, { hand: true, grafik: nimm('grafik', 'hoch') }); await page.addStyleTag({ content: '.meldungen, .konrad, .banner, .tipp, .plus, .feier { display: none !important; } *, *::before, *::after { animation: none !important; transition: none !important; }' });
     const schritt = (n) => page.evaluate((k) => window.__game.stepFrames(k), n);
     for (const n of namen) {
-      const kabine = n.startsWith('cockpit'); await anfang(page); await gehe(page, n); if (!kabine) { await schritt(20); await ruhig(page, true); await anfang(page); await gehe(page, n); }
+      const kabine = n.startsWith('cockpit'); await anfang(page); await gehe(page, n); if (kabine) await anfang(page); else { await schritt(20); await ruhig(page, true); await anfang(page); await gehe(page, n); }
       bilder[n] = []; for (const k of BILDER.slice(0, kabine ? 2 : 3)) { await schritt(kabine ? 6 : k); await page.waitForTimeout(150); bilder[n].push((await page.screenshot({ caret: 'hide' })).toString('base64')); }
       if (ablage) bilder[n].forEach((b, i) => writeFileSync(`${ablage}/${n}-${i}-${ref === seiten[0] ? 'vorher' : 'nachher'}.png`, Buffer.from(b, 'base64')));
     }

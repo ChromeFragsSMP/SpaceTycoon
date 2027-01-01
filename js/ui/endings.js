@@ -9,13 +9,15 @@ import { FINDS, RARITY, SAMPLES_OF } from '../data/samples.js';
 import { SKILLS } from '../data/people.js';
 import { TECH } from '../data/techs.js';
 import { needs, TO_ORBIT } from '../game/reach.js';
-import { trial, returns } from '../game/reise.js';
+import { returns } from '../game/reise.js';
+import { rechne } from '../game/rechner.js';
+import { packCraft } from '../game/state.js';
 import { auf, um, vom, zum } from '../data/sprache.js';
 import { away, beds, landingSpot, room } from '../game/base.js';
 import { gebiete, landestelle } from '../game/gebiete.js';
 import { routeHop } from '../sim/autopilot.js';
 import { analyze } from '../sim/vessel.js';
-import { menge, fmt0, fmtMoney, fmtDist, fmtDur, fmtDate, fmtSpeed, crunch, DAY } from '../core/util.js';
+import { menge, fmt0, fmtMoney, fmtDist, fmtDur, fmtDate, fmtSpeed, DAY } from '../core/util.js';
 import { sfx } from '../core/audio.js';
 
 export const askName = (title, value, fn) => askText(title, 'Name', value, 'Einweihen', fn);
@@ -114,7 +116,7 @@ export function tripCheck(app, m, z, fn) {
     else { mood = 'sorge'; if (z.gebiet) Object.assign(other, { t: 'Anderes Gebiet', ic: 'ziel', fn: () => tripCheck(app, m, { ...z, gebiet: undefined }, fn) }); const safe = !home || r.orbitBack; title = r.down ? 'Nur der Hinweg reicht' : 'Landen geht nicht'; text = `${r.down ? `Landen könnten wir, aber ${vom(b.id)} nicht wieder zurück.` : 'Bis in die Umlaufbahn kommen wir, eine Landung überstünde das Schiff nicht.'}${why} ${!home ? '' : safe ? `Ohne Landung reicht es auch für den Heimweg, mit ${fmt0(r.orbitSpare)} m/s Reserve.` : 'Selbst ohne Landung kämen wir nicht mehr nach Hause.'}`; actions = [...(safe ? [{ ...orbit, cls: 'haupt', fn: start({ down: false, trap: home }) }, other] : [{ ...other, cls: 'haupt' }]), { t: r.down ? 'Trotzdem landen' : 'Trotzdem fliegen', ic: 'warn', cls: 'hell', fn: start({ down: r.down }) }]; }
     dialog({ title, ic: mood === 'froh' ? 'haken' : 'warn', body: h('div.sprech', face(64, mood, true), h('div', h('p', text), day || dauer ? h('p', (day + dauer).trim()) : null)), actions });
   };
-  mark('hin'); stop = crunch(trial(f, b, { down, th, base: !!z.base, station: z.station?.a ?? null }), mark, (r) => { d.close(); setTimeout(() => verdict(r ?? { there: false, why: 'Die Rechnung ging nicht auf' }), 0); });
+  mark('hin'); stop = rechne('reise', [packCraft(f.craft, f.ut), b.id, { down, th, base: !!z.base, station: z.station?.a ?? null }], mark, (r) => { d.close(); setTimeout(() => verdict(r ?? { there: false, why: 'Die Rechnung ging nicht auf' }), 0); });
 }
 
 /** Leute zwischen Schiff und Basis oder Station verschieben */

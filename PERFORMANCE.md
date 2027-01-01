@@ -51,3 +51,52 @@ Cockpit: 61 Netze, 86 Texturen, 99 779 Dreiecke. Speicher im Dauerlauf: 17,3 MB 
 | 5 | Lageinstrument im Flug | 0,2 bis 0,5 ms je Bild | fragt in jedem Bild die Breite ab und erzwingt so einen Seitenumbruch, malt das unveränderte Zifferblatt jedes Mal mit 36 Einzelstrichen |
 
 Dazu kam ein Leck: Vorschaubilder, die noch auf ein Modell warten, hielten ganze verlassene Räume fest.
+
+## Phase 1: 2D-Leinwand
+
+Vorher und nachher wurden direkt nacheinander auf derselben Maschine gemessen, je 6 Sekunden. Rechenzeit p50 / p95 in ms, Abfall in KB je Bild. „Keiner“ heißt: 0 abweichende Bildpunkte bei drei Zeitpunkten je Ansicht, geprüft mit `tools/bildbeweis.mjs`, ohne Toleranz und ohne Maske.
+
+| Was | Gemessen an | Vorher | Nachher | Visueller Unterschied |
+| --- | --- | ---: | ---: | --- |
+| Beide Häuserreihen samt Wiese, Straße und Wetterspuren auf eigenen Ebenen, neu gemalt wird nur, was sich regt | Raumfahrtzentrum, Nacht | 20,4 / 28,1 | 11,2 / 14,6 | keiner |
+| | Mittag | 18,4 / 24,5 | 8,3 / 10,4 | keiner |
+| | Abend | 24,0 / 33,7 | 13,4 / 23,2 | keiner |
+| In der Basis wird bei ruhigem Blick nur der Kasten um die Module neu gemalt | Basis | 6,6 / 14,6 | 4,2 / 10,2 | keiner |
+| Landschaft des Titelbilds einmal gemalt, dann kopiert | Titel | 14,7 / 21,6 | 6,6 / 14,2 | keiner |
+| Geländelinie in festen Zahlenfeldern, ein Umriss für alle Schichten, Wetterspuren nur in Spalten mit Gebäuden | Rampe, Nacht | 32,4 / 50,5 | 25,5 / 33,8 | keiner |
+| | Rampe, Tag | 20,3 / 22,9 | 17,7 / 23,1 | keiner |
+| | Aufstieg | 33,5 / 39,7 | 25,4 / 40,7 | keiner |
+| | Flug, auf dem Mond | 16,8 / 22,8 | 14,4 / 16,7 | keiner |
+| Dieselben festen Felder, dazu Teilchen aus einem Vorrat | Abfall Rampe, Nacht | 269 KB | 138 KB | keiner |
+| | Abfall Mond | 363 KB | 145 KB | keiner |
+| | Abfall Titel | 168 KB | 95 KB | keiner |
+| Lageinstrument fragt die Breite nur nach Größenänderung ab und malt nur bei neuen Werten | Umlaufbahn | 5,5 / 7,3 | 5,1 / 6,6 | keiner |
+
+## Phase 2: Cockpit
+
+Aufrufe stehen für das teuerste Bild, also mit Schattendurchgang. Die Baseline kannte nur Flüge zu einer Person. Mit voller Mannschaft lag das Cockpit auf `main` weit über dem Budget, darum kam die Ansicht `cockpit-mannschaft` (fünf an Bord) hinzu.
+
+| Was | Gemessen an | Vorher | Nachher | Visueller Unterschied |
+| --- | --- | ---: | ---: | --- |
+| Alles zusammen | Zeichenaufrufe, Umlaufbahn | 112 | 61 | keiner |
+| | Zeichenaufrufe, auf dem Mond | 113 | 60 | keiner |
+| | Zeichenaufrufe, fünf an Bord | 264 | 85 | keiner |
+| | Netze / Texturen, fünf an Bord | 85 / 155 | 50 / 98 | keiner |
+| Feste Kabinenteile werfen ihren Schatten als ein Netz auf eigener Ebene (`castOnce`) | Aufrufe im Schattendurchgang | 41 | 8 | keiner |
+| Geschwister mit denselben Texturen werden ein Netz, Farbe, Rauheit und Metallanteil hängen ohne Übergang an den Ecken (`js/ego/einnetz.js`) | Aufrufe je Figur, Bild / Schatten | rund 20 / 19 | 5 / 2 | keiner |
+| Figuren und Planeten werden außerhalb des Blickfelds aussortiert, vorher war das abgeschaltet | Aufrufe für einen Planeten hinter dem Kopf | 2 | 0 | keiner |
+| Glas als zwei feste Netze statt eines, dessen Werkstoff three.js in jedem Bild zweimal umstellt | Abfall, fünf an Bord | 230 KB | 163 KB | keiner |
+| Instrumente werden nur bei neuen Werten gemalt und übertragen | Übertragungen bei stehenden Werten | 7,5 je Sekunde | 0 | keiner |
+| Entwurf, Probeflug und Reiseprüfung rechnen auf eigenem Strang (`js/game/rechner.js`) | Bildzeit p95 während eines Probeflugs | 48 ms | 19 ms | keiner |
+| | Bilder je Sekunde dabei | 41 | 61 | keiner |
+
+Im Cockpit flackert die Softwaregrafik an einzelnen Kantenpunkten von selbst: `main` gegen sich selbst weicht an denselben Stellen ab (956,9 und 317,648 sowie 183,518). Neu gegen alt waren es je Aufnahme 0 bis 4 von 921 600 Punkten. Außerhalb dieser Stellen lag kein Punkt um mehr als 1/255 daneben.
+
+### Geprüft und schon in Ordnung
+
+- **LOD greift.** Derselbe Planet kostet nah 54 080, mittel 8 000, fern 1 280 Dreiecke (`tests/browser/leistung.spec.js`).
+- **Texturen und Netze:** Alle 366 Modelle sind Draco-komprimiert, keine Textur ist größer als 2048, jedes Modell hat einen eigenen Atlas.
+- **Fester Zeitschritt:** Die Flugphysik rechnet mit 60 Schritten je Sekunde, gemalt wird mit Zwischenstellung (`TICK` in `js/sim/flight.js`).
+- **Nullpunkt:** Das Auge des Piloten steht im Ursprung, Himmelskörper kommen mit festem Radius und passender Entfernung. Spielkoordinaten in Metern erreichen die Grafikkarte nicht.
+- **Lichter:** eine Sonne, ein Himmelslicht, ein Instrumentenlicht. Das Instrumentenlicht steht fest.
+- **Qualitätswahl:** Die Stufen „hoch“, „mittel“ und „sparsam“ gab es, ebenso das Zurücknehmen bei anhaltend langsamen Bildern. Beides ist unverändert, Standard bleibt volle Qualität.

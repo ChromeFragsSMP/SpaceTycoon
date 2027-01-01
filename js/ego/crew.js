@@ -5,9 +5,12 @@
 import { FASE, P } from '../core/tokens.js';
 import { Group, Mesh, PlaneGeometry, SphereGeometry, Vector3 } from './vendor/three.js';
 import { clamp } from '../core/util.js';
+import { einNetz, zweiSeiten } from './einnetz.js';
 import { ball, box, capsule, cylinder, hose, lathe, panel, put, ring, slots, weld } from './kit.js';
 
 /** Plätze in Metern vom eigenen Auge aus. Vorn rechts, vorn links, dann dahinter. */
+/** Wer sitzt, bleibt samt ausgestreckter Arme in dieser Kugel um den Bauch. Liegt sie außerhalb des Blickfelds, wird die Figur nicht gezeichnet. */
+const PLATZ = [new Vector3(0, 0.65, 0.05), 1.3];
 export const SEATS = [{ x: 1.0, z: -1.12, yaw: 0.16 }, { x: -1.0, z: -1.12, yaw: -0.16 }, { x: 0.86, z: 0.62, yaw: 0.1 }, { x: -0.86, z: 0.62, yaw: -0.1 }];
 
 // ---------- Zustände ----------
@@ -70,7 +73,7 @@ export class Crew {
     const arm = (s) => ({ a: still(), e: still(), s, p: [...RUHE], v: [0, 0, 0, 0] }), m = { root, head: still(), eyes: { scale: {} }, sign, r: arm(1), l: arm(-1), mind: new Mind(), p: [0, 0.1, 0, 0], v: [0, 0, 0, 0], blink: 2 + i, side: Math.sign(seat.x), back: seat.z > 0, phase: i * 2.1, name: p.name, turned: -1 };
     const body = new Group(); body.rotation.y = Math.PI; body.position.y = -1.19; body.scale.setScalar(1 / MASS.scale); root.add(body); const shown = (o) => { o.traverse((q) => { if (!q.isMesh) return; const see = q.material.transparent; q.castShadow = !see; q.receiveShadow = !see; }); body.add(o); };
     Promise.all([this.models.figur('bordanzug', { farbe: i % 2 ? P.petrol3 : P.rot3, face: p.face }), this.models.lade(['pilotensitz']).then((M) => M.teil('pilotensitz'))]).then(([f, chair]) => {
-      if (m.gone) { f.userData.frei(); return; } const b = f.userData.knochen; m.figure = f; m.head = b.kopf; m.eyes = b.augen; m.r.a = b.oberarm_r; m.r.e = b.unterarm_r; m.l.a = b.oberarm_l; m.l.e = b.unterarm_l; shown(f); shown(chair);
+      if (m.gone) { f.userData.frei(); return; } const b = f.userData.knochen; m.figure = f; m.head = b.kopf; m.eyes = b.augen; m.r.a = b.oberarm_r; m.r.e = b.unterarm_r; m.l.a = b.oberarm_l; m.l.e = b.unterarm_l; shown(f); shown(chair); einNetz(body, this.own); zweiSeiten(body, this.own); body.traverse((q) => { if (q.isSkinnedMesh) { q.frustumCulled = true; q.geometry.computeBoundingSphere(); q.boundingSphere = q.geometry.boundingSphere.clone().set(...PLATZ); } });
       this.mesh(root, [[0.26, 0, -0.27, 0.394, -0.1, 0], [0.15, 0, -0.31, -0.18, -0.12, Math.PI]].map(([w, X, Y, Z, rx, ry]) => put(T.signs.map(new PlaneGeometry(w, w / 8), sign), X, Y, Z, rx, ry)), T.schild).castShadow = false; this.arrived = true;
     }).catch((e) => { if (m.gone) return; console.warn('Besatzung ohne Modell: ' + e.message); this.group.remove(root); const old = this.person(p, seat, i); this.members[this.members.indexOf(m)] = old; });
     return m;

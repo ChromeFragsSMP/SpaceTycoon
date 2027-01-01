@@ -7,9 +7,10 @@ import { PARTS } from '../data/parts.js';
 import { BODIES, BODY_LIST } from '../data/bodies.js';
 import { hasPart } from '../data/techs.js';
 import { needs } from '../game/reach.js';
-import { design, roundTrip } from '../game/planer.js';
+import { roundTrip } from '../game/planer.js';
+import { rechne } from '../game/rechner.js';
 import { zum } from '../data/sprache.js';
-import { crunch, fmt0, fmtMoney } from '../core/util.js';
+import { fmt0, fmtMoney } from '../core/util.js';
 import { sfx } from '../core/audio.js';
 
 const FREIGHT = [['sat', 'Satellit'], ['station', 'Station'], ['basis', 'Basis'], ['kiste', 'Material'], ['vorrat', 'Vorräte'], ['rover', 'Rover']], ORBITAL = ['sat', 'station'];
@@ -48,7 +49,7 @@ function work(S, job, fn) {
   const order = { to: job.to, land: job.kind === 'land' && !ORBITAL.includes(job.load), seats: job.seats, load: job.load }, cargo = !roundTrip(order), pic = h('div.modell'), text = h('p', 'Ich rechne die Stufen durch.'); let stop = null, n = -1;
   const again = { t: 'Andere Vorgabe', ic: 'zurueck', cls: 'hell', fn: () => setTimeout(() => konradBuilds(S, job, fn), 0) };
   const d = dialog({ title: `Reise ${goalName(job.to)}`.replace('Reise in', 'Flug in'), ic: 'hammer', body: h('div.entwurfsblatt', pic, h('div', h('div.sprech', face(58, 'normal', true), text))), actions: [{ t: 'Abbrechen', cls: 'hell' }], onClose: () => stop?.() });
-  stop = crunch(design(S, order), (s) => { if (s.step !== 'probe' || s.n === n) return; n = s.n; fill(pic, picture(s.rows)); text.textContent = n === 1 ? 'Der erste Entwurf steht. Ich fliege ihn zur Probe, auf dem Papier.' : `Entwurf ${n} ist auf Probeflug. Die vorigen waren zu knapp.`; }, (r) => {
+  stop = rechne('entwurf', [S, order], (s) => { if (s.step !== 'probe' || s.n === n) return; n = s.n; fill(pic, picture(s.rows)); text.textContent = n === 1 ? 'Der erste Entwurf steht. Ich fliege ihn zur Probe, auf dem Papier.' : `Entwurf ${n} ist auf Probeflug. Die vorigen waren zu knapp.`; }, (r) => {
     stop = null; d.close(); setTimeout(() => {
       if (!r?.rows) { const e = r?.why && !/ging nicht/.test(r.why) ? ` Zuletzt scheiterte es so: ${r.why}.` : ''; dialog({ title: 'Dafür reicht es nicht', ic: 'warn', body: h('div.sprech', face(64, 'sorge', true), h('p', `Mit den ${S.sandbox ? 'vorhandenen' : 'erforschten'} Teilen finde ich keine Rakete, die das schafft.${e} ${job.seats && job.load ? 'Getrennt gelingt es eher: die Fracht unbemannt voraus, die Leute mit der zweiten Rakete hinterher.' : S.sandbox ? 'Umkreisen statt landen wäre eine Möglichkeit.' : 'Ein leichterer Auftrag oder neue Technik aus dem Labor würde helfen.'}`)), actions: [{ ...again, cls: 'haupt' }, { t: 'Schließen', cls: 'hell' }] }); return; }
       const short = r.cost > S.money, name = r.preset ?? taufe(S, job, r.rows), spare = !cargo && job.to !== 'raum' ? ` Am Ende bleiben ${fmt0(r.spare)} m/s Reserve.` : '';

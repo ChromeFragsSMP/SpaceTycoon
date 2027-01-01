@@ -10,12 +10,12 @@ import { Vessel, analyze, designCost, makePart, findLinks } from '../sim/vessel.
 import * as A from '../game/assembly.js';
 import { GOALS, TO_SPACE, TO_ORBIT } from '../game/reach.js';
 import { Mission } from '../game/mission.js';
-import { prove } from '../game/planer.js';
+import { rechne } from '../game/rechner.js';
 import { konradBuilds, goalName } from './entwurf.js';
 import { begriffe } from './settings.js';
 import { drawPart, legArt, thumb, tint, ORANGE, CREAM, INK } from '../render/rocketart.js';
 import { drawSuit, portrait, JOB } from '../render/people.js';
-import { clamp, fmt0, fmt1, fmt2, fmtMoney, fmtMass, fmtDur, crunch, TAU } from '../core/util.js';
+import { clamp, fmt0, fmt1, fmt2, fmtMoney, fmtMass, fmtDur, TAU } from '../core/util.js';
 import { skillLegend } from './crew.js';
 import { sfx } from '../core/audio.js';
 
@@ -129,7 +129,7 @@ export class Hangar {
   }
   prove(key) {
     const v = this.v, load = !v.crewMax && !v.chutes.length, job = { to: this.goal, land: this.goal !== 'erde' && !v.live.some((p) => p.load === 'station' || p.load === 'satellit') }, P = this.proof = { key, text: '' }, name = goalName(this.goal);
-    this.stopProof = crunch(prove(this.rows.map((r) => [...r]), job, this.S.ut), () => {}, (r) => {
+    this.stopProof = rechne('probe', [this.rows.map((r) => [...r]), job, this.S.ut], () => {}, (r) => {
       this.stopProof = null; const x = r?.r, why = r?.why ? ` ${r.why}.` : ''; P.ok = !!r?.ok;
       P.text = P.ok ? (load ? `Kommt heil ${name}. Ein Rückflug ist nicht vorgesehen.` : `Geschafft: ${name} und wieder zurück, mit ${fmt0(r.spare)} m/s Reserve.`) : x?.down ? `Landen ja, zurück nein.${why}` : x?.there ? `Bis in die Umlaufbahn, aber nicht zur Landung.${why}` : `Kommt nicht ${name}.${why}`; sfx(P.ok ? 'rasten' : 'nein'); this.drawData();
     }); this.drawData();

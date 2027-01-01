@@ -16,6 +16,7 @@ import { Starfield, patch } from './starfield.js';
 import { Motion } from './autopilot.js';
 import { Crew } from './crew.js';
 import { Screens, Hud } from './hud-display.js';
+import { einNetz, zweiSeiten } from './einnetz.js';
 import { Modelle, SPIEL } from '../render/modelle.js';
 import { aktiv } from '../render/atelier.js';
 
@@ -60,6 +61,7 @@ export class Cockpit {
   /** Stellt den fertigen Raum auf. Alle Teile haben das Auge des Piloten als Ursprung. */
   furnish() {
     const g = this.room = this.cabin, seen = new Set(); this.scene.add(g); g.traverse((o) => { if (!o.isMesh) return; const m = o.material, glass = m.name === 'glas'; if (glass) { o.material = this.mats.glass; return; } if (o === g.userData.lampen) return; o.castShadow = o.receiveShadow = true; if (!seen.has(m)) { seen.add(m); m.envMapIntensity = LICHT3D.reflexion; } });
+    this.gespart = einNetz(g, this.bin); zweiSeiten(g, this.bin);
   }
   /** Knopf und Hebel des Modells übernehmen die Aufgaben der eingebauten */
   takeControls() {

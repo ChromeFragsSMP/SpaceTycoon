@@ -17,7 +17,9 @@ const RAMPE = "A.go('halle', { preset: 'kiebitz' }); A.g.S.offers = []; A.room.l
 export const ANSICHTEN = {
   zentrum: "A.go('zentrum');", 'zentrum-uhr': "A.go('zentrum'); A.setClock(1);", 'zentrum-tag': "TAG(4); A.go('zentrum');", 'zentrum-abend': "TAG(33.5); A.go('zentrum');", halle: "A.go('halle', { preset: 'mondfalke' });", labor: "A.go('labor');", auftraege: "A.go('auftraege');", museum: "A.go('museum');", crew: "A.go('crew');",
   basis: "A.go('basis', { id: A.g.S.bases[0].id });", 'basis-uhr': "A.go('basis', { id: A.g.S.bases[0].id }); A.setClock(1);", kontrolle: "A.go('kontrolle');", sonnensystem: "A.go('kontrolle'); [...document.querySelectorAll('button')].find((b) => b.textContent.includes('Sonnensystem')).click();",
-  rampe: RAMPE, 'rampe-tag': 'TAG(4); ' + RAMPE, 'flug-mond': MOND, 'flug-umlauf': UMLAUF, 'flug-start': "A.go('halle', { preset: 'kiebitz' }); A.g.S.offers = []; A.room.launch(); await new Promise((r) => setTimeout(r, 300)); G.setAutopilot(true);", karte: UMLAUF + TASTE('m'), 'cockpit-umlauf': UMLAUF + COCKPIT, 'cockpit-mond': MOND + COCKPIT, titel: 'A.leave();',
+  rampe: RAMPE, 'rampe-tag': 'TAG(4); ' + RAMPE, 'flug-mond': MOND, 'flug-umlauf': UMLAUF, 'flug-start': "A.go('halle', { preset: 'kiebitz' }); A.g.S.offers = []; A.room.launch(); await new Promise((r) => setTimeout(r, 300)); G.setAutopilot(true);", karte: UMLAUF + TASTE('m'), 'cockpit-umlauf': UMLAUF + COCKPIT, 'cockpit-mond': MOND + COCKPIT,
+  // Fünf an Bord: Die Figuren laden nach, erst danach geht es weiter
+  'cockpit-mannschaft': UMLAUF + "const c = A.room.f.craft; for (const p of A.g.S.crew) if (c.crew.length < 5 && !c.crew.includes(p.id)) c.crew.push(p.id);" + COCKPIT + " for (let i = 0; i < 400 && !A.room.ego.cockpit.crew.members.every((m) => m.figure); i++) await new Promise((r) => setTimeout(r, 50));", titel: 'A.leave();',
 };
 /** Seite öffnen, Agentur anlegen. hand: Bilder nur auf Zuruf. */
 export async function oeffne(page, url, { hand = false, grafik = 'hoch', modelle = true } = {}) {
