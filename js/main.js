@@ -146,4 +146,6 @@ class App extends Emitter {
 const app = new App(document.getElementById('app')); window.spacetycoon = app;
 // Der Prüfstand für Tests lädt nur auf dem eigenen Rechner und nur mit ?seed= oder ?debug, nie auf der veröffentlichten Seite.
 if (['localhost', '127.0.0.1', '[::1]'].includes(location.hostname) && /[?&](seed|debug)\b/.test(location.search)) (await import('./debug.js')).einrichten(app);
+// Der Messstand (Bildrate, Rechenzeit, Zeichenaufrufe, Speicher) darf überall mitlaufen, aber nur auf Zuruf.
+if (/[?&]messung\b/.test(location.search)) (await import('./messung.js')).einrichten(app, { zaehlen: /[?&]messung=zahl\b/.test(location.search) });
 app.start();
