@@ -54,7 +54,7 @@ Spielstände aus der Zeit davor laufen als „Leicht“ weiter, also wie bisher.
 ## Wiederkommen
 
 - **Abwesenheit:** Satelliten, Stationen und Basen verdienen weiter, solange das Spiel zu ist oder im Hintergrund liegt, ab einer Minute und für höchstens acht Stunden. Eine Stunde zählt wie 7,5 Tage Betrieb. Der Kalender steht still, es verfällt nichts.
-- **Ausbaustufen:** Ab 25, 50, 100 und 200 fertigen Modulen einer Sorte, über alle Basen gezählt, leistet jedes das Doppelte. Der Verbrauch bleibt gleich.
+- **Ausbaustufen:** Ab 5, 10, 20 und 40 fertigen Modulen einer Sorte, über alle Basen gezählt, leistet jedes das Doppelte. Der Verbrauch bleibt gleich.
 - **Als Nächstes:** Die Basis zeigt das nächste gesperrte Gebäude als Schattenriss, samt Forschung und Fortschritt.
 - **Neugründung:** Im Auftragsbüro lässt sich die Agentur freiwillig neu gründen. Dafür gibt es Ansehen, je Punkt fünf Prozent auf alle Einnahmen, auf Dauer. Was man gewinnt und was man aufgibt, steht vorher da.
 
