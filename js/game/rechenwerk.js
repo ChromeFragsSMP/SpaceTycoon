@@ -13,6 +13,7 @@ export const ARBEIT = {
   reise: (schiff, ziel, wahl) => trial(new Flight(unpackCraft(schiff, schiff.ut), schiff.ut), BODIES[ziel], wahl),
 };
 
+/* global WorkerGlobalScope */
 // Nur im eigenen Strang: Auftrag annehmen, Zwischenstand melden, sobald er sich ändert, Ergebnis abliefern
 if (typeof WorkerGlobalScope !== 'undefined' && globalThis instanceof WorkerGlobalScope) globalThis.onmessage = ({ data: { art, angaben } }) => {
   try {

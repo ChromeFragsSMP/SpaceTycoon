@@ -40,7 +40,7 @@ test('Cockpit: unter 100 Zeichenaufrufe, auch wenn der Schatten neu entsteht', a
 test('Schattennetz wirft denselben Schatten wie die einzelnen Teile', async ({ seite: page }) => {
   test.setTimeout(180000); await neu(page); await reich(page); await page.evaluate(() => { const a = window.__game.app; a.g.S.set.grafik = 'hoch'; a.modelle('hoch'); a.go('flug', { ship: a.g.S.ships[1] }); }); await schritte(page, 5); expect(await page.evaluate(() => window.__game.toggleMode())).toBe('cockpit');
   const n = await page.evaluate(() => {
-    const C = window.__game.app.room.ego.cockpit, R = C.renderer, gl = R.getContext(), teile = []; C.pace.step = () => C.tier; window.__game.stepFrames(2); C.room.traverse((o) => { if (o.isMesh && !o.castShadow && o.material !== C.mats.glass && o !== C.room.userData.lampen && o.matrixWorld.elements.every((v, i) => v === (i % 5 === 0 ? 1 : 0))) teile.push(o); });
+    const C = window.__game.app.room.ego.cockpit, R = C.renderer, gl = R.getContext(), teile = []; C.pace.step = () => C.tier; window.__game.stepFrames(2); C.room.traverse((o) => { if (o.isMesh && !o.castShadow && !o.material.transparent && o !== C.room.userData.lampen && o.matrixWorld.elements.every((v, i) => v === (i % 5 === 0 ? 1 : 0))) teile.push(o); });
     const bild = () => { R.shadowMap.needsUpdate = true; R.setRenderTarget(null); R.render(C.scene, C.camera); const w = gl.drawingBufferWidth, h = gl.drawingBufferHeight, p = new Uint8Array(w * h * 4); gl.readPixels(0, 0, w, h, gl.RGBA, gl.UNSIGNED_BYTE, p); return p; };
     const vergleich = (a, b) => { let k = 0; for (let i = 0; i < a.length; i++) if (a[i] !== b[i]) k++; return k; };
     const netz = bild(); C.umriss.castShadow = false; const ohne = bild(); for (const o of teile) o.castShadow = true; const einzeln = bild(); return { teile: teile.length, anders: vergleich(netz, einzeln), schatten: vergleich(netz, ohne) };
@@ -71,4 +71,10 @@ test('Planeten: weniger Dreiecke mit der Entfernung, keine Aufrufe außerhalb de
   await test.info().attach('stufen', { body: JSON.stringify(r), contentType: 'application/json' });
   expect([r.nah.stufe, r.mitte.stufe, r.fern.stufe]).toEqual([0, 1, 2]); expect(r.nah.dreiecke).toBeGreaterThan(r.mitte.dreiecke * 2); expect(r.mitte.dreiecke).toBeGreaterThan(r.fern.dreiecke * 2); expect(r.fern.dreiecke).toBeGreaterThan(0);
   expect(r.hinten, JSON.stringify(r)).toMatchObject({ aufrufe: 0, dreiecke: 0 });
+});
+
+for (const [name, ohne] of [['auf eigenem Strang', false], ['ohne Worker auf dem Hauptstrang', true]]) test(`Probeflug ${name}: dasselbe Ergebnis`, async ({ seite: page }) => {
+  test.setTimeout(120000); if (ohne) await page.addInitScript(() => { window.Worker = class { constructor() { throw new Error('gibt es nicht'); } }; }); else await page.addInitScript(() => { const W = window.Worker; window.__straenge = 0; window.Worker = class extends W { constructor(...a) { super(...a); window.__straenge++; } }; });
+  await neu(page); await reich(page); await page.evaluate(() => window.__game.app.go('halle', { preset: 'mondfalke' })); await schritte(page, 10); const knopf = page.getByRole('button', { name: 'Probeflug rechnen' });
+  await knopf.click(); await expect(page.locator('.probeflug p')).toHaveText('Geschafft: zum Mond und wieder zurück, mit 595 m/s Reserve.', { timeout: 60000 }); if (!ohne) expect(await page.evaluate(() => window.__straenge)).toBe(1); expect((await lage(page)).fehler).toBe(0);
 });

@@ -137,6 +137,8 @@ npm test
 
 prüft erst Bahnmechanik, Autopilot und Spielregeln, dann das ganze Spiel im Browser: Unter anderem fliegt KONRAD dabei zum Mond und zurück, ein Zufallsspieler drückt wahllos Knöpfe, und jede Ansicht wird mit einem Vergleichsbild verglichen. Dafür braucht es einmalig `npm install` und `npx playwright install chromium`. Näheres in [tests/README.md](tests/README.md), gefundene Fehler in [BUGS.md](BUGS.md).
 
+Wie flüssig es läuft, zeigt `?messung` an der Adresse: Bildrate, Rechenzeit, Zeichenaufrufe und Speicher, auf jedem Gerät. Messwerte, Optimierungen und die Werkzeuge dazu stehen in [PERFORMANCE.md](PERFORMANCE.md).
+
 | Ordner | Inhalt |
 | --- | --- |
 | `js/core` | Hilfen, Klang und `tokens.js` mit allen Farben und Maßen |

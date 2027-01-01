@@ -100,3 +100,20 @@ Im Cockpit flackert die Softwaregrafik an einzelnen Kantenpunkten von selbst: `m
 - **Nullpunkt:** Das Auge des Piloten steht im Ursprung, Himmelskörper kommen mit festem Radius und passender Entfernung. Spielkoordinaten in Metern erreichen die Grafikkarte nicht.
 - **Lichter:** eine Sonne, ein Himmelslicht, ein Instrumentenlicht. Das Instrumentenlicht steht fest.
 - **Qualitätswahl:** Die Stufen „hoch“, „mittel“ und „sparsam“ gab es, ebenso das Zurücknehmen bei anhaltend langsamen Bildern. Beides ist unverändert, Standard bleibt volle Qualität.
+
+## Verworfen
+
+| Idee | Warum nicht |
+| --- | --- |
+| Fensterlicht des Zentrums als eigene Ebene | bis 4/255 Abweichung bei doppelter Punktdichte |
+| Aufheben der Häuserreihen bei Grafik „sparsam“ | Dort sind Häuser Vektoren. Am Rand eines Kastens angeschnitten bekommen sie andere Kanten, bis 40/255. Diese Stufe malt weiter unmittelbar |
+| Zifferblatt des Lageinstruments als Bild | bis 2/255 am Glanzrand, weil der Browser je nach Vorgeschichte der Leinwand anders rundet. Stattdessen wird nur bei neuen Werten gemalt |
+| Karte auf 10 Bilder je Sekunde drosseln | Schiff, Monde und der Puls um das Schiff bewegen sich stetig und würden sichtbar ruckeln. Die Karte braucht je Bild 0,1 ms Rechenzeit ohne Malen, da ist nichts zu holen |
+| Quadtree oder Raster für Klicks und Sichtprüfung | Es gibt 7 Häuser, eine Handvoll Basen, Fahnen und Rover. Ein Klick kostet 0,21 µs, eine Sichtprüfung 0,12 µs. Ein Index wäre langsamer als die Schleife |
+| Autopilot im laufenden Flug in den Worker | Er rechnet in Scheiben von 9 ms. Ein Worker liefert sein Ergebnis zu einem anderen Zeitpunkt, der Flug verliefe dann nicht mehr gleich |
+| Wirtschaft in den Worker | kostet rund 0,001 ms je Takt, allein das Verschicken des Spielstands 0,016 ms |
+| SharedArrayBuffer | GitHub Pages sendet die nötigen Kopfzeilen nicht. Die Angaben sind wenige Kilobyte groß, Kopieren genügt |
+| Logik mit 30 statt 60 Schritten | änderte die Flugergebnisse |
+| Echtzeitschatten durch gebackene ersetzen | Die Sonne wandert beim Drehen des Schiffs durchs Cockpit, feste Schatten sähen anders aus. Verdeckung in Ecken ist längst gebacken |
+| Schatten nur bei neuer Sonnenrichtung | Die Richtung ändert sich in jedem Bild um winzige Beträge. Mit Schwelle wären Kanten um 1 bis 2/255 verschoben, der Durchgang kostet nach dem Zusammenlegen nur 8 Aufrufe |
+| Ein Atlas für alle Modelle zusammen | Die Modelle werden einzeln nach Bedarf geladen. Ein gemeinsamer Atlas lüde alles auf einmal oder müsste Texturen verkleinern |
