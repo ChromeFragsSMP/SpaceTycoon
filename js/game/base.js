@@ -3,6 +3,7 @@ import { MODULES, GRID_X, GRID_Y, EAT } from '../data/modules.js';
 import { BODIES, biomeId, addSite } from '../data/bodies.js';
 import { SAMPLES_OF } from '../data/samples.js';
 import { AUSBAU } from '../data/anreize.js';
+import { wayTo } from '../data/techs.js';
 import { DAY, clamp, wrapPi } from '../core/util.js';
 
 export const key = (x, y) => x + ',' + y;
@@ -78,6 +79,11 @@ export function remove(b, x, y) {
 
 /** Module, deren Leistung sich mit der Stückzahl verdoppelt */
 export const leistet = (d) => !d.fix && !!(d.make || d.money || d.fp || d.kw > 0);
+/** Das nächste noch gesperrte Modul für diese Basis: jenes, dem am wenigsten Forschung fehlt. kosten: FP bis dahin, samt Voraussetzungen. anteil: wie viel davon schon auf dem Konto liegt. */
+export function vorschau(S, b) {
+  const l = Object.values(MODULES).filter((m) => m.tech && !S.tech.includes(m.tech) && (!m.only || m.only.includes(b.body)) && (!m.ice || iceOf(b) > 0)).map((m) => { const weg = wayTo(S, [m.tech]); return { id: m.id, weg, kosten: weg.reduce((s, t) => s + t.cost, 0) }; }).sort((x, y) => x.kosten - y.kosten)[0];
+  return l ? { ...l, anteil: Math.min(1, S.fp / l.kosten), fehlt: Math.max(0, l.kosten - Math.floor(S.fp)) } : null;
+}
 /** Wie viele fertige Module dieser Sorte stehen in allen Basen, und was fehlt zur nächsten Verdopplung? */
 export function ausbau(S, id) {
   const n = (S.bases ?? []).reduce((s, b) => s + Object.values(b.grid).filter((c) => c.m === id && c.t <= 0).length, 0), stufe = AUSBAU.ab.filter((x) => n >= x).length, ziel = AUSBAU.ab[stufe] ?? null, von = stufe ? AUSBAU.ab[stufe - 1] : 0;

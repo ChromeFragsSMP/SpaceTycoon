@@ -32,3 +32,10 @@ test('Ausbau: Balken sagt, wie viele noch fehlen, und die Verdopplung wird gefei
   const karte = page.locator('.modul').filter({ hasText: 'Solarfeld' }); await expect(karte.locator('.ausbau')).toContainText('22 Stück, noch 3 bis ×2'); await expect(page.locator('.modul').filter({ hasText: 'Erzmine' }).locator('.ausbau')).toHaveCount(0);
   await page.evaluate(() => { const A = window.__game.app, b = A.g.S.bases.at(-1); for (const x of [-1, -2, -3]) b.grid[`${x},0`] = { m: 'solar', t: 0.1 }; A.g.advance(86400 * 2); }); await schritte(page, 60); await page.waitForTimeout(300); await schritte(page, 30); await expect(karte.locator('.ausbau')).toContainText('25 Stück, Leistung ×2, noch 25 bis ×4'); await expect(page.locator('.banner')).toContainText('25 × Solarfeld');
 });
+
+test('Vorschau: das nächste gesperrte Gebäude als Schattenriss mit Bedingung und Fortschritt', async ({ seite: page }) => {
+  await neu(page); await reich(page); await page.evaluate(() => { const A = window.__game.app, S = A.g.S; S.tech = S.tech.filter((t) => t !== 'kernkraft'); S.fp = 30; A.go('basis', { id: S.bases[0].id }); }); await schritte(page, 30);
+  const k = page.locator('.modul.naechstes'); await expect(k).toHaveCount(1); await expect(k).toContainText('Kernreaktor'); await expect(k).toContainText('Forschung: Kernkraft'); await expect(k).toContainText('30 von 80 FP, noch 50'); expect(await k.locator('canvas').evaluate((c) => getComputedStyle(c).filter)).toContain('brightness'); await expect(page.locator('.modul').filter({ hasText: 'Kernreaktor' })).toHaveCount(1);
+  await page.evaluate(() => { window.__game.app.g.S.fp = 90; }); await schritte(page, 30); await expect(k).toContainText('jetzt im Labor bezahlbar'); await k.click(); await schritte(page, 20); expect(await page.evaluate(() => window.__game.app.name)).toBe('labor');
+  await page.evaluate(() => { const A = window.__game.app; A.g.S.tech.push('kernkraft'); A.go('basis', { id: A.g.S.bases[0].id }); }); await schritte(page, 20); await expect(k).toHaveCount(0);
+});

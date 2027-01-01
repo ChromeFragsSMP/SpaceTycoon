@@ -6,6 +6,8 @@ import { Game } from '../js/game/game.js';
 import { BODIES } from '../js/data/bodies.js';
 import * as B from '../js/game/base.js';
 import { ABWESEND, AUSBAU } from '../js/data/anreize.js';
+import { MODULES } from '../js/data/modules.js';
+import { TECHS, wayTo } from '../js/data/techs.js';
 import { kern } from '../js/konto/abgleich.js';
 import { DAY } from '../js/core/util.js';
 
@@ -42,4 +44,12 @@ test('Ausbau: Ertrag doppelt, Verbrauch gleich, Anzeige und Betrieb stimmen übe
 });
 test('Ausbau: wird je Stufe einmal gefeiert, im Bau befindliche Module zählen noch nicht', () => {
   const g = ausgebaut('mine', 25), b = g.S.bases[0], k = Object.keys(b.grid).find((x) => b.grid[x].m === 'mine'); b.grid[k].t = 0.5; const l = []; g.on('ausbau', (e) => l.push([e.id, e.n, e.mal])); g.S.ut = g.S.tick; g.pruefAusbau(); assert.deepEqual(l, []); b.grid[k].t = 0; g.pruefAusbau(); g.pruefAusbau(); assert.deepEqual(l, [['mine', 25, 2]]); delete b.grid[k]; g.pruefAusbau(); b.grid[k] = { m: 'mine', t: 0 }; g.pruefAusbau(); assert.equal(l.length, 1);
+});
+
+// ---------- Vorschau ----------
+test('Vorschau: nennt das nächste gesperrte Modul mit Forschung, Kosten und Fortschritt', () => {
+  const S = newState(7), b = B.makeBase(S, BODIES.mond, 0.3, 'X'), a = B.vorschau(S, b); assert.ok(MODULES[a.id].tech); assert.equal(a.kosten, a.weg.reduce((s, t) => s + t.cost, 0)); assert.equal(a.anteil, 0); S.fp = a.kosten / 2; assert.ok(Math.abs(B.vorschau(S, b).anteil - 0.5) < 1e-9); S.fp = a.kosten + 9; const v = B.vorschau(S, b); assert.equal(v.anteil, 1); assert.equal(v.fehlt, 0);
+  for (const m of Object.values(MODULES).filter((x) => x.tech && !(x.only && !x.only.includes('mond')) && !(x.ice && B.iceOf(b) <= 0))) { const w = wayTo(S, [m.tech]); assert.ok(w.reduce((s, t) => s + t.cost, 0) >= a.kosten, m.id + ' wäre näher'); }
+  let n = 0; for (let x; (x = B.vorschau(S, b)) && n < 30; n++) S.tech.push(...x.weg.map((t) => t.id)); assert.ok(n > 3 && n < 30); assert.equal(B.vorschau(S, b), null);
+  const M = newState(7), mars = B.makeBase(M, BODIES.mars, 0.3, 'Y'); M.tech = TECHS.map((t) => t.id).filter((t) => t !== 'helium'); assert.equal(B.vorschau(M, mars), null, 'Was hier nie gebaut werden kann, wird nicht versprochen');
 });
