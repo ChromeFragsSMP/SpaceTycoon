@@ -6,7 +6,7 @@
 export const ABWESEND = { ab: 60, hoechstens: 8 * 3600, tageJeStunde: 7.5 };
 
 /** Ausbaustufen: Ab so vielen fertigen Stück einer Sorte, über alle Basen gezählt, leistet jedes davon das Doppelte, je Stufe erneut. Der Verbrauch bleibt gleich. */
-export const AUSBAU = { ab: [5, 10, 20, 40], mal: 2 };
+export const AUSBAU = { ab: [5, 15, 40, 100], mal: 2 };
 
 /** Neugründung: freiwilliger Neuanfang gegen Ansehen, das bleibt. Ansehen insgesamt = abgerundet(k · √(Lebensertrag / mass)), je Punkt steigen alle Einnahmen um „je“.
  *  Der Lebensertrag zählt über alle Gründungen weiter, Erstattungen für abgesagte Starts und geborgene Raketen zählen nicht mit.
