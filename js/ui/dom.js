@@ -36,9 +36,9 @@ const open = [];
 export const dialogOpen = () => open.length > 0;
 /** Fenster über allem. actions: [{ t, fn, cls, ic, keep }] */
 export function dialog({ title, ic, body, actions = [], cls = '', closable = true, onClose } = {}) {
-  const back = document.activeElement, w = h('div.fenster', { class: cls, role: 'dialog', 'aria-modal': 'true', 'aria-label': title });
+  let back = document.activeElement; const w = h('div.fenster', { class: cls, role: 'dialog', 'aria-modal': 'true', 'aria-label': title });
   const veil = h('div.schleier', { onpointerdown: (e) => { if (e.target === veil && closable) close(); } }, w);
-  const close = () => { if (!veil.isConnected || veil.classList.contains('weg')) return; veil.classList.add('weg'); open.splice(open.indexOf(d), 1); setTimeout(() => veil.remove(), 160); back?.focus?.({ preventScroll: true }); onClose?.(); };
+  const close = () => { if (!veil.isConnected || veil.classList.contains('weg')) return; veil.classList.add('weg'); open.splice(open.indexOf(d), 1); setTimeout(() => veil.remove(), 160); const b = back; back = null; b?.focus?.({ preventScroll: true }); onClose?.(); }; // back loslassen, sonst hielte jedes Fenster das vorige fest und das wieder das davor
   const d = { close, el: w, closable };
   if (title) w.append(h('header.fkopf', ic ? icon(ic, 22) : null, h('h2', title), closable ? h('button.zu', { type: 'button', 'aria-label': 'Schließen', onclick: () => { sfx('klick'); close(); } }, icon('zu', 20)) : null));
   w.append(h('div.finhalt', body));

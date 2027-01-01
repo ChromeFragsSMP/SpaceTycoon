@@ -71,6 +71,9 @@ Vorher und nachher wurden direkt nacheinander auf derselben Maschine gemessen, j
 | | Abfall Mond | 363 KB | 145 KB | keiner |
 | | Abfall Titel | 168 KB | 95 KB | keiner |
 | Lageinstrument fragt die Breite nur nach Größenänderung ab und malt nur bei neuen Werten | Umlaufbahn | 5,5 / 7,3 | 5,1 / 6,6 | keiner |
+| Wartende Vorschaubilder und geschlossene Fenster halten verlassene Räume nicht mehr fest (`atelier.js`, `dom.js`) | Seitenknoten nach 5 Minuten | 10 517 | @@KNOTEN@@ | keiner |
+
+Der Gewinn liegt beim Malen. Die reine Rechenzeit, gemessen mit ins Leere laufenden Malbefehlen, war schon vorher niedrig und blieb gleich: im Mittel 0,1 ms (Karte), 2,0 ms (Basis) und 3,0 bis 3,6 ms (Zentrum, Rampe, Flug, Titel). Auf Geräten mit Grafikkarte übernimmt sie das Malen, dort zählt vor allem dieser Wert gegen das Budget von 5 ms.
 
 ## Phase 2: Cockpit
 
