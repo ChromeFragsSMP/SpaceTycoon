@@ -2,7 +2,7 @@
 import { Game } from './game/game.js';
 import { newState, newSandbox, load, wipe, storable } from './game/state.js';
 import { Emitter, DAY, clamp, fmt0, fmtMoney, fmtDate } from './core/util.js';
-import { bild, jetzt } from './core/takt.js';
+import { bild, datum, jetzt } from './core/takt.js';
 import { h, btn, icon, toast, initClicks, initTips, hideTip, dialogOpen, closeTop, closeAll } from './ui/dom.js';
 import { Konrad } from './ui/konrad.js';
 import { wake, sfx, setVolume, setMood, tickMusic, ambience } from './core/audio.js';
@@ -17,6 +17,7 @@ import { Museum } from './ui/museum.js';
 import { Crew } from './ui/crew.js';
 import { FlightRoom } from './ui/flight.js';
 import { settings } from './ui/settings.js';
+import { willkommen } from './ui/willkommen.js';
 import { einrichten } from './render/atelier.js';
 import { Konto } from './ui/konto.js';
 
@@ -32,7 +33,7 @@ class App extends Emitter {
     initTips(); initClicks(); for (const ev of ['pointerdown', 'keydown', 'touchend']) window.addEventListener(ev, wake, { passive: true });
     window.addEventListener('keydown', (e) => this.key(e, true)); window.addEventListener('keyup', (e) => this.key(e, false));
     window.addEventListener('resize', () => this.room?.resize?.()); window.addEventListener('blur', () => this.room?.blur?.());
-    document.addEventListener('visibilitychange', () => { if (document.hidden) { this.g?.save(); this.konto.eilig(); ambience({}); this.room?.blur?.(); } else this.konto.gleiche(); });
+    document.addEventListener('visibilitychange', () => { if (document.hidden) { this.lebenszeichen(); this.verdeckt = true; this.g?.save(); this.konto.eilig(); ambience({}); this.room?.blur?.(); } else this.zurueck(); });
     window.addEventListener('pagehide', () => { this.g?.save(); this.konto.eilig(); }); window.addEventListener('online', () => this.konto.gleiche());
     const kept = this.saved?.set; this.modelle(kept?.grafik); if (kept) setVolume(kept); // wer die Musik abgestellt hat, will sie auch auf dem Titelbild nicht hören
     this.last = jetzt(); this.go('titel'); this.konto.gleiche(); bild(this.tick);
@@ -40,6 +41,11 @@ class App extends Emitter {
 
   /** Modelle aus Blender einschalten, „sparsam“ bleibt bei den Zeichnungen und lädt nichts nach */
   modelle(grafik = 'hoch') { einrichten(grafik, matchMedia('(pointer: coarse)').matches); }
+
+  /** Wieder im Vordergrund. Mit Konto zählt erst der Stand vom anderen Gerät, dann die Abwesenheit, sonst stünden hinterher zwei verschiedene Kassen da. */
+  async zurueck() { this.konto.gleiche(); await this.konto.warte(); this.verdeckt = false; this.lebenszeichen(); }
+  /** Merkt sich bei jedem Bild, dass gespielt wird. Klafft eine Lücke, ob geschlossen, im Hintergrund oder zugeklappt, gibt es die Gutschrift. */
+  lebenszeichen() { const g = this.g; if (!g || this.verdeckt) return; const r = g.lebenszeichen(datum()); if (r) { g.save(); this.calm(() => { if (this.g === g) willkommen(r); }); } }
 
   // ---------- Spielstand ----------
   get saved() { return load(); }
@@ -118,7 +124,7 @@ class App extends Emitter {
   tick = (now) => {
     const dt = clamp((now - this.last) / 1000, 0, 0.1); this.last = now;
     try {
-      if (this.g && this.clock && !dialogOpen()) { this.g.advance(dt * RATES[this.clock]); this.room?.passed?.(); }
+      this.lebenszeichen(); if (this.g && this.clock && !dialogOpen()) { this.g.advance(dt * RATES[this.clock]); this.room?.passed?.(); }
       if ((this.since += dt) > 12) { this.since = 0; if (this.g && this.name !== 'flug') this.g.save(); }
       this.barTick(dt); this.room?.frame?.(dt); tickMusic();
     } catch (err) { if (this.faults++ < 6) console.error(err); }

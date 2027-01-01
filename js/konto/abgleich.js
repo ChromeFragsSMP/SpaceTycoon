@@ -7,8 +7,8 @@ export const PLAETZE = ['normal', 'sandbox'], ZETTEL = 'space-tycoon.konto', PAU
 
 /** Kurze Prüfsumme (cyrb53), nur zum Vergleichen */
 export function summe(t) { let a = 0xdeadbeef, b = 0x41c6ce57; for (let i = 0; i < t.length; i++) { const c = t.charCodeAt(i); a = Math.imul(a ^ c, 2654435761); b = Math.imul(b ^ c, 1597334677); } a = Math.imul(a ^ (a >>> 16), 2246822507) ^ Math.imul(b ^ (b >>> 13), 3266489909); b = Math.imul(b ^ (b >>> 16), 2246822507) ^ Math.imul(a ^ (a >>> 13), 3266489909); return (4294967296 * (2097151 & b) + (a >>> 0)).toString(36); }
-/** Prüfsumme dessen, was zählt. Gelesene Hinweise und Einstellungen sind kein Fortschritt und nie Anlass zum Streit. */
-export function kern(t) { try { const { hints, set, ...S } = JSON.parse(t); void hints; void set; return summe(JSON.stringify(S)); } catch { return summe(t); } }
+/** Prüfsumme dessen, was zählt. Gelesene Hinweise, Einstellungen und der Zeitstempel der Abwesenheit sind kein Fortschritt und nie Anlass zum Streit. */
+export function kern(t) { try { const { hints, set, zuletzt, ...S } = JSON.parse(t); void hints; void set; void zuletzt; return summe(JSON.stringify(S)); } catch { return summe(t); } }
 /** Hat in diesem Stand schon jemand etwas getan? */
 export const bespielt = (S) => !!S && !!(S.stats?.starts || S.ut || S.fp || S.draft || S.designs?.length || !S.sandbox && S.tech?.length);
 

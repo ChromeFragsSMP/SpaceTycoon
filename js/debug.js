@@ -19,13 +19,13 @@ export function kaputteZahlen(o, weg = 'S', out = [], seen = new Set()) {
 
 export function einrichten(app) {
   const wahl = new URLSearchParams(location.search), saat = wahl.has('seed') ? Number(wahl.get('seed')) >>> 0 : null, hand = wahl.get('takt') === 'hand';
-  let uhr = 0, wartet = null; const quellen = {};
+  let uhr = 0, wartet = null, vor = 0; const quellen = { datum: () => Date.now() + vor }, start = Date.now();
   if (saat !== null) {
     quellen.zufall = rng(saat);
     // Funken, Rauch und Wolken würfeln im Browser. Sie bekommen eine eigene Reihe, damit das Zeichnen den Spielverlauf nicht verschiebt.
     Math.random = rng(saat ^ 0x5bd1e995);
   }
-  if (hand) { quellen.uhr = () => uhr; quellen.bild = (fn) => { wartet = fn; }; }
+  if (hand) { quellen.datum = () => start + uhr + vor; quellen.uhr = () => uhr; quellen.bild = (fn) => { wartet = fn; }; }
   stelle(quellen);
 
   const flug = () => (app.name === 'flug' ? app.room : null);
@@ -43,6 +43,8 @@ export function einrichten(app) {
         ansicht: !r ? null : r.ego.on ? 'cockpit' : r.onMap ? 'karte' : 'aussen',
       });
     },
+    /** Die Uhr an der Wand vorstellen, als wäre das Spiel so viele Sekunden zu gewesen. Negativ: jemand hat sie zurückgedreht. */
+    vorstellen(s) { vor += s * 1000; },
     /** n Bilder weiter. nurRechnen: ohne zu malen, dann geht es viel schneller. Nur mit ?takt=hand. */
     stepFrames(n = 1, { nurRechnen = false } = {}) {
       if (!hand) throw new Error('stepFrames braucht ?takt=hand');

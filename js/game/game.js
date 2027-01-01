@@ -8,7 +8,8 @@ import { makePerson } from '../data/people.js';
 import { EAT } from '../data/modules.js';
 import * as B from './base.js';
 import * as C from './contracts.js';
-import { KASSE_FREI, giveBackFee, praemie, satPay, wages } from '../data/wirtschaft.js';
+import { KASSE_FREI, gehalt, giveBackFee, praemie, satPay, wages } from '../data/wirtschaft.js';
+import { ABWESEND } from '../data/anreize.js';
 import { Der, auf, um } from '../data/sprache.js';
 import { save } from './state.js';
 
@@ -126,6 +127,18 @@ export class Game extends Emitter {
     for (const c of [...S.contracts]) if (now > c.due) { const fee = S.sandbox ? 0 : Math.min(giveBackFee(c), Math.max(0, S.money - KASSE_FREI)); this.spend(fee, 'Entschädigung'); this.drop(c.id); this.news(`Auftrag verfallen: ${c.title}${fee >= 0.05 ? `, Entschädigung ${fmtMoney(fee)}` : ''}`, 'warn'); }
     if (!this.live) this.rescueBudget(30); // im Flug entscheidet erst die Landung, ob das Geld reicht
     if (now - S.offerUt > 25 * DAY && !S.sandbox) { S.ut = Math.max(S.ut, now); C.rollOffers(S); this.emit('angebote'); }
+  }
+
+  /** Laufende Einnahmen je Tag nach Abzug der Gehälter, dieselbe Rechnung wie in day() */
+  get tagesertrag() {
+    const S = this.S; let m = S.sats.reduce((s, x) => s + satPay(S, x, S.ut), 0); if (S.tech.includes('tourismus')) for (const st of S.stations) if (st.crew.length) m += 0.05 * st.lvl;
+    for (const b of S.bases) { const r = B.report(S, b); if (b.res.vorrat > 0.01 || !r.list.some((c) => c.d.money && c.d.use)) m += r.money; } return Math.max(0, m - S.crew.length * gehalt(S));
+  }
+  /** Gutschrift für die Zeit seit dem letzten Lebenszeichen. Läuft bei jedem Bild, darum zählt jede Sekunde nur einmal: Der Zeitstempel rückt immer mit, auch ohne Gutschrift. */
+  lebenszeichen(jetzt) {
+    const S = this.S, weg = Number.isFinite(S.zuletzt) ? Math.max(0, (jetzt - S.zuletzt) / 1000) : 0; S.zuletzt = jetzt; if (weg < ABWESEND.ab || S.sandbox) return null;
+    const zeit = Math.min(weg, ABWESEND.hoechstens), eur = this.tagesertrag * ABWESEND.tageJeStunde / 3600 * zeit; if (!(eur > 0)) return null;
+    S.money += eur; S.stats.verdient += eur; if (S.money >= 1000) this.award('reich'); return { weg, zeit, eur };
   }
 
   baseDay(b, d, pay) {
