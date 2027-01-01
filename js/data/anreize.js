@@ -13,3 +13,6 @@ export const AUSBAU = { ab: [25, 50, 100, 200], mal: 2 };
  *  mass: So viel (Mio. €) hat eine Agentur nach rund zwei bis dreieinhalb Stunden verdient, gerechnet mit KONRADs echten Flugzeiten (Mond und zurück 8 Minuten, Mars und zurück 13) und drei Minuten Vorbereitung je Start.
  *  ab: Die erste Gründung öffnet sich bei so viel Ansehen, vorher wäre der Tausch ein schlechter. */
 export const ANSEHEN = { k: 10, mass: 300, je: 0.05, ab: 10 };
+
+/** Feier bei Etappen, Ausbaustufen und Neugründung: Zahl der Papierschnipsel. einnahmen: So viele Sekunden liegen mindestens zwischen zwei aufsteigenden Beträgen aus laufenden Einnahmen. */
+export const FEIER = { schnipsel: 28, einnahmen: 1.5 };

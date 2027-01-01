@@ -51,6 +51,15 @@ Ein neues Spiel fragt nach der Stufe. In den Einstellungen lässt sie sich jeder
 
 Spielstände aus der Zeit davor laufen als „Leicht“ weiter, also wie bisher. Die Zahlen stehen als `GRADE` in `js/data/wirtschaft.js`.
 
+## Wiederkommen
+
+- **Abwesenheit:** Satelliten, Stationen und Basen verdienen weiter, solange das Spiel zu ist oder im Hintergrund liegt, ab einer Minute und für höchstens acht Stunden. Eine Stunde zählt wie 7,5 Tage Betrieb. Der Kalender steht still, es verfällt nichts.
+- **Ausbaustufen:** Ab 25, 50, 100 und 200 fertigen Modulen einer Sorte, über alle Basen gezählt, leistet jedes das Doppelte. Der Verbrauch bleibt gleich.
+- **Als Nächstes:** Die Basis zeigt das nächste gesperrte Gebäude als Schattenriss, samt Forschung und Fortschritt.
+- **Neugründung:** Im Auftragsbüro lässt sich die Agentur freiwillig neu gründen. Dafür gibt es Ansehen, je Punkt fünf Prozent auf alle Einnahmen, auf Dauer. Was man gewinnt und was man aufgibt, steht vorher da.
+
+Alle Zahlen dazu stehen in `js/data/anreize.js`.
+
 ## Sandbox
 
 Auf dem Titelbild wartet neben dem normalen Spiel die Sandbox: Alles ist erforscht, das Geld geht nie aus. Gewonnen hat, wer alle 35 Erfolge schafft, also 16 Etappen und 19 Orden, in beliebiger Reihenfolge. Beide Spiele haben getrennte Spielstände.

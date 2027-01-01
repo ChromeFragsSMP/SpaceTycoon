@@ -7,6 +7,8 @@
 @media (hover: hover) { :is(button, .knopf, .dauerauftrag):hover:not(.aus, .zu.teil, :disabled, [aria-disabled="true"]) { background-image: linear-gradient(var(--hauch), var(--hauch)); } }
 /* Gedrückt: Die Taste geht um ihre Unterkante nach unten */
 :is(.knopf, .stufe, .dreh, .sprung, .schild):is(:active, .gedrueckt):not(.aus, :disabled) { translate: 0 var(--strich); box-shadow: var(--taste-tief); }
+/* Alle übrigen Knöpfe antworten im selben Bild mit doppeltem Hauch, auch auf dem Tastschirm, wo es kein Überfahren gibt */
+:is(button, .knopf, .dauerauftrag):active:not(.aus, .zu.teil, :disabled, [aria-disabled="true"]) { background-image: linear-gradient(var(--hauch), var(--hauch)), linear-gradient(var(--hauch), var(--hauch)); }
 /* Gewählt: dunkler Grund mit Bernsteinring, auf Papier wie auf Petrol */
 :is(button, .posten, .mensch, .modul, .teil):is(.an, .inhand, .gewaehlt, [aria-pressed="true"]):not(.schalter) { background-color: var(--background); color: var(--text); box-shadow: var(--wahl); } :is(.an, .inhand):is(.mensch, .modul, .teil, .posten) :is(small, em) { color: var(--sheet); }
 /* Gesperrt */

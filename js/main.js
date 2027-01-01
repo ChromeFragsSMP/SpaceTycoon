@@ -19,7 +19,9 @@ import { Museum } from './ui/museum.js';
 import { Crew } from './ui/crew.js';
 import { FlightRoom } from './ui/flight.js';
 import { settings } from './ui/settings.js';
-import { willkommen } from './ui/willkommen.js';
+import { betrag, willkommen } from './ui/willkommen.js';
+import { feiere } from './ui/feier.js';
+import { FEIER } from './data/anreize.js';
 import { einrichten } from './render/atelier.js';
 import { Konto } from './ui/konto.js';
 
@@ -68,7 +70,7 @@ class App extends Emitter {
   /** Neugründung aus dem Auftragsbüro: bestätigt ist sie schon, hier geschieht sie. */
   neugruendung() {
     const g = this.g, alt = g.S, N = g.live ? null : neugruendung(alt); if (!N) return false; this.play(N); this.g.save();
-    this.banner({ title: 'Neugründung', text: `Ihr Ruf eilt Ihnen voraus: ${fmt0(N.neu.punkte)} Ansehen, alle Einnahmen ${prozent(schub(N) - 1)}.`, ic: 'stern' }); return true;
+    this.banner({ title: 'Neugründung', text: `Ihr Ruf eilt Ihnen voraus: ${fmt0(N.neu.punkte)} Ansehen, alle Einnahmen ${prozent(schub(N) - 1)}.`, ic: 'stern', feier: true }); return true;
   }
   /** Zurück zum Titelbild. Ein laufender Flug sichert sich beim Schließen selbst und geht mit „Weiterspielen“ genau dort weiter. */
   leave() { const g = this.g, flying = !!g.live; this.room.destroy?.(); this.room = null; if (!flying) g.save(); g.map?.clear(); this.g = null; this.pending = []; this.go('titel'); this.konto.gleiche(); }
@@ -76,8 +78,8 @@ class App extends Emitter {
     const g = this.g; this.pending = [];
     g.on('geld', ({ eur }) => { this.float('geld', eur, (eur > 0 ? '+' : '−') + fmtMoney(Math.abs(eur))); if (eur > 0.2) sfx('geld'); });
     g.on('fp', ({ fp }) => this.float('fp', fp, '+' + fmt0(fp)));
-    g.on('etappe', (m) => this.banner({ title: 'Etappe geschafft: ' + m.name, text: m.done, ...(g.S.sandbox ? {} : { eur: m.eur, fp: m.fp }), ic: 'stern' }));
-    g.on('ausbau', ({ id, n, mal }) => this.banner({ title: `${n} × ${MODULES[id].name}`, text: `Übung macht den Meister: Jedes davon leistet ab sofort das ${mal}-Fache, bei gleichem Verbrauch.`, ic: 'stern' }));
+    g.on('etappe', (m) => this.banner({ title: 'Etappe geschafft: ' + m.name, text: m.done, ...(g.S.sandbox ? {} : { eur: m.eur, fp: m.fp }), ic: 'stern', feier: true }));
+    g.on('ausbau', ({ id, n, mal }) => this.banner({ title: `${n} × ${MODULES[id].name}`, text: `Übung macht den Meister: Jedes davon leistet ab sofort das ${mal}-Fache, bei gleichem Verbrauch.`, ic: 'stern', feier: true }));
     g.on('alles', (a) => this.banner({ title: `Alle ${a.total} Erfolge geschafft`, text: 'Mehr gibt es in diesem Sonnensystem nicht zu gewinnen. Es war mir ein Vergnügen, Direktion.', ic: 'orden', ms: 14000 }));
     g.on('auftrag', (c) => this.banner({ title: 'Auftrag erfüllt', text: `${c.client} bedankt sich: ${c.title}.`, eur: c.eur, fp: c.fp, ic: c.icon }));
     g.on('orden', (a) => this.calm(() => { sfx('orden'); toast(`Orden „${a.name}“: ${a.text}`, 'orden', null, 6000); }));
@@ -100,6 +102,8 @@ class App extends Emitter {
     const k = S.money - (this.shownMoney ?? S.money); this.shownMoney = Math.abs(k) < 0.05 ? S.money : this.shownMoney + k * Math.min(1, dt * 7);
     const set = (e, t) => { if (e.textContent !== t) e.textContent = t; }; set(r.m, S.sandbox ? '∞' : fmtMoney(this.shownMoney)); set(r.f, fmt0(S.fp)); set(r.d, fmtDate(S.ut)); if (this.clockDay) set(this.clockDay, fmtDate(S.ut));
   }
+  /** Laufende Einnahmen steigen als Zahl auf, gebündelt und ohne Ton */
+  einnahmen(dt) { const g = this.g, neu = (g?.passive ?? 0) - (g?.gezeigt ?? 0); this.ruhe = (this.ruhe ?? 0) + dt; if (neu < 0.05 || this.ruhe < FEIER.einnahmen || this.name === 'flug') return; g.gezeigt = g.passive; this.ruhe = 0; if (!g.S.sandbox) this.float('geld', neu, '+' + betrag(neu)); }
   float(cls, v, t) { const e = this.barEl?.querySelector('.anzeige.' + cls); if (!e || Math.abs(v) < 0.05) return; const p = e.appendChild(h('span.plus', { class: v < 0 ? 'ab' : '' }, t)); setTimeout(() => p.remove(), 1600); }
 
   // ---------- Zeit im Zentrum ----------
@@ -109,8 +113,8 @@ class App extends Emitter {
   }
   setClock(i) { this.clock = i; this.clockBtns?.forEach((b, k) => b.classList.toggle('an', k === i)); }
 
-  banner({ title, text, eur, fp, ic = 'stern', ms = 7500 }) {
-    this.pending.push({ title, text, eur, fp, ic, ms }); this.calm(() => { if (!this.bannerEl) this.nextBanner(); });
+  banner({ title, text, eur, fp, ic = 'stern', ms = 7500, feier = false }) {
+    this.pending.push({ title, text, eur, fp, ic, ms, feier }); this.calm(() => { if (!this.bannerEl) this.nextBanner(); });
   }
   /** Fenster gehen vor: Glückwünsche warten, bis keines mehr offen ist. Auf Telefon und Tablet warten sie im Flug auch auf KONRADs Sprechblase, zusammen verdecken beide die Rakete. */
   get voll() { return dialogOpen() || this.name === 'flug' && !!this.konrad.el && matchMedia('(max-width: 1080px)').matches; }
@@ -119,7 +123,7 @@ class App extends Emitter {
     if (!this.pending.length) return; if (this.voll) { this.calm(() => { if (!this.bannerEl) this.nextBanner(); }); return; }
     const b = this.pending.shift(); sfx('erfolg');
     const el = this.bannerEl = document.body.appendChild(h('div.banner', { role: 'status', onclick: () => bye() }, h('div.siegel', icon(b.ic, 30)), h('div', h('h2', b.title), h('p', b.text), h('div.lohn', b.eur ? h('span.marke', '+' + fmtMoney(b.eur)) : null, b.fp ? h('span.marke', `+${fmt0(b.fp)} FP`) : null))));
-    const room = (n) => document.body.style.setProperty('--banner', n + 'px'); room(el.offsetHeight + 16);
+    if (b.feier) feiere(el.querySelector('.siegel')); const room = (n) => document.body.style.setProperty('--banner', n + 'px'); room(el.offsetHeight + 16);
     const bye = () => { if (this.bannerEl !== el) return; room(0); el.classList.add('weg'); setTimeout(() => { el.remove(); this.bannerEl = null; this.nextBanner(); }, 300); }; setTimeout(bye, b.ms);
   }
   settings() { settings(this); }
@@ -134,7 +138,7 @@ class App extends Emitter {
     try {
       this.lebenszeichen(); if (this.g && this.clock && !dialogOpen()) { this.g.advance(dt * RATES[this.clock]); this.room?.passed?.(); }
       if ((this.since += dt) > 12) { this.since = 0; if (this.g && this.name !== 'flug') this.g.save(); }
-      this.barTick(dt); this.room?.frame?.(dt); tickMusic();
+      this.barTick(dt); this.einnahmen(dt); this.room?.frame?.(dt); tickMusic();
     } catch (err) { if (this.faults++ < 6) console.error(err); }
     bild(this.tick);
   };
