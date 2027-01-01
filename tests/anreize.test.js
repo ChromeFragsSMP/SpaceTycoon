@@ -1,11 +1,13 @@
 // Abwesenheit, Ausbaustufen, Vorschau, Neugründung (Stellschrauben in js/data/anreize.js)
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { newSandbox, newState } from '../js/game/state.js';
+import { ansehen, exportText, importText, migrate, neugruendung, newSandbox, newState } from '../js/game/state.js';
 import { Game } from '../js/game/game.js';
 import { BODIES } from '../js/data/bodies.js';
 import * as B from '../js/game/base.js';
-import { ABWESEND, AUSBAU } from '../js/data/anreize.js';
+import { auftragsfaktor, praemie, satPay, stationPay } from '../js/data/wirtschaft.js';
+import { SAMPLES } from '../js/data/samples.js';
+import { ABWESEND, ANSEHEN, AUSBAU } from '../js/data/anreize.js';
 import { MODULES } from '../js/data/modules.js';
 import { TECHS, wayTo } from '../js/data/techs.js';
 import { kern } from '../js/konto/abgleich.js';
@@ -52,4 +54,24 @@ test('Vorschau: nennt das nächste gesperrte Modul mit Forschung, Kosten und For
   for (const m of Object.values(MODULES).filter((x) => x.tech && !(x.only && !x.only.includes('mond')) && !(x.ice && B.iceOf(b) <= 0))) { const w = wayTo(S, [m.tech]); assert.ok(w.reduce((s, t) => s + t.cost, 0) >= a.kosten, m.id + ' wäre näher'); }
   let n = 0; for (let x; (x = B.vorschau(S, b)) && n < 30; n++) S.tech.push(...x.weg.map((t) => t.id)); assert.ok(n > 3 && n < 30); assert.equal(B.vorschau(S, b), null);
   const M = newState(7), mars = B.makeBase(M, BODIES.mars, 0.3, 'Y'); M.tech = TECHS.map((t) => t.id).filter((t) => t !== 'helium'); assert.equal(B.vorschau(M, mars), null, 'Was hier nie gebaut werden kann, wird nicht versprochen');
+});
+
+// ---------- Neugründung ----------
+const reicheAgentur = (eur) => { const S = newState(7, 'mittel'), g = new Game(S); g.addSat(BODIES.erde, 'P'); S.tech = ['tourismus']; S.stats.starts = 9; S.stats.verdient = eur; S.money = 77; S.awards.erstflug = 5; S.designs.push({ name: 'Eigenbau', rows: [] }); S.hints.hallo = 1; S.set.ton = 0.2; S.done.orbit = 9; return g; };
+test('Neugründung: Formel, Schwelle und Anzeige des nächsten Punkts', () => {
+  for (const eur of [0, 1, 299, 300, 301, 1200, 5000]) { const S = reicheAgentur(eur).S, a = ansehen(S); assert.equal(a.gesamt, Math.floor(ANSEHEN.k * Math.sqrt(eur / ANSEHEN.mass) + 1e-9)); assert.equal(a.offen, eur >= 300, String(eur)); const T = reicheAgentur(a.ziel + 1e-6).S; assert.equal(ansehen(T).gesamt, Math.max(ANSEHEN.ab, a.gesamt + 1)); }
+  const s = newSandbox(7); s.stats.verdient = 1e6; assert.equal(ansehen(s).offen, false); assert.equal(neugruendung(s), null); assert.equal(neugruendung(reicheAgentur(299).S), null);
+});
+test('Neugründung: Ansehen kommt einmal, Lebensertrag zählt weiter, Erstattungen zählen nicht', () => {
+  const S = reicheAgentur(300).S, N = neugruendung(S); assert.deepEqual(N.neu, { punkte: 10, mal: 1, erstattet: 0 }); assert.equal(ansehen(N).gewinn, 0); assert.equal(neugruendung(N), null, 'zweimal hintereinander bringt nichts');
+  N.stats.verdient = 1200; assert.equal(ansehen(N).gewinn, 10); const M = neugruendung(N); assert.equal(M.neu.punkte, 20); assert.equal(M.neu.mal, 2);
+  const g = reicheAgentur(299); g.erstatte(500, 'Start abgesagt'); assert.equal(ansehen(g.S).offen, false); g.earn(1, 'Prämie'); assert.equal(ansehen(g.S).offen, true);
+});
+test('Neugründung: was geht, was bleibt, und der neue Stand ist gültig', () => {
+  const S = reicheAgentur(1200).S, N = neugruendung(S); for (const k of ['awards', 'designs', 'stats', 'hints', 'set', 'grad']) assert.deepEqual(N[k], S[k], k); for (const k of ['tech', 'sats', 'bases', 'ships', 'stations', 'contracts']) assert.equal(N[k].length, 0, k); assert.equal(N.money, 26); assert.equal(N.fp, 0); assert.deepEqual(N.done, {}); assert.equal(S.money, 77, 'der alte Stand bleibt unberührt'); assert.deepEqual(migrate(JSON.parse(JSON.stringify(N))), N); assert.deepEqual(importText(exportText(N)), N);
+});
+test('Neugründung: der Faktor wirkt auf jede Einnahme genau einmal', () => {
+  const lauf = (punkte) => { const g = new Game(newState(7)), S = g.S; S.neu.punkte = punkte; S.tech = ['tourismus']; const r = {}; g.addSat(BODIES.erde, 'P'); r.sat = satPay(S, S.sats[0], 0); S.stations.push({ id: 's1', body: 'erde', lvl: 2, crew: ['x'], known: 0 }); r.station = stationPay(S, S.stations[0]); S.stations.length = 0; r.etappe = praemie(S, { id: 'mond', eur: 35 }); r.auftrag = auftragsfaktor(S, { kind: 'foto', body: 'mond' }); r.fracht = auftragsfaktor(S, { kind: 'fracht', body: 'mond' });
+    let k = S.money; const v = g.deliver(['mond.staub', 'mond.basalt'].filter((x) => SAMPLES[x]).concat(Object.keys(SAMPLES).slice(0, 1))); r.probe = S.money - k; assert.ok(Math.abs(v.reduce((s, x) => s + x.eur, 0) - r.probe) < 1e-9, 'Abrechnung zeigt, was gezahlt wird'); const b = B.makeBase(S, BODIES.mond, 1, 'H'); b.grid['0,1'] = { m: 'reaktor', t: 0 }; b.grid['1,0'] = { m: 'hotel', t: 0 }; b.grid['2,0'] = { m: 'quartier', t: 0 }; b.crew.push(S.crew[0].id); b.res.vorrat = 5; r.basis = B.report(S, b).money; r.betrieb = B.step(S, b, 0.5, () => {}).money; r.tag = g.tagesertrag + S.crew.length * 0.01; return r; };
+  const a = lauf(0), b = lauf(10); for (const k of Object.keys(a)) { assert.ok(a[k] > 0, k); assert.ok(Math.abs(b[k] / a[k] - 1.5) < 0.02, `${k}: ${b[k] / a[k]}`); }
 });

@@ -1,8 +1,9 @@
 // Einstieg: Spielstand laden, Räume wechseln, Zeit und Klang im Takt halten.
 import { Game } from './game/game.js';
-import { newState, newSandbox, load, wipe, storable } from './game/state.js';
+import { neugruendung, newState, newSandbox, load, wipe, storable } from './game/state.js';
 import { MODULES } from './data/modules.js';
-import { Emitter, DAY, clamp, fmt0, fmtMoney, fmtDate } from './core/util.js';
+import { Emitter, DAY, clamp, fmt0, fmtMoney, fmtDate, prozent } from './core/util.js';
+import { schub } from './data/wirtschaft.js';
 import { bild, datum, jetzt } from './core/takt.js';
 import { h, btn, icon, toast, initClicks, initTips, hideTip, dialogOpen, closeTop, closeAll } from './ui/dom.js';
 import { Konrad } from './ui/konrad.js';
@@ -64,6 +65,11 @@ class App extends Emitter {
     if (this.name === 'titel') this.calm(() => { if (this.name === 'titel' && !this.g) this.go('titel'); });
   }
   fresh(sandbox = !!this.g?.S.sandbox, grad) { wipe(sandbox); this.play(sandbox ? newSandbox() : newState(undefined, grad)); }
+  /** Neugründung aus dem Auftragsbüro: bestätigt ist sie schon, hier geschieht sie. */
+  neugruendung() {
+    const g = this.g, alt = g.S, N = g.live ? null : neugruendung(alt); if (!N) return false; this.play(N); this.g.save();
+    this.banner({ title: 'Neugründung', text: `Ihr Ruf eilt Ihnen voraus: ${fmt0(N.neu.punkte)} Ansehen, alle Einnahmen ${prozent(schub(N) - 1)}.`, ic: 'stern' }); return true;
+  }
   /** Zurück zum Titelbild. Ein laufender Flug sichert sich beim Schließen selbst und geht mit „Weiterspielen“ genau dort weiter. */
   leave() { const g = this.g, flying = !!g.live; this.room.destroy?.(); this.room = null; if (!flying) g.save(); g.map?.clear(); this.g = null; this.pending = []; this.go('titel'); this.konto.gleiche(); }
   listen() {

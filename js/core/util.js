@@ -52,6 +52,8 @@ export const fmt1 = (x) => nf1.format(Math.round(x * 10) / 10 + 0);
 export const fmt2 = (x) => nf2.format(Math.round(x * 100) / 100 + 0);
 
 /** „1 Probe“, „3 Proben“ */
+/** Zuschlag in Prozent: 0.5 wird zu „+50 %“ */
+export const prozent = (x) => `+${fmt0(x * 100)} %`;
 export const menge = (n, eins, viele) => `${fmt0(n)} ${n === 1 ? eins : viele}`;
 
 export function fmtMoney(m) {

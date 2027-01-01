@@ -1,4 +1,5 @@
 // Spielstand: anlegen, laden, sichern, als Text weitergeben. Alles hier ist reines JSON.
+import { ANSEHEN } from '../data/anreize.js';
 import { GRADE } from '../data/wirtschaft.js';
 import { TECHS } from '../data/techs.js';
 import { rng } from '../core/util.js';
@@ -21,7 +22,7 @@ export function newState(seed = (zufall() * 1e9) | 0, grad = 'leicht') {
     tech: [], designs: [], recent: [], draft: null, crew,
     flight: null, ships: [], bases: [], stations: [], sats: [], flags: [], rovers: [],
     coll: {}, finds: {}, sci: {}, scan: {}, visited: {},
-    done: {}, awards: {}, contracts: [], offers: [], offerUt: 0, spende: null, zuletzt: null, ausbau: {},
+    done: {}, awards: {}, contracts: [], offers: [], offerUt: 0, spende: null, zuletzt: null, ausbau: {}, neu: { punkte: 0, mal: 0, erstattet: 0 },
     news: [], hints: {}, dead: [],
     stats: { starts: 0, landungen: 0, verloren: 0, verdient: 0, ausgegeben: 0, fp: 0, proben: 0, hoch: 0, schnell: 0, fern: 0 },
     set: { ton: 0.7, musik: 0.5, stueck: true, hilfe: true, grafik: 'hoch' },
@@ -87,6 +88,18 @@ export function wipe(sandbox = false) { const k = slot(sandbox); delete memory[k
 export const ENDLESS = 1e9;
 export function newSandbox(seed) { const S = newState(seed); S.sandbox = true; S.tech = TECHS.map((t) => t.id); S.money = ENDLESS; return S; }
 
+/** Ansehen: was der Lebensertrag insgesamt wert ist, was davon neu dazukäme und ob sich die Neugründung schon anbietet */
+export function ansehen(S) {
+  const wert = (x) => Math.floor(ANSEHEN.k * Math.sqrt(x / ANSEHEN.mass) + 1e-9), ertrag = Math.max(0, S.stats.verdient - S.neu.erstattet), gesamt = wert(ertrag), gewinn = Math.max(0, gesamt - S.neu.punkte), fuer = Math.max(ANSEHEN.ab, S.neu.punkte + 1);
+  return { ertrag, gesamt, gewinn, offen: !S.sandbox && gewinn > 0 && gesamt >= ANSEHEN.ab, ziel: ANSEHEN.mass * (Math.max(fuer, gesamt + 1) / ANSEHEN.k) ** 2, start: ANSEHEN.mass * (fuer / ANSEHEN.k) ** 2 };
+}
+/** Neugründung: eine neue Agentur mit dem Ansehen der alten. Orden, Entwürfe, Gedenken, Lebenslauf und Einstellungen bleiben, alles Übrige beginnt von vorn. */
+export function neugruendung(S) {
+  const a = ansehen(S); if (!a.offen) return null; const N = newState(undefined, S.grad);
+  for (const k of ['stats', 'awards', 'designs', 'dead', 'hints', 'set', 'zuletzt']) N[k] = structuredClone(S[k]);
+  N.neu = { ...S.neu, punkte: a.gesamt, mal: S.neu.mal + 1 }; return N;
+}
+
 /** Hat das Feld die Art, die das Spiel erwartet? Aus einer kaputten Zahl macht JSON null. Wo null erlaubt ist, darf alles stehen. */
 const passt = (x, soll) => (soll === null ? x !== undefined : typeof soll === 'object' ? !!x && typeof x === 'object' && Array.isArray(x) === Array.isArray(soll) : typeof soll === 'number' ? Number.isFinite(x) : typeof x === typeof soll);
 /** Ergänzt fehlende Felder älterer Spielstände und ersetzt unbrauchbare. */
@@ -94,7 +107,7 @@ export function migrate(S) {
   if (!S || typeof S !== 'object' || !Array.isArray(S.crew)) return null;
   const n = newState(1);
   for (const k of Object.keys(n)) if (!passt(S[k], n[k])) S[k] = n[k];
-  for (const k of ['stats', 'set']) for (const j of Object.keys(n[k])) if (!passt(S[k][j], n[k][j])) S[k][j] = n[k][j];
+  for (const k of ['stats', 'set', 'neu']) for (const j of Object.keys(n[k])) if (!passt(S[k][j], n[k][j])) S[k][j] = n[k][j];
   // Wer unterwegs sein soll, aber in keinem Flug, Schiff, Haus und keiner Lieferung sitzt, wäre für immer verschollen. Er steht wieder auf der Erde.
   const orte = [S.flight, ...S.ships, ...S.bases, ...S.bases.flatMap((b) => b?.orders ?? []), ...S.stations], da = new Set(orte.flatMap((o) => o?.crew ?? []));
   for (const p of S.crew) if (p && p.at !== 'erde' && p.at !== 'erholung' && !da.has(p.id)) p.at = 'erde';

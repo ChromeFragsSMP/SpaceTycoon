@@ -253,7 +253,7 @@ export class Mission extends Emitter {
     const c = this.f.craft, g = this.g, S = g.S; if (this.ended || !c?.landed || c.body.id !== 'erde') return null;
     const { km, k, val } = salvage(c);
     const res = { value: val, km, share: k, crew: [], samples: [], guests: [], flight: this.f.ut - this.meta.launch };
-    g.earn(val, 'Bergung');
+    g.erstatte(val, 'Bergung');
     const sci = Math.max(0, ...c.crew.map((id) => g.person(id)?.skill.forschung ?? 0));
     const far = Math.max(1, ...this.meta.landed.map(distOf), ...this.meta.orbit.map((b) => distOf(b) * 0.6));
     for (const id of c.crew) {
@@ -288,7 +288,7 @@ export class Mission extends Emitter {
   }
   get onPad() { const c = this.f.craft; return !!c?.landed && !this.left && c.body.id === 'erde'; }
   /** Start abbrechen, solange die Rakete unberührt auf der Rampe steht. */
-  scrub() { const c = this.f.craft; if (this.ended || !this.onPad) return false; for (const id of c.crew) { const p = this.g.person(id); if (p) p.at = 'erde'; } this.g.earn(this.meta.cost, 'Start abgesagt'); this.ended = 'abgesagt'; this.emit('ende', null); return true; }
+  scrub() { const c = this.f.craft; if (this.ended || !this.onPad) return false; for (const id of c.crew) { const p = this.g.person(id); if (p) p.at = 'erde'; } this.g.erstatte(this.meta.cost, 'Start abgesagt'); this.ended = 'abgesagt'; this.emit('ende', null); return true; }
 
   lost({ why, c }) {
     const g = this.g, S = g.S; if (this.ended) return; this.ended = 'verloren'; S.stats.verloren++; g.award('feuerwerk'); if (c.body.star) g.award('sonne');

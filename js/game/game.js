@@ -8,7 +8,7 @@ import { makePerson } from '../data/people.js';
 import { EAT, MODULES } from '../data/modules.js';
 import * as B from './base.js';
 import * as C from './contracts.js';
-import { KASSE_FREI, gehalt, giveBackFee, praemie, satPay, wages } from '../data/wirtschaft.js';
+import { KASSE_FREI, gehalt, giveBackFee, praemie, satPay, schub, stationPay, wages } from '../data/wirtschaft.js';
 import { ABWESEND } from '../data/anreize.js';
 import { Der, auf, um } from '../data/sprache.js';
 import { save } from './state.js';
@@ -25,6 +25,8 @@ export class Game extends Emitter {
 
   // ---------- Kasse ----------
   earn(eur, why) { if (!eur) return; this.S.stats.verdient += eur; if (this.S.sandbox) return; this.S.money += eur; this.emit('geld', { eur, why }); if (this.S.money >= 1000) this.award('reich'); }
+  /** Geld zurück für etwas, das wir selbst bezahlt haben: kein Verdienst, darum auch kein Ansehen */
+  erstatte(eur, why) { if (!eur) return; this.S.neu.erstattet += eur; this.earn(eur, why); }
   spend(eur, why) { if (this.S.sandbox) { this.S.stats.ausgegeben += eur; return true; } if (this.S.money < eur) return false; this.S.money -= eur; this.S.stats.ausgegeben += eur; this.emit('geld', { eur: -eur, why }); return true; }
   learn(fp, why) { if (!fp) return; this.S.fp += fp; this.S.stats.fp += fp; this.emit('fp', { fp, why }); }
   news(text, kind = 'info') { this.S.news.unshift({ ut: this.S.ut, text, kind }); if (this.S.news.length > 60) this.S.news.pop(); this.emit('news', { text, kind }); }
@@ -67,7 +69,7 @@ export class Game extends Emitter {
     for (const id of ids) {
       if (id.startsWith('fund.')) { const f = FINDS[id.slice(5)]; if (f && !S.finds[f.body]) { S.finds[f.body] = S.ut; const fp = Math.round(12 * Math.sqrt(BODIES[f.body].mult)); this.learn(fp, f.name); res.push({ find: f, fp, eur: 0 }); this.news(`Fundstück im Museum: ${f.name}`, 'orden'); } continue; }
       const s = SAMPLES[id]; if (!s) continue;
-      const c = (S.coll[id] ??= { n: 0, ut: S.ut }), v = sampleValue(s, c.n), first = c.n === 0;
+      const c = (S.coll[id] ??= { n: 0, ut: S.ut }), v = sampleValue(s, c.n), first = c.n === 0; v.eur *= schub(S);
       c.n++; S.stats.proben++;
       v.fp = Math.round(v.fp * (1 + bonus)); if (S.tech.includes('geologie')) v.fp = Math.ceil(v.fp * 1.1);
       this.learn(v.fp, s.name); this.earn(v.eur, s.name);
@@ -118,7 +120,7 @@ export class Game extends Emitter {
       const m = satPay(S, s, now) * d; money += m; s.got += m;
       const b = BODIES[s.body]; if (b.landable && (S.scan[s.body] ?? 0) < 1) { S.scan[s.body] = Math.min(1, (S.scan[s.body] ?? 0) + d / 12); if (S.scan[s.body] >= 1) { this.learn(Math.max(4, Math.round(6 * Math.sqrt(b.mult))), 'Kartierung'); this.news(`${Der(b.id)} ist kartiert. Die Karte zeigt eine Auffälligkeit im Gebiet „${b.biomes[biomeId(b, thDeg(FINDS[b.id].deg))].name}“.`, 'forschung'); } }
     }
-    for (const st of S.stations) if (st.crew.length) { const b = BODIES[st.body], g = 0.35 * st.lvl * Math.sqrt(b.mult) * Math.max(0.05, 1 - st.known / (60 * Math.sqrt(b.mult) * st.lvl)) * d; st.known += g; this.quietFp = (this.quietFp ?? 0) + g; if (S.tech.includes('tourismus')) money += 0.05 * st.lvl * d; }
+    for (const st of S.stations) if (st.crew.length) { const b = BODIES[st.body], g = 0.35 * st.lvl * Math.sqrt(b.mult) * Math.max(0.05, 1 - st.known / (60 * Math.sqrt(b.mult) * st.lvl)) * d; st.known += g; this.quietFp = (this.quietFp ?? 0) + g; money += stationPay(S, st) * d; }
     for (const b of S.bases) this.baseDay(b, d, (r) => { money += r.money; this.quietFp = (this.quietFp ?? 0) + r.fp; });
     this.pruefAusbau(); if (money) { S.money += money; S.stats.verdient += money; this.passive = (this.passive ?? 0) + money; if (S.money >= 1000) this.award('reich'); }
     const pay = wages(S, d); if (pay) { S.money -= pay; S.stats.ausgegeben += pay; }
@@ -133,7 +135,7 @@ export class Game extends Emitter {
   pruefAusbau() { const S = this.S; for (const id of new Set(S.bases.flatMap((b) => Object.values(b.grid).map((c) => c.m)))) { const a = B.ausbau(S, id); if (a.mal > 1 && a.stufe > (S.ausbau[id] ?? 0)) { S.ausbau[id] = a.stufe; this.news(`${a.n} Stück „${MODULES[id].name}“: Jedes leistet nun das ${a.mal}-Fache.`, 'etappe'); this.emit('ausbau', { id, ...a }); } } }
   /** Laufende Einnahmen je Tag nach Abzug der Gehälter, dieselbe Rechnung wie in day() */
   get tagesertrag() {
-    const S = this.S; let m = S.sats.reduce((s, x) => s + satPay(S, x, S.ut), 0); if (S.tech.includes('tourismus')) for (const st of S.stations) if (st.crew.length) m += 0.05 * st.lvl;
+    const S = this.S; let m = S.sats.reduce((s, x) => s + satPay(S, x, S.ut), 0); for (const st of S.stations) m += stationPay(S, st);
     for (const b of S.bases) { const r = B.report(S, b); if (b.res.vorrat > 0.01 || !r.list.some((c) => c.d.money && c.d.use)) m += r.money; } return Math.max(0, m - S.crew.length * gehalt(S));
   }
   /** Gutschrift für die Zeit seit dem letzten Lebenszeichen. Läuft bei jedem Bild, darum zählt jede Sekunde nur einmal: Der Zeitstempel rückt immer mit, auch ohne Gutschrift. */

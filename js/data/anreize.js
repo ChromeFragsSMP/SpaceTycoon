@@ -7,3 +7,9 @@ export const ABWESEND = { ab: 60, hoechstens: 8 * 3600, tageJeStunde: 7.5 };
 
 /** Ausbaustufen: Ab so vielen fertigen Stück einer Sorte, über alle Basen gezählt, leistet jedes davon das Doppelte, je Stufe erneut. Der Verbrauch bleibt gleich. */
 export const AUSBAU = { ab: [25, 50, 100, 200], mal: 2 };
+
+/** Neugründung: freiwilliger Neuanfang gegen Ansehen, das bleibt. Ansehen insgesamt = abgerundet(k · √(Lebensertrag / mass)), je Punkt steigen alle Einnahmen um „je“.
+ *  Der Lebensertrag zählt über alle Gründungen weiter, Erstattungen für abgesagte Starts und geborgene Raketen zählen nicht mit.
+ *  mass: So viel (Mio. €) hat eine Agentur nach rund zwei bis dreieinhalb Stunden verdient, gerechnet mit KONRADs echten Flugzeiten (Mond und zurück 8 Minuten, Mars und zurück 13) und drei Minuten Vorbereitung je Start.
+ *  ab: Die erste Gründung öffnet sich bei so viel Ansehen, vorher wäre der Tausch ein schlechter. */
+export const ANSEHEN = { k: 10, mass: 300, je: 0.05, ab: 10 };

@@ -7,6 +7,7 @@ import { itemCanvas } from '../render/itemart.js';
 import { MODULES, MODULE_LIST, RES, EAT } from '../data/modules.js';
 import { TECH } from '../data/techs.js';
 import { AUSBAU } from '../data/anreize.js';
+import { schub } from '../data/wirtschaft.js';
 import { BODIES } from '../data/bodies.js';
 import { SAMPLES, SAMPLES_OF, FINDS } from '../data/samples.js';
 import * as B from '../game/base.js';
@@ -76,7 +77,7 @@ export class BaseRoom {
   /** Das nächste gesperrte Modul: was es braucht und wie weit wir sind */
   vorschau(a) { return [h('small', icon('schloss', 14), ` Forschung: ${a.weg.length > 1 ? `${a.weg.slice(0, 2).map((t) => t.name).join(', ')}${a.weg.length > 2 ? ` und ${a.weg.length - 2} weitere` : ''}` : a.weg[0].name}`), h('div.ausbau', h('div.balken', h('i', { style: { width: a.anteil * 100 + '%' } })), h('small', a.fehlt ? `${fmt0(Math.floor(this.g.S.fp))} von ${fmt0(a.kosten)} FP, noch ${fmt0(a.fehlt)}` : `${fmt0(a.kosten)} FP, jetzt im Labor bezahlbar`))]; }
   /** Leistungsdaten eines Moduls in Worten */
-  facts(m) { const b = this.b, out = [], mal = B.ausbau(this.g.S, m.id).mal, kw = (m.sun ? m.kw * B.sunOf(b) : m.kw) * (m.kw > 0 ? mal : 1); out.push([kw > 0 ? 'strom' : 'strom', `${sign(kw, fmt0)} kW`, kw > 0]); for (const [k, v] of Object.entries(m.make ?? {})) out.push([ICON[k], `${sign(v * mal * (m.ice ? Math.min(B.iceOf(b), 2.4) : 1))} t`, true]); for (const [k, v] of Object.entries(m.use ?? {})) out.push([ICON[k], `${sign(-v)} t`, false]); if (m.beds) out.push(['bett', `${m.beds} Betten`, true]); if (m.store) out.push(['kiste', `+${m.store} t`, true]); if (m.fp) out.push(['fp', `${sign(m.fp * mal * B.potential(b), fmt2)} FP`, true]); if (m.money) out.push(['geld', `${sign(m.money * mal * (m.view ? 0.7 + 0.3 * Math.min(4, BODIES[b.body].mult) : 1))} Mio. €`, true]); if (m.mood) out.push(['stern', '+10 %', true]); return h('div.leistung', out.map(([ic, t, good]) => h('span', { class: good ? 'gut' : '' }, icon(ic, 14), t))); }
+  facts(m) { const b = this.b, out = [], mal = B.ausbau(this.g.S, m.id).mal, kw = (m.sun ? m.kw * B.sunOf(b) : m.kw) * (m.kw > 0 ? mal : 1); out.push([kw > 0 ? 'strom' : 'strom', `${sign(kw, fmt0)} kW`, kw > 0]); for (const [k, v] of Object.entries(m.make ?? {})) out.push([ICON[k], `${sign(v * mal * (m.ice ? Math.min(B.iceOf(b), 2.4) : 1))} t`, true]); for (const [k, v] of Object.entries(m.use ?? {})) out.push([ICON[k], `${sign(-v)} t`, false]); if (m.beds) out.push(['bett', `${m.beds} Betten`, true]); if (m.store) out.push(['kiste', `+${m.store} t`, true]); if (m.fp) out.push(['fp', `${sign(m.fp * mal * B.potential(b), fmt2)} FP`, true]); if (m.money) out.push(['geld', `${sign(m.money * schub(this.g.S) * mal * (m.view ? 0.7 + 0.3 * Math.min(4, BODIES[b.body].mult) : 1))} Mio. €`, true]); if (m.mood) out.push(['stern', '+10 %', true]); return h('div.leistung', out.map(([ic, t, good]) => h('span', { class: good ? 'gut' : '' }, icon(ic, 14), t))); }
   bauen() {
     const b = this.b, S = this.g.S, v = this.view, c = v?.sel, m = c && B.at(b, c.x, c.y); if (m) return this.detail(c, m); const next = S.sandbox ? null : B.vorschau(S, b);
     const karte = (id) => {
