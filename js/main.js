@@ -1,6 +1,7 @@
 // Einstieg: Spielstand laden, Räume wechseln, Zeit und Klang im Takt halten.
 import { Game } from './game/game.js';
 import { newState, newSandbox, load, wipe, storable } from './game/state.js';
+import { MODULES } from './data/modules.js';
 import { Emitter, DAY, clamp, fmt0, fmtMoney, fmtDate } from './core/util.js';
 import { bild, datum, jetzt } from './core/takt.js';
 import { h, btn, icon, toast, initClicks, initTips, hideTip, dialogOpen, closeTop, closeAll } from './ui/dom.js';
@@ -70,6 +71,7 @@ class App extends Emitter {
     g.on('geld', ({ eur }) => { this.float('geld', eur, (eur > 0 ? '+' : '−') + fmtMoney(Math.abs(eur))); if (eur > 0.2) sfx('geld'); });
     g.on('fp', ({ fp }) => this.float('fp', fp, '+' + fmt0(fp)));
     g.on('etappe', (m) => this.banner({ title: 'Etappe geschafft: ' + m.name, text: m.done, ...(g.S.sandbox ? {} : { eur: m.eur, fp: m.fp }), ic: 'stern' }));
+    g.on('ausbau', ({ id, n, mal }) => this.banner({ title: `${n} × ${MODULES[id].name}`, text: `Übung macht den Meister: Jedes davon leistet ab sofort das ${mal}-Fache, bei gleichem Verbrauch.`, ic: 'stern' }));
     g.on('alles', (a) => this.banner({ title: `Alle ${a.total} Erfolge geschafft`, text: 'Mehr gibt es in diesem Sonnensystem nicht zu gewinnen. Es war mir ein Vergnügen, Direktion.', ic: 'orden', ms: 14000 }));
     g.on('auftrag', (c) => this.banner({ title: 'Auftrag erfüllt', text: `${c.client} bedankt sich: ${c.title}.`, eur: c.eur, fp: c.fp, ic: c.icon }));
     g.on('orden', (a) => this.calm(() => { sfx('orden'); toast(`Orden „${a.name}“: ${a.text}`, 'orden', null, 6000); }));

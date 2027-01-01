@@ -4,7 +4,8 @@ import assert from 'node:assert/strict';
 import { newSandbox, newState } from '../js/game/state.js';
 import { Game } from '../js/game/game.js';
 import { BODIES } from '../js/data/bodies.js';
-import { ABWESEND } from '../js/data/anreize.js';
+import * as B from '../js/game/base.js';
+import { ABWESEND, AUSBAU } from '../js/data/anreize.js';
 import { kern } from '../js/konto/abgleich.js';
 import { DAY } from '../js/core/util.js';
 
@@ -28,3 +29,17 @@ test('Abwesenheit: Kalender, Fristen und Vorräte stehen still; der Tagesertrag 
   const e = g.tagesertrag, k = g.S.money; g.advance(DAY); nahe(g.S.money - k, e, e * 0.01);
 });
 test('Abwesenheit: Der Zeitstempel allein ist für das Konto kein Fortschritt', () => { const S = newState(7), t = JSON.stringify(S); S.zuletzt = T0; assert.equal(kern(JSON.stringify(S)), kern(t)); });
+
+// ---------- Ausbaustufen ----------
+/** Agentur mit n fertigen Modulen einer Sorte, verteilt auf so viele Mondbasen wie nötig */
+const ausgebaut = (id, n) => { const S = newState(7), g = new Game(S); for (let r = n, k = 0; r > 0; k++) { const b = B.makeBase(S, BODIES.mond, k * 0.3, 'B' + k); for (let i = 0; i < 14 && r > 0; i++, r--) b.grid[`${i % 7 + 1},${i < 7 ? 1 : 2}`] = { m: id, t: 0 }; b.grid['0,1'] = { m: 'reaktor', t: 0 }; b.grid['0,2'] = { m: 'reaktor', t: 0 }; b.grid['0,3'] = { m: 'reaktor', t: 0 }; b.res.erz = 5; b.res.wasser = 5; } return g; };
+test('Ausbau: ×2 bei 25, 50, 100 und 200 Stück, vorher nichts', () => {
+  assert.deepEqual(AUSBAU.ab, [25, 50, 100, 200]); for (const [n, mal, rest] of [[1, 1, 24], [22, 1, 3], [24, 1, 1], [25, 2, 25], [49, 2, 1], [50, 4, 50], [100, 8, 100], [200, 16, 0]]) { const a = B.ausbau(ausgebaut('mine', n).S, 'mine'); assert.deepEqual([a.n, a.mal, a.rest], [n, mal, rest]); assert.ok(a.anteil >= 0 && a.anteil <= 1); }
+});
+test('Ausbau: Ertrag doppelt, Verbrauch gleich, Anzeige und Betrieb stimmen überein, Lager wird nicht überfüllt', () => {
+  for (const [id, r, q] of [['mine', 'erz', null], ['schmelze', 'material', 'erz'], ['raffinerie', 'treibstoff', 'wasser']]) { const a = ausgebaut(id, 24), b = ausgebaut(id, 25), x = a.S.bases[0], y = b.S.bases[0], ra = B.report(a.S, x), rb = B.report(b.S, y); assert.ok(Math.abs(rb.day[r] / ra.day[r] - 2) < 1e-9, id); if (q) assert.ok(Math.abs(rb.day[q] - ra.day[q]) < 1e-9, id + ' Verbrauch'); const v = y.res[r]; B.step(b.S, y, 0.01, () => {}); assert.ok(Math.abs(y.res[r] - v - rb.day[r] * 0.01) < 1e-6, id + ' Betrieb'); for (let i = 0; i < 300; i++) B.step(b.S, y, 1, () => {}); assert.ok(y.res[r] <= B.capacity(y) + 1e-9 || r === 'material', id + ' Lager'); }
+  for (const id of ['helium', 'hotel', 'labor']) { const k = id === 'labor' ? 'fp' : 'money', wert = (n) => { const g = ausgebaut(id, n); return B.report(g.S, g.S.bases[0])[k]; }; assert.ok(Math.abs(wert(25) / wert(24) - 2) < 1e-9, id); } const p = (n) => { const g = ausgebaut('solar', n); return B.report(g.S, g.S.bases[0]).gen; }; assert.ok(p(25) > p(24)); assert.equal(B.ausbau(ausgebaut('quartier', 30).S, 'quartier').mal, 1, 'Betten verdoppeln sich nicht'); assert.equal(B.ausbau(ausgebaut('mine', 2).S, 'zentrale').mal, 1);
+});
+test('Ausbau: wird je Stufe einmal gefeiert, im Bau befindliche Module zählen noch nicht', () => {
+  const g = ausgebaut('mine', 25), b = g.S.bases[0], k = Object.keys(b.grid).find((x) => b.grid[x].m === 'mine'); b.grid[k].t = 0.5; const l = []; g.on('ausbau', (e) => l.push([e.id, e.n, e.mal])); g.S.ut = g.S.tick; g.pruefAusbau(); assert.deepEqual(l, []); b.grid[k].t = 0; g.pruefAusbau(); g.pruefAusbau(); assert.deepEqual(l, [['mine', 25, 2]]); delete b.grid[k]; g.pruefAusbau(); b.grid[k] = { m: 'mine', t: 0 }; g.pruefAusbau(); assert.equal(l.length, 1);
+});

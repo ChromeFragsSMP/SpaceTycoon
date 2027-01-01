@@ -5,7 +5,7 @@ import { TECH, canResearch } from '../data/techs.js';
 import { STORY, STORY_BY, AWARDS, achievements } from '../data/story.js';
 import { SAMPLES, SAMPLES_OF, FINDS, sampleValue } from '../data/samples.js';
 import { makePerson } from '../data/people.js';
-import { EAT } from '../data/modules.js';
+import { EAT, MODULES } from '../data/modules.js';
 import * as B from './base.js';
 import * as C from './contracts.js';
 import { KASSE_FREI, gehalt, giveBackFee, praemie, satPay, wages } from '../data/wirtschaft.js';
@@ -120,7 +120,7 @@ export class Game extends Emitter {
     }
     for (const st of S.stations) if (st.crew.length) { const b = BODIES[st.body], g = 0.35 * st.lvl * Math.sqrt(b.mult) * Math.max(0.05, 1 - st.known / (60 * Math.sqrt(b.mult) * st.lvl)) * d; st.known += g; this.quietFp = (this.quietFp ?? 0) + g; if (S.tech.includes('tourismus')) money += 0.05 * st.lvl * d; }
     for (const b of S.bases) this.baseDay(b, d, (r) => { money += r.money; this.quietFp = (this.quietFp ?? 0) + r.fp; });
-    if (money) { S.money += money; S.stats.verdient += money; this.passive = (this.passive ?? 0) + money; if (S.money >= 1000) this.award('reich'); }
+    this.pruefAusbau(); if (money) { S.money += money; S.stats.verdient += money; this.passive = (this.passive ?? 0) + money; if (S.money >= 1000) this.award('reich'); }
     const pay = wages(S, d); if (pay) { S.money -= pay; S.stats.ausgegeben += pay; }
     if (this.quietFp >= 1) { const f = Math.floor(this.quietFp); this.quietFp -= f; S.fp += f; S.stats.fp += f; }
     for (const p of S.crew) if (p.at === 'erholung' && now >= p.back) { p.at = 'erde'; delete p.back; this.emit('leute'); }
@@ -129,6 +129,8 @@ export class Game extends Emitter {
     if (now - S.offerUt > 25 * DAY && !S.sandbox) { S.ut = Math.max(S.ut, now); C.rollOffers(S); this.emit('angebote'); }
   }
 
+  /** Ist bei einer Sorte Module eine neue Ausbaustufe erreicht? Jede wird nur einmal gefeiert, auch wenn zwischendurch abgerissen wird. */
+  pruefAusbau() { const S = this.S; for (const id of new Set(S.bases.flatMap((b) => Object.values(b.grid).map((c) => c.m)))) { const a = B.ausbau(S, id); if (a.mal > 1 && a.stufe > (S.ausbau[id] ?? 0)) { S.ausbau[id] = a.stufe; this.news(`${a.n} Stück „${MODULES[id].name}“: Jedes leistet nun das ${a.mal}-Fache.`, 'etappe'); this.emit('ausbau', { id, ...a }); } } }
   /** Laufende Einnahmen je Tag nach Abzug der Gehälter, dieselbe Rechnung wie in day() */
   get tagesertrag() {
     const S = this.S; let m = S.sats.reduce((s, x) => s + satPay(S, x, S.ut), 0); if (S.tech.includes('tourismus')) for (const st of S.stations) if (st.crew.length) m += 0.05 * st.lvl;

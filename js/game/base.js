@@ -2,6 +2,7 @@
 import { MODULES, GRID_X, GRID_Y, EAT } from '../data/modules.js';
 import { BODIES, biomeId, addSite } from '../data/bodies.js';
 import { SAMPLES_OF } from '../data/samples.js';
+import { AUSBAU } from '../data/anreize.js';
 import { DAY, clamp, wrapPi } from '../core/util.js';
 
 export const key = (x, y) => x + ',' + y;
@@ -75,13 +76,21 @@ export function remove(b, x, y) {
   return true;
 }
 
+/** Module, deren Leistung sich mit der Stückzahl verdoppelt */
+export const leistet = (d) => !d.fix && !!(d.make || d.money || d.fp || d.kw > 0);
+/** Wie viele fertige Module dieser Sorte stehen in allen Basen, und was fehlt zur nächsten Verdopplung? */
+export function ausbau(S, id) {
+  const n = (S.bases ?? []).reduce((s, b) => s + Object.values(b.grid).filter((c) => c.m === id && c.t <= 0).length, 0), stufe = AUSBAU.ab.filter((x) => n >= x).length, ziel = AUSBAU.ab[stufe] ?? null, von = stufe ? AUSBAU.ab[stufe - 1] : 0;
+  return { n, stufe, mal: leistet(MODULES[id]) ? AUSBAU.mal ** stufe : 1, ziel, rest: ziel === null ? 0 : ziel - n, anteil: ziel === null ? 1 : (n - von) / (ziel - von) };
+}
+
 /** Strom, Personal, Tagesbilanz. Grundlage für Anzeige und Simulation. */
 export function report(S, b) {
   const list = cells(b).filter((c) => c.t <= 0 && !c.off && !c.kaputt), sun = sunOf(b) * (b.storm > 0 ? 0.3 : 1);
-  let gen = 0, use = 0, need = 0, mood = 0;
+  let gen = 0, use = 0, need = 0, mood = 0; const M = {}, mal = (c) => (M[c.m] ??= ausbau(S, c.m).mal);
   for (const c of list) {
     const kw = c.d.sun ? c.d.kw * sun : c.d.kw;
-    if (kw > 0) gen += kw; else use -= kw;
+    if (kw > 0) gen += kw * mal(c); else use -= kw;
     if (c.d.make || c.d.money || c.d.fp) need += 0.5;
     if (c.d.mood) mood = Math.max(mood, c.d.mood);
   }
@@ -97,12 +106,12 @@ export function report(S, b) {
   const pot = potential(b);
   for (const c of list) {
     const k = speed(c);
-    for (const [r, v] of Object.entries(c.d.make ?? {})) day[r] += v * k;
+    for (const [r, v] of Object.entries(c.d.make ?? {})) day[r] += v * k * mal(c);
     for (const [r, v] of Object.entries(c.d.use ?? {})) day[r] -= v * k;
-    if (c.d.money) money += c.d.money * eff * (c.d.view ? 0.7 + 0.3 * Math.min(4, BODIES[b.body].mult) : 1);
-    if (c.d.fp) fp += c.d.fp * eff * pot * (1 + 0.12 * (sci - 1)) * (list.some((o) => o.m === 'funk') ? 1.2 : 1);
+    if (c.d.money) money += c.d.money * mal(c) * eff * (c.d.view ? 0.7 + 0.3 * Math.min(4, BODIES[b.body].mult) : 1);
+    if (c.d.fp) fp += c.d.fp * mal(c) * eff * pot * (1 + 0.12 * (sci - 1)) * (list.some((o) => o.m === 'funk') ? 1.2 : 1);
   }
-  return { list, gen, use, power, staff, need: Math.ceil(need), eff, speed, day, money, fp, hungry, mood, pot, store: capacity(b), beds: beds(b) };
+  return { list, mal, gen, use, power, staff, need: Math.ceil(need), eff, speed, day, money, fp, hungry, mood, pot, store: capacity(b), beds: beds(b) };
 }
 
 /** Labore holen aus jedem Himmelskörper nur eine begrenzte Menge Wissen. */
@@ -120,16 +129,16 @@ export function step(S, b, d, say) {
   // Reihenfolge wie im Betrieb: erst fördern, dann verarbeiten
   for (const id of ['eis', 'mine', 'gewaechs', 'schmelze', 'raffinerie']) for (const c of r.list) {
     if (c.m !== id) continue;
-    let k = r.speed(c) * d;
+    let k = r.speed(c) * d; const mal = r.mal(c);
     for (const [q, v] of Object.entries(c.d.use ?? {})) k = Math.min(k, b.res[q] / v);
-    for (const [q, v] of Object.entries(c.d.make)) k = Math.min(k, Math.max(0, cap - b.res[q]) / v);
+    for (const [q, v] of Object.entries(c.d.make)) k = Math.min(k, Math.max(0, cap - b.res[q]) / (v * mal));
     if (!(k > 0)) continue;
     for (const [q, v] of Object.entries(c.d.use ?? {})) b.res[q] -= v * k;
-    for (const [q, v] of Object.entries(c.d.make)) b.res[q] += v * k;
+    for (const [q, v] of Object.entries(c.d.make)) b.res[q] += v * k * mal;
   }
   let money = 0, fp = 0;
   for (const c of r.list) if (c.d.money && (!c.d.use || b.res.vorrat > 0.01)) {
-    money += c.d.money * r.eff * d * (c.d.view ? 0.7 + 0.3 * Math.min(4, BODIES[b.body].mult) : 1);
+    money += c.d.money * r.mal(c) * r.eff * d * (c.d.view ? 0.7 + 0.3 * Math.min(4, BODIES[b.body].mult) : 1);
     if (c.d.use) b.res.vorrat = Math.max(0, b.res.vorrat - c.d.use.vorrat * d);
   }
   if (r.fp) { fp = r.fp * d; b.known += fp / Math.sqrt(BODIES[b.body].mult); }
