@@ -38,7 +38,7 @@ test('Reise zum Mond mit KONRAD: hin, aussteigen, Probe, Flagge, sichern im Flug
   test.setTimeout(240000);
   await neu(page, { sandbox: true }); await page.evaluate(() => window.__game.app.go('halle', { preset: 'mondfalke' })); await schritte(page, 10); await knopf(page, 'Zur Startrampe').click(); await schritte(page, 10);
   // Reiseziel wählen, KONRAD rechnet vor
-  await page.getByRole('dialog').getByRole('button', { name: /^Mond/ }).first().click(); await page.getByRole('button', { name: 'Losfliegen' }).click({ timeout: 90000 }); await schritte(page, 5);
+  await page.getByRole('dialog').getByRole('button', { name: /^Mond/ }).first().click(); await page.getByRole('button', { name: 'KONRAD sucht aus' }).click(); await page.getByRole('button', { name: 'Losfliegen' }).click({ timeout: 90000 }); await schritte(page, 5);
   await bis(page, () => window.__game.state.flug.koerper === 'erde' && window.__game.state.flug.hoehe > 60e3); await gut(page);
   // Mitten in der Reise neu laden: Der Flug geht dort weiter, wo er war
   const vor = await lage(page); await page.reload(); await page.waitForFunction(() => window.__game?.app.room); await page.evaluate(() => window.__game.app.play(JSON.parse(localStorage.getItem('space-tycoon.stand.sandbox')))); await schritte(page, 5);

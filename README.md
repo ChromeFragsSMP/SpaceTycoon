@@ -33,6 +33,10 @@ Läuft auf Rechner, Tablet und Telefon. Keine Installation, keine Pflicht zur An
 - Die Belegschaft bekommt Gehalt, je Person 0,01 Mio. € am Tag, bei „Schwer“ das Doppelte. Wer einen Auftrag zurückgibt oder verfallen lässt, zahlt ein Zehntel der Belohnung. Sinkt die Kasse auf 6 Mio. €, werden Gehälter gestundet. Alle Stellschrauben stehen in `js/data/wirtschaft.js`, die Sandbox bleibt davon frei.
 - Im Labor führt die gelbe Umrandung zur nächsten nützlichen Technik.
 
+## Landegebiet wählen
+
+Nach dem Reiseziel fragt KONRAD, wo er landen soll, etwa an der Polkappe oder am Olympus Mons auf dem Mars. Wer keinen Wunsch hat, lässt ihn aussuchen. Dieselbe Wahl gibt es in der Umlaufbahn unter „Landegebiet wählen“. Ohne Luft setzt er auf wenige Meter genau auf, mit Luft meist auf einige hundert Meter.
+
 ## Schwierigkeit
 
 Ein neues Spiel fragt nach der Stufe. In den Einstellungen lässt sie sich jederzeit wechseln: Angebote werden umgerechnet, angenommene Aufträge behalten ihren Preis. Forschungspunkte sind überall gleich, Lieferungen an Basen auch.

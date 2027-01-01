@@ -450,12 +450,13 @@ function daylight(b, th, dir, ut) {
   return abs(wrapPi(th - sun)) < 1.7 ? th : sun - dir * 1.25;
 }
 
-export function* land(f, thGoal = null) {
+/** thGoal: Zielpunkt. grob: Nur der Abstieg wird darauf gerichtet. Wo Schirm und Triebwerk zusammenarbeiten, spart das rund 400 m/s, denn für die Punktlandung muss früh gebremst werden. */
+export function* land(f, thGoal = null, { grob = false } = {}) {
   const c = f.craft, b = c.body, ctl = f.ctl;
   if (b.gas || b.star) return 'Hier gibt es keinen Boden';
   if (c.landed) return 'Wir stehen bereits';
   const dense = b.atmo && b.atmo.rho0 > 0.6;
-  if (dense) return yield* landChute(f);
+  if (dense) return yield* landChute(f, thGoal);
   if (festVoran(c)) return 'Feststofftriebwerke lassen sich nicht drosseln, damit setze ich nicht auf. Erst zünden oder abwerfen';
   if (!(yield* ready(f))) return 'Kein Triebwerk mit Treibstoff';
   const g = b.mu / b.R ** 2;
@@ -485,6 +486,7 @@ export function* land(f, thGoal = null) {
     const tn = yield* trimLanding(c, f.ut, goal);
     if (tn) { nodeFrom(f, tn); e = yield* burnNode(f, { quiet: true }); if (e) return e; }
   }
+  if (grob) thGoal = null;
   c.legsOut = true; for (const h of c.chutes) if (b.atmo && h.chute === 0) h.chute = 1;
   ctl.sas = 'retro'; ctl.throttle = 0;
   say(f, 'Im Abstieg');
@@ -578,10 +580,16 @@ function* passBy(f, b) {
   f.stopWarp(); yield; if (b.id === 'erde' && c.live.some((e) => e.d.eng && c.hasFuel(e))) return yield* trimPe(f, b.R + ENTRY_ALT);
 }
 
-/** Landung in dichter Luft: Bremsschub, Ballast abwerfen, Hitzeschild voran, Schirm. */
+/** Wo käme die Kapsel am Schirm herunter, wenn der Bremsschub bei tb beginnt? */
+function drift(c, o, tb, rp) {
+  const b = c.body, n = planRadius(b, o, tb, rp), s = o.at(tb), v = fromNode(s, n), p = fall(c, new Orbit(b.mu, s.x, s.y, s.vx + v.dvx, s.vy + v.dvy, tb), tb), e = p.at(p.n);
+  return { n, th: atan2(e.y, e.x) };
+}
+
 /** Schneller als so viele m/s soll keine Kapsel in die Erdatmosphäre eintauchen */
 const HOT = 5600;
-export function* landChute(f) {
+/** Landung in dichter Luft: Bremsschub, Ballast abwerfen, Hitzeschild voran, Schirm. thGoal: ungefähres Ziel, gesteuert wird nur über den Zeitpunkt des Bremsschubs. */
+export function* landChute(f, thGoal = null) {
   const c = f.craft, b = c.body, ctl = f.ctl;
   let o = c.orbit(f.ut);
   if ((o.a < 0 || o.ra > b.soi) && c.vv > 0) { const e = yield* capture(f); if (e) return e; o = c.orbit(f.ut); } // auf dem Weg hinaus: erst einfangen, sonst kommt der Eintritt nie
@@ -589,7 +597,12 @@ export function* landChute(f) {
   if (o.a > 0 && o.rp > b.R + b.atmo.h * 0.62) {
     if (!c.live.some((e) => e.d.eng && c.hasFuel(e))) return 'Kein Treibstoff zum Abbremsen';
     say(f, 'Bereite den Bremsschub vor');
-    const n = planRadius(b, o, o.e > 0.1 ? o.nextAp(f.ut) : f.ut + 50, b.R + b.atmo.h * 0.4);
+    const rpW = b.R + b.atmo.h * 0.4; let n = planRadius(b, o, o.e > 0.1 ? o.nextAp(f.ut) : f.ut + 50, rpW);
+    if (thGoal !== null && o.ra < b.soi) {
+      say(f, 'Berechne Anflug auf das Zielgebiet'); let tb = f.ut + 70, fc = drift(c, o, tb, rpW);
+      for (let i = 0; i < 9; i++) { let d = wrapPi(thGoal - fc.th) * o.dir; if (i === 0 && d < 0) d += PI * 2; if (abs(d) * b.R < 40) break; tb += d / (2 * PI) * o.T; if (tb < f.ut + 40) tb += o.T; yield; fc = drift(c, o, tb, rpW); }
+      n = fc.n;
+    }
     nodeFrom(f, n); const e = yield* burnNode(f, { text: 'Bremsschub' }); if (e && c.orbit(f.ut).rp > b.R + b.atmo.h * 0.7) return e;
   }
   ctl.sas = 'retro'; c.legsOut = false;

@@ -8,6 +8,7 @@ import { ascend, capture, land, goHome, transfer, rejoin, firstBurn, say } from 
 import { packCraft, unpackCraft } from './state.js';
 import { um } from '../data/sprache.js';
 import { jetzt } from '../core/takt.js';
+import { wrapPi } from '../core/util.js';
 
 /** So viele m/s müssen am Ende der Heimreise noch im Tank sein, denn kein Flug gleicht dem anderen aufs Haar: [auf der Startrampe, in der Umlaufbahn am Ziel].
  *  Dort oben ist weniger ungewiss, darum darf es knapper sein. Mit nur einer Grenze sagte KONRAD Flüge zu und kehrte dann vor der Landung grundlos um.
@@ -54,10 +55,21 @@ export function* homeward(f) {
   return yield* goHome(f);
 }
 
+/** Landung an einer bestimmten Stelle. In dichter Luft verglühen Tanks und Triebwerke, der Rest fällt anders als das ganze Schiff. Darum fliegt dort erst eine Kopie hinunter,
+ *  und um so viel, wie sie danebenliegt, wird der Zielpunkt verschoben. gebiet: Es genügt, das Gebiet zu treffen, das spart in dünner Luft Treibstoff. */
+export function* landeBei(f, th, gebiet = false) {
+  const b = f.craft.body; let ziel = th;
+  if (th !== null && b.atmo?.rho0 > 0.6 && !f.phys) {
+    say(f, 'Berechne Anflug auf das Zielgebiet'); const neu = copy(f);
+    for (let i = 0; i < 3; i++) { const g = neu(); if ((yield* sliced(leg(g, land(g, ziel)))) || !g.craft.landed) break; const weg = wrapPi(g.craft.th - th); if (Math.abs(weg) * b.R < 250) break; ziel = wrapPi(ziel - weg); }
+  }
+  return yield* land(f, ziel, { grob: gebiet && !!b.atmo });
+}
+
 /** Fliegt von überall zum Ziel und landet dort. Danach ist das Programm zu Ende, der Rückflug beginnt erst auf Wunsch.
  *  guard: vor der Landung nachrechnen und lieber in der Umlaufbahn bleiben, als den Rückflug zu verspielen.
- *  th: Landeplatz, etwa neben einer Basis. dock: legt in der Zielumlaufbahn an einer Station an. at: schon berechnete Startzeit. */
-export function* expedition(f, target, { down = true, guard = false, th = null, dock = null, at = null } = {}) {
+ *  th: Landeplatz, etwa neben einer Basis oder in einem gewählten Gebiet. base: dort steht eine Basis. dock: legt in der Zielumlaufbahn an einer Station an. at: schon berechnete Startzeit. */
+export function* expedition(f, target, { down = true, guard = false, th = null, base = th !== null, dock = null, at = null } = {}) {
   const c = f.craft, E = BODIES.erde; if (dock) down = false;
   for (let i = 0; i < 9; i++) {
     const b = c.body; let e;
@@ -79,10 +91,10 @@ export function* expedition(f, target, { down = true, guard = false, th = null, 
   if (dock) { say(f, 'Rendezvous mit der Station'); return dock(f) ?? undefined; }
   if (!down || !target.landable) return;
   if (guard && !f.phys) {
-    say(f, 'Rechne den Rückflug nach'); const r = yield* sliced(trial(f, target, { th, base: th !== null, oben: true }));
+    say(f, 'Rechne den Rückflug nach'); const r = yield* sliced(trial(f, target, { th, base, oben: true }));
     if (!r.back) return `Ich bleibe in der Umlaufbahn ${um(target.id)}. Nach einer Landung reicht der Treibstoff wohl nicht mehr nach Hause`;
   }
-  return yield* land(f, target.atmo?.rho0 > 0.6 ? null : th);
+  return yield* landeBei(f, th, !base);
 }
 
 /** Ein Abschnitt des Probeflugs. Liefert null oder den Grund des Scheiterns. */
@@ -110,7 +122,7 @@ export function* trial(f, target, { down = true, th = null, station = null, base
   r.why = yield* go(leg(g, expedition(g, target, { down: false, dock, at: r.at })), 'hin'); if (r.why) return r;
   r.there = true; r.hin = g.ut - r.at; use('hin'); const again = copy(g), back = returns(g.craft);
   if (down && target.landable) {
-    r.why = yield* go(leg(g, land(g, target.atmo?.rho0 > 0.6 ? null : th)), 'landung'); r.down = !r.why && !!g.craft.landed && Math.abs(g.craft.tilt) < 0.9; if (!r.down) r.why ??= 'Das Schiff kippte dabei um'; else { use('landung'); r.hin = g.ut - r.at; }
+    r.why = yield* go(leg(g, landeBei(g, th, !base)), 'landung'); r.down = !r.why && !!g.craft.landed && Math.abs(g.craft.tilt) < 0.9; if (!r.down) r.why ??= 'Das Schiff kippte dabei um'; else { use('landung'); r.hin = g.ut - r.at; }
     if (r.down && back) { unload(g.craft); const los = g.ut, h = yield* go(home(g, reserve(target, true, oben)), 'zurueck'); r.back = h.ok; r.heim = g.ut - los; r.spare = h.spare; r.why = h.why; r.used.zurueck = a - h.spare; }
   }
   if (!r.back && back) { const q = again(); if (!down) unload(q.craft); const los = q.ut, h = yield* go(home(q, reserve(target, false, oben)), 'umkreist'); r.orbitBack = h.ok; r.orbitHeim = q.ut - los; r.orbitSpare = h.spare; r.why ??= h.why; }

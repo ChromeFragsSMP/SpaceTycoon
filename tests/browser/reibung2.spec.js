@@ -31,7 +31,7 @@ test('P59: Im Cockpit steht dabei, dass A hier nicht dreht', async ({ seite: pag
 
 test('P61, P66: Flugdauer steht vor der Reise da; Grün passt auch für Schiffe, die am Ziel bleiben', async ({ seite: page }) => {
   test.setTimeout(240000); await neu(page); await reich(page); await schritte(page, 5); const ziel = async (preset) => { await rampe(page, preset); if (!(await page.locator('.ziel').count())) await page.evaluate(() => window.__game.app.room.travel()); await schritte(page, 3); };
-  await ziel('packesel'); await expect(page.getByRole('dialog')).toContainText('Dieses Schiff bleibt am Ziel'); await page.keyboard.press('Escape'); await ziel('mondfalke'); await expect(page.getByRole('dialog')).toContainText('Hin- und Rückweg'); await page.locator('.ziel').filter({ hasText: 'Mond der Erde' }).first().click();
+  await ziel('packesel'); await expect(page.getByRole('dialog')).toContainText('Dieses Schiff bleibt am Ziel'); await page.keyboard.press('Escape'); await ziel('mondfalke'); await expect(page.getByRole('dialog')).toContainText('Hin- und Rückweg'); await page.locator('.ziel').filter({ hasText: 'Mond der Erde' }).first().click(); await page.getByRole('button', { name: 'KONRAD sucht aus' }).click();
   await expect(async () => { await schritte(page, 5); await expect(page.getByRole('dialog')).toContainText(/Der Flug dauert rund \d+ (Stunden|Tage), Ankunft an Tag \d+; der Rückweg/, { timeout: 200 }); }).toPass({ timeout: 90000 });
 });
 

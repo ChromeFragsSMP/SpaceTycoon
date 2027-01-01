@@ -8,8 +8,9 @@ import { begriffe } from './settings.js';
 import { itemCanvas } from '../render/itemart.js';
 import { portrait } from '../render/people.js';
 import { Mission, INSTRUMENTS, WHERE, salvage } from '../game/mission.js';
-import { expedition, homeward } from '../game/reise.js';
+import { expedition, homeward, landeBei } from '../game/reise.js';
 import { landingSpot } from '../game/base.js';
+import { gebiete } from '../game/gebiete.js';
 import { ascend, circularize, capture, land, landChute, goHome, burnNode, hop, routeHop } from '../sim/autopilot.js';
 import { analyze } from '../sim/vessel.js';
 import { BODIES, biomeAt, isWater, thOf } from '../data/bodies.js';
@@ -17,7 +18,7 @@ import { fallTime } from '../sim/orbit.js';
 import { SAMPLES, RARITY, FINDS } from '../data/samples.js';
 import { am, auf, des, um } from '../data/sprache.js';
 import { climb, needs } from '../game/reach.js';
-import { recovered, lostShip, crewSwap, askName, travelPick, tripCheck, placeName, ownPlaces } from './endings.js';
+import { recovered, lostShip, crewSwap, askName, travelPick, tripCheck, placeName, ownPlaces, gebietWahl } from './endings.js';
 import { clamp, wrapPi, menge, fmt0, fmt1, fmtMoney, fmtDist, fmtSpeed, fmtDur, fmtClock } from '../core/util.js';
 import { sfx, ambience } from '../core/audio.js';
 import { EgoMode } from '../ego/bridge.js';
@@ -129,7 +130,7 @@ export class FlightRoom {
   guide(step) {
     const k = this.app.konrad, S = this.g.S, f = this.f, small = this.phone; if (!S.set.hilfe) return;
     if (step === 'rampe' && this.m.onPad) {
-      if (this.canTravel()) k.say('Auf Wunsch übernehme ich die ganze Reise: Sie nennen Planet, Basis oder Station, ich suche den Starttag und fliege hin. Vorher rechne ich nach, ob der Treibstoff auch für den Rückweg reicht.', { key: 'g-reise', actions: [{ t: 'Reiseziel wählen', ic: 'karte', fn: () => this.travel() }] });
+      if (this.canTravel()) k.say('Auf Wunsch übernehme ich die ganze Reise: Sie nennen Planet, Basis oder Station, auf Wunsch auch das Landegebiet, ich suche den Starttag und fliege hin. Vorher rechne ich nach, ob der Treibstoff auch für den Rückweg reicht.', { key: 'g-reise', actions: [{ t: 'Reiseziel wählen', ic: 'karte', fn: () => this.travel() }] });
       else if (!S.stats.starts) k.say([...(small ? ['Alles bereit. Der rote Knopf zündet, die Nase halte ich gerade. Oder ich übernehme den ganzen Flug.'] : ['Wir stehen auf der Rampe, der Schub steht auf 100 Prozent. Der rote Knopf oder die Leertaste zündet.', 'Die Nase halte ich gerade. Wer lieber zusieht, überlässt mir den ganzen Flug.'])], { key: 'g-rampe', actions: [{ t: 'Zünden', ic: 'flamme', fn: () => this.stage() }, { t: 'KONRAD fliegt', ic: 'karte', cls: '', fn: () => this.run('Hüpfer', hop) }] });
       else if (S.done.space && !S.done.orbit && f.craft.segs.length > 1) k.say(['Für eine Umlaufbahn muss man vor allem seitwärts schnell werden. In rund 40 km Höhe sind 1.700 m/s gefragt.', 'Das Programm „In die Umlaufbahn“ kippt die Rakete im richtigen Moment und trennt leere Stufen ab.'], { key: 'g-orbit', actions: [{ t: 'Umlaufbahn, bitte', ic: 'umlauf', fn: () => this.run('Umlaufbahn', ascend) }] });
     }
@@ -181,12 +182,12 @@ export class FlightRoom {
   travel() { if (this.done || this.f.over) return; this.app.konrad.hide(); const c = this.f.craft; travelPick(this.app, this.m, (z, o) => this.trip(z, o), { orbit: c.landed && c.body.id === 'erde' ? () => this.run('Umlaufbahn', ascend) : null }); }
   /** Ganze Reise, vom jetzigen Ort bis zur Landung. Das Ziel steht im Logbuch, damit sie sich nach einer Pause fortsetzen lässt. */
   trip(z, o) {
-    const { at = null, ...keep } = o, st = z.station, th = z.base ? landingSpot(this.g.S, z.base) : null, name = `Reise ${placeName(z)}`; this.target = z.b.id; const gen = (f) => expedition(f, z.b, { ...keep, at, th, dock: st ? () => this.m.dock(st) : null });
+    const { at = null, ...keep } = o, st = z.station, th = z.base ? landingSpot(this.g.S, z.base) : z.gebiet?.th ?? null, name = `Reise ${placeName(z)}`; this.target = z.b.id; const gen = (f) => expedition(f, z.b, { ...keep, at, th, base: !!z.base, dock: st ? () => this.m.dock(st) : null });
     this.pending = null; if (this.m.onPad) { this.begin(); this.f.run(name, gen(this.f)); } else this.run(name, gen); // auf der Rampe zählt die Reise selbst herunter, sobald der Starttag da ist
-    this.m.meta.trip = { to: z.b.id, base: z.base?.id, station: st?.id, ...keep }; this.m.meta.trap = o.trap ? z.b.id : null;
+    this.m.meta.trip = { to: z.b.id, base: z.base?.id, station: st?.id, gebiet: z.gebiet ?? undefined, ...keep }; this.m.meta.trap = o.trap ? z.b.id : null;
   }
   /** Ziel aus dem Logbuch wiederfinden. Basis oder Station könnten inzwischen fehlen. */
-  logged(t) { const S = this.g.S; return t && BODIES[t.to] ? { b: BODIES[t.to], base: S.bases.find((x) => x.id === t.base), station: S.stations.find((x) => x.id === t.station) } : null; }
+  logged(t) { const S = this.g.S; return t && BODIES[t.to] ? { b: BODIES[t.to], base: S.bases.find((x) => x.id === t.base), station: S.stations.find((x) => x.id === t.station), gebiet: t.gebiet ?? null } : null; }
   /** Kommt das Schiff aus eigener Kraft nicht mehr heim? Dann hilft nur noch der Rettungsdienst. */
   stranded() {
     const m = this.m, c = this.f.craft, b = c.body; if (this.f.phys || m.onPad || !m.safe() || m.baseHere() || m.docked && m.stationHere() === m.docked) return false; // an der Basis und an der Station gibt es Treibstoff
@@ -227,8 +228,8 @@ export class FlightRoom {
     // Empfehlung am Ziel: hinunter, solange der Rückweg danach noch im Tank steckt, sonst heim
     const calm = !out.some((x) => x.main), trap = m.meta.trap === b.id, down = calm && stable && n && !trap && !(m.docked && m.docked === m.stationHere()) && !m.meta.landed.includes(b.id) && (c.legs.length || thick && c.chutes.length) && dv > (c.crew.length ? n.back : n.land) - n.orbit;
     if (b.landable && b.id !== 'erde' && (eng || thick)) {
-      const base = S.bases.filter((x) => x.body === b.id); for (const [i, x] of base.slice(0, 2).entries()) add(`Bei „${x.name}“ landen`, thick ? (c.chutes.length ? 'Ungefähr, der Schirm treibt ab' : ohne) : 'Punktlandung neben der Basis', 'basis', () => this.run('Landung', thick ? landChute : land, ...(thick ? [] : [landingSpot(S, x)])), { main: down && !i });
-      add(`Landen ${auf(b.id)}`, trap ? 'Achtung, danach reicht es wohl nicht mehr nach Hause' : thick ? (c.chutes.length ? 'Dichte Luft, der Schirm genügt' : ohne) : scarce(n.land - n.orbit, 'Sucht eine ebene Stelle'), 'landen', R('Landung', thick ? landChute : land), { main: down && !base.length }); const fd = FINDS[b.id]; if (!thick && (S.scan[b.id] ?? 0) >= 1 && !S.finds[b.id]) add('Bei der Auffälligkeit landen', 'Der Satellit hat dort etwas gesehen', 'lupe', () => this.run('Landung', land, wrapPi(thOf(fd.deg) - 60 / b.R)));
+      const base = S.bases.filter((x) => x.body === b.id); for (const [i, x] of base.slice(0, 2).entries()) add(`Bei „${x.name}“ landen`, thick ? (c.chutes.length ? 'Ungefähr, der Schirm treibt ab' : ohne) : 'Punktlandung neben der Basis', 'basis', () => this.run('Landung', landeBei, landingSpot(S, x)), { main: down && !i });
+      add(`Landen ${auf(b.id)}`, trap ? 'Achtung, danach reicht es wohl nicht mehr nach Hause' : thick ? (c.chutes.length ? 'Dichte Luft, der Schirm genügt' : ohne) : scarce(n.land - n.orbit, 'Sucht eine ebene Stelle'), 'landen', R('Landung', thick ? landChute : land), { main: down && !base.length }); const gb = stable ? gebiete(b) : []; if (gb.length && (!thick || c.chutes.length)) add('Landegebiet wählen', `${gb.slice(0, 2).map((g) => g.name).join(', ')}${gb.length > 2 ? ' und andere' : ''}`, 'ziel', () => gebietWahl(this.app, b, (g) => (g ? this.run(`Landung, ${g.name}`, landeBei, g.th, true) : this.run('Landung', thick ? landChute : land)))); const fd = FINDS[b.id]; if (!thick && (S.scan[b.id] ?? 0) >= 1 && !S.finds[b.id]) add('Bei der Auffälligkeit landen', 'Der Satellit hat dort etwas gesehen', 'lupe', () => this.run('Landung', land, wrapPi(thOf(fd.deg) - 60 / b.R)));
     }
     if (b.id !== 'erde' && eng) add('Zurückfliegen', m.hasLoad('satellit') || m.hasLoad('station') ? 'Bitte zuerst die Fracht aussetzen, sie kostet Treibstoff' : n && scarce(n.back - n.land - climb(b), '') || homeSub, 'haus', R('Nach Hause', goHome), { main: calm && stable && !down && c.crew.length > 0 && !m.hasLoad('satellit') && !m.hasLoad('station') });
     if (eng && stable) { add('Weiterreisen', 'Reiseziel wählen, KONRAD fliegt hin', 'karte', () => this.travel(), { main: b.id === 'erde' && c.ev?.type !== 'ein' && !out.some((x) => x.main) }); if (o.e > 0.03) add('Bahn runden', 'Scheitel und Tiefpunkt angleichen', 'rund', R('Kreisbahn', circularize)); }

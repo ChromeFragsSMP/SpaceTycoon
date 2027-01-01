@@ -4,14 +4,15 @@ import { face } from './konrad.js';
 import { portrait } from '../render/people.js';
 import { itemCanvas } from '../render/itemart.js';
 import { drawPlanet } from '../render/skygl.js';
-import { BODIES, BODY_LIST } from '../data/bodies.js';
-import { RARITY } from '../data/samples.js';
+import { BODIES, BODY_LIST, biomeId, thOf } from '../data/bodies.js';
+import { FINDS, RARITY, SAMPLES_OF } from '../data/samples.js';
 import { SKILLS } from '../data/people.js';
 import { TECH } from '../data/techs.js';
 import { needs, TO_ORBIT } from '../game/reach.js';
 import { trial, returns } from '../game/reise.js';
 import { auf, um, vom, zum } from '../data/sprache.js';
 import { away, beds, landingSpot, room } from '../game/base.js';
+import { gebiete, landestelle } from '../game/gebiete.js';
 import { routeHop } from '../sim/autopilot.js';
 import { analyze } from '../sim/vessel.js';
 import { menge, fmt0, fmtMoney, fmtDist, fmtDur, fmtDate, fmtSpeed, crunch, DAY } from '../core/util.js';
@@ -53,7 +54,7 @@ export function lostShip(app, r, m) {
 }
 
 /** Name eines Ziels: Himmelskörper, eigene Basis oder Station. Ziel: { b: Körper, base?, station? } */
-export const placeName = (z) => (z.base ? `zur Basis „${z.base.name}“` : z.station ? `zur Station „${z.station.name}“` : zum(z.b.id));
+export const placeName = (z) => (z.base ? `zur Basis „${z.base.name}“` : z.station ? `zur Station „${z.station.name}“` : z.gebiet ? `ins Gebiet „${z.gebiet.name}“ ${auf(z.b.id)}` : zum(z.b.id));
 /** Welche eigenen Orte kann dieses Schiff ansteuern? */
 export function ownPlaces(app, m) {
   const c = m.f.craft, here = c.body, S = app.g.S, ok = (b) => b === here || b.id === 'erde' || routeHop(here, b) || here.par?.par && !here.par.gas;
@@ -83,27 +84,37 @@ export function travelPick(app, m, fn, { orbit = null } = {}) {
 
 /** Dauer in Worten, auf ganze Tage gerundet, unter zwei Tagen in Stunden */
 export const ungefaehr = (s) => (s < 3600 ? 'keine Stunde' : s < 2 * DAY ? `rund ${menge(Math.round(s / 3600), 'Stunde', 'Stunden')}` : `rund ${menge(Math.round(s / DAY), 'Tag', 'Tage')}`);
-/** Probeflug im Hintergrund, danach die Entscheidung. z: { b, base?, station? } */
+/** „Wo soll ich landen?“ fn(null): KONRAD sucht selbst aus, fn({ id, name, th }): in diesem Gebiet. */
+export function gebietWahl(app, b, fn, zurueck = null) {
+  const S = app.g.S, fund = (S.scan[b.id] ?? 0) >= 1 && !S.finds[b.id] && FINDS[b.id] ? biomeId(b, thOf(FINDS[b.id].deg)) : null, los = (g) => () => { d.close(); sfx('klick'); fn(g); };
+  const info = ({ id, z }) => { const l = SAMPLES_OF[b.id].filter((s) => !s.bio || s.bio.includes(id)), n = l.filter((s) => S.coll[s.id]).length, da = S.bases.find((x) => x.body === b.id && biomeId(b, x.th) === id); return [z.ice > 0 ? 'Eis im Boden' : null, da ? `hier steht „${da.name}“` : null, id === fund ? 'Auffälligkeit gemeldet' : null, `${n} von ${l.length} Proben im Museum`].filter(Boolean).join(', '); };
+  const d = dialog({ title: `Wo ${auf(b.id)}?`, ic: 'ziel', cls: 'breit', body: [h('p', 'Nennen Sie mir ein Gebiet, dann suche ich dort eine ebene Stelle. Ohne Wunsch lande ich, wo es am besten passt.'),
+    h('div.ziele.gebiete', gebiete(b).map((g) => h('button.ziel', { type: 'button', onclick: () => { const th = landestelle(S, b, g.id); los({ id: g.id, name: g.name, th })(); } }, h('i.fleck', { style: { background: g.z.col[0] } }), h('span', h('b', g.name), h('small', info(g))))))], actions: [{ t: 'KONRAD sucht aus', ic: 'landen', cls: 'haupt', fn: los(null) }, { t: zurueck ? 'Anderes Ziel' : 'Abbrechen', cls: 'hell', fn: zurueck }] });
+}
+
+/** Probeflug im Hintergrund, danach die Entscheidung. Bei einem Himmelskörper mit mehreren Gebieten fragt KONRAD zuerst, wo er landen soll. z: { b, base?, station?, gebiet? } */
 export function tripCheck(app, m, z, fn) {
   const f = m.f, c = f.craft, b = z.b, S = app.g.S, cargo = m.hasLoad('satellit') || m.hasLoad('station'), freight = m.loads().length > 0, down = b.landable && !cargo && !z.station, STEPS = [['hin', 'Starttag und Hinflug'], ...(down ? [['landung', 'Landung']] : []), ...(returns(c) ? [['zurueck', 'Rückflug']] : [])];
-  const thick = b.atmo?.rho0 > 0.6, th = z.base ? landingSpot(S, z.base) : null, name = placeName(z), Name = name[0].toUpperCase() + name.slice(1); let at = null;
-  let stop = null, mk = ''; const rows = Object.fromEntries(STEPS.map(([k, t]) => [k, h('li', t)])), again = () => travelPick(app, m, fn), start = (o) => () => { sfx('klick'); fn(z, { ...o, at }); };
+  if (down && !z.base && z.gebiet === undefined && b !== c.body && gebiete(b).length && !(c.body.id === 'erde' && analyze(c).dv < hopCost(c, b).hin * 0.9)) { // kommt das Schiff ohnehin nicht hin, erübrigt sich die Frage
+    gebietWahl(app, b, (gebiet) => tripCheck(app, m, { ...z, gebiet }, fn), () => travelPick(app, m, fn)); return; }
+  const thick = b.atmo?.rho0 > 0.6, th = z.base ? landingSpot(S, z.base) : z.gebiet?.th ?? null, name = placeName(z), Name = name[0].toUpperCase() + name.slice(1); let at = null;
+  let stop = null, mk = ''; const rows = Object.fromEntries(STEPS.map(([k, t]) => [k, h('li', t)])), again = () => travelPick(app, m, fn), start = (o) => () => { sfx('klick'); fn(o.down ? z : { ...z, gebiet: null }, { ...o, at }); };
   const d = dialog({ title: `Reise ${name}`, ic: 'karte', body: [h('div.sprech', face(64, 'normal', true), h('p', 'Einen Moment bitte. Ich suche den besten Starttag und fliege die Strecke einmal zur Probe, auf dem Papier.')), h('ol.probe', Object.values(rows))], actions: [{ t: 'Abbrechen', cls: 'hell' }], onClose: () => stop?.() });
   const mark = (k) => { if (k === mk) return; const l = STEPS.map((x) => x[0]), n = l.indexOf(k === 'umkreist' ? 'zurueck' : k); mk = k; l.forEach((x, i) => { rows[x].className = i < n ? 'fertig' : i === n ? 'jetzt' : ''; }); };
   const verdict = (r) => {
     at = r.at ?? null; const wait = c.landed && r.at ? r.at - f.ut : 0, late = S.contracts.filter((k) => k.due > f.ut && k.due < f.ut + wait);
     const day = !r.there || !c.landed || b === c.body ? '' : wait > 3600 ? ` Günstig ist der Start in ${fmtDur(wait)}. So lange warten wir am Boden, dann geht es ohne Umwege los.${late.length ? ` Achtung, bis dahin verfällt der Auftrag „${late[0].title}“.` : ''}` : ' Das Startfenster ist gerade offen.';
     const heim = r.back ? r.heim : r.orbitBack ? r.orbitHeim : 0, dauer = !r.there ? '' : ` Der Flug dauert ${ungefaehr(r.hin)}, Ankunft an ${fmtDate((r.at ?? f.ut) + r.hin)}${heim ? `; der Rückweg später noch einmal ${ungefaehr(heim)}` : ''}.`;
-    const why = r.why ? ` ${r.why}.` : '', orbit = { t: 'Nur umkreisen', ic: 'umlauf', fn: start({ down: false }) }, other = { t: 'Anderes Ziel', ic: 'karte', cls: 'hell', fn: again }, home = returns(c), press = `Für den Heimweg drücken Sie dann „${b.id === 'erde' ? 'Zur Erde zurück' : 'Zurückfliegen'}“.`, left = freight && home ? ' Dabei gehe ich davon aus, dass die Fracht vorher ausgeladen wird.' : '', drift = z.base && thick ? ' Punktgenau geht es dort nicht: In der dichten Luft treibt uns der Schirm ab.' : '';
+    const why = r.why ? ` ${r.why}.` : '', orbit = { t: 'Nur umkreisen', ic: 'umlauf', fn: start({ down: false }) }, other = { t: 'Anderes Ziel', ic: 'karte', cls: 'hell', fn: again }, home = returns(c), press = `Für den Heimweg drücken Sie dann „${b.id === 'erde' ? 'Zur Erde zurück' : 'Zurückfliegen'}“.`, left = freight && home ? ' Dabei gehe ich davon aus, dass die Fracht vorher ausgeladen wird.' : '', drift = z.base && thick ? ' Punktgenau geht es dort nicht: In der dichten Luft treibt uns der Schirm ab.' : z.gebiet ? ` Gelandet wird im Gebiet „${z.gebiet.name}“.` : '';
     let mood = 'froh', title = 'Der Treibstoff reicht', text, actions;
     if (!r.there) { mood = 'sorge'; title = 'Der Treibstoff reicht nicht'; if (r.why && !/reibstoff/.test(r.why)) title = 'So kommen wir nicht hin'; const have = analyze(c).dv, need = c.body.id === 'erde' ? hopCost(c, b).hin : 0, dry = /^Treibstoff alle/.test(r.why ?? ''); // der Fehlbetrag eines einzelnen Manövers klänge nach „fast geschafft“
       text = `${Name} kommen wir mit diesem Schiff nicht.${!dry ? why : need > have ? ` Nötig sind rund ${fmt0(need)} m/s, in den Tanks stecken ${fmt0(have)}. Wir blieben unterwegs liegen.` : ' Der Treibstoff ginge unterwegs aus, und wir blieben liegen.'}`; actions = [{ ...other, cls: 'haupt' }, { t: 'Trotzdem versuchen', ic: 'warn', cls: 'hell', fn: start({ down }) }]; }
     else if (!down) { const ok = !home || r.orbitBack; if (!ok) { mood = 'sorge'; title = 'Nur der Hinweg reicht'; } text = `${z.station ? `Ich lege an „${z.station.name}“ an, dann können Leute und Treibstoff hin und her.` : b.landable ? 'Unsere Fracht gehört in die Umlaufbahn, dort halte ich an.' : `Zum Landen fehlt ${vom(b.id)} leider der Boden, ich halte in der Umlaufbahn an.`} ${!home ? 'Ein Rückflug ist für dieses Schiff nicht vorgesehen.' : ok ? `Für den Rückflug bleiben am Ende ${fmt0(r.orbitSpare)} m/s Reserve. ${press}${left}` : `Zurück kämen wir nicht mehr.${why}`}`; const go = { ...orbit, fn: start({ down: false }) }; actions = ok ? [{ ...go, t: 'Losfliegen', ic: 'rakete', cls: 'haupt' }, other] : [{ ...other, cls: 'haupt' }, { ...go, t: 'Trotzdem fliegen', ic: 'warn', cls: 'hell' }]; }
     else if (r.down && (r.back || !home)) { text = (home ? `Hinflug, Landung und Rückflug sind gedeckt, am Ende bleiben ${fmt0(r.spare)} m/s Reserve. Nach der Landung schalte ich mich ab. ${press}${left}` : 'Hinflug und Landung sind gedeckt. Ein Rückflug ist für dieses Schiff nicht vorgesehen, es hat weder Besatzung noch Fallschirm.') + drift; actions = [{ t: 'Losfliegen', ic: 'rakete', cls: 'haupt', fn: start({ down: true, guard: home }) }, { ...orbit, cls: 'hell' }, other]; }
-    else { mood = 'sorge'; const safe = !home || r.orbitBack; title = r.down ? 'Nur der Hinweg reicht' : 'Landen geht nicht'; text = `${r.down ? `Landen könnten wir, aber ${vom(b.id)} nicht wieder zurück.` : 'Bis in die Umlaufbahn kommen wir, eine Landung überstünde das Schiff nicht.'}${why} ${!home ? '' : safe ? `Ohne Landung reicht es auch für den Heimweg, mit ${fmt0(r.orbitSpare)} m/s Reserve.` : 'Selbst ohne Landung kämen wir nicht mehr nach Hause.'}`; actions = [...(safe ? [{ ...orbit, cls: 'haupt', fn: start({ down: false, trap: home }) }, other] : [{ ...other, cls: 'haupt' }]), { t: r.down ? 'Trotzdem landen' : 'Trotzdem fliegen', ic: 'warn', cls: 'hell', fn: start({ down: r.down }) }]; }
+    else { mood = 'sorge'; if (z.gebiet) Object.assign(other, { t: 'Anderes Gebiet', ic: 'ziel', fn: () => tripCheck(app, m, { ...z, gebiet: undefined }, fn) }); const safe = !home || r.orbitBack; title = r.down ? 'Nur der Hinweg reicht' : 'Landen geht nicht'; text = `${r.down ? `Landen könnten wir, aber ${vom(b.id)} nicht wieder zurück.` : 'Bis in die Umlaufbahn kommen wir, eine Landung überstünde das Schiff nicht.'}${why} ${!home ? '' : safe ? `Ohne Landung reicht es auch für den Heimweg, mit ${fmt0(r.orbitSpare)} m/s Reserve.` : 'Selbst ohne Landung kämen wir nicht mehr nach Hause.'}`; actions = [...(safe ? [{ ...orbit, cls: 'haupt', fn: start({ down: false, trap: home }) }, other] : [{ ...other, cls: 'haupt' }]), { t: r.down ? 'Trotzdem landen' : 'Trotzdem fliegen', ic: 'warn', cls: 'hell', fn: start({ down: r.down }) }]; }
     dialog({ title, ic: mood === 'froh' ? 'haken' : 'warn', body: h('div.sprech', face(64, mood, true), h('div', h('p', text), day || dauer ? h('p', (day + dauer).trim()) : null)), actions });
   };
-  mark('hin'); stop = crunch(trial(f, b, { down, th, station: z.station?.a ?? null }), mark, (r) => { d.close(); setTimeout(() => verdict(r ?? { there: false, why: 'Die Rechnung ging nicht auf' }), 0); });
+  mark('hin'); stop = crunch(trial(f, b, { down, th, base: !!z.base, station: z.station?.a ?? null }), mark, (r) => { d.close(); setTimeout(() => verdict(r ?? { there: false, why: 'Die Rechnung ging nicht auf' }), 0); });
 }
 
 /** Leute zwischen Schiff und Basis oder Station verschieben */
