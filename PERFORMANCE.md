@@ -71,7 +71,7 @@ Vorher und nachher wurden direkt nacheinander auf derselben Maschine gemessen, j
 | | Abfall Mond | 363 KB | 145 KB | keiner |
 | | Abfall Titel | 168 KB | 95 KB | keiner |
 | Lageinstrument fragt die Breite nur nach Größenänderung ab und malt nur bei neuen Werten | Umlaufbahn | 5,5 / 7,3 | 5,1 / 6,6 | keiner |
-| Wartende Vorschaubilder und geschlossene Fenster halten verlassene Räume nicht mehr fest (`atelier.js`, `dom.js`) | Seitenknoten nach 5 Minuten | 10 517 | @@KNOTEN@@ | keiner |
+| Wartende Vorschaubilder und geschlossene Fenster halten verlassene Räume nicht mehr fest (`atelier.js`, `dom.js`) | Seitenknoten nach 5 Minuten | 10 517 | 2 296 | keiner |
 
 Der Gewinn liegt beim Malen. Die reine Rechenzeit, gemessen mit ins Leere laufenden Malbefehlen, war schon vorher niedrig und blieb gleich: im Mittel 0,1 ms (Karte), 2,0 ms (Basis) und 3,0 bis 3,6 ms (Zentrum, Rampe, Flug, Titel). Auf Geräten mit Grafikkarte übernimmt sie das Malen, dort zählt vor allem dieser Wert gegen das Budget von 5 ms.
 
@@ -120,3 +120,41 @@ Im Cockpit flackert die Softwaregrafik an einzelnen Kantenpunkten von selbst: `m
 | Echtzeitschatten durch gebackene ersetzen | Die Sonne wandert beim Drehen des Schiffs durchs Cockpit, feste Schatten sähen anders aus. Verdeckung in Ecken ist längst gebacken |
 | Schatten nur bei neuer Sonnenrichtung | Die Richtung ändert sich in jedem Bild um winzige Beträge. Mit Schwelle wären Kanten um 1 bis 2/255 verschoben, der Durchgang kostet nach dem Zusammenlegen nur 8 Aufrufe |
 | Ein Atlas für alle Modelle zusammen | Die Modelle werden einzeln nach Bedarf geladen. Ein gemeinsamer Atlas lüde alles auf einmal oder müsste Texturen verkleinern |
+
+## Phase 3: Beweis
+
+| Prüfung | Umfang | Ergebnis |
+| --- | --- | --- |
+| Punktgenauer Vergleich gegen `main`, Grafik „hoch“ | 23 Ansichten, mehrere Zeitpunkte je Ansicht | 20 Ansichten ohne einen abweichenden Punkt. Die drei Cockpitansichten weichen an 1 bis 4 von 921 600 Punkten ab, siehe Flackern in Phase 2 |
+| Derselbe Vergleich, Grafik „mittel“, doppelte Punktdichte | 8 Ansichten (Zentrum zu drei Tageszeiten, Basis, Rampe, Aufstieg, Mond, Titel) | alle ohne einen abweichenden Punkt |
+| Screenshot-Regression gegen die Bilder aus Phase 0 | 29 Bilder, keines erneuert | bestanden |
+| Browsertests / Logiktests | 138 / 201 | bestanden |
+| Zehn Minuten Dauerlauf durch alle Räume | 272 Raumwechsel | 17,24 MB nach einer Minute, 18,07 MB am Ende (+4,8 %). Seitenknoten pendeln zwischen 1 284 und 2 314 |
+| 50 Wechsel zwischen Außensicht und Cockpit | Netze / Texturen / Programme | 37 / 78 / 39 vor dem ersten und nach dem letzten Wechsel. Speicher 20,3 auf 21,8 MB bei den ersten zehn, danach 22,3 bis 22,5 MB |
+
+Der punktgenaue Vergleich lief vor der letzten Änderung (`dom.js`, Fenster geben den Fokus frei). Diese Änderung malt nichts. Alle Tests samt Screenshot-Regression liefen danach.
+
+Das Wachstum zählt ab der ersten Minute. In der ersten Minute lädt das Spiel Räume, Modelle und Bilder zum ersten Mal (10,8 auf 17,2 MB).
+
+**Aufräumpausen.** Hier hat die Arbeit am wenigsten gebracht. Im Zentrum waren es in 40 Sekunden 35 Pausen auf `main` und 33 jetzt, zusammen rund 58 ms in beiden Fällen, die längste 15 und 13 ms. Eine Messung über 60 Sekunden ergab 35 und 51, so groß ist die Streuung. Weniger Abfall je Bild gibt es auf Rampe, Mond und Titel, im Zentrum kaum.
+
+## Definition of Done
+
+| Ziel | Stand |
+| --- | --- |
+| 60 Bilder je Sekunde, p95 unter 16,7 ms auf mittlerer Hardware | **offen.** Ohne Grafikkarte nicht messbar. Nachprüfen mit `?messung` auf einem echten Gerät |
+| Rechenzeit unter 5 ms je Bild | im Mittel erfüllt (0,1 bis 3,6 ms ohne Malen), p95 **offen**, aus demselben Grund |
+| Cockpit unter 100 Zeichenaufrufe | erfüllt, höchstens 85 mit fünf an Bord |
+| 0 Aufräumpausen in 60 Sekunden | **nicht erreicht.** Selbst die Montagehalle mit 9 KB je Bild kommt auf 30 in der Minute, `main` auf 29. Ganz ohne Pausen ginge es nur, wenn in der ganzen Minute fast nichts angelegt würde, und schon die Browseraufrufe selbst legen Objekte an |
+| Speicherwachstum unter 10 % in zehn Minuten | erfüllt, +4,8 % ab der ersten Minute |
+| dispose()-Audit, 50 Wechsel ±5 % | erfüllt, 0 % |
+| Screenshot-Regression | erfüllt |
+| Spielverhalten unverändert | `js/sim`, `js/data` und `js/core` sind nicht angefasst, Logiktests bestanden |
+
+## Verbleibende Risiken
+
+- **Echte Grafikkarten sind ungeprüft.** Weniger Zeichenaufrufe und kleinere Malflächen helfen dort erfahrungsgemäß auch, der genaue Gewinn ist unbekannt. Die Rechenzeiten in Phase 1 enthalten Malarbeit, die auf echten Geräten die Grafikkarte übernimmt.
+- **Andere Browser.** Gemessen und verglichen wurde nur in Chromium, nicht in Safari oder Firefox.
+- **Mehr Ebenen, mehr Bildspeicher.** Die vorgezeichneten Ebenen liegen als Leinwände außerhalb des JavaScript-Speichers und tauchen in den Zahlen oben nicht auf. Auf schwachen Tablets mit hoher Punktdichte ist das die erste Stelle zum Nachsehen.
+- **Neue Modelle im Cockpit.** `einNetz` fasst Geschwister mit gleichen Texturen zusammen. Wer ein Teil einzeln bewegen will, gibt ihm im Modell eine eigene Gruppe, so wie Hebel und Knopf sie haben. Der Test mit voller Mannschaft schlägt ab 100 Aufrufen an.
+- **Worker.** Startet er nicht, rechnet das Spiel wie früher auf dem Hauptstrang. Das Ergebnis ist gleich, nur ruckelt ein Probeflug dann wieder.
